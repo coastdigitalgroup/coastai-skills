@@ -6,12 +6,12 @@ validate a release for `@coastdigitalgroup/coastai-skills`.
 ## Scope
 
 - [ ] Read `CLAUDE.md`, `AGENT.md`, `AGENTS.md`, `CODEX.md`, `COPILOT.md`,
-      and `JULES.md`.
+      `ANTIGRAVITY.md`, and `GROK.md`.
 - [ ] Review `git status --short` and identify unrelated existing changes.
 - [ ] Confirm `CHANGELOG.md [Unreleased]` covers meaningful changes.
 - [ ] Confirm generated `dist/` output is only changed intentionally for a
       package-ready release.
-- [ ] Confirm Claude Code, Codex, Copilot, and Jules role boundaries still agree
+- [ ] Confirm Claude Code, Codex, Copilot, Antigravity, and Grok role boundaries still agree
       across agent docs and config.
 
 ## Skill Checks
@@ -38,13 +38,20 @@ validate a release for `@coastdigitalgroup/coastai-skills`.
 ## Documentation And Config Checks
 
 - [ ] `README.md`, `CONTRIBUTING.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`,
-      `CODEX.md`, `COPILOT.md`, `JULES.md`, `RELEASE.md`, and `CHANGELOG.md`
-      do not contradict each other.
+      `CODEX.md`, `COPILOT.md`, `ANTIGRAVITY.md`, `GROK.md`, `RELEASE.md`, and
+      `CHANGELOG.md` do not contradict each other.
 - [ ] `.github/copilot-instructions.md` matches `COPILOT.md`.
 - [ ] `.codex/` templates match `CODEX.md` responsibilities.
 - [ ] `.claude/settings.json` supports Claude Code's role without giving it
       release ownership or destructive git permissions.
-- [ ] Jules remains limited to small automated maintenance and micro-updates.
+- [ ] Antigravity remains limited to small automated maintenance and micro-updates.
+
+## Publishing
+
+- [ ] Codex does not run `npm publish`. After the release commit and
+      `v<version>` tag are pushed, Bradley Potts runs the manual
+      `Publish to npm` workflow (`.github/workflows/publish.yml`), which uses
+      npm Trusted Publishing and must be configured on npmjs.com first.
 
 ## Validation
 

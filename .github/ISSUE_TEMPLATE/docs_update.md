@@ -1,17 +1,15 @@
 ---
 name: Docs update
-about: Report stale, missing, or inconsistent documentation
+about: Request a documentation correction, addition, or consistency update
 labels: documentation
 ---
 
 ## Summary
 
-## Current docs location
+## Current behavior or gap
 
-## What is outdated or missing
+## Proposed documentation update
 
-## Proposed update
-
-## Related files
+## Files likely affected
 
 ## Additional context

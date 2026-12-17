@@ -1,6 +1,6 @@
 # COPILOT.md - CoastAi Skills Support Agent
 
-## Role
+## Role Summary
 
 GitHub Copilot is the general development assistance agent for this repository.
 It helps with inline suggestions, small refactors, TypeScript hints, test ideas,
@@ -15,7 +15,7 @@ repository governance, or production stabilization decisions.
 - Claude Code remains lead implementation owner (`CLAUDE.md`).
 - Codex owns documentation, releases, production stabilization, repo hygiene,
   and config standardization (`CODEX.md`).
-- Jules owns bounded automated maintenance (`JULES.md`).
+- Antigravity owns bounded automated maintenance (`ANTIGRAVITY.md`).
 - Grok (including Grok Bot) is a development assistant like Copilot (`GROK.md`).
 
 Copilot has commit, push, and tag authority per the companywide grant, scoped

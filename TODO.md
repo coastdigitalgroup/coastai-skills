@@ -35,8 +35,8 @@ All Phase 1 items were delivered during initial development.
 ### P2: Agent Coordination
 
 - [x] Establish multi-agent team with documented authority boundaries
-  (Claude Code, Codex, Copilot, Jules)
-- [x] Add `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `JULES.md`, `COPILOT.md`
+  (Claude Code, Codex, Copilot, Antigravity)
+- [x] Add `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `ANTIGRAVITY.md`, `COPILOT.md`
   with role-specific operating guides
 - [x] Add `.github/pull_request_template.md` for consistent PR format
 - [x] Add `.github/copilot-instructions.md` for Copilot runtime guidance

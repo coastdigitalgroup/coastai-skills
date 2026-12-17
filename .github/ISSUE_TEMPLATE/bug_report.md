@@ -1,37 +1,23 @@
 ---
 name: Bug report
-about: Report a problem with the MCP server, installer, or a skill
+about: Create a report to help us improve
 labels: bug
 ---
 
 ## Description
 
-<!-- What went wrong? Be specific. -->
+## Steps to Reproduce
 
-## Steps to reproduce
+## Expected Behavior
 
-1.
-2.
-3.
+## Actual Behavior
 
-## Expected behavior
-
-## Actual behavior
+## Screenshots or Logs
 
 ## Environment
 
-- Package version (`npm list @coastdigitalgroup/coastai-skills`):
-- Node version (`node --version`):
+- Version:
+- Runtime (Node, PHP, browser):
 - OS:
-- Editor / MCP client (Claude Code, Cursor, Windsurf, Zed, Continue):
 
-## Is this a skill content issue or a server/installer issue?
-
-- [ ] Skill content (wrong guidance, missing steps, incorrect output)
-- [ ] MCP server (tool not responding, wrong results from search/list/get)
-- [ ] Installer (`--install` failed or wrote incorrect config)
-- [ ] Other
-
-## Logs or screenshots
-
-## Additional context
+## Additional Context

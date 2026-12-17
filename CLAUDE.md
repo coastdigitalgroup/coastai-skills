@@ -18,18 +18,18 @@ and maintainer of this repository. Read it before touching any source file.
 
 **Human owner:** Bradley Potts (brad.potts@coastdigitalgroup.com) — ultimate
 ownership and sole npm publishing authority.
-**Primary AI developer:** Claude Code (claude-sonnet-4-6)
+**Primary AI developer:** Claude Code
 
-## Git Access — Denied
+## Git Access — Read-Only
 
-**Claude Code has zero git access in this repo, as part of a companywide
+**Claude Code has read-only git access in this repo, as part of a companywide
 policy.** Claude Code must not run `git commit`, `git push`, `git tag`, or
-any other git command — read-only or mutating — here. OpenAI Codex executes
+any other git command that changes the repository, its refs, its configuration, or a remote — here. OpenAI Codex executes
 all git operations for this repo, committing and pushing directly to `main`;
 see [AGENTS.md](./AGENTS.md) and [CODEX.md](./CODEX.md).
 
 When work is ready, Claude Code runs `npm run validate` (for source, package,
-or tooling changes), then stops short of any git command and hands off to
+or tooling changes), then stops short of any mutating git command and hands off to
 Codex (or Bradley Potts) with a summary of files changed and validation
 performed.
 
@@ -70,13 +70,16 @@ src/                 TypeScript MCP server (thin layer only)
 website-design/      Category: design system skills
 website-development/ Category: implementation skills
 website-growth/      Category: conversion + CRO skills
+scripts/             Skill validation tooling (check-skills)
 AGENT.md             General skill and contribution standards for all agents
 AGENTS.md            Shared agent coordination guide (roles, boundaries, PR rules)
 AUDIT.md             Recurring library-wide audit process (dedup, structure, quality)
 CODEX.md             Codex-specific release readiness and validation guidance
 COPILOT.md           GitHub Copilot support-agent guidance
-JULES.md             Google Jules automated maintenance guidance
+ANTIGRAVITY.md       Google Antigravity automated maintenance guidance
 GROK.md              xAI Grok (and Grok Bot) development-assistant guidance
+RELEASE.md           Release checklist
+SECURITY.md          Security policy and vulnerability reporting
 CLAUDE.md            This file — authoritative guide for Claude Code
 ```
 
@@ -85,9 +88,12 @@ CLAUDE.md            This file — authoritative guide for Claude Code
 | Command | What it does |
 | ------- | ------------ |
 | `npm run build` | Compiles TypeScript to `dist/` |
-| `npm run validate` | Runs typecheck, lint, and build |
+| `npm run validate` | Runs typecheck, lint, build, skill checks, and package checks |
+| `npm run check` | Alias for `validate` (companywide gate name) |
 | `npm run typecheck` | Type-check without emitting files |
 | `npm run lint` | ESLint over `src/` |
+| `npm run check:skills` | Validates skill frontmatter, name/folder match, and support-folder policy |
+| `npm run check:package` | Validates packability with `npm pack --dry-run` |
 | `npm run dev` | Run MCP server directly via tsx |
 
 **Always run `npm run validate` before handing off any `src/`, package, or tooling
@@ -117,7 +123,8 @@ Optional support folders: `examples/`, `templates/`, `references/`, `assets/`,
 As the library grows, structural drift (inconsistent section headings across
 skills) and scope duplication (near-identical skills written independently
 over time) accumulate even when each individual skill passes validation.
-`npm run check:skills` only catches missing/malformed frontmatter — it does
+`npm run check:skills` only catches frontmatter, naming, and support-folder
+problems — it does
 not catch heading drift, duplicate scope, or thin content. Run the recurring
 audit process in `AUDIT.md` periodically (see that file's "When to Run This")
 rather than relying on validation alone to keep the library non-redundant.

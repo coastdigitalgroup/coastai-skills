@@ -123,7 +123,7 @@ for shared agent coordination, [CLAUDE.md](CLAUDE.md) for Claude Code
 implementation authority, [CODEX.md](CODEX.md) for Codex release and review
 guidance, [COPILOT.md](COPILOT.md) and
 [.github/copilot-instructions.md](.github/copilot-instructions.md) for GitHub
-Copilot support behavior, [JULES.md](JULES.md) for Google Jules maintenance
+Copilot support behavior, [ANTIGRAVITY.md](ANTIGRAVITY.md) for Google Antigravity maintenance
 boundaries, [GROK.md](GROK.md) for xAI Grok development assistance, and [RELEASE.md](RELEASE.md) for package publication checks.
 
 ## License

@@ -5,16 +5,48 @@ All notable changes to this project will be documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- `GROK.md` guidance and cross-document role boundaries for xAI Grok and Grok Bot as development assistants with commit and push authority for their own work.
-
 ### Changed
 
-- Aligned the agent git policy with the companywide model used in `spectre-init`: Claude Code has no git access; OpenAI Codex executes all git operations (commit and push directly to `main`, tags and GitHub Releases on request); Copilot, Jules, and Grok commit and push their own work; commits must be pushed immediately and keep human-only authorship; `npm publish` remains with Bradley Potts.
+- Brought the repo to the companywide repo standard (`REPO_STANDARD.md` in both
+  HQ roots, 2026-12-15): standard `.editorconfig`, `.gitattributes`, and
+  `.claude/settings.json`, Dependabot config, and issue templates; every agent
+  guide carries the required sections; guides name Claude Code without a model
+  ID. `.claude/settings.json` now denies every mutating git command; it denied
+  only seven before. `npm run check` now runs `validate`, the same gate name as
+  every other repo. Workflows use `actions/checkout@v7` and
+  `actions/setup-node@v7`. Retired issue templates `docs_request.md`; their
+  standard replacements cover them.
+- Google Antigravity replaces Google Jules as the bounded automated-maintenance
+  agent (Bradley Potts, 2026-12-15), with the same scope and commit authority:
+  `JULES.md` is now `ANTIGRAVITY.md`, and every agent guide names Antigravity.
+- Claude Code now has read-only git access here, as companywide (Bradley
+  Potts, 2026-12-12): it may read status, diffs, and history, and every
+  mutating git command stays denied in the agent guides and
+  `.claude/settings.json`. Codex still executes all commits and pushes.
+- Aligned the agent git policy with the companywide model: OpenAI Codex
+  executes all git operations (commit and push directly to `main`, tags and
+  GitHub Releases on request); Copilot, Antigravity, and Grok commit and push
+  their own work; commits must be pushed immediately and keep human-only
+  authorship; `npm publish` remains with Bradley Potts.
+- Updated `@modelcontextprotocol/sdk`, `@types/node`, `eslint`, `tsx`, and
+  `typescript-eslint` dependencies and refreshed the lockfile.
+- Defined Claude Code's verified TODO-completion workflow and aligned roadmap
+  and TODO guidance to allow proactive skill expansion at full
+  definition-of-done quality.
+- Brought the docs current: the README skill catalogue now lists all 311
+  skills (it listed 217); `CLAUDE.md` and `CODEX.md` describe the full
+  `validate` gate, including skill and package checks; `RELEASE.md` and
+  `.codex/release-readiness.md` cover the `Publish to npm` workflow and name
+  Grok alongside the other agents.
 
-- Updated `@modelcontextprotocol/sdk`, `@types/node`, `eslint`, `tsx`, and `typescript-eslint` dependencies and refreshed the lockfile.
-- Defined Claude Code's verified TODO-completion workflow and aligned roadmap and TODO guidance to allow proactive skill expansion at full definition-of-done quality.
+### Added
+
+- A manual `Publish to npm` GitHub Actions workflow publishes a tagged release
+  through npm Trusted Publishing (OIDC), so no npm token is stored. It refuses
+  to publish a version without a `v<version>` tag or one already on npm.
+  Trusted Publishing must be configured for this package on npmjs.com before
+  the first run.
+- `GROK.md` guidance and cross-document role boundaries for xAI Grok and Grok Bot as development assistants with commit and push authority for their own work.
 
 ## [0.3.0] — 2026-08-16
 

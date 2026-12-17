@@ -61,7 +61,7 @@ Check these files for contradictions:
 - `CLAUDE.md`
 - `CODEX.md`
 - `COPILOT.md`
-- `JULES.md`
+- `ANTIGRAVITY.md`
 - `GROK.md`
 - `RELEASE.md`
 - `CHANGELOG.md`
@@ -82,7 +82,20 @@ Before publishing:
   release date.
 - Confirm `package-lock.json` is consistent if package metadata changed.
 
-## 7. Final Gate
+## 7. Publishing
+
+Publishing to npm stays with Bradley Potts. After the release commit and the
+`v<version>` tag are pushed, run the manual `Publish to npm` workflow
+(`.github/workflows/publish.yml`) from the GitHub Actions tab:
+
+- It authenticates with npm Trusted Publishing (OIDC); no npm token is stored.
+  Trusted Publishing must be configured for this package on npmjs.com before
+  the first run.
+- It refuses to publish when the `v<version>` tag does not exist or the
+  version is already on npm.
+- It runs `npm run validate` before `npm publish --access public`.
+
+## 8. Final Gate
 
 Do not release if any of these are true:
 

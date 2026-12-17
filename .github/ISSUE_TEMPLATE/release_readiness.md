@@ -1,22 +1,17 @@
 ---
 name: Release readiness
-about:
-  Track release-readiness checks, blockers, and documentation/validation drift
-labels: release, quality
+about: Track release-readiness checks, blockers, and sign-off items
+labels: release
 ---
 
 ## Scope
 
-## Checklist
+## Package boundary check
 
-- [ ] Validation command and result documented (`npm run validate`)
-- [ ] Changelog reviewed and updated if needed
-- [ ] README/CONTRIBUTING/agent docs reviewed for drift
-- [ ] Package metadata and scripts reviewed
-- [ ] No ownership boundary conflicts across Claude/Codex/Copilot/Jules/Grok
+## Public API or contract impact
 
-## Blockers or Risks
+## Validation command(s) and result(s)
 
-## Proposed minimal fix
+## Release risks or blockers
 
-## Additional Context
+## Codex review notes

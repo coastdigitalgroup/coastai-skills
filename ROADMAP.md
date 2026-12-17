@@ -30,11 +30,14 @@ through a thin MCP layer.
   - `website-growth` (12 skills): hero, landing pages, checkout, lead capture,
     social proof, pricing, product pages, message match, internal search, exit
     intent, upsell.
+- The library has since grown to 311 skills: 94 in `website-design`, 121 in
+  `website-development`, and 96 in `website-growth`. The README catalogue and
+  `list_skills` are the current inventory.
 - Skill validation tooling: `check:skills` validates frontmatter, folder
   alignment, and support-folder policy. `check:package` validates packability.
 - Full validation gate: `npm run validate` covers typecheck, lint, build, skill
   checks, and package checks.
-- Multi-agent team (Claude Code, Codex, Copilot, Jules, Grok) with documented
+- Multi-agent team (Claude Code, Codex, Copilot, Antigravity, Grok) with documented
   authority boundaries and PR requirements.
 
 ### What will not change

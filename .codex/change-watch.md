@@ -27,7 +27,7 @@ AI-agent config drift, production stabilization work, or a release candidate.
 ## Handoff Notes
 
 - Ready for Claude Code follow-up:
-- Ready for Jules maintenance:
+- Ready for Antigravity maintenance:
 - Ready for human review:
 - Release blocker:
 - Notes:

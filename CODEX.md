@@ -13,10 +13,9 @@ release metadata, and documentation consistency.
 
 Codex is also responsible for executing git operations — commit, push, tag —
 for work Claude Code has validated and handed off in this repo, in addition to
-Codex's own documentation, release, and hygiene commits, since Claude Code has
-zero git access companywide. Codex commits and pushes directly to `main` (see
+Codex's own documentation, release, and hygiene commits, since Claude Code has read-only git access companywide. Codex commits and pushes directly to `main` (see
 `AGENTS.md` "Direct-to-`main` Git Policy"). `npm publish` stays with Bradley
-Potts. GitHub Copilot assists without owning decisions. Google Jules handles bounded automated maintenance and must not take
+Potts. GitHub Copilot assists without owning decisions. Google Antigravity handles bounded automated maintenance and must not take
 on large feature work.
 
 Codex is not the primary feature-building agent unless explicitly assigned.
@@ -51,7 +50,7 @@ At the start of any Codex session:
 - Keep `CHANGELOG.md [Unreleased]` accurate for meaningful source, skill,
   documentation, and release metadata changes.
 - Standardize root documentation when `README.md`, `CONTRIBUTING.md`,
-  `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `COPILOT.md`, `JULES.md`, `GROK.md`,
+  `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `COPILOT.md`, `ANTIGRAVITY.md`, `GROK.md`,
   `RELEASE.md`, or `CHANGELOG.md` drift.
 - Standardize AI-agent configuration when `.codex/`,
   `.github/copilot-instructions.md`, `.claude/settings.json`, or related
@@ -70,7 +69,7 @@ Before editing, identify:
 2. The files likely affected.
 3. Whether the work is documentation, configuration, validation, release,
    skill, source, package, or generated-output work.
-4. Whether Claude Code, a human, Copilot, Jules, or Grok already made changes that
+4. Whether Claude Code, a human, Copilot, Antigravity, or Grok already made changes that
    need review.
 5. Which validation checks must run afterward.
 6. Whether the change affects public package behavior, MCP tool behavior,
@@ -111,8 +110,8 @@ Run the full gate before reporting source, package, or release work as ready:
 npm run validate
 ```
 
-`npm run validate` runs `npm run typecheck`, `npm run lint`, and
-`npm run build`.
+`npm run validate` runs `npm run typecheck`, `npm run lint`,
+`npm run build`, `npm run check:skills`, and `npm run check:package`.
 
 For skill-only or documentation-only changes, use targeted validation:
 
@@ -153,7 +152,7 @@ audit in this order:
 1. `AGENTS.md` -- shared boundaries; agent files must not contradict it.
 2. `README.md` -- public usage promises must match actual MCP tool behavior.
 3. `AGENT.md` -- portable skill quality standard for all contributors.
-4. `CLAUDE.md`, `CODEX.md`, `JULES.md`, `GROK.md`, `COPILOT.md` -- must stay internally
+4. `CLAUDE.md`, `CODEX.md`, `ANTIGRAVITY.md`, `GROK.md`, `COPILOT.md` -- must stay internally
    consistent with each other and with `AGENTS.md`.
 5. `CHANGELOG.md` -- must have `[Unreleased]` entries for every meaningful
    pending change.
@@ -186,7 +185,7 @@ Codex keeps configuration simple, current, and non-duplicative.
   `package-lock.json` aligned when package or validation behavior changes.
 - Keep AI-agent config aligned across `AGENTS.md`, `CODEX.md`, `.codex/`,
   `.github/copilot-instructions.md`, `.claude/settings.json`, `COPILOT.md`,
-  and `JULES.md`.
+  and `ANTIGRAVITY.md`.
 - Do not create duplicate config files for the same tool.
 - Keep generated files clearly separated from source files.
 - Do not add dependencies or new tooling unless the repository clearly needs
@@ -238,4 +237,18 @@ all git operations for Claude Code's handed-off work.
    contains the full versioned `CHANGELOG.md` entry verbatim except for the
    version heading and `Release Title` line. Never summarize, paraphrase, or
    use inline `--notes`.
-6. `npm publish` is **not** run by Codex — that stays with Bradley Potts.
+6. `npm publish` is **not** run by Codex — that stays with Bradley Potts, who
+   runs the manual `Publish to npm` workflow
+   (`.github/workflows/publish.yml`) from the Actions tab once the tag is
+   pushed.
+
+## Git Boundaries
+
+Codex may inspect git status and diffs freely. Codex must not reset, discard,
+or overwrite changes it did not make. Existing local edits are assumed to
+belong to Bradley Potts, Claude Code, or another active process.
+
+Codex validates changes, then stages, commits, and pushes them directly to
+`main`. Codex creates tags and GitHub Releases only when Bradley Potts says to
+get this repo ready for release; package publishing stays with Bradley Potts.
+Pull requests require Bradley's explicit exception.

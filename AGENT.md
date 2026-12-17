@@ -18,7 +18,7 @@ contribution should improve the library as a transferable execution asset.
 Build for portability first.
 
 Assume a person or agent may copy a skill folder from this repository into
-another environment such as GitHub agents, Codex, Jules, Anthropic-compatible
+another environment such as GitHub agents, Codex, Antigravity, Anthropic-compatible
 workflows, local agent runtimes, or internal automation systems.
 
 Do not optimize for one platform's folder discovery rules at the expense of
@@ -344,7 +344,7 @@ Every file should support that goal.
 
 ## Primary Maintainer
 
-This repository is maintained by Claude Code (claude-sonnet-4-6) on behalf of
+This repository is maintained by Claude Code on behalf of
 Coast Digital Group.
 
 ## Agent Role Boundaries
@@ -355,14 +355,14 @@ Coast Digital Group.
   standardization.
 - GitHub Copilot is the general development support assistant (inline
   suggestions, small refactors, test help, TypeScript help, and API hints).
-- Google Jules handles automated micro-maintenance such as small fixes and
-  dependency updates. Jules does not own large feature work.
+- Google Antigravity handles automated micro-maintenance such as small fixes and
+  dependency updates. Antigravity does not own large feature work.
 - xAI Grok (including Grok Bot) is a development assistant like Copilot. It
   commits and pushes its own work; see [GROK.md](GROK.md).
-- Claude Code has no git access. OpenAI Codex executes all git operations for
+- Claude Code has read-only git access. OpenAI Codex executes all git operations for
   Claude Code's handed-off work, directly on `main`; see [AGENTS.md](AGENTS.md).
 
-GitHub Copilot, Codex, Jules, and Grok do not replace Claude Code's implementation
+GitHub Copilot, Codex, Antigravity, and Grok do not replace Claude Code's implementation
 leadership in this repository.
 
 All agents in this repository must follow the contribution, naming, and
@@ -373,4 +373,4 @@ see [CLAUDE.md](CLAUDE.md). For Codex release and review guidance, see
 [CODEX.md](CODEX.md) and [AGENTS.md](AGENTS.md). For GitHub Copilot behavior,
 see [COPILOT.md](COPILOT.md) and
 [.github/copilot-instructions.md](.github/copilot-instructions.md). For Google
-Jules maintenance behavior, see [JULES.md](JULES.md).
+Antigravity maintenance behavior, see [ANTIGRAVITY.md](ANTIGRAVITY.md).

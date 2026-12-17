@@ -20,7 +20,7 @@ standardization, config cleanup, and review tracking.
 - `CODEX.md` - Codex operating guide.
 - `AGENTS.md` - shared agent operating guide.
 - `COPILOT.md` - GitHub Copilot support-agent guide.
-- `JULES.md` - Google Jules automated maintenance guide.
+- `ANTIGRAVITY.md` - Google Antigravity automated maintenance guide.
 - `RELEASE.md` - package release checklist.
 - `CLAUDE.md` - Claude Code implementation guide.
 - `AUDIT.md` - recurring library-wide dedup/structure/quality audit process.

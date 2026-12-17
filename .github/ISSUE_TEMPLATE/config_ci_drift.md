@@ -1,19 +1,17 @@
 ---
-name: Config or CI drift report
-about: Report validation, config, or workflow drift affecting repo reliability
+name: Config or CI drift
+about: Report configuration drift, workflow drift, or validation mismatch
 labels: ci, maintenance
 ---
 
 ## Drift summary
 
-## Affected files
+## Expected behavior
 
 ## Current behavior
 
-## Expected behavior
+## Affected file(s)
 
-## Reproduction or validation command
+## Validation command(s) and result(s)
 
-## Proposed smallest safe fix
-
-## Additional Context
+## Proposed minimal fix

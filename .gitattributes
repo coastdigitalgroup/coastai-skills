@@ -25,15 +25,18 @@
 *.scss      text eol=lf
 *.less      text eol=lf
 *.md        text eol=lf
+*.txt       text eol=lf
 *.yml       text eol=lf
 *.yaml      text eol=lf
 *.toml      text eol=lf
 *.json      text eol=lf
 *.sql       text eol=lf
-*.txt       text eol=lf
 .env*       text eol=lf
 Dockerfile  text eol=lf
 devcontainer.json text eol=lf
+vite.config.* text eol=lf
+vitest.config.* text eol=lf
+*.gradle    text eol=lf
 
 # Windows-only scripts that expect CRLF
 *.bat       text eol=crlf
@@ -171,6 +174,7 @@ docker-compose*.yml merge=union
 .gitlab/      export-ignore
 .vscode/      export-ignore
 .idea/        export-ignore
+.claude/      export-ignore
 .editorconfig export-ignore
 *.code-workspace export-ignore
 # Tests, examples, docs (toggle to taste)
@@ -181,6 +185,8 @@ docker-compose*.yml merge=union
 /.devcontainer/ export-ignore
 /.docker/       export-ignore
 /scripts/       export-ignore
+node_modules/   export-ignore
+*.log           export-ignore
 
 ###############################################################################
 # GitHub Linguist tuning (visual stats only—does not affect Git operations)
@@ -192,8 +198,6 @@ third_party/**             linguist-vendored
 **/build/**                linguist-generated
 **/*.min.js                linguist-generated
 **/*.min.css               linguist-generated
-# Treat plain text knowledgebase files as documentation
-*.txt                      linguist-documentation
 # Set language for odd extensions (examples)
 *.hcl                      linguist-language=HCL
 *.tf                       linguist-language=HCL
