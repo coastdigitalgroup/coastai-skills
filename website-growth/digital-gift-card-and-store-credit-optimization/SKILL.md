@@ -122,6 +122,24 @@ Drive order totals beyond the gift card face value and convert one-time gift rec
 
 ---
 
+## Constraints
+
+- **Expiration and Fee Law:** In the U.S., the federal CARD Act bars gift card funds from expiring within five years of issue or last load and restricts dormancy fees; several states ban expiration entirely, and other jurisdictions have their own rules. Confirm the rules for every market sold into before setting any expiry or fee.
+- **Unclaimed Property and Accounting:** Unredeemed balances are a liability, not revenue, until redeemed, and may be subject to state unclaimed property (escheatment) reporting. Keep finance involved in any change to breakage assumptions.
+- **Fraud Exposure:** Digital gift cards are a prime target for stolen-card laundering because they are instantly transferable. Apply velocity limits, risk scoring, and delayed delivery for high-risk orders, and require verification before releasing large corporate bulk orders.
+- **Promotion Stacking Rules:** Bonus-credit and bulk incentives must be issued as separate promotional credit with their own terms, so purchased stored value keeps its legal protections.
+
+---
+
+## Non-Goals
+
+- Points-based loyalty and rewards programs (use `loyalty-and-rewards-program-optimization`).
+- Gift wrapping and gift messages on physical orders (use `gift-wrapping-and-messaging-optimization`).
+- Promotional discount codes and coupon fields (use `discount-and-coupon-optimization`).
+- Selecting or configuring the payment fraud engine itself.
+
+---
+
 ## Common Failure Patterns
 
 - **The Hidden Gift Card SKU:** Burying the digital gift card link in a 9px footer link or forcing users to search "gift card" in site search.
@@ -132,7 +150,7 @@ Drive order totals beyond the gift card face value and convert one-time gift rec
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### 1. Primary Metrics (Growth KPIs)
 - **Digital Gift Card Gross Merchandise Value (GMV):** Total dollar volume of digital gift cards sold. Target: **20% to 50% relative lift** during peak periods.

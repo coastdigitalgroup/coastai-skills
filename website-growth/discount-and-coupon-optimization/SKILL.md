@@ -42,6 +42,7 @@ customer loyalty.
   documentation.
 - **Subscription Pricing Changes:** For structural changes to SaaS tiers, use
   `pricing-page-optimization`.
+- For multi-unit tier discounts on a single product, use `quantity-break-and-volume-discount-optimization`.
 
 ## Inputs
 

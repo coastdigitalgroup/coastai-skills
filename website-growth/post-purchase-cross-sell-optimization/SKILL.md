@@ -28,7 +28,7 @@ This skill guides the auditing, offer targeting, UI positioning, payment token r
 
 - **Pre-Purchase Cart Offers:** For offers presented inside the sliding cart drawer or pre-checkout cart page, use `upsell-cross-sell-optimization` or `cart-experience-optimization`.
 - **Single-Checkbox Checkout Bumps:** For inline checkout payment form add-ons, use `checkout-order-bump-optimization`.
-- **Order Retention & Cancellation Flows:** For retaining subscribers or customers attempting to cancel, use `subscription-cancel-flow-optimization`.
+- **Order Retention & Cancellation Flows:** For retaining subscribers or customers attempting to cancel, use `churn-prevention-flow-optimization`.
 - **Primary Checkout Friction Fixing:** If the core checkout funnel has high drop-off or payment error rates, prioritize `checkout-flow-optimization` or `checkout-payment-decline-optimization` before adding post-purchase offers.
 
 ## Inputs

@@ -28,6 +28,7 @@ Express checkout methods bypass manual form entry altogether by utilizing stored
 - **Complex Configurable Products Requiring Pre-Purchase Validation:** Products requiring customized upload files, detailed customization forms, or mandatory legal waivers prior to order confirmation (unless validation occurs inside the PDP before express trigger).
 - **Pure Quote-Based or Lead-Generation Services:** Requests for Quotes (RFQs), consultations, or service inquiries where no monetary transaction occurs at checkout (use `request-for-quote-optimization` or `lead-capture-form-optimization`).
 - **Zero-Cost Free Sample/Trial Claims:** Free digital downloads or zero-dollar offers where payment gateway credentials are not required.
+- For guest checkout and account creation at or after purchase, use `guest-checkout-account-creation-optimization`.
 
 ## Inputs
 
@@ -127,7 +128,7 @@ Validate configuration against key conversion and UX heuristics.
 - **PDP Variant Bypassing:** Triggering express checkout from the PDP that defaults to the first available variant (e.g., Small) regardless of what the user selected, resulting in high return rates and customer support complaints.
 - **Hidden Discount Field:** Failing to display a discount code input option for express checkout users, forcing coupon-holding shoppers to abandon express checkout in favor of manual checkout just to redeem a promo code.
 
-## Validation Methods
+## Validation Criteria
 
 - **Express Checkout Adoption Rate:** (Orders Completed via Express Payment / Total Completed Orders) * 100. Target: 25% to 45%+ on mobile traffic.
 - **Mobile Checkout Completion Rate:** (Completed Orders / Users Reaching Cart or PDP Express Button on Mobile) * 100. Target: +15% to +30% lift post-implementation.

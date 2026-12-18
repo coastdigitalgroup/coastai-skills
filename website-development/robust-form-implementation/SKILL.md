@@ -30,6 +30,8 @@ reliably.
 - **Internal Dashboard Filters:** While accessibility is still important, the
   high-stakes state management of a submission form may be overkill for simple
   UI filters.
+- For form visual design: layout, labels, and validation states, use `form-design-system`.
+- For lead forms tuned for completion and lead quality, use `lead-capture-form-optimization`.
 
 ## Inputs
 

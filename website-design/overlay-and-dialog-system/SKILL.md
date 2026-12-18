@@ -36,6 +36,8 @@ Drawers, or Popovers.
   (e.g., "Saved," "Copied to clipboard"), use `toast-and-snackbar-system`
   instead — it covers positioning, stacking, duration, and accessibility for
   that layer in depth.
+- For modal dialog code: native `<dialog>`, focus trapping, and Escape and background handling, use `accessible-modal-dialog`.
+- For trapping keyboard focus inside a container in code, use `focus-trap-implementation`.
 
 ## Inputs
 

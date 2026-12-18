@@ -37,6 +37,8 @@ visual consistency with the broader site design.
   complex distribution summary might look "empty" or discouraging.
 - **Strictly Quantitative Data:** For performance metrics or system health
   (e.g., "99.9% Uptime"), use a simple `badge-and-tag-system` or data visualization.
+- For star rating input and display code with radio semantics, use `accessible-star-rating-implementation`.
+- For review collection and display tuned for conversion, use `customer-review-and-rating-optimization`.
 
 ## Inputs
 

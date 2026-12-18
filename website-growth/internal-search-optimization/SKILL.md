@@ -39,6 +39,8 @@ directly improves Search Conversion Rate and reduces Search Exit Rate.
   where search would be a distraction from the primary CTA.
 - **Non-Searchable Apps:** Utility tools or dashboards where data is purely
   relational and accessed via dedicated UI views rather than keyword search.
+- For the visual design of search inputs, suggestions, and results, use `search-interface-system`.
+- For recovering searches that return no results, use `zero-search-results-optimization`.
 
 ## Inputs
 

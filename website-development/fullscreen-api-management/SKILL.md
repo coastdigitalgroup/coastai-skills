@@ -325,7 +325,7 @@ When an element enters full-screen mode, the browser centers it inside the top-l
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Functional Full-Screen Toggle Test
 - Click the Fullscreen Toggle button on a container holding media/canvas and controls.

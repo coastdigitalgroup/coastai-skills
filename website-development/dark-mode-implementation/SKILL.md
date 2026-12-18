@@ -31,6 +31,7 @@ blocking scripts to prevent visual "flicker" on page load.
   without a manual toggle, a simpler CSS-only approach is preferred.
 - **Legacy Browser Support:** If you must support browsers that do not support
   CSS Custom Properties (IE11), this modern approach will not work.
+- For the dark theme's palette, elevation, and contrast design, use `dark-theme-design-system`.
 
 ## Inputs
 

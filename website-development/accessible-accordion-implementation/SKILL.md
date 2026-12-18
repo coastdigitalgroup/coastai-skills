@@ -33,6 +33,7 @@ animations without sacrificing accessibility.
   pattern.
 - **Filtering:** For simple toggles that don't reveal a large block of content,
   a checkbox or simple toggle button is more appropriate.
+- For the accordion's visual design: anatomy, states, spacing, and icon conventions, use `accordion-ui-system`.
 
 ## Inputs
 

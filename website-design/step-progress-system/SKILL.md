@@ -32,6 +32,8 @@ where the user is, what they have completed, and what is left to do.
   to the progress.
 - **Critical High-Speed Interactions:** Where the delay of showing progress
   indicators would hinder a time-sensitive task (e.g., real-time gaming UI).
+- For multi-step form code: state, validation, and navigation, use `multi-step-form-implementation`.
+- For the visual design of steppers and multi-step wizards, use `stepper-and-wizard-system`.
 
 ## Inputs
 

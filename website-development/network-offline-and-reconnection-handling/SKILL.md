@@ -336,7 +336,7 @@ function updateNetworkBanner(isOnline, pendingCount = 0) {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Network Throttling Test
 - [ ] Open Chrome/Firefox DevTools **Network** tab.

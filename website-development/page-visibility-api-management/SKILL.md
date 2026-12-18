@@ -246,7 +246,7 @@ document.addEventListener('visibilitychange', () => {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Rendering & Performance Audit
 - [ ] Open Chrome DevTools **Performance** panel or **Rendering** tab ("FPS meter").

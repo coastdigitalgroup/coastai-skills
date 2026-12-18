@@ -26,6 +26,7 @@ Designing an effective bottom sheet system requires establishing detent snapping
 - **Destructive Confirmation Alerts:** For critical, irreversible actions (e.g., "Delete Account"), use a centered `overlay-and-dialog-system` modal dialog (`role="alertdialog"`) that demands explicit confirmation.
 - **In-Page Collapsible Content:** For toggling expandable content inline within page flow, use `accordion-ui-system` or `tab-ui-system`.
 - **Widescreen Desktop Layouts (>1024px):** Do not display full-width bottom sheets on desktop screens. Adapt the UI to centered modal dialogs (`overlay-and-dialog-system`), side drawers (`dashboard-layout-system`), or anchored popovers (`tooltip-and-hint-system`).
+- For the bottom sheet's dialog semantics, focus handling, and drag-to-dismiss code, use `accessible-bottom-sheet-implementation`.
 
 ## Inputs
 

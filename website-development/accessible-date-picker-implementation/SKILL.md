@@ -31,6 +31,7 @@ This skill solves:
 - **Simple Month/Year Expired Selectors:** For credit card expiration fields, standard native `<select>` dropdowns for month and year are far more usable, robust, and accessible.
 - **Standard Native Pickers (No Branding Constraints):** If custom styling or custom date restrictions (e.g., blocking weekends or specific holidays) are not required, rely on the native browser `<input type="date">`. Native pickers on mobile operating systems (iOS/Android) offer outstanding OS-level zoom and accessibility integrations.
 - **Vague Relative Dates:** If a form only requires general selections like "Today," "Tomorrow," "Next Week," or "Next Month," a standard `<select>` element or radio group is a much simpler and more accessible alternative.
+- For calendar and date display design: views, ranges, and formatting, use `calendar-and-date-system`.
 
 ## Inputs
 

@@ -211,7 +211,7 @@ Ensure clicking a connected `<label for="id">` focuses the component by delegati
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 1. **Verify Form Submission (`FormData`):**
    - Fill out the custom element inside a `<form>`.

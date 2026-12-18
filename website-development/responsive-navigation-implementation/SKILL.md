@@ -35,6 +35,8 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
   different UX patterns than a standard website navigation.
 - **In-Page Jump Links:** Navigating within a single content block (like a Table
   of Contents) doesn't usually require the responsive drawer implementation.
+- For large multi-column navigation menus, use `mega-menu-navigation-system`.
+- For the site navigation's information architecture and visual design, use `site-navigation-system`.
 
 ## Inputs
 

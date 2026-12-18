@@ -28,6 +28,7 @@ The Announcement Bar Optimization skill provides a framework for maximizing the 
 - **Bottom-of-Funnel Focus:** In the final stages of checkout or on a focused "Contact Sales" form, the bar can be a distraction from the primary conversion goal.
 - **Entry-Triggered Modal Overlays:** For a blocking popup shown on page arrival, see `welcome-popup-optimization`.
 - **Exit-Intent-Triggered Recovery:** For a blocking overlay triggered by exit intent, see `exit-intent-recovery`.
+- For the visual design of inline banners and alerts: severity, anatomy, and placement, use `banner-and-alert-system`.
 
 ## Inputs
 

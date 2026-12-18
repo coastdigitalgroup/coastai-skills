@@ -27,6 +27,7 @@ This skill optimizes the structural layout, copy-level directness ("the 7-word r
 - **Comprehensive Help Desks / Knowledge Bases:** Do not use this skill to design entire customer support centers. Growth FAQs are restricted to conversion-funnel pages and must remain highly curated (typically 4–8 questions).
 - **Ultra-Minimalist Brand Landers:** Where the brand's conversion model relies entirely on immediate, emotional visual appeal with near-zero cognitive friction.
 - **Pre-Launch/Idea Validation Pages:** When the product's details, features, and pricing are not yet defined, as attempting to write precise FAQs will result in speculative or vague copy.
+- For the FAQ section's visual design and layout, use `faq-section-system`.
 
 ## Inputs
 

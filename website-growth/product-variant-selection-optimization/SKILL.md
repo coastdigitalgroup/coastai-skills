@@ -123,6 +123,24 @@ Maximize mobile conversion by streamlining the initial page state and touch inte
 
 ---
 
+## Constraints
+
+- **Platform Variant Limits:** Commerce platforms cap the number of options and variants per product. Model large catalogs (for example, ring sizes across many metals) against the platform's limits before designing the selector.
+- **Color Is Not Enough:** Color swatches must carry a text name visible on selection and in the accessible name (WCAG 1.4.1 Use of Color). Expose each attribute row as a radio group so keyboard and screen-reader users can select and hear the state, including "out of stock".
+- **Truthful Stock Claims:** "Only 2 left" and similar indicators must reflect real, current inventory. Fabricated scarcity breaches consumer protection rules in many markets, and stale inventory sync produces false claims.
+- **Shareable Variant URLs:** Reflect the selected variant in the URL so links, back navigation, and ads land on the right option, and keep a single canonical URL per product to avoid duplicate pages in search.
+
+---
+
+## Non-Goals
+
+- Size charts and fit recommendation tools (use `size-guide-and-fit-optimization`).
+- The overall product page layout and content order (use `product-page-optimization`).
+- Add-to-cart button feedback after a variant is chosen (use `add-to-cart-micro-interaction-optimization`).
+- Back-in-stock alerts and out-of-stock recovery flows (use `stockout-recovery-optimization`).
+
+---
+
 ## Common Failure Patterns
 
 - **The Dropdown Trap:** Hiding colors or sizes inside a native `<select>` dropdown menu on desktop and mobile, forcing users to open closed menus to see available choices.
@@ -134,7 +152,7 @@ Maximize mobile conversion by streamlining the initial page state and touch inte
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - **Add-to-Cart (ATC) Rate:** Measure the percentage of PDP visitors who click "Add to Cart". Target: **+6% to +15% lift** after replacing dropdowns with interactive swatches and pre-selected defaults.
 - **Variant Interaction Rate:** Track the percentage of PDP sessions where users engage with variant swatches/pills. Higher interaction correlates with purchase intent.

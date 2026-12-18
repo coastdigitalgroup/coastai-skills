@@ -27,6 +27,8 @@ This skill establishes a technical and psychological recovery framework that dia
 - **Single-Purpose Landing Pages:** Focused campaign pages designed around a single action where a search interface serves as a distraction from the primary conversion goal.
 - **System-Level Keyword Search Engines:** Internal developer logs or admin database query interfaces where exact matching or explicit SQL/Elasticsearch queries are expected rather than consumer discovery recommendations.
 - **Overall Site Search Infrastructure Overhaul:** Primary search bar design, auto-suggest menu tuning, or global search engine indexing optimization (use `internal-search-optimization` instead).
+- For the design of empty, first-use, and no-data states, use `empty-state-system`.
+- For the visual design of search inputs, suggestions, and results, use `search-interface-system`.
 
 ## Inputs
 
@@ -182,7 +184,7 @@ When automated recommendations do not fit, capture the user's high-intent signal
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### Outcome Metrics & Target Thresholds
 

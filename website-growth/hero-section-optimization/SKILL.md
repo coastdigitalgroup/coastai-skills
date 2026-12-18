@@ -24,6 +24,7 @@ The Hero Section Optimization skill provides a systematic framework for improvin
 - **Deep Funnel Pages:** Do not use for checkout pages, documentation, or account settings where the "hero" pattern doesn't apply.
 - **Purely Informational/Long-form Content:** If the primary goal is reading an article (e.g., a blog post), a standard hero section might be distracting.
 - **Brand Awareness Only:** If there is no specific action for the user to take (rare for growth-oriented sites), a conversion-focused hero might be misplaced.
+- For the hero's visual design: layout variants, media, and typography, use `hero-design-system`.
 
 ## Inputs
 

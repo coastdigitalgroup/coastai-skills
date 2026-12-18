@@ -95,6 +95,20 @@ This skill produces:
 ### Rule 3: Secondary Unit / Suite Handling
 - **When predictive address maps to a multi-family building without unit number**: Highlight the Apartment/Suite field with a soft highlight and prompt text ("Apartment, Suite, Unit # optional/recommended").
 
+## Constraints
+
+- **Provider Terms of Service:** Autocomplete and validation APIs restrict how results may be displayed, cached, and stored (for example, attribution requirements and limits on persisting place data). Confirm the provider's terms before caching suggestions or storing returned place identifiers.
+- **Per-Request Cost:** Most providers bill per keystroke request or per session. Use session tokens where offered, debounce input, and enforce the minimum-character trigger so cost scales with completed lookups, not typing.
+- **Privacy and Data Processing:** Every keystroke sent to a third-party API is personal data leaving your system. Disclose the processor in the privacy policy, and confirm a data processing agreement exists for regions covered by GDPR or equivalent laws.
+- **Uneven Coverage:** Address databases vary sharply by country and lag new construction. Verification can only ever advise; the user's typed address must always remain submittable.
+
+## Non-Goals
+
+- Redesigning the overall checkout step order or layout (use `checkout-flow-optimization`).
+- Wallet-provided addresses in Apple Pay, Google Pay, or Shop Pay sheets (use `express-checkout-optimization`).
+- Translating and localizing the full checkout beyond address formats (use `localization-optimization`).
+- Cleaning historical address records inside order management or warehouse systems.
+
 ## Common Failure Patterns
 
 1. **Hidden Manual Fields without Fallback**: Hiding standard form fields completely when predictive API fails or when a user has a brand-new address not yet in mapping databases.
@@ -103,7 +117,7 @@ This skill produces:
 4. **Blocking Checkout on Unverified Addresses**: Refusing to allow a customer to place an order because an API does not recognize a newly constructed street or rural route. Always allow customer override ("Use address as typed").
 5. **Loss of Apartment/Suite Information**: Auto-filling line 1 and wiping out user-entered suite numbers upon selection.
 
-## Validation Methods
+## Validation Criteria
 
 Track the following key performance indicators to prove impact:
 

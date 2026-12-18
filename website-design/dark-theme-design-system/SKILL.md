@@ -35,6 +35,7 @@ This system establishes the visual and spatial rules of low-light design:
 - **Dark-by-Default (Cinematic) Environments:** If an application is exclusively dark (e.g., Spotify, Netflix, or game streaming platforms) and will never support a light theme. A dual-theme design system is unnecessary overhead in this case.
 - **Highly Expressive / Artistic Micro-campaigns:** Standalone landing pages where visual disruption, extreme high-saturation palettes, or artistic branding supersedes long-duration viewing comfort or strict accessibility rules.
 - **Strictly Static Legacy Frameworks:** Applications whose front-end architectures cannot load dynamic stylesheets or lack CSS variable support, preventing a systematic theme adaptation.
+- For dark mode code: `prefers-color-scheme`, theme switching, and persistence, use `dark-mode-implementation`.
 
 ---
 

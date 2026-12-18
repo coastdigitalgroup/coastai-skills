@@ -32,6 +32,9 @@ standards and provide a robust user experience.
   task (like error messages) only in a tooltip.
 - **Mobile Primary Navigation:** Do not use tooltips for primary discovery on
   mobile; use visible labels.
+- For positioning a floating element against its trigger with CSS anchor positioning, use `css-anchor-positioning-implementation`.
+- For the native Popover API for non-modal overlays, use `popover-api-implementation`.
+- For the visual design of tooltips and hints, use `tooltip-and-hint-system`.
 
 ## Inputs
 

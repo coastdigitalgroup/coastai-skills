@@ -36,6 +36,8 @@ for readable, maintainable structures.
   support is modern).
 - **Tabular Data:** Use `<table>` for semantic data tables; Grid is for layout,
   not for structured data relationships.
+- For aligning nested content to a parent grid with `subgrid`, use `css-subgrid-layout-implementation`.
+- For the responsive grid as a design system: columns, gutters, and breakpoints, use `responsive-grid-system`.
 
 ## Inputs
 

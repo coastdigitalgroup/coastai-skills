@@ -176,7 +176,7 @@ Verify program improvements through controlled A/B testing and cohort retention 
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### Outcome Metrics & Target Thresholds
 

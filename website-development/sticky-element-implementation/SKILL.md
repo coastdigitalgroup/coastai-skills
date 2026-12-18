@@ -36,6 +36,9 @@ detection for dynamic styling.
 - **Performance-Critical Scroll Effects:** For complex parallax effects tied to
   exact scroll percentages, `position: sticky` may be too limited; use
   `IntersectionObserver` or specialized libraries.
+- For the design of floating action buttons, bottom docks, and sticky sidebars, use `sticky-and-floating-ui-system`.
+- For a persistent call-to-action bar tuned for conversion, use `sticky-cta-optimization`.
+- For the design of sticky headers and top bars, use `sticky-header-and-top-bar-system`.
 
 ## Inputs
 

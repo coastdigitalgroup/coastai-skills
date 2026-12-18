@@ -177,7 +177,7 @@ Users with vestibular disorders or motion sensitivity must not be subjected to c
 - **Duplicate Registration Crash:** Calling `CSS.registerProperty()` in JavaScript on a property already declared in CSS without a `try...catch` block, resulting in unhandled JS errors.
 - **Missing Reduced Motion Overrides:** Animating gradient rotation custom variables infinitely without checking `prefers-reduced-motion`, causing physical discomfort or motion sickness for sensitive users.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Type & Syntax Syntax Audit:** Verify that all `@property` blocks include `syntax`, `inherits`, and `initial-value` with valid angle-bracket syntax descriptors (`"<color>"`, `"<angle>"`, etc.).
 - [ ] **Transition Smoothness Check:** In Chrome DevTools / Safari Web Inspector, trigger state change (e.g., hover) on the target element. Confirm in the Animations panel that the custom property smoothly interpolates across intermediate frames rather than snapping instantly.

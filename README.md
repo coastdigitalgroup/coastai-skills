@@ -127,7 +127,7 @@ This package is CLI-first. There is no documented stable JavaScript API.
 
 ## Available skills
 
-The package currently includes 311 validated skills across three categories.
+The package currently includes 310 validated skills across three categories.
 Use `list_skills` for the current runtime catalogue and `get_skill(name)` for
 the full execution guidance.
 
@@ -352,7 +352,7 @@ the full execution guidance.
 - `web-share-api-implementation`
 - `web-worker-implementation`
 
-### website-growth (96 skills)
+### website-growth (95 skills)
 
 - `404-page-recovery`
 - `abm-personalization-optimization`
@@ -436,7 +436,6 @@ the full execution guidance.
 - `sticky-cta-optimization`
 - `stockout-recovery-optimization`
 - `subscribe-and-save-optimization`
-- `subscription-cancel-flow-optimization`
 - `trade-in-and-trade-up-optimization`
 - `trial-to-paid-optimization`
 - `upsell-cross-sell-optimization`

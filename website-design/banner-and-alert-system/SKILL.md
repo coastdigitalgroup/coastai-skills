@@ -38,6 +38,7 @@ prioritized, and accessible.
   `badge-and-tag-system`.
 - **Navigation:** Do not use banners for primary or secondary navigation links;
   use `site-navigation-system`.
+- For the announcement bar's message, offer, and conversion impact, use `announcement-bar-optimization`.
 
 ## Inputs
 

@@ -252,7 +252,7 @@ Ensure Picture-in-Picture toggle buttons use explicit `aria-pressed` states and 
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Capability & Permission Test
 - Load application in secure context (`https://` or `localhost`).

@@ -34,6 +34,8 @@ moves from a business-centric "data collection" mindset to a user-centric
   step, use `lead-capture-form-optimization`.
 - **Post-Purchase Experience:** Does not cover "Thank You" pages or shipping
   notifications.
+- For wallet buttons such as Apple Pay, Google Pay, and Shop Pay, use `express-checkout-optimization`.
+- For guest checkout and account creation at or after purchase, use `guest-checkout-account-creation-optimization`.
 
 ## Inputs
 

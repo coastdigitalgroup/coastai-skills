@@ -33,6 +33,7 @@ Do NOT apply this system for:
 - **Global Page Navigation:** If clicking a dropdown item immediately redirects the user to a different page or sitemap node, use `site-navigation-system` or a nested dropdown menu. Select inputs are semantic form fields meant for editing properties, not traversing sitemaps.
 - **Standard Un-styled Forms:** For generic, low-priority, or utility forms (like basic contact fields), default to native browser `<select>` inputs. Native dropdowns offer perfect, free mobile responsiveness and native screen reader support.
 - **Full-Screen Command Palettes:** If the goal is searching across the entire app's pages and actions rather than selecting a single form value, use `command-palette-system`.
+- For the combobox ARIA pattern, filtering, and keyboard code, use `accessible-combobox-implementation`.
 
 ---
 

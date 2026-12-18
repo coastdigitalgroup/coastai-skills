@@ -30,6 +30,8 @@ CSS Subgrid solves this by allowing a child container that spans multiple parent
 - **1D Single-Axis Flow:** Simple single-row or single-column lists where CSS Flexbox provides cleaner, content-driven distribution (`gap`, `flex: 1`, `align-items: center`).
 - **Legacy Browser Strict Requirement (Without Fallback):** When target environments include legacy browser engines (e.g., Chrome < 117, Safari < 16.0, Firefox < 71) AND progressive enhancement fallbacks (Flexbox or standard CSS Grid) are strictly prohibited by business requirements.
 - **Tabular Data Tables:** Native HTML `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<td>` elements must be used for semantic data tables rather than overriding semantic table roles with CSS Grid/Subgrid.
+- For CSS Grid code: tracks, areas, and auto-placement, use `css-grid-layout-implementation`.
+- For the responsive grid as a design system: columns, gutters, and breakpoints, use `responsive-grid-system`.
 
 ---
 
@@ -173,7 +175,7 @@ Wrap subgrid-specific rules inside `@supports (grid-template-rows: subgrid)` or 
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Visual Alignment Inspection
 - Open the application in a browser and inspect a multi-card grid with varying headline and body lengths.

@@ -157,6 +157,24 @@ Monitor both front-end conversion lifts and back-end reverse logistics execution
 
 ---
 
+## Constraints
+
+- **Hold Duration Limits:** A card authorization cannot be held for the weeks a trade-in takes to arrive and be inspected. Use a stored payment method with explicit consent to charge the difference if the device fails inspection or never arrives, and disclose that charge before checkout.
+- **Quotes Are Conditional:** Every trade-in value is an estimate subject to inspection. State the inspection terms, the deadline for sending the device, and what happens on a lower grade, next to the quoted price.
+- **Device Data and Locks:** Customers must remove activation locks and erase personal data before shipping. Provide step-by-step instructions in the confirmation flow, and define the handling and data-destruction policy for devices that arrive unwiped.
+- **Secondhand Dealer Regulation:** Some jurisdictions require identity checks, record-keeping, or holding periods for buying used electronics and valuables. Confirm the rules for each market before launching.
+
+---
+
+## Non-Goals
+
+- Installment financing offers (use `buy-now-pay-later-optimization`).
+- General accessory and upgrade upsells (use `upsell-cross-sell-optimization`).
+- Running a resale storefront for refurbished trade-in stock.
+- Grading, refurbishment, and reverse-logistics operations after the device arrives.
+
+---
+
 ## Common Failure Patterns
 
 | Failure Pattern | Mechanism | Impact | Correction |
@@ -169,7 +187,7 @@ Monitor both front-end conversion lifts and back-end reverse logistics execution
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - **Trade-In Attachment Rate:** `(Orders with Trade-In / Total Orders) * 100`. Target: **12% to 25%** for high-ticket electronics/gear.
 - **PDP Conversion Rate Lift:** Measure conversion rate on PDPs featuring effective net pricing vs baseline. Target: **+10% to +22% relative lift**.

@@ -300,7 +300,7 @@ async function checkStorageQuota() {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Database & Schema Initialization Test
 - Open developer tools (Application -> Storage -> IndexedDB in Chrome/Edge or Storage tab in Firefox).

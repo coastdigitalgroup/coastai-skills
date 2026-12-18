@@ -39,6 +39,8 @@ directly improves conversion rates and user trust.
   `objection-handling-optimization`.
 - **Guarantee/Refund-Based Risk Reduction:** For warranty, refund, or "cancel
   anytime" messaging, see `risk-reversal-optimization`.
+- For review collection and display tuned for conversion, use `customer-review-and-rating-optimization`.
+- For the visual design of testimonials and quotes, use `testimonial-and-quote-system`.
 
 ## Inputs
 

@@ -37,6 +37,7 @@ levels with a single click.
   "Back" button instead.
 - **Landing Pages:** Where the goal is a single conversion and navigation
   distracts from the primary CTA.
+- For breadcrumb markup, `aria-current`, and truncation code, use `accessible-breadcrumb-implementation`.
 
 ## Inputs
 

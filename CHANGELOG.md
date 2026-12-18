@@ -5,7 +5,62 @@ All notable changes to this project will be documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- `subscription-cancel-flow-optimization`, merged into
+  `churn-prevention-flow-optimization`. Both covered the same self-serve
+  cancel flow (exit survey, one reason-matched save offer, easy exit,
+  three-step maximum) with only wording differences. The surviving skill
+  gained the retired skill's distinct guidance: the loss-of-value step with
+  an honest-copy constraint, the "fix product value first" exclusion, the
+  confirmation email, the billing data-integrity constraint, and two failure
+  patterns. Agents calling `get_skill` with the old name should use
+  `churn-prevention-flow-optimization`; its description now includes
+  "subscription cancel flows" and "save offers" so search still finds it.
+
+### Fixed
+
+- Corrected the easy-cancellation law in `churn-prevention-flow-optimization`
+  and its reference and checklist: the FTC's 2024 Click-to-Cancel rule was
+  vacated in July 2025, so the skill now points to ROSCA enforcement and
+  state automatic renewal laws, and no longer labels California's law with
+  the federal ROSCA name.
+- `accessible-modal-dialog` reflected pre-2022 practice (polyfills, manual
+  `aria-hidden` on the background). It now builds on native `showModal()`:
+  `method="dialog"` forms and `returnValue`, `autofocus` placement, the
+  `cancel` event, backdrop dismissal, scroll locking, and top-layer
+  open/close animation, with matching validation checks.
+
 ### Changed
+
+- Audited the whole library with the three `AUDIT.md` passes. Added a
+  `## Non-Goals` section to the 9 `website-growth` skills that lacked one,
+  so every growth skill matches the category skeleton. Added 161 reciprocal
+  "When NOT to Use" cross-references across 107 skills, so each design,
+  implementation, and conversion sibling (for example `tab-ui-system`,
+  `accessible-tabs-implementation`) names the other and what it covers.
+
+- Normalized the validation section heading to `## Validation Criteria` in
+  65 skills: 48 `website-development` skills used `Validation Steps` and 17
+  `website-growth` skills used `Validation Methods`. Every skill now shares
+  the heading.
+- Added a `## Constraints` section to the 7 `website-growth` skills that
+  lacked one: `address-validation-and-autocomplete-optimization`,
+  `digital-gift-card-and-store-credit-optimization`,
+  `high-demand-cart-reservation-optimization`,
+  `product-variant-selection-optimization`,
+  `sample-and-try-before-you-buy-optimization`,
+  `shipping-delivery-transparency-optimization`, and
+  `trade-in-and-trade-up-optimization`. Each covers legal, payment-network,
+  platform, privacy, or accessibility limits rather than restating its
+  decision rules.
+- Replaced the general coverage-gap areas in `TODO.md` with ten named
+  candidate skills from a library-wide coverage survey.
+- Aligned `TODO.md` and `ROADMAP.md` with the `spectre-ui` convention:
+  `TODO.md` holds open work only (the checked-off Phase 1 list and the scope
+  and ordering sections duplicated from the roadmap are gone), and
+  `ROADMAP.md` summarizes delivered work in a Delivered Phases table instead
+  of restating it, with status notes on Phase 2 P0 and P1.
 
 - Brought the repo to the companywide repo standard (`REPO_STANDARD.md` in both
   HQ roots, 2026-12-15): standard `.editorconfig`, `.gitattributes`, and

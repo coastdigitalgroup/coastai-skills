@@ -38,6 +38,8 @@ like demo requests, trial signups, and gated content downloads.
 - **Hard-Gating Existing Content:** For blocking access to full content
   behind a login/paywall rather than a soft-friction form, see
   `gated-content-paywall-optimization`.
+- For form visual design: layout, labels, and validation states, use `form-design-system`.
+- For form code: native validation, error handling, and submission, use `robust-form-implementation`.
 
 ## Inputs
 

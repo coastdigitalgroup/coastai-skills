@@ -231,7 +231,7 @@ When native sharing is unavailable (e.g., Linux desktop Firefox, non-HTTPS envir
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Capability & Secure Context Audit
 - [ ] Test page on HTTPS origin or localhost.

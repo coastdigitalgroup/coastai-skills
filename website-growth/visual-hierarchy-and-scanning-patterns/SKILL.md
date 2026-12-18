@@ -39,6 +39,7 @@ Proposition, Proof, CTA) is seen and processed.
   deliberate "slow" consumption rather than conversion-driven scanning.
 - **Interactive Tools:** Where the UI is driven by functional utility (e.g.,
   a code editor or spreadsheet) rather than persuasive hierarchy.
+- For visual hierarchy as a design system: scale, weight, and contrast, use `visual-hierarchy-system`.
 
 ## Inputs
 

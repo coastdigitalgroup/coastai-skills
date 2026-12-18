@@ -32,6 +32,7 @@ option), and address final objections before the checkout process begins.
 - **Enterprise-Only Custom Quotes:** If there are no public tiers and only a
   "Contact Us" button, focus on lead capture form optimization.
 - **Dynamic Bidding/Auction Sites:** Where price is not fixed or tiered.
+- For the visual design of pricing tables, use `pricing-table-ui-system`.
 
 ## Inputs
 

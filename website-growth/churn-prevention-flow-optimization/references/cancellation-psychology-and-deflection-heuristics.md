@@ -49,15 +49,16 @@ Never cut off paid subscription access immediately upon cancellation unless prov
 
 ## 3. Regulatory Compliance Guidelines (FTC & Global Standards)
 
-### FTC "Click-to-Cancel" Rule (16 CFR Part 425)
-- **Mechanism Equivalence:** Canceling a recurring subscription online must be as easy and accessible as signing up. If a subscriber signed up on the web in 3 clicks, they must be able to cancel on the web in 3 clicks or fewer.
-- **No Forced Offline Steps:** Forcing an online subscriber to make a phone call, send an email, or launch a live chat during limited business hours to cancel is illegal under FTC regulations.
+### U.S. Federal: ROSCA (Click-to-Cancel Rule Vacated)
+- **Status:** The FTC's 2024 "Click-to-Cancel" amendments to the Negative Option Rule (16 CFR Part 425) were vacated by the U.S. Court of Appeals for the Eighth Circuit in July 2025. The FTC still enforces the Restore Online Shoppers' Confidence Act (ROSCA), which requires simple cancellation mechanisms for online negative-option subscriptions, and has brought cases against hard-to-cancel flows.
+- **Mechanism Equivalence (best practice and state-law baseline):** Canceling a recurring subscription online should be as easy as signing up. If a subscriber signed up on the web in 3 clicks, they should be able to cancel on the web in 3 clicks or fewer.
+- **No Forced Offline Steps:** Forcing an online subscriber to phone, email, or wait for a live chat to cancel is the pattern regulators target most often.
 - **Explicit Consent for Offers:** Any deflection offer presented must allow the user to easily decline and complete cancellation without hidden redirects.
 
-### California Restore Online Shoppers' Confidence Act / ACPA (SB 313)
-- Requires clear online cancellation mechanisms for automatic renewal contracts.
-- Mandates sending an immediate email confirmation with instructions on how to cancel before every automatic annual renewal.
-- Requires unambiguous opt-out mechanisms for free-to-pay trial conversions.
+### California Automatic Renewal Law (Bus. & Prof. Code § 17600 et seq.)
+- Requires an online cancellation mechanism for subscriptions bought online (added by SB 313, 2021), and since July 2025 (AB 2863) a click-to-cancel path and stricter rules on save offers.
+- Requires clear disclosure and affirmative consent before enrollment, and reminders before certain renewals and free-trial conversions.
+- Other states and the EU have their own rules; confirm current requirements for every market served.
 
 ---
 

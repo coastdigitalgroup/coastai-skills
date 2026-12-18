@@ -35,6 +35,7 @@ segments.
   layout instead.
 - **Stateless Redirects:** If every "step" is a separate URL that reloads the
   entire page from the server, standard page navigation principles apply.
+- For the visual design of steppers and multi-step wizards, use `stepper-and-wizard-system`.
 
 ## Inputs
 

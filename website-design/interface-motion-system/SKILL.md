@@ -36,6 +36,8 @@ context shifts.
   without interaction).
 - **High-Latency Environments:** Where the performance cost of rendering motion
   outweighs the UX benefit, leading to "jank" or lag.
+- For compositor-friendly CSS animation code, use `high-performance-css-animations`.
+- For animations controlled from script with the Web Animations API, use `waapi-animation-implementation`.
 
 ## Inputs
 

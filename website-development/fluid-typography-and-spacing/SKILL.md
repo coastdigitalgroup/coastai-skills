@@ -34,6 +34,8 @@ viewport or container size.
   strategy is required.
 - **Strict Grid-Based Layouts:** When an exact pixel alignment is required for
   brand or technical reasons that fluid math might subtly break.
+- For the fluid spacing scale as a design decision, use `fluid-spacing-system`.
+- For the fluid type scale as a design decision, use `fluid-typography-system`.
 
 ## Inputs
 

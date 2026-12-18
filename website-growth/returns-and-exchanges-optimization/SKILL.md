@@ -154,7 +154,7 @@ Verify the proposed return workflow against the decision rules below and calcula
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - [ ] **Return-to-Exchange Conversion Rate:** Measure (Total Exchanges + Store Credit Redemptions) / Total Return Requests. Target: **30% to 50%** of total returns converted to retained revenue.
 - [ ] **Net Retained Revenue:** Track dollar amount retained through exchanges and bonus credit vs. baseline cash refunds. Target: **15% to 30% increase** in retained revenue.

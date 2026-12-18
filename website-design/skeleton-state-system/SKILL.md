@@ -38,6 +38,7 @@ reserving the necessary space before content arrives.
   immediately.
 - **High-Velocity Real-time Data:** If data changes so fast that the skeleton
   would be constantly appearing and disappearing, it may cause visual fatigue.
+- For skeleton loading code and its accessibility, use `skeleton-screen-implementation`.
 
 ## Inputs
 

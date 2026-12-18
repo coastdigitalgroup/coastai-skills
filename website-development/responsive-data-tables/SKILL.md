@@ -31,6 +31,7 @@ ensuring screen readers can still interpret the table structure.
   for data.
 - **Small, Static Tables:** If a table is narrow enough to fit on the smallest
   target screen (usually 320px), no complex responsive pattern is needed.
+- For the visual design of data tables: density, alignment, and states, use `data-table-ui-system`.
 
 ## Inputs
 

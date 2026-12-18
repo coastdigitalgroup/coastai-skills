@@ -23,6 +23,8 @@ The Accessible Modal Dialog skill ensures that UI overlays (modals) are usable b
 - **Non-modal Overlays:** Do not use this skill for tooltips, dropdown menus, or "popovers" that do not interrupt the main workflow or require focus trapping.
 - **Persistent Sidebars:** If the content is meant to be navigated alongside the main content, it is not a modal dialog.
 - **Complex Page Navigation:** If the content is large enough to be its own page, consider routing instead of a modal.
+- For trapping keyboard focus inside a container in code, use `focus-trap-implementation`.
+- For the visual design of overlays, modals, and drawers, use `overlay-and-dialog-system`.
 
 ## Inputs
 
@@ -42,38 +44,70 @@ The Accessible Modal Dialog skill ensures that UI overlays (modals) are usable b
 
 ### 1. Choose Implementation Method
 
-- **Preferred:** Use the native `<dialog>` element for built-in accessibility features (like `showModal()` and backdrop support).
-- **Fallback:** If custom styling requirements or legacy constraints exist, use a `role="dialog"` implementation with manual focus trapping.
+- **Default:** Use the native `<dialog>` element opened with `showModal()`. It has shipped in every major browser since 2022 and, with `showModal()`, provides the top layer, a `::backdrop`, an inert background, and Escape handling for free.
+- **Custom `role="dialog"`:** Build one only when the support matrix includes browsers without `<dialog>` or a framework constraint forces it. A custom dialog must reproduce every behaviour below by hand (see `focus-trap-implementation` and `inert-attribute-management`).
 
 ### 2. Establish Semantic Structure
 
-- Assign an `id` to the modal title.
-- Link the title to the modal using `aria-labelledby`.
-- If there is descriptive text, link it using `aria-describedby`.
-- Ensure the modal has a clear "Close" button.
+```html
+<button type="button" id="delete-trigger">Delete project</button>
 
-### 3. Implement Focus Management
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-desc">
+  <h2 id="delete-title">Delete "Website redesign"?</h2>
+  <p id="delete-desc">This removes 42 files. You can't undo this.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="confirm">Delete project</button>
+  </form>
+</dialog>
+```
 
-- **Opening:** When the modal opens, move focus to the first focusable element inside (or the modal container itself if appropriate).
-- **Trapping:** Ensure `Tab` and `Shift + Tab` cycle focus only within the modal.
-- **Restoring:** When the modal closes, return focus to the trigger element that opened it.
+- Label the dialog with `aria-labelledby` pointing at its visible heading; add `aria-describedby` only for a short message, never for a long form.
+- Use `<form method="dialog">` for the action buttons: submitting closes the dialog and sets `dialog.returnValue` to the pressed button's `value`, with no click handlers needed.
+- Always provide a visible close or cancel control; Escape alone is not discoverable.
+- For a custom implementation, add `role="dialog"` (or `alertdialog`), `aria-modal="true"`, and `tabindex="-1"` on the container.
 
-### 4. Handle Interactions
+### 3. Open and Set Initial Focus
 
-- Implement `Escape` key listener to close the modal.
-- Implement click-outside-to-close behavior (if appropriate for the UX).
-- Ensure the background content is hidden from assistive technology while the modal is open (`aria-hidden="true"` or `inert` on the main content wrapper).
+```js
+const trigger = document.getElementById('delete-trigger');
+const dialog = document.getElementById('delete-dialog');
 
-### 5. Styling
+trigger.addEventListener('click', () => dialog.showModal());
 
-- Ensure the modal is visually distinct (backdrop/overlay).
-- Provide clear visual focus indicators for all elements inside the modal.
+dialog.addEventListener('close', () => {
+  if (dialog.returnValue === 'confirm') deleteProject();
+  // Browsers restore focus to the previously focused element on close.
+  // If that element was removed or re-rendered, focus falls to <body>; restore explicitly.
+  if (!document.activeElement || document.activeElement === document.body) {
+    document.getElementById('delete-trigger')?.focus();
+  }
+});
+```
+
+- `showModal()` moves focus to the element with `autofocus`, or else the first focusable element. Place `autofocus` deliberately (see Decision Rules) rather than relying on DOM order.
+- For long content whose first focusable element is far down, put `tabindex="-1"` and `autofocus` on the heading so reading starts at the top.
+- Never call `show()` for a modal: it opens a non-modal dialog with no inert background and no Escape handling.
+
+### 4. Handle Dismissal
+
+- **Escape:** Native dialogs fire `cancel`, then close. Listen for `cancel` and call `event.preventDefault()` only when closing would lose unsaved work, then ask for confirmation instead.
+- **Backdrop click:** Use `closedby="any"` where supported. Otherwise close when a click's `event.target` is the `<dialog>` element itself, which happens only on the backdrop when the dialog's content fills it with an inner wrapper. Do not enable backdrop dismissal for dialogs that hold unsaved input.
+- **Background inertness:** `showModal()` already makes the rest of the document inert. Do not add `aria-hidden` to an ancestor of the dialog; it hides the dialog too.
+
+### 5. Lock Background Scroll and Style
+
+- `showModal()` does not stop the page behind from scrolling. Add `html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }` or follow `body-scroll-lock-implementation` for iOS edge cases.
+- Style `::backdrop` with a semi-opaque scrim; keep the dialog's focus indicators at full contrast (see `focus-visible-styling-system`).
+- Animate open and close with `@starting-style`, `transition-behavior: allow-discrete`, and the `overlay` property so the close animation runs before the dialog leaves the top layer (see `discrete-property-transitions-implementation`). Disable motion under `prefers-reduced-motion`.
 
 ## Decision Rules
 
 - **Alert vs. Dialog:** Use `role="alertdialog"` only when the user *must* respond before continuing (e.g., "Discard changes?"). Use `role="dialog"` for standard informational or functional overlays.
-- **Initial Focus:** If the modal contains a long form, focus the first input. If it's a short confirmation, focus the "Cancel" or "Close" button to prevent accidental submission.
-- **Native vs. Polyfill:** If using `<dialog>`, determine if a polyfill is needed based on the project's browser support matrix.
+- **Initial Focus:** If the modal contains a form, focus the first input. If it's a confirmation of a destructive action, focus the least destructive button ("Cancel") to prevent accidental submission. If the content is long, focus the heading.
+- **Native vs. Custom:** Use native `<dialog>` with `showModal()` unless the support matrix includes browsers released before 2022. Custom dialogs carry permanent maintenance cost for focus, inertness, and stacking.
+- **Modal vs. Non-Modal:** If users must be able to keep working in the page while the overlay is open, it is not a modal: use the Popover API (`popover-api-implementation`) or a non-modal `show()` dialog instead.
+- **Escape Interception:** Only prevent Escape from closing when there is unsaved input, and then always ask rather than silently ignore the key.
 
 ## Constraints
 
@@ -94,12 +128,15 @@ The Accessible Modal Dialog skill ensures that UI overlays (modals) are usable b
 - **Missing Labels:** Screen reader users hearing "Dialog" without knowing what the dialog is for.
 - **No Escape:** Forgetting to close the modal when the `Escape` key is pressed.
 - **Inertia Issues:** Background content remaining scrollable or clickable while the modal is open.
+- **Hidden Dialog:** Setting `aria-hidden="true"` on a wrapper that also contains the dialog, so screen readers hear nothing at all.
+- **Wrong Open Method:** Calling `show()` or toggling the `open` attribute directly, which produces a non-modal dialog without an inert background or Escape handling.
 
 ## Validation Criteria
 
 - [ ] **Screen Reader Test:** Verify the title and description are announced when the modal opens.
-- [ ] **Keyboard Trap Test:** Press `Tab` repeatedly to ensure focus never leaves the modal.
-- [ ] **Escape Key Test:** Verify the modal closes when `Esc` is pressed.
-- [ ] **Focus Restoration Test:** Verify focus returns to the opening button after closure.
-- [ ] **Aria-Hidden Test:** Verify the main content is invisible to screen readers while the modal is active.
+- [ ] **Keyboard Containment Test:** Press `Tab` and `Shift + Tab` repeatedly; focus must never reach background page content. (Native dialogs may let focus move to the browser's own controls; that is expected, not a leak.)
+- [ ] **Escape Key Test:** Verify the modal closes when `Esc` is pressed, or asks for confirmation when it holds unsaved input.
+- [ ] **Focus Restoration Test:** Verify focus returns to the opening button after closure, including when the trigger re-renders.
+- [ ] **Background Inertness Test:** With a screen reader's browse mode and with a mouse, verify background content cannot be reached or clicked while the modal is open.
+- [ ] **Scroll Lock Test:** Scroll inside and outside the dialog on desktop and iOS; the page behind must not move.
 - [ ] **Native Check:** If using `<dialog>`, confirm it is invoked with `showModal()` and not just `show()`.

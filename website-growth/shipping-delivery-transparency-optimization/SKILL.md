@@ -128,6 +128,24 @@ Maintain active communication from order placement to doorstep delivery.
 
 ---
 
+## Constraints
+
+- **Estimates Are Not Guarantees:** Carrier transit times are targets, not commitments. Never use "guaranteed" wording unless the business funds a refund when the date is missed, and label everything else as an estimate.
+- **Shipping-Time Law:** U.S. merchants must ship within the time they state, or within 30 days if none is stated, and must notify customers of delays with an option to cancel (FTC Mail, Internet, or Telephone Order Merchandise Rule). Other markets have their own delivery rules; the displayed date is a promise that triggers these obligations.
+- **Total Price Disclosure:** In the EU and several other markets, delivery charges must be shown before the order is placed. Build the estimator to satisfy this, not just to persuade.
+- **Changing Duty Rules:** Duty de minimis thresholds and trade rules change, sometimes abruptly. Source duties and taxes from a maintained calculation provider rather than hardcoding thresholds, and keep the carrier holiday calendar current.
+
+---
+
+## Non-Goals
+
+- Setting and promoting a free shipping threshold (use `free-shipping-threshold-optimization`).
+- In-store pickup and curbside options (use `bopis-and-curbside-pickup-optimization`).
+- Return shipping and refund timelines (use `returns-and-exchanges-optimization`).
+- Negotiating carrier rates or changing warehouse operations.
+
+---
+
 ## Common Failure Patterns
 
 - **The "Business Day" Trap:** Displaying "Ships in 2–3 business days" without explaining what happens on weekends. A customer ordering on Thursday night assumes Sunday delivery, leading to frustration when the item arrives the following Wednesday.
@@ -139,7 +157,7 @@ Maintain active communication from order placement to doorstep delivery.
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - **Cart-to-Checkout Transition Rate:** Measure the percentage of users who move from Cart to Checkout Start. Target: **+8% to +18% lift** after adding cart-level shipping transparency and calendar dates.
 - **Checkout Completion Rate (CCR):** Measure completion rate among users who start checkout. Target: **+5% to +12% lift** by eliminating final-step shipping fee surprises and clarifying landed costs.

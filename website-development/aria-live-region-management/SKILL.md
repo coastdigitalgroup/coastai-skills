@@ -165,7 +165,7 @@ When rapid user actions occur (e.g., typing in a search input), firing dynamic u
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Automated DOM & ARIA Inspection
 - [ ] Confirm live region containers exist in the static DOM on initial page load.

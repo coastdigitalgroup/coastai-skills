@@ -231,7 +231,7 @@ class CustomToggle extends HTMLElement {
 - **Cross-Boundary ARIA Broken Links:** Setting `aria-labelledby="title-id"` on a shadow DOM input where `title-id` resides in host light DOM. The ID reference fails to resolve across shadow roots.
 - **Infinite Attribute Mutation Loops:** Setting `this.setAttribute('foo', val)` inside `attributeChangedCallback('foo', ...)` without checking if `oldValue === newValue`, causing an infinite recursion loop.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Custom Element Registration Check:** Verify in DevTools Console that `customElements.get('tag-name')` returns the element class constructor without throwing errors.
 - [ ] **Attribute Reflection Test:** Set attribute via `element.setAttribute('variant', 'primary')` and verify that `element.variant === 'primary'` updates reactively and updates shadow DOM UI.

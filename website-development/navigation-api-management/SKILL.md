@@ -237,7 +237,7 @@ async function navigateToProductDetails(productId) {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Verification of Feature Detection & Fallback
 - Open application in a non-supporting browser (or disable `window.navigation` in console).

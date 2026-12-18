@@ -23,6 +23,9 @@ The Focus Trap Implementation skill provides a technical protocol and reusable p
 - **Native `<dialog>` Support is Viable:** If you are using the native HTML5 `<dialog>` element and calling `.showModal()`, the browser handles backdrop isolation and focus trapping automatically. Prefer native elements over custom focus-trap code.
 - **Non-Modal Overlays:** Tooltips, popovers, or standard dropdown selections that do not require full modal flow should never trap focus; they should let the user tab out into adjacent page elements freely.
 - **Empty Containers:** Never activate a focus trap on a container that has zero interactive elements (or only plain text), as this locks keyboard focus permanently, making it impossible to exit or interact.
+- For modal dialog code: native `<dialog>`, focus trapping, and Escape and background handling, use `accessible-modal-dialog`.
+- For making background content non-interactive with `inert`, use `inert-attribute-management`.
+- For the visual design of overlays, modals, and drawers, use `overlay-and-dialog-system`.
 
 ## Inputs
 

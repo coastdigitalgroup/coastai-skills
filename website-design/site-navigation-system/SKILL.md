@@ -33,6 +33,8 @@ with clarity, maintaining accessibility and visual hierarchy.
 - **Standalone Landing Pages:** Where the goal is a single conversion path and
   global navigation might distract the user (though a "back to top" or minimal
   anchor nav might still be used).
+- For large multi-column navigation menus, use `mega-menu-navigation-system`.
+- For navigation code that adapts across breakpoints, use `responsive-navigation-implementation`.
 
 ## Inputs
 

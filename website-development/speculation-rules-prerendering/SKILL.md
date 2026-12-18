@@ -183,7 +183,7 @@ if (navigator.connection?.saveData || ['slow-2g', '2g'].includes(navigator.conne
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Speculative Loads Audit
 - Open Chrome DevTools -> **Application** panel -> **Background Services** -> **Speculative Loads**.

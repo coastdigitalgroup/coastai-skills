@@ -176,7 +176,7 @@ async function initializeCriticalFonts() {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Dynamic Loading & Status Verification
 - Open the application and inspect `document.fonts.status` in DevTools console.

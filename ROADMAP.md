@@ -1,5 +1,3 @@
-# ROADMAP.md
-
 # CoastAi Skills Roadmap
 
 `@coastdigitalgroup/coastai-skills` is a portable MCP skill library. It owns
@@ -8,55 +6,26 @@ skill discovery, search, and retrieval over three tools -- `search_skills`,
 for website design, development, and growth tasks. Its job is to keep skills
 portable, discoverable, and execution-ready across all agent runtimes.
 
----
-
-## 1. Foundation Status -- Delivered
-
-All foundation work is complete. The package is installed and serving skills
-through a thin MCP layer.
-
-### What is in place
-
-- A three-tool MCP interface (`search_skills`, `list_skills`, `get_skill`) with
-  keyword search scoring, category traversal, and full skill content retrieval.
-- Auto-installer (`--install`) that configures all supported editors in one
-  command and writes a `CLAUDE.md` hint so agents know to search skills first.
-- Initial skill library across three categories:
-  - `website-design` (11 skills): color, typography, spacing, grids, navigation,
-    interactive states, overlays, forms, cards, empty states, visual hierarchy.
-  - `website-development` (16 skills): accessible components, dark mode, CSS
-    stacking, container queries, responsive images, web fonts, data tables,
-    skeleton screens, forms.
-  - `website-growth` (12 skills): hero, landing pages, checkout, lead capture,
-    social proof, pricing, product pages, message match, internal search, exit
-    intent, upsell.
-- The library has since grown to 311 skills: 94 in `website-design`, 121 in
-  `website-development`, and 96 in `website-growth`. The README catalogue and
-  `list_skills` are the current inventory.
-- Skill validation tooling: `check:skills` validates frontmatter, folder
-  alignment, and support-folder policy. `check:package` validates packability.
-- Full validation gate: `npm run validate` covers typecheck, lint, build, skill
-  checks, and package checks.
-- Multi-agent team (Claude Code, Codex, Copilot, Antigravity, Grok) with documented
-  authority boundaries and PR requirements.
-
-### What will not change
-
-- `/<category>/<skill-name>/SKILL.md` remains the source of execution truth.
-  No execution logic moves into server code.
-- `src/skills.ts` remains the single owner of skill discovery and category
-  traversal. No logic is duplicated elsewhere.
-- `src/` stays a thin MCP transport layer. Feature complexity stays in skills.
-- This package does not own application runtime logic, framework scaffolding,
-  or downstream UI structure.
+This document tracks what's next. For what already shipped and why, see
+[CHANGELOG.md](CHANGELOG.md) (release-by-release detail) and git history --
+this file does not restate delivered work. The README catalogue and
+`list_skills` are the current skill inventory.
 
 ---
 
-## 2. Roadmap -- Mature Phase
+## Delivered Phases
 
-The foundation is stable. The next phase deepens skill quality, hardens the
-validation contract, expands skill coverage into proven demand areas, and
-improves the agent-facing discovery experience.
+| Phase | Summary | Shipped in |
+| ----- | ------- | ---------- |
+| 1 | Foundation -- three-tool MCP server, `--install` editor auto-configuration, initial three-category skill library, `check:skills` / `check:package` / `validate` gate, multi-agent governance | 0.1.0 -- 0.3.0 |
+
+---
+
+## What's Next
+
+Phase 2 (Mature Operations) deepens skill quality, expands coverage into
+proven demand areas, and improves the agent-facing discovery experience. Open
+work for each priority below lives in [TODO.md](TODO.md).
 
 ---
 
@@ -79,6 +48,15 @@ per demand area is worth more than three shallow ones.
 - Remove or merge skills with significantly overlapping scope.
 - Document audit findings in `CHANGELOG.md [Unreleased]` for each updated
   skill.
+
+**Status** In progress. The 2026-12-18 audit ran all three `AUDIT.md` passes.
+Structure is done: every skill carries the full section skeleton (growth
+skills include `Non-Goals`). The overlap review is done: one true duplicate
+was merged (`subscription-cancel-flow-optimization` into
+`churn-prevention-flow-optimization`), and 161 reciprocal cross-references
+now separate design, implementation, and conversion siblings. The content
+pass found no stub or filler text and strengthened the thinnest skill
+(`accessible-modal-dialog`); a per-skill depth read remains open.
 
 **Risk if skipped**
 
@@ -104,6 +82,10 @@ areas increases library utility without changing the MCP architecture.
 - Prioritize categories with fewer than 5 skills or where agents report no
   match from `search_skills`.
 - Keep each new skill portable across all agent runtimes.
+
+**Status** A domain coverage survey on 2026-12-18 named ten candidate skills
+(technical SEO, Core Web Vitals, security headers, analytics, experimentation,
+copywriting, lifecycle email); they are listed in [TODO.md](TODO.md).
 
 **Dependency notes**
 
@@ -181,8 +163,11 @@ a bump from the changelog entries reduces human error and speeds up handoff.
 
 ---
 
-## 3. Explicitly Out of Scope
+## Explicitly Out of Scope
 
+- Moving execution logic out of `/<category>/<skill-name>/SKILL.md` files
+  into server code; skill files remain the source of execution truth.
+- Duplicating skill discovery or category traversal outside `src/skills.ts`.
 - Application runtime logic, framework scaffolding, or product architecture.
 - Dynamic runtime orchestration beyond skill lookup and retrieval.
 - Downstream UI structure, component anatomy, or adapter behavior.
@@ -191,7 +176,7 @@ a bump from the changelog entries reduces human error and speeds up handoff.
 
 ---
 
-## 4. Recommended Execution Order
+## Recommended Execution Order
 
 1. **P0 -- Skill quality audit** -- highest leverage; shallow skills damage
    library trust faster than missing skills do.

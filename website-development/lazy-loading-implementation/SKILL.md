@@ -25,6 +25,7 @@ The Lazy Loading Implementation skill provides a technical protocol for progress
 - **Critical Global Navigation & Logos:** Site headers, logos, and critical UI control elements must be fetched immediately to prevent awkward visual loading states or content flashing.
 - **Small SVG Icons:** Inline SVGs, icon systems, or decorative vector graphics under ~4KB do not justify the scripting overhead or the HTTP request delay of lazy-loading.
 - **Extremely Short Pages:** Pages where all elements are visible on the initial screen width/height (above-the-fold) do not benefit from lazy-loading.
+- For the Intersection Observer API itself, use `intersection-observer-implementation`.
 
 ## Inputs
 

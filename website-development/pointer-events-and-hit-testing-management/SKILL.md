@@ -217,7 +217,7 @@ function inspectHitTargetAt(x, y) {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Pass-Through Hit-Testing Verification
 - [ ] Hover and click elements positioned beneath floating HUDs or status overlays. Confirm clicks execute as expected.

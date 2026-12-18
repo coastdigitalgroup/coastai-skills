@@ -31,6 +31,7 @@ updates dynamically via AJAX.
   pagination adds unnecessary friction.
 - **Step-by-Step Wizards:** For linear progress through a form, use
   `multi-step-form-implementation`.
+- For pagination visual design and when to paginate, use `pagination-system`.
 
 ## Inputs
 

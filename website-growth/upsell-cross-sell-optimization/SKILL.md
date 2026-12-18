@@ -34,6 +34,8 @@ Revenue Per Visitor (RPV) while maintaining a positive user experience.
   monetary value exchange.
 - **High-Friction Checkout:** If the checkout flow is already complex, avoid
   adding cross-sell steps that might lead to cart abandonment.
+- For a pre-payment add-on offer inside checkout, use `checkout-order-bump-optimization`.
+- For offers shown after payment on the thank-you page, use `post-purchase-cross-sell-optimization`.
 
 ## Inputs
 

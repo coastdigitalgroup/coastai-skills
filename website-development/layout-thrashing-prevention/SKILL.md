@@ -169,7 +169,7 @@ class ElementTracker {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Performance Panel Verification
 - [ ] Record a 5-second trace while triggering the interactive flow (scrolling, dragging, height equalization).

@@ -164,7 +164,7 @@ elements.forEach((el) => {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Performance Inspection
 - [ ] Open Chrome DevTools -> Performance tab and record a layout shift action (e.g., sorting grid items).

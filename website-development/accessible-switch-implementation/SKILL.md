@@ -22,6 +22,7 @@ The Accessible Switch Implementation skill provides a technical protocol for bui
 - **Form Options Selection:** If the option must be submitted as part of a traditional `<form>` submission (e.g., "I agree to the Terms of Service"), use a standard `<input type="checkbox">` instead.
 - **Multi-Option Toggles:** If choosing between three or more values (e.g., "Low", "Medium", "High"), use a Radio Group (`role="radiogroup"`) or a dropdown Select (`<select>`).
 - **Standard Navigation:** If the element triggers navigation or opens a temporary container (like a menu or modal), use standard buttons (`<button aria-haspopup="true">`) instead.
+- For the visual design of toggles and switches, use `toggle-and-switch-system`.
 
 ## Inputs
 

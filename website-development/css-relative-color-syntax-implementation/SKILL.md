@@ -189,7 +189,7 @@ Check contrast ratio using browser developer tools or WCAG contrast calculators 
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 1. **Feature Support Check:** Test in Chrome 119+, Safari 16.4+, and Firefox 128+ to verify native parsing without syntax errors.
 2. **Fallback Verification:** Disable RCS support or test in older browser engine to ensure legacy cascade fallbacks render cleanly without broken UI.

@@ -28,6 +28,7 @@ This system establishes spatial geometry rules, layout selection matrices (horiz
 - **Non-Linear / Unordered Tab Navigation:** When users can jump freely between independent sections in any arbitrary order without dependencies, use `tab-ui-system` or `sidebar-navigation-system`.
 - **Continuous / Unbounded Page Scroll:** For infinite content feeds or long documentation pages, use `table-of-contents-system` or `pagination-system`.
 - **System-Driven Loading / Upload Bars:** For passive, system-calculated operations (file conversion, software installation, page loading) without user input at each stage, use `step-progress-system` or continuous progress bars.
+- For multi-step form code: state, validation, and navigation, use `multi-step-form-implementation`.
 
 ## Inputs
 

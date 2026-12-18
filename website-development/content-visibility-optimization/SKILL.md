@@ -183,7 +183,7 @@ When custom containment control is required (e.g., widgets, modals, overlays):
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Performance Profile Verification:** Record a trace in Chrome DevTools Performance panel before and after applying `content-visibility: auto`. Verify significant reduction in **Recalculate Style** and **Layout** execution times.
 - [ ] **Scroll Jump & CLS Audit:** Scroll slowly down the page and monitor the scrollbar. Confirm smooth scrolling without visual layout shifts or sudden scrollbar thumb resizing.

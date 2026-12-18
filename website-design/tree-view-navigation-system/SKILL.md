@@ -23,6 +23,7 @@ The Tree View Navigation System provides a systematic design methodology for org
 - **Strict Linear/Sequential Steps:** For checkout flows or multi-step setups where progression is chronological, use `step-progress-system`.
 - **Primary Page Header Navigation:** Do not cram multi-level tree views into global desktop top headers; they are designed for vertical columns (sidebars or drawers).
 - **Sparsely Populated Cards:** If content is primarily exploratory or media-rich (e.g., portfolio grids), use `card-ui-system` or `bento-grid-layout-system`.
+- For the tree view ARIA pattern, keyboard navigation, and lazy-loading code, use `accessible-tree-view-implementation`.
 
 ## Inputs
 

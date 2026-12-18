@@ -26,6 +26,8 @@ The Testimonial and Quote System provides a systematic design and spatial framew
 - **Data Tables/Product Attribute Grids:** For displaying hard specification attributes; use `property-and-attribute-system` or `data-table-ui-system`.
 - **Primary Page Content:** Testimonials should support, not replace, primary product information or core value propositions.
 - **Legal Disclaimers and Terms of Service:** For strict legally binding text that requires formal, non-narrative treatment.
+- For review collection and display tuned for conversion, use `customer-review-and-rating-optimization`.
+- For social proof placement and selection for conversion, use `social-proof-optimization`.
 
 ## Inputs
 

@@ -25,6 +25,8 @@ When these bars remain fixed or sticky during scroll, poorly architected systems
 - **Mobile Bottom Navigation Bars:** For primary mobile app tabs pinned to the bottom of the mobile viewport, use `bottom-navigation-system`.
 - **Full Side Navigation Shells:** For complex SaaS web applications where primary navigation is driven by a collapsible left sidebar rail, use `sidebar-navigation-system`.
 - **Floating Action Docks:** For floating contextual buttons pinned to viewport corners (e.g., chat widgets, back-to-top FABs), use `sticky-and-floating-ui-system`.
+- For a persistent call-to-action bar tuned for conversion, use `sticky-cta-optimization`.
+- For `position: sticky` and fixed-element code, use `sticky-element-implementation`.
 
 ## Inputs
 

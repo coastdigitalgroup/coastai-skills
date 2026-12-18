@@ -206,7 +206,7 @@ Ensure that browsers without `@starting-style` support degrade gracefully to ins
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Visual Verification (Entry & Exit Transitions)
 - [ ] Open the dialog/popover/accordion and verify smooth entry fade/scale/slide animation.

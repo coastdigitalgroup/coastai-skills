@@ -37,6 +37,9 @@ cues remain culturally appropriate.
   that relies on fixed, non-reflowing spatial relationships.
 - **Content-Only Translation:** If the task is strictly translating copy
   without changing the UI or layout behavior.
+- For converting physical CSS properties to logical ones for any writing direction, use `css-logical-properties-and-directional-decoupling`.
+- For localized content, pricing, and trust signals for conversion, use `localization-optimization`.
+- For right-to-left layout code and mirroring, use `rtl-layout-implementation`.
 
 ## Inputs
 

@@ -213,7 +213,7 @@ function observeElementMutations(target, callback, options = {}, signal = null) 
 - **Memory Leaks in Single-Page Applications:** Creating new `MutationObserver` instances inside component mount hooks without invoking `observer.disconnect()` on unmount, resulting in orphaned observers accumulating in memory.
 - **Layout Thrashing in Microtasks:** Reading layout dimensions (`offsetHeight`, `getBoundingClientRect`) and immediately mutating styles synchronously inside the mutation callback microtask, triggering multiple forced synchronous layouts before frame render.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Recursion Inspection:** Run DOM updates on the observed target and verify in DevTools Performance panel that mutation callbacks do not call themselves recursively in an unbroken microtask loop.
 - [ ] **Node Filtering Check:** Test dynamic insertion of comments and text whitespace nodes; verify the callback gracefully ignores non-element nodes without throwing runtime exceptions.

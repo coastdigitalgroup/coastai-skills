@@ -155,7 +155,7 @@ Ensure seamless multi-scroll interaction on mobile viewports:
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - [ ] **Add-To-Cart Rate (ATC%):** Measure (Sessions with at least 1 ATC event) / Total Sessions. Target: **+8% to +18% relative increase**.
 - [ ] **ATC-to-Checkout Conversion Rate:** Track percentage of users who complete ATC and proceed into the checkout funnel. Target: **+5% to +12% increase** due to reduced confusion and faster progression.

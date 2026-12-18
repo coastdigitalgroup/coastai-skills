@@ -28,6 +28,7 @@ This system establishes rules for switch geometry, track and thumb proportions, 
 - **Form Submissions Requiring Explicit Approval:** For agreement terms (e.g., "I accept the Terms and Conditions") inside a standard multi-field form that requires a "Submit" button click, use standard checkboxes (`form-design-system`).
 - **Binary Choice with Non-Immediate Effect:** If flipping the control does not take effect until a secondary "Apply" or "Save Changes" button is pressed, use a checkbox instead of a switch.
 - **Bulk Selection in Tables:** For selecting multiple items for batch operations (e.g., "Delete Selected"), use checkboxes (`data-table-ui-system`).
+- For switch markup, `role="switch"` state, and keyboard code, use `accessible-switch-implementation`.
 
 ## Inputs
 

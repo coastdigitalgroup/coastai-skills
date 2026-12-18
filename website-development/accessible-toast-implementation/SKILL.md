@@ -35,6 +35,7 @@ perceivable by assistive technologies and comply with timing requirements.
 - **On-Page Status Changes:** If a specific element changes state (e.g., a
   single checkbox), use localized ARIA attributes (`aria-expanded`,
   `aria-checked`) rather than a global toast.
+- For the visual design of toasts and snackbars, use `toast-and-snackbar-system`.
 
 ## Inputs
 

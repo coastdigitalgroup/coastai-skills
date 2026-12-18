@@ -34,6 +34,7 @@ providing robust fallbacks for users with JavaScript disabled.
   animations that might fail or feel sluggish.
 - **Data-Heavy Dashboards:** Excessive animation in productivity tools can
   increase cognitive load and slow down the user's workflow.
+- For animations linked to scroll position with CSS scroll timelines, use `scroll-driven-animations-implementation`.
 
 ## Inputs
 

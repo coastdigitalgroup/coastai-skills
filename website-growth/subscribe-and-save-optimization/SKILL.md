@@ -181,7 +181,7 @@ Deploy changes behind an A/B test to verify lift across the entire conversion fu
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### Outcome Metrics & Target Thresholds
 

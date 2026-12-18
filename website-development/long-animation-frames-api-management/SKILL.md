@@ -200,7 +200,7 @@ function transmitLoAFReport(report) {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Performance & Console Verification
 - Open Chrome DevTools -> **Performance** panel.

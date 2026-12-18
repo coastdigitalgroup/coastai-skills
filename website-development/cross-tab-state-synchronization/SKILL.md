@@ -194,7 +194,7 @@ window.addEventListener('pagehide', () => {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Multi-Tab Manual Verification
 - [ ] Open two or more browser windows/tabs to the same origin URL.

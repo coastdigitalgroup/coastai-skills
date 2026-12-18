@@ -26,6 +26,7 @@ Standard native multi-select HTML elements (`<select multiple>`) present severe 
 - **Small Binary/Ternary Mutually Exclusive Options (2-5 options):** When selecting among a fixed, tiny set of items visible at all times, use `segmented-control-system` or a standard checkbox group from `form-design-system`.
 - **Ordered/Hierarchical Selections:** When selection order or parent-child tree hierarchy is critical (e.g., folder trees), use `tree-view-navigation-system` or a multi-step builder.
 - **Freeform Long Text Input:** For multi-line text editing or raw prose, use `form-design-system` or `rich-text-editor-ui-system`.
+- For the multi-select tag input's ARIA, keyboard, and chip-removal code, use `accessible-multi-select-tag-input`.
 
 ## Inputs
 

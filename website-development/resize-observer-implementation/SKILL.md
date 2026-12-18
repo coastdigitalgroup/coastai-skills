@@ -241,7 +241,7 @@ function observeCanvasSharpness(canvasElement, renderFn, signal) {
 - **Reading Deprecated Scalar Properties:** Accessing `entry.contentBoxSize.inlineSize` instead of `entry.contentBoxSize[0].inlineSize`, causing `undefined` evaluation on modern Chrome, Firefox, and Safari engines.
 - **Ignoring `display: none` Transitions:** Crashes or `NaN` calculations when an observed element is hidden (`display: none`), causing `width` and `height` to drop to `0`.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Loop Error Inspection:** Open browser DevTools Console during rapid window resizing or component expansion and confirm zero `ResizeObserver loop completed with undelivered notifications` or `ResizeObserver loop limit exceeded` warnings appear.
 - [ ] **Frame-Batch Verification:** Record a Performance profile in Chrome DevTools during layout resizing. Confirm that `ResizeObserver` callbacks do not trigger layout thrashing (interleaved recalculate style / layout tasks in the same frame).

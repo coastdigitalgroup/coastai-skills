@@ -39,6 +39,8 @@ efficiency.
 - **Pure E-commerce:** For one-time purchases, use `checkout-flow-optimization`.
 - **Enterprise Sales:** For high-touch sales cycles involving manual contracts,
   focus on `conversational-conversion-optimization`.
+- For activating new trial users before the trial ends, use `free-trial-onboarding-activation-optimization`.
+- For in-product paywalls and upgrade prompts for free-plan users, use `freemium-upgrade-flow-optimization`.
 
 ## Inputs
 

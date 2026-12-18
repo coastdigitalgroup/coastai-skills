@@ -281,7 +281,7 @@ class ScrollSnapController {
 - **Scroll Lockup on iOS Safari:** Failing to include `-webkit-overflow-scrolling: touch` or applying `height: 100%` without `overflow: auto` on mobile webviews.
 - **Layout Thrashing via Scroll Handlers:** Using synchronous `scroll` event listeners with `getBoundingClientRect()` to compute active pagination index instead of asynchronous `IntersectionObserver`.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Touch Swipe Test:** Perform touch swipe gestures on mobile viewports. Confirm items lock cleanly to target snap points without sticking off-center or flickering.
 - [ ] **Sticky Header Offset Check:** Focus or scroll to the first and last snap items. Confirm no content is hidden beneath fixed navigation headers or sticky UI elements.

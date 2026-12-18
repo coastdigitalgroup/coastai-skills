@@ -40,6 +40,7 @@ for data sharing.
 - **System Settings:** For purely functional app settings (e.g., Theme,
   Language) without privacy implications, use `site-navigation-system` or
   dedicated settings views.
+- For consent banner opt-in rates within legal limits, use `cookie-consent-optimization`.
 
 ## Inputs
 

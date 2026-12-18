@@ -31,6 +31,7 @@ navigable and understandable by users of assistive technologies.
   terms or primary CTA) inside a carousel where it might be missed.
 - **Simple Image Lists:** A standard vertically scrolling list is often more
   usable on mobile than a horizontal carousel.
+- For carousel visual design and when a carousel is the right pattern, use `carousel-and-slider-system`.
 
 ## Inputs
 

@@ -38,6 +38,7 @@ clarify system utility.
   layout patterns rather than an empty state.
 - **Passive Backgrounds:** Do not use for sections that are meant to be blank by
   design (e.g., margins or decorative whitespace).
+- For recovering searches that return no results, use `zero-search-results-optimization`.
 
 ## Inputs
 

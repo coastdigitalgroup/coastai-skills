@@ -24,6 +24,7 @@ The IntersectionObserver Implementation skill provides a production-grade framew
 - **Pure CSS Layout Transitions:** Simple hover state transitions, static layout styling, or fixed position styling that can be achieved purely with CSS `@media` or `@container` queries.
 - **DOM Node Addition / Removal:** Observing structural changes in the DOM tree, node insertions, or attribute modifications. Use `MutationObserver` instead.
 - **Native Image Lazy Loading:** Standard content images (`<img loading="lazy">`) where native browser lazy loading is sufficient and does not require custom pre-fetch callbacks or animated reveal transitions.
+- For deferring offscreen images, iframes, and components, use `lazy-loading-implementation`.
 
 ## Inputs
 
@@ -233,7 +234,7 @@ function observeWithFallback(target, callback, options = {}) {
 - **Creating One Observer per Target:** Instantiating `new IntersectionObserver()` inside a loop for 500 list items instead of using a single pooled instance. This creates severe memory footprint overhead and background thread starvation.
 - **Using `intersectionRatio > 0` Instead of `isIntersecting`:** Writing `if (entry.intersectionRatio > 0)` which breaks on zero-height elements or sub-pixel edge boundaries where `intersectionRatio` evaluates to `0` even when intersecting.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Console Inspection:** Open Browser DevTools Console during fast scrolling and verify zero `DOMException` or `TypeError` logs occur due to malformed `rootMargin` strings.
 - [ ] **Memory & Teardown Audit:** Dynamically add and remove observed target elements in the application. Inspect Memory Heap Snapshots to confirm detached DOM nodes are properly garbage collected.

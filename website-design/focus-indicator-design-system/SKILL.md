@@ -25,6 +25,7 @@ Focus indicators are the primary visual wayfinder for keyboard navigators, scree
 - **Static Content:** Do not design focus indicators for non-interactive elements (e.g., plain paragraphs, images, headers, or informational cards without links).
 - **Native Unmodified Controls:** If a project relies purely on default browser controls without any custom styling or branding overrides, and the native focus behavior is completely untouched.
 - **Alternative Wayfinding Modalities:** On voice-controlled smart displays or pure-touch native mobile applications where keyboard-style focus rings are not part of the platform's standard accessibility architecture.
+- For `:focus-visible` CSS that implements focus indicators, use `focus-visible-styling-system`.
 
 ## Inputs
 

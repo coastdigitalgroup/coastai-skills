@@ -32,6 +32,8 @@ While CSS transitions and `@keyframes` excel at simple hover or toggle effects, 
 - **Scroll-Driven Animations:** Use native CSS `animation-timeline: scroll()` or `view()` for pure scroll-linked animations (see `scroll-driven-animations-implementation`).
 - **Heavy 3D or Particle Graphics:** For thousands of moving particles or complex 3D scenes, use HTML5 Canvas, WebGL, or WebGPU rather than individual DOM elements.
 - **View Transitions Between Pages:** Use the native View Transitions API for full SPA route transitions or document navigation (see `view-transitions-implementation`).
+- For compositor-friendly CSS animation code, use `high-performance-css-animations`.
+- For motion design: durations, easing, and choreography, use `interface-motion-system`.
 
 ---
 

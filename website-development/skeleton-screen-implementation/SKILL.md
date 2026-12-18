@@ -34,6 +34,7 @@ performance, providing immediate visual feedback, and preventing layout shifts.
 - **Unstructured Data:** If the final dimensions of the content are completely
   unpredictable, a generic spinner may be safer to avoid jarring layout jumps
   when the content arrives.
+- For the visual design of skeleton loading states, use `skeleton-state-system`.
 
 ## Inputs
 

@@ -26,6 +26,7 @@ Most websites treat privacy compliance as a legal checkbox, installing default, 
 - **Intranet and Internal Corporate Portals:** Where employees are authenticated, and data collection is covered under internal HR agreements or employment policies.
 - **Purely Server-Side / Static Sites with No Third-Party Tracking:** If the site has absolutely no cookies, no analytics tags, no marketing pixels, and no client-side tracking, a cookie banner is legally unnecessary and should not be added.
 - **Completely Closed Alpha/Beta Apps:** Where usage is restricted to vetted testers who have already signed a comprehensive Master Services Agreement (MSA) covering all data tracking.
+- For the visual design of consent banners and preference centres, use `consent-and-preference-system`.
 
 ## Inputs
 

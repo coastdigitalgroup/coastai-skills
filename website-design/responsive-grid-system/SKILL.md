@@ -24,6 +24,8 @@ The Responsive Grid System skill provides a structured foundation for organizing
 - **Experimental/Brutalist Designs:** When the visual goal is to intentionally break standard layout conventions for artistic effect.
 - **Single-Purpose Simple Pages:** When the content is so minimal (e.g., a single centered form) that a full grid system adds unnecessary overhead.
 - **Fixed-Width Environments:** When the output is strictly for a non-responsive medium (though a grid is still useful for alignment).
+- For CSS Grid code: tracks, areas, and auto-placement, use `css-grid-layout-implementation`.
+- For aligning nested content to a parent grid with `subgrid`, use `css-subgrid-layout-implementation`.
 
 ## Inputs
 

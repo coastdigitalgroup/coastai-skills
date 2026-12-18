@@ -163,7 +163,7 @@ if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Runtime Violation Inspection
 - Open Chrome DevTools -> **Console**.

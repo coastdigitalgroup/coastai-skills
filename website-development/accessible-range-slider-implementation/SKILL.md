@@ -38,6 +38,7 @@ Do not use this skill for:
 - **Discontinuous values or distinct options:** If choices are distinct text values (e.g., "Small", "Medium", "Large"), use a segmented control (`segmented-control-system`), a native `<select>`, or a combobox (`accessible-combobox-implementation`).
 - **Unbounded inputs:** If values can be arbitrarily large or small, or require high textual precision, use standard numeric inputs (`<input type="number">`) instead of or alongside a slider.
 - **Simple ratings:** For star ratings or qualitative metrics, use an accessible rating component (`accessible-star-rating-implementation`).
+- For the visual design of range sliders, use `range-slider-ui-system`.
 
 ---
 

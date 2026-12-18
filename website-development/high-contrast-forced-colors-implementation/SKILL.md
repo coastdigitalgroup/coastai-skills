@@ -222,7 +222,7 @@ When building controls where the actual color is essential semantic information 
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **DevTools Forced-Colors Emulation:** Enable `forced-colors: active` in browser DevTools. Verify that all components, containers, modals, and tooltips have clear, visible boundaries against the background.
 - [ ] **Focus State Inspection:** Keyboard tab through all interactive elements (`Tab` and `Shift+Tab`). Confirm every button, link, input, tab, and custom control displays a distinct high-contrast focus ring.

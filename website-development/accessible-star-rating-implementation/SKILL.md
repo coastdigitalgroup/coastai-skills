@@ -24,6 +24,8 @@ The Accessible Star Rating Implementation skill provides a technical protocol fo
 - **Read-Only Ratings:** If the rating is just for display (non-interactive), use a simple graphic with a descriptive `aria-label` rather than an input-based approach.
 - **Binary Feedback:** For simple "Helpful/Not Helpful" or "Upvote/Downvote," use standard buttons or a single toggle.
 - **Continuous Ranges:** For precise values (e.g., 4.72 out of 10), use a `<input type="range">` (slider) with appropriate labeling.
+- For review collection and display tuned for conversion, use `customer-review-and-rating-optimization`.
+- For the visual design of reviews and rating displays, use `review-and-rating-system`.
 
 ## Inputs
 

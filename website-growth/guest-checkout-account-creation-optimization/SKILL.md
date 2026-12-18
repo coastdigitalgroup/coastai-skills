@@ -27,6 +27,7 @@ This skill solves the dilemma by decoupling purchase completion from account reg
 - **Pure Lead Generation:** Gated content, webinars, or newsletter signups where no monetary transaction or shipping address is collected (use `lead-capture-form-optimization`).
 - **Gated Membership Platforms:** App platforms or exclusive portals where registration is structurally mandatory prior to accessing any product or service.
 - **Pre-Purchase Checkout Flow Friction:** For optimizing the actual checkout field layout, address autocomplete, or payment gateways prior to order completion (use `checkout-flow-optimization`).
+- For wallet buttons such as Apple Pay, Google Pay, and Shop Pay, use `express-checkout-optimization`.
 
 ## Inputs
 

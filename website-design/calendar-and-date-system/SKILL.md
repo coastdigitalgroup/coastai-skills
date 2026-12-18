@@ -40,6 +40,7 @@ availability.
   grid.
 - **Relative Time:** If the user only needs to select "Last 7 days" or "This
   Month," use a dropdown or button group instead of a full calendar.
+- For the date picker's grid semantics, keyboard model, and input parsing code, use `accessible-date-picker-implementation`.
 
 ## Inputs
 

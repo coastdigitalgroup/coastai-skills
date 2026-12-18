@@ -25,6 +25,8 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
 - **Highly Repetitive Micro-Tasks:** Avoid disrupting frequent workflows with popups. For regular help, use the `tooltip-and-hint-system` or inline helper text.
 - **Mobile-Only or Low-Resolution Interfaces:** Multi-step anchored popover tours consume massive screen space and are highly prone to clipping or overlapping on mobile devices. Use full-screen cards or integrated dismissible inline steps instead.
 - **Critical Error or Transactional Feedback:** For instant system feedback or errors, use the `banner-and-alert-system` or `toast-and-snackbar-system`.
+- For activating new trial users before the trial ends, use `free-trial-onboarding-activation-optimization`.
+- For first-run onboarding for any new signup, trial or not, use `user-onboarding-optimization`.
 
 ## Inputs
 

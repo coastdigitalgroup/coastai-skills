@@ -166,7 +166,7 @@ function onNewQueryEntered() {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. DevTools Performance Profiling
 - Record a trace during heavy DOM generation or array processing in Chrome DevTools **Performance** panel.

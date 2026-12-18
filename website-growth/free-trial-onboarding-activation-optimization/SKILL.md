@@ -32,6 +32,9 @@ This skill eliminates onboarding drop-off by focusing on **Time-To-First-Value (
 - **Freemium Tier Feature Gates:** Converting permanent free-tier accounts when they encounter core product feature walls (use `freemium-upgrade-flow-optimization`).
 - **Post-Purchase E-Commerce First-Time Orders:** Onboarding shoppers after purchasing physical goods (use `post-conversion-momentum`).
 - **Paid Plan User Seat Expansion:** Adding team members to an already active paid workspace (use `seat-expansion-and-add-on-optimization`).
+- For the design of product tours, hotspots, and coach marks, use `onboarding-tour-system`.
+- For converting trial users to paid at and around trial end, use `trial-to-paid-optimization`.
+- For first-run onboarding for any new signup, trial or not, use `user-onboarding-optimization`.
 
 ---
 

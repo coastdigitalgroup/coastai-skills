@@ -33,6 +33,9 @@ adapt automatically based on the document's direction.
 - **Legacy Browser Support:** If the project must support very old browsers
   (e.g., IE11) without a build-time polyfill, as logical properties were
   introduced later.
+- For converting physical CSS properties to logical ones for any writing direction, use `css-logical-properties-and-directional-decoupling`.
+- For designing layouts for text expansion, scripts, and locale formats, use `internationalization-design-system`.
+- For localized content, pricing, and trust signals for conversion, use `localization-optimization`.
 
 ## Inputs
 

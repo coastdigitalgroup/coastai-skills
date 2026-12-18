@@ -30,6 +30,7 @@ Historically, tethering floating elements required JavaScript position calculati
 - **Off-Canvas Drawers & Bottom Sheets:** Sliding side drawers or mobile bottom sheets (see `accessible-bottom-sheet-implementation`) anchor to viewport edges, not target inline nodes.
 - **Simple Flow-Based Tooltips (Static Hover):** Simple text tooltips that can be positioned with standard CSS flex/grid or static flex containers without risk of clipping or viewport overflow.
 - **Legacy Browser Requirements Without Polyfill Strategy:** If a project strictly requires native support in legacy browsers (e.g., Safari < 17.4, Firefox < 129, Chrome < 125) and prohibits client-side JavaScript polyfills, fallback to standard CSS positioning or JS positioning engines.
+- For the native Popover API for non-modal overlays, use `popover-api-implementation`.
 
 ---
 
@@ -266,7 +267,7 @@ Ensure robust cross-browser degradation using CSS `@supports` queries and option
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Native Syntax Validation:** Verify `anchor-name: --custom-ident` and `position-anchor: --custom-ident` or `position-area` parse cleanly in CSS devtools without warnings.
 - [ ] **Viewport Boundary Test:** Scroll the page so the anchor element reaches the screen bottom/top. Confirm that `position-try-fallbacks` dynamically flips or reposition the element inside the visible viewport.

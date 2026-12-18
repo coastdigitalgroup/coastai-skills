@@ -26,6 +26,7 @@ The File Upload and Management System provides a methodology for designing the e
 - **System-Automated Transfers:** Where the user doesn't trigger or monitor the upload (e.g., background telemetry).
 - **Single-Input Profile Photos:** While this system applies, a simple "Avatar" trigger (from `user-avatar-system`) might be more appropriate for low-complexity single-image updates.
 - **Static Assets:** For assets that are part of the site's code (e.g., icons, theme images), which are managed via developer workflows.
+- For the file input, drop zone, progress announcements, and error handling code, use `accessible-file-upload-implementation`.
 
 ## Inputs
 

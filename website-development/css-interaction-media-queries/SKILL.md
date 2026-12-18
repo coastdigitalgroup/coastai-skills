@@ -186,7 +186,7 @@ When designing for hybrid hardware (like a touchscreen laptop or an iPad with tr
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Automated Media Query Inspection
 - [ ] Verify that all `:hover` pseudo-class rules in stylesheets are enclosed in `@media (hover: hover)` or paired with accessible focus/active alternatives.

@@ -181,7 +181,7 @@ Test on Safari iOS, Chrome Desktop, and Firefox. Ensure mouse click areas match 
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 1. **Cross-Browser Mask Verification:**
    - Open the page in Chromium (Chrome/Edge), WebKit (Safari Desktop/iOS), and Gecko (Firefox).

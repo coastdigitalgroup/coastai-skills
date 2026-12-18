@@ -32,6 +32,8 @@ By utilizing cognitive heuristics such as micro-commitments, choice framing, and
 - **Complex, Configurable Products:** Do not use order bumps for options that require complex decisions, configurations, size selections, color configurations, or high-touch cognitive consideration (e.g., choosing a laptop RAM size or picking custom furniture fabrics).
 - **High-Ticket Offers:** Order bumps must be impulse purchases. Do not offer items priced above 25-30% of the main cart value, as this causes buyer's remorse or hesitation, resulting in cart abandonment.
 - **Subscription-Only Portals with Strict Anti-Churn Regulations:** If introducing a recurring service bump, avoid checkouts where local regulations require explicit multi-checkbox/separate opt-in disclosures that would overload the viewport.
+- For offers shown after payment on the thank-you page, use `post-purchase-cross-sell-optimization`.
+- For overall upsell and cross-sell strategy across product, cart, and pricing touchpoints, use `upsell-cross-sell-optimization`.
 
 ---
 

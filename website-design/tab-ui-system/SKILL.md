@@ -44,6 +44,7 @@ across devices.
   showing both or using a simple toggle.
 - **Too Many Items:** If you have more than 6-7 tabs, the interface becomes
   cluttered. Consider a sidebar navigation or a dropdown-based filter.
+- For the tabs ARIA pattern, roving focus, and activation code, use `accessible-tabs-implementation`.
 
 ## Inputs
 

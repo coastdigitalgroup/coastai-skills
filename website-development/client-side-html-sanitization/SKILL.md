@@ -156,7 +156,7 @@ Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or cus
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Script Payload Elimination:** Attempt injecting `<script>alert('xss')</script>` and `<img src="x" onerror="alert('xss')">`. Confirm no script executes and alert boxes never trigger.
 - [ ] **mXSS Neutralization Test:** Supply broken nested markup (e.g., `<math><template><a id="</div><script>alert(1)</script>">`). Confirm the parser cleans the node structure safely without executing script tags.

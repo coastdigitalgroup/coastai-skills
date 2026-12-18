@@ -40,6 +40,8 @@ Activation Rate, 1-Day/7-Day Retention, and Lifetime Value (LTV).
 - **Paywall/Upgrade Prompts:** Once a user has activated and reached the
   "Aha! Moment," optimizing the trial-expiration or upgrade prompt is
   covered by `trial-to-paid-optimization`.
+- For activating new trial users before the trial ends, use `free-trial-onboarding-activation-optimization`.
+- For the design of product tours, hotspots, and coach marks, use `onboarding-tour-system`.
 
 ## Inputs
 

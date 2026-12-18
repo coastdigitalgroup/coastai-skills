@@ -39,7 +39,7 @@ Acquisition (CPA), and restores Customer Lifetime Value (LTV).
 ## When NOT to Use
 
 - **Active Customer Retention:** For preventing active users from canceling while they
-  are inside the cancellation modal, use `subscription-cancel-flow-optimization`.
+  are inside the cancellation modal, use `churn-prevention-flow-optimization`.
 - **Pre-Cancellation Risk Monitoring:** For identifying usage drops before a user
   initiates cancellation, use `churn-prevention-flow-optimization`.
 - **First-Time Visitors:** For non-customers landing on the site for the first time,

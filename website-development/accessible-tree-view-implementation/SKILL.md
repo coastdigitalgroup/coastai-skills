@@ -41,6 +41,7 @@ traps or leaving assistive technology users in the dark.
 - **Multi-select Filtering:** If users are merely filtering a search result with
   nested checkboxes, a group of nested checkboxes using standard fieldsets is
   visually and programmatically more robust than a custom tree.
+- For the visual design of tree views, use `tree-view-navigation-system`.
 
 ## Inputs
 

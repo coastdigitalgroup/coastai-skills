@@ -28,6 +28,7 @@ This skill ensures that custom tag inputs provide semantic HTML, robust keyboard
 - **Single Select / Standard Dropdown:** If users can only select a single value, use a standard native `<select>` element or an `accessible-combobox-implementation` (single-select pattern).
 - **Simple Checkbox Groups:** If the list of options is short, static, and does not require type-ahead or inline token representation, use a list of standard checkbox inputs (`<input type="checkbox">`). This is more robust and has zero JavaScript overhead.
 - **Hierarchical Selections:** If selection involves structured trees (e.g., folder hierarchies), use an `accessible-tree-view-implementation` combined with a selection list.
+- For the visual design of tag inputs and chips, use `multi-select-tag-input-system`.
 
 ## Inputs
 

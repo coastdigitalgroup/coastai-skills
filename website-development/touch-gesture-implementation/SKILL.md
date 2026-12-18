@@ -289,7 +289,7 @@ element.addEventListener('keydown', (e) => {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Mobile Scroll Coexistence Test:** Touch a `touch-action: pan-y` element on a physical touch screen (or Chrome DevTools touch emulation) and drag vertically. Confirm the document scrolls smoothly without jank or getting blocked.
 - [ ] **Pointer Off-Screen Capture Test:** Initiate a drag on the element, move finger/mouse entirely off the browser window, and release. Confirm that `pointerup` fires cleanly and state resets or completes without sticking.

@@ -28,6 +28,7 @@ However, implementing a high-fidelity bottom sheet is notoriously difficult. Dev
 - **Desktop-Only Interfaces:** Bottom sheets are optimized for mobile touch targets. On desktop screens, displaying a wide bar sliding up from the bottom is visually awkward. Use a standard centered modal (see `accessible-modal-dialog`) or a localized popover instead.
 - **Navigation Menus:** For primary header menus, use dedicated responsive mobile navigation structures (see `responsive-navigation-implementation`).
 - **Heavy Document Editing:** Complex workflows with massive data inputs (like editing a rich-text document or managing full spreadsheets) should occur on dedicated pages, not inside a mobile drawer.
+- For the bottom sheet's visual design: snap heights, handles, and layering, use `bottom-sheet-design-system`.
 
 ---
 

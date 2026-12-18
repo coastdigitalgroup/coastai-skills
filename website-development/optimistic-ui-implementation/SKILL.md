@@ -249,7 +249,7 @@ function announceToScreenReader(message, politeness = 'polite') {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Instant Response Audit:** Confirm UI changes immediately (< 16ms) upon user click/keypress before network fetch resolves.
 - [ ] **Network Rejection Test:** Block or simulate 500 error in DevTools Network tab. Verify UI rolls back to exact prior state without orphan classes or wrong text counts.

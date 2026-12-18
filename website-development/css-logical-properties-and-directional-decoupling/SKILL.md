@@ -31,6 +31,9 @@ Using CSS Logical Properties decouples layout semantics from physical coordinate
 - **Physical Media & Hardware Constraints:** Styling canvas elements, camera viewports, physical video player controls, or hardware-bound interfaces where `left` or `top` represent literal physical hardware screens rather than document flow direction.
 - **Legacy Browser Requirements Without Build Transforms:** Targeted environments requiring legacy browser support (e.g., IE11 or early Chrome/Safari releases prior to 2018) where CSS Logical Properties are unsupported without PostCSS logical property transformation plugins.
 - **Directionally Asymmetric Graphic Design:** Specific artistic artwork or asymmetrical visual illustrations where an icon or shape MUST remain anchored to the physical top-left corner of a container regardless of document reading direction.
+- For designing layouts for text expansion, scripts, and locale formats, use `internationalization-design-system`.
+- For localized content, pricing, and trust signals for conversion, use `localization-optimization`.
+- For right-to-left layout code and mirroring, use `rtl-layout-implementation`.
 
 ---
 
@@ -237,7 +240,7 @@ Ensure media queries and container queries use inline/block terminology, and han
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **RTL Direction Toggle Test:** Add `dir="rtl"` to the root `<html>` or test container. Verify that margins, paddings, borders, text alignments, and absolute positions mirror cleanly without manual `[dir="rtl"]` overrides.
 - [ ] **Vertical Writing Mode Test:** Apply `writing-mode: vertical-rl` to a test section. Confirm `inline-size` controls vertical height and `block-size` controls horizontal width as specified by CSS Writing Modes.

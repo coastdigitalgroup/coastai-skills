@@ -213,7 +213,7 @@ Recognize that `contain: layout`, `contain: paint`, `contain: strict`, and `cont
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Dimension Integrity Check:** Inspect contained components in Chrome DevTools. Verify that elements with `contain: size` or `contain: strict` maintain non-zero rendered dimensions.
 - [ ] **Layout Isolation Verification:** Perform a DOM edit inside a `contain: layout` element using DevTools. Check the Performance panel timeline to confirm that "Recalculate Style" and "Layout" invalidations do not propagate to ancestor nodes.

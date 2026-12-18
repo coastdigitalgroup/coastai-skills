@@ -38,6 +38,7 @@ place.
   fixed order, use `step-progress-system`.
 - **Minimalist Marketing:** Where the goal is a single, uninterrupted narrative
   flow without diversion.
+- For table of contents code: generation and scroll-spy, use `table-of-contents-implementation`.
 
 ## Inputs
 

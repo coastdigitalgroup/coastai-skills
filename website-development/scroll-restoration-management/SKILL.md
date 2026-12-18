@@ -175,7 +175,7 @@ Once the document height can accommodate `targetY`:
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Basic Popstate Restoration Check
 - [ ] Navigate from Page A (top) to Page B (long list).

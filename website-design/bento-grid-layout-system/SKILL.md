@@ -25,6 +25,7 @@ The Bento Grid Layout System provides a methodology for organizing disparate con
 - **Purely Hierarchical Storytelling:** For layouts that depend on a linear, sequential narrative (e.g., "Step 1, Step 2, Step 3"), use `step-progress-system` or `section-composition-system`.
 - **Complex High-Volume Tabular Data:** If users need to compare exact technical values or read rows of alphanumeric data, use `data-table-ui-system`.
 - **Content-Driven Articles:** For editorial pages where the core focus is uninterrupted, flowing text, use `article-layout-system`.
+- For packing variable-height cards in columns without gaps, use `masonry-grid-layout-system`.
 
 ## Inputs
 

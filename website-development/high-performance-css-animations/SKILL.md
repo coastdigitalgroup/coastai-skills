@@ -30,6 +30,8 @@ recalculations (reflows) and expensive repaints on the main thread.
   WebGL is preferred over individual DOM element animations.
 - **Legacy Browser Requirements:** Some advanced properties (like `filter` or
   modern `will-change` optimizations) may require fallbacks for very old browsers.
+- For motion design: durations, easing, and choreography, use `interface-motion-system`.
+- For animations controlled from script with the Web Animations API, use `waapi-animation-implementation`.
 
 ## Inputs
 

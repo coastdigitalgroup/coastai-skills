@@ -35,6 +35,7 @@ of tiers, the **hierarchy of features**, and the **interactive affordances**
   `data-table-ui-system`.
 - **Dynamic/Auction Pricing:** Where price is determined by bidding or real-time
   market fluctuations.
+- For the pricing page's plan structure, framing, and conversion, use `pricing-page-optimization`.
 
 ## Inputs
 

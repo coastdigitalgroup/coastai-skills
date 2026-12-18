@@ -34,6 +34,7 @@ announcements.
   strategies or large-scale file streaming logic.
 - **Purely Server-Side Forms:** If the form is handled entirely by a traditional
   POST request without any client-side interaction or previews.
+- For the visual design of upload zones, file lists, and progress, use `file-upload-management-system`.
 
 ## Inputs
 

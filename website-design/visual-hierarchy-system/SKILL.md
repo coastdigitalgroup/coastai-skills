@@ -32,6 +32,7 @@ that guide the eye through a page in a predictable, high-conversion sequence.
   where there is only one possible action and no competing elements.
 - **Purely Raw Data Exports:** Where the user is expected to sort and filter
   rather than follow a prescribed path (though some hierarchy still helps).
+- For ordering page content for how visitors scan it, for conversion, use `visual-hierarchy-and-scanning-patterns`.
 
 ## Inputs
 

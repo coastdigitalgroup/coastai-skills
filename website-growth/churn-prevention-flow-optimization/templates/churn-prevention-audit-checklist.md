@@ -9,7 +9,7 @@ Use this audit checklist and strategy matrix to evaluate your self-serve subscri
 | Audit Criteria | Status | Issues Identified / Action Items |
 | :--- | :---: | :--- |
 | **Self-Serve Accessibility:** Is the "Cancel Subscription" option accessible in account settings in under 2 clicks without forced phone/chat requirements? | [ ] Pass<br>[ ] Fail | |
-| **FTC Click-to-Cancel Compliance:** Is canceling the subscription as easy as signing up, with no deceptive multi-step mazes? | [ ] Pass<br>[ ] Fail | |
+| **Easy-Cancellation Compliance (ROSCA, state automatic renewal laws):** Is canceling the subscription as easy as signing up, with no deceptive multi-step mazes? | [ ] Pass<br>[ ] Fail | |
 | **Equal Button Prominence:** Are deflection buttons and cancellation continuation CTAs clearly distinguishable without deceptive color/size manipulation? | [ ] Pass<br>[ ] Fail | |
 | **Paid Access Term Preservation:** Does the user retain full access to their paid features until the end of their current paid billing cycle? | [ ] Pass<br>[ ] Fail | |
 | **No Fear Tactics:** Does the flow avoid manipulative claims (e.g., threatening immediate total data deletion within 24 hours)? | [ ] Pass<br>[ ] Fail | |

@@ -32,6 +32,7 @@ tracking) without scroll-event bottlenecks.
   widgets, use a standard sidebar or search instead.
 - **Narrative Fiction:** Where discovery of future content (spoilers) or
   non-linear jumping breaks the intended experience.
+- For the table of contents' visual design and placement, use `table-of-contents-system`.
 
 ## Inputs
 

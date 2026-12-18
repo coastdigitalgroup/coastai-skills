@@ -33,6 +33,7 @@ interaction patterns (arrow key navigation).
   expanded simultaneously or if the layout is vertically constrained on mobile.
 - **Simple Links:** If clicking an item navigates the user to a new URL, use
   standard links, not tabs.
+- For the tabs' visual design and variants, use `tab-ui-system`.
 
 ## Inputs
 

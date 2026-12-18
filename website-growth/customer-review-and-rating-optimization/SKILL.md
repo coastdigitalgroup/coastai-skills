@@ -26,6 +26,9 @@ This skill transforms static review widgets into dynamic, searchable, high-trust
 - **Brand-New Product Launches (Zero Reviews):** Early-stage products with no sales history or collected reviews. Use `post-conversion-momentum` to set up post-purchase review collection flows first, or use `social-proof-optimization` for founder/expert testimonials.
 - **Pure Custom Enterprise Sales B2B:** High-touch non-standardized enterprise deals negotiated via custom contracts where standardized SKU reviews do not apply. Use `customer-case-study-optimization` or `enterprise-trust-center-optimization`.
 - **Low-Ticket Impulse Goods with Simple Specs:** Uniform commodities (e.g., plain AA batteries, standard USB cables) where decision friction is negligible and review widgets add unnecessary visual clutter.
+- For star rating input and display code with radio semantics, use `accessible-star-rating-implementation`.
+- For the visual design of reviews and rating displays, use `review-and-rating-system`.
+- For the visual design of testimonials and quotes, use `testimonial-and-quote-system`.
 
 ## Inputs
 
@@ -185,7 +188,7 @@ Verify optimization impact using controlled experimentation across desktop and m
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### Outcome Metrics & Target Thresholds
 

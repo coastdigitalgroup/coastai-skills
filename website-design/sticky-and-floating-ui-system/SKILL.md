@@ -28,6 +28,9 @@ A well-designed sticky and floating system solves the spatial tension between im
 - **Short/Single-Viewport Pages:** Where the entire page content fits within a single screen view and can be accessed without scrolling.
 - **Narrative-Driven Experimental Sites:** Where intentional visual disorientation or immersive 3D spatial flow is chosen over standard navigation utility.
 - **Keyboard-Focused Forms:** Overloading pages with multi-field forms with sticky buttons that overlap and cover active input fields on mobile virtual keyboards.
+- For a persistent call-to-action bar tuned for conversion, use `sticky-cta-optimization`.
+- For `position: sticky` and fixed-element code, use `sticky-element-implementation`.
+- For the design of sticky headers and top bars, use `sticky-header-and-top-bar-system`.
 
 ## Inputs
 

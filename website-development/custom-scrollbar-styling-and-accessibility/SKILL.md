@@ -163,7 +163,7 @@ Windows High Contrast Mode overrides author-defined CSS background colors. Witho
 - **Tiny Hover Targets:** Making scrollbars 2px or 3px wide, causing mouse users with motor tremors or precision hardware to lose control during drag operations.
 - **Missing Focus Outlines:** Removing focus outlines with `outline: none` without providing a custom `:focus-visible` ring on the scroll region.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Contrast Verification:** Use a color contrast analyzer to verify `scrollbar-color` thumb vs track ratio is ≥ 3:1.
 - [ ] **Keyboard Navigation Test:** Press `Tab` to navigate to the scroll region. Verify focus indicator appears and press `Down Arrow` / `PageDown` to confirm content scrolls.

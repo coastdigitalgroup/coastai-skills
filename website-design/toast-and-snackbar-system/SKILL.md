@@ -24,6 +24,7 @@ The Toast and Snackbar System provides a methodology for designing temporary, no
 - **Persistent Section Warnings:** If a warning or error specifically relates to an entire section, page, or form context and needs to remain visible until resolved; use `banner-and-alert-system` (Inline Alert).
 - **Form Validation Messages:** If a user makes an error within a specific input field; use `form-design-system` (field-level validation).
 - **Primary Content Discovery:** Never use toasts to present primary content, marketing announcements, or navigation options.
+- For toast live-region announcements, timing, and dismissal code, use `accessible-toast-implementation`.
 
 ## Inputs
 

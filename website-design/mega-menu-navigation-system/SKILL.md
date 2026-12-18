@@ -28,6 +28,7 @@ Operating as a critical architectural gateway for enterprise platforms, large-sc
 - **In-App Tool Navigation:** For dynamic SaaS application toolbars or workspace tools, use `sidebar-navigation-system` or `command-palette-system`.
 - **Sequential Multi-Step Workflows:** For linear task progression (e.g., multi-step checkout or onboarding wizard), use `step-progress-system` or `onboarding-tour-system`.
 - **Linear Reading In-Page Navigation:** For jumping to sections within an active article or document, use `table-of-contents-system`.
+- For navigation code that adapts across breakpoints, use `responsive-navigation-implementation`.
 
 ## Inputs
 

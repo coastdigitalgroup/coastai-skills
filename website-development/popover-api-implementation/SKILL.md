@@ -33,6 +33,8 @@ for non-modal elements by leveraging the browser's built-in "top layer" and
   of the standard document flow, do not use the Popover API.
 - **Legacy Browser Support:** If you must support browsers older than mid-2023
   (e.g., Safari < 17, Chrome < 114) without a polyfill.
+- For tooltip trigger, `aria-describedby`, hover and focus timing, and Escape code, use `accessible-tooltip-implementation`.
+- For positioning a floating element against its trigger with CSS anchor positioning, use `css-anchor-positioning-implementation`.
 
 ## Inputs
 

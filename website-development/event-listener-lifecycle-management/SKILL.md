@@ -232,7 +232,7 @@ function bindItemState(element, state) {
 - **Leaked Temporary Drag Listeners:** Registering `mousemove` or `pointermove` on `window`
   during `mousedown` without cleaning them up on `mouseup` or when drag leaves window boundaries.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Console Event Listener Audit:** Inspect the target element in browser DevTools
       using `getEventListeners(element)` or the Elements panel "Event Listeners" tab to

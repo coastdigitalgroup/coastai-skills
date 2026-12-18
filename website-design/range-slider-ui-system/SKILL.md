@@ -43,6 +43,7 @@ inputs and WCAG AA accessibility.
 - **Small Binary or Ternary Choices:** Choosing between 2 or 3 fixed steps (e.g.,
   "Low", "Medium", "High"); use a toggle, tab, or radio group for faster, clearer
   choice architecture.
+- For the slider's native or ARIA markup, keyboard steps, and value announcements in code, use `accessible-range-slider-implementation`.
 
 ## Inputs
 

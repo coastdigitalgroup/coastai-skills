@@ -30,6 +30,7 @@ This system establishes rules for layout patterns (single-column centered, split
 - **Complex Step-by-Step Wizards:** For guided interactive workflows requiring sequential user input and state validation, use `stepper-and-wizard-system`.
 - **Deep Hierarchical Documentation Trees:** For multi-tiered technical documentation with sidebars, code snippets, and nested pages, use `tree-view-navigation-system` or `sidebar-navigation-system`.
 - **Dynamic Live Chat & AI Bots:** For conversational, multi-turn AI chat interfaces or live support widget windows, use `conversational-chat-ui-system`.
+- For FAQ content that answers objections and lifts conversion, use `faq-section-optimization`.
 
 ## Inputs
 

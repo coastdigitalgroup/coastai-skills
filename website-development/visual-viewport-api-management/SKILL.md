@@ -171,7 +171,7 @@ When the keyboard is visible, dragging on non-scrollable background areas can ca
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Visual Viewport API Feature & Setup Check
 - [ ] Confirm `window.visualViewport` feature check exists before attaching listeners.

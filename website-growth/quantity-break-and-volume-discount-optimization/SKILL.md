@@ -133,6 +133,15 @@ For B2B and bulk ordering portals with wide quantity ranges:
 
 ---
 
+## Non-Goals
+
+- Multi-product kits and bundles (use `bundle-optimization`).
+- Recurring delivery discounts (use `subscribe-and-save-optimization`).
+- Negotiated wholesale or enterprise pricing through a sales conversation (use `request-for-quote-optimization`).
+- Cart-level free shipping thresholds (use `free-shipping-threshold-optimization`).
+
+---
+
 ## Common Failure Patterns
 
 - **The Math Problem PDP:** Showing raw lump-sum totals (e.g., "1 for $29.99, 2 for $53.98, 3 for $71.97") without per-unit rates or savings badges, forcing users to pull out a calculator.

@@ -29,6 +29,7 @@ It solves the core frontend challenge of maintaining clear keyboard navigation c
 - **Non-Interactive Content:** static text, structural containers, and non-actionable card wrappers should not receive focus or focus rings unless programmatically made focusable for screen reader roving tabindex patterns.
 - **Standard Native Native Browser Controls without Custom Styling:** If an application relies entirely on unstyled browser native elements (`<input type="text">`, `<button>`) and default user agent focus rings are acceptable to the design system, custom focus ring overrides are unnecessary.
 - **Canvas / WebGL Rendering Contexts:** Internal rendering of canvas scenes cannot use CSS `:focus-visible`. Use fallback HTML accessibility nodes or custom canvas state management instead.
+- For the visual design of focus indicators: shape, colour, and contrast, use `focus-indicator-design-system`.
 
 ---
 
@@ -157,7 +158,7 @@ When users tab through elements, sticky headers, fixed navigation bars, or float
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Modality & Contrast Verification
 - [ ] Navigate the page using **Tab / Shift+Tab**. Confirm every interactive element displays a distinct, high-contrast focus ring.

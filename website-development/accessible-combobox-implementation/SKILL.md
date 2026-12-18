@@ -35,6 +35,7 @@ follow the ARIA 1.2 Combobox pattern, making them usable for everyone.
   combobox.
 - **Large Data Sets without Search:** A combobox with hundreds of items but no
   filtering is a poor user experience.
+- For the visual design of custom selects and comboboxes, use `custom-select-and-combobox-system`.
 
 ## Inputs
 

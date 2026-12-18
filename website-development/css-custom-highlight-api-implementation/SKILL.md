@@ -264,7 +264,7 @@ function applyHighlightWithFallback(container, query, highlightName = 'search-ma
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Feature Detection Check:** Verify that `'highlights' in CSS` evaluates correctly and feature detection switches cleanly between native highlight paint and legacy fallback.
 - [ ] **Zero Reflow Verification:** Open DevTools Performance panel, perform a fast search on a 5,000-word document, and confirm that NO "Layout" or "Recalculate Style" events occur during highlight updates.

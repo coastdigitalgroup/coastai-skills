@@ -219,7 +219,7 @@ observer.observe(container, { childList: true, subtree: true, attributes: true, 
 - **Missing `Home` / `End` Support:** Implementing left/right arrow keys but omitting `Home` (jump to first item) and `End` (jump to last item), violating WAI-ARIA Authoring Practices for composite widgets.
 - **Focus Lost During Screen Re-render:** Re-rendering composite widget DOM nodes on state change without restoring `tabindex="0"` and focus state on the previously active item index.
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Single Tab Stop Audit:** Press `Tab` into the composite widget. Verify focus lands on the active item (`tabindex="0"`). Press `Tab` again and confirm focus moves *out* of the widget to the next page element, skipping all inactive items (`tabindex="-1"`).
 - [ ] **Arrow Traversal Test:** Focus an item in the widget and press `ArrowRight`, `ArrowLeft`, `ArrowUp`, `ArrowDown` (based on orientation). Verify focus moves smoothly between items without scrolling the browser page.

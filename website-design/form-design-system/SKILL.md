@@ -33,6 +33,8 @@ that reduces cognitive load and prevents user error.
   secondary to a narrative or artistic experience.
 - **Low-Stakes Micro-interactions:** Like a "Thumbs Up/Down" or a simple toggle
   without accompanying data entry.
+- For lead forms tuned for completion and lead quality, use `lead-capture-form-optimization`.
+- For form code: native validation, error handling, and submission, use `robust-form-implementation`.
 
 ## Inputs
 

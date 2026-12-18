@@ -169,7 +169,7 @@ Enhance relational queries by combining `:has()` with other functional pseudo-cl
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Functional Rendering Verification
 - [ ] Inspect the parent element in DevTools. Toggle child state (e.g., check box, focus input) and verify parent styles update immediately in the Styles panel.

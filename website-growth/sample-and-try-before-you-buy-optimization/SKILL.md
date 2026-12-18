@@ -103,6 +103,20 @@ Choose the optimal model based on unit economics and logistics:
 - **If catalog has 1–3 flagship hero items**: Offer individual sample add-ons on the hero PDP.
 - **If catalog has multi-fragrance or multi-shade variations**: Offer a curated multi-sample Discovery Set on a dedicated landing page and PLP feature banner.
 
+## Constraints
+
+- **Authorization Windows:** Card pre-authorizations expire after a window set by the card network and issuer, often around seven days. A trial that can outlast the hold needs a stored payment method with explicit consent for a later merchant-initiated charge, not a single authorization.
+- **Automatic Charge Disclosure:** Charging at trial end is a negative-option arrangement. Disclose the charge amount and date clearly before checkout, obtain affirmative consent, send a reminder before charging, and make returning or cancelling as easy as signing up, to meet consumer protection and automatic-renewal laws.
+- **Hazardous and Hygiene Goods:** Alcohol-based fragrance samples can be regulated as dangerous goods for air shipping, and opened cosmetics or intimate apparel usually cannot be resold. Confirm shipping methods and returned-goods disposition before launching a program.
+- **Credit Terms:** State the sample credit's value, expiry, and eligible products at the point of purchase. Confirm with counsel whether a paid credit is treated as stored value under gift card law in your markets.
+
+## Non-Goals
+
+- The standard returns and exchanges policy for full-price orders (use `returns-and-exchanges-optimization`).
+- Money-back guarantees and other risk-reversal messaging (use `risk-reversal-optimization`).
+- Free gifts added to qualifying orders (use `gift-with-purchase-optimization`).
+- Converting sample buyers into recurring subscriptions (use `subscribe-and-save-optimization`).
+
 ## Common Failure Patterns
 
 1. **Hidden Sample Credit Vouchers**: Printing a paper code inside the physical sample box without emailing/SMSing a clickable digital auto-apply link. Friction kills redemption.
@@ -111,7 +125,7 @@ Choose the optimal model based on unit economics and logistics:
 4. **Pre-Checking TBYB Options**: Defaulting PDPs to TBYB instead of full purchase, confusing buyers who wanted to purchase outright.
 5. **Uncapped Credit Stacking**: Allowing customers to combine multiple $25 sample vouchers on a single full-size item, resulting in negative margins.
 
-## Validation Methods
+## Validation Criteria
 
 Track the following key performance indicators to measure impact:
 

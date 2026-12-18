@@ -178,7 +178,7 @@ Gift options in the UI are useless if the warehouse accidentally packs a receipt
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - **Gift-Option Attachment Rate:** `(Orders with Gift Note or Gift Wrap / Total Orders) * 100`. Target: 12% to 25% during normal periods; 35% to 55% during peak holiday seasons.
 - **Gift Buyer Conversion Rate (GBCR):** Conversion rate of visitors who interact with gifting options vs. control visitors. Target: +10% to +20% relative uplift among gift-intent sessions.

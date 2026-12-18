@@ -126,6 +126,24 @@ Capitalize on released stock when abandoned carts expire:
 
 ---
 
+## Constraints
+
+- **Server-Authoritative Holds:** The reservation and its expiry timestamp live on the server. The client countdown only displays that timestamp and must resync after tab sleep, `visibilitychange`, and reconnection, because background tabs throttle timers.
+- **Accessible Time Limits:** WCAG 2.2.1 (Timing Adjustable) requires warning users before a time limit ends and giving them a simple way to extend it unless the limit is essential. Warn at least 20 seconds before expiry, offer the extension in the warning, and announce it through a polite live region — never a per-second announcement.
+- **Payment-in-Progress Protection:** Never release a hold while a payment authorization or 3-D Secure challenge is in flight. Extend the hold for the duration of the payment attempt, then release on failure.
+- **Bot and Abuse Controls:** Holds invite automated hoarding. Pair reservations with per-account and per-device hold limits, rate limiting, and bot mitigation at add-to-cart, not only at checkout.
+
+---
+
+## Non-Goals
+
+- Pre-launch waitlists and drop sign-ups before inventory goes live (use `waitlist-prelaunch-optimization`).
+- General urgency and scarcity messaging outside a real inventory hold (use `urgency-and-scarcity-optimization`).
+- Selling stock that has not arrived yet (use `pre-order-and-backorder-optimization`).
+- Engineering the virtual waiting room or traffic-shaping infrastructure in front of the store.
+
+---
+
 ## Common Failure Patterns
 
 - **Fake Countdown Resets:** Implementing a JavaScript-only timer that resets back to 10:00 every time the user refreshes or navigates pages, destroying authenticity.
@@ -136,7 +154,7 @@ Capitalize on released stock when abandoned carts expire:
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 - [ ] **Flash-Sale Checkout Completion Rate:** Measure (Completed Orders) / (Users who entered Checkout with Reserved Stock). Target: **+15% to +30% relative increase**.
 - [ ] **Mid-Payment Out-of-Stock Errors:** Track percentage of payment submissions that fail due to zero inventory. Target: **< 0.1% error rate**.

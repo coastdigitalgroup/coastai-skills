@@ -25,6 +25,7 @@ In freemium SaaS and digital products, free tier users often hit usage caps or a
 - **Editorial Content & Publishing Paywalls:** For gating digital publications, blogs, or research reports, use `gated-content-paywall-optimization`.
 - **Pricing Page & Billing Selector Optimization:** For general pricing tables or monthly vs. annual billing toggles outside of in-product upgrade triggers, use `pricing-page-optimization` or `billing-interval-optimization`.
 - **Cancellation / Offboarding Flows:** For preventing paid cancellations, use `churn-prevention-flow-optimization`.
+- For activating new trial users before the trial ends, use `free-trial-onboarding-activation-optimization`.
 
 ## Inputs
 

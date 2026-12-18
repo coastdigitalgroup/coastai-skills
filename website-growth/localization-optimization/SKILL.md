@@ -25,6 +25,9 @@ The Localization Optimization skill provides a systematic framework for closing 
 - **Single-Market Businesses:** If your operations, shipping, or service delivery are strictly limited to one country.
 - **Brand Awareness Stages (Top-of-Funnel):** While awareness matters, this skill is focused on conversion. If the goal is just "being seen" globally, focus on general SEO first.
 - **Early Alpha/Beta:** When the product-market fit is still being established in the core market, premature localization can add unnecessary technical debt.
+- For converting physical CSS properties to logical ones for any writing direction, use `css-logical-properties-and-directional-decoupling`.
+- For designing layouts for text expansion, scripts, and locale formats, use `internationalization-design-system`.
+- For right-to-left layout code and mirroring, use `rtl-layout-implementation`.
 
 ## Inputs
 

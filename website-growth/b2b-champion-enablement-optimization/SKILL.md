@@ -12,7 +12,7 @@ The B2B Champion Enablement Optimization skill provides a systematic framework f
 
 In complex B2B sales cycles (typically involving 6 to 10 stakeholders across Executive Leadership, Finance/CFO, Security/IT, and Legal), over 80% of the internal buying process occurs when the vendor sales representative is **not in the room**. The evaluator who discovers your product (the "Internal Champion") rarely possesses the executive presentation materials, financial ROI models, security compliance dossiers, or procurement roadmaps needed to sell your product internally.
 
-When websites rely solely on sales calls ("Schedule a Demo") without equipping me with self-serve internal advocacy tools, deal velocity collapses:
+When websites rely solely on sales calls ("Schedule a Demo") without equipping the champion with self-serve internal advocacy tools, deal velocity collapses:
 1. **Silent Stalls:** The champion evaluates the product, loves it, but fails to convince their CFO or VP due to lack of a quantified business case.
 2. **Security & Legal Bottlenecks:** Security/IT stakeholders block deals late in the funnel because compliance documentation (SOC 2, ISO 27001, GDPR, Architecture diagrams) is locked behind lengthy NDA requests.
 3. **Misaligned Value Propositions:** Champions pitch the product based on features rather than executive outcomes (cost reduction, risk mitigation, revenue acceleration), leading to budget rejections.
@@ -163,6 +163,15 @@ Integrate champion enablement assets across the buyer journey:
 - **Brand & Messaging Consistency:** Enablement templates (slides, PDFs) must strictly match core brand visual hierarchy and value propositions.
 - **Accurate Financial Assumptions:** ROI models must use defensible, realistic industry metrics rather than exaggerated 1000% ROI claims that destroy credibility with CFOs.
 - **Legal Compliance:** DPA templates and click-through NDAs must be vetted by legal counsel before being hosted for self-service download.
+
+---
+
+## Non-Goals
+
+- Building the standalone ROI or savings calculator itself (use `value-calculator-optimization`).
+- Running the security and compliance documentation portal (use `enterprise-trust-center-optimization`).
+- Designing the self-guided product tour (use `interactive-demo-optimization`).
+- Configuring CRM pipelines, sales sequences, or account-based ad targeting (see `abm-personalization-optimization` for on-site personalization).
 
 ---
 

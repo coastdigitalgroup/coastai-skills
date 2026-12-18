@@ -34,6 +34,7 @@ minimizing cognitive load and preventing user disorientation.
   (use `infinite-scroll-implementation` instead).
 - **Single narrative Content:** For articles or stories that follow a linear
   flow where "Previous/Next" links are sufficient.
+- For pagination markup, `aria-current`, and page-change focus code, use `accessible-pagination-implementation`.
 
 ## Inputs
 

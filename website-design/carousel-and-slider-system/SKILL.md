@@ -40,6 +40,7 @@ ensuring that horizontal discovery is intuitive, accessible, and high-impact.
   next to a product) in a single carousel; consistency is key to scannability.
 - **Low-Value Marketing Sliders:** Avoid using large "Hero Carousels" for
   unrelated promotions that users typically ignore (Banner Blindness).
+- For carousel markup, rotation controls, and keyboard and screen-reader support in code, use `accessible-carousel-implementation`.
 
 ## Inputs
 

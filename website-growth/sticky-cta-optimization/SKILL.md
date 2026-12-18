@@ -34,6 +34,9 @@ while protecting screen real estate, avoiding UI stack collisions, and preservin
 - **High-Density Multi-Action Interfaces:** Complex web apps or dashboards where floating bars obscure critical data controls or cause UI clutter.
 - **Conflicting Overlay Environment:** Pages already heavily constrained by mandatory overlays (e.g., intrusive age gates, complex cookie banners, active live chat modals) where adding a sticky bar causes severe screen blocking (< 60% viewable content area).
 - **Early-Stage Search & Exploration Pages:** Category or search result pages where sticky buttons distract from filtering and browsing (use `product-listing-page-optimization` or `internal-search-optimization` instead).
+- For the design of floating action buttons, bottom docks, and sticky sidebars, use `sticky-and-floating-ui-system`.
+- For `position: sticky` and fixed-element code, use `sticky-element-implementation`.
+- For the design of sticky headers and top bars, use `sticky-header-and-top-bar-system`.
 
 ## Inputs
 
@@ -119,7 +122,7 @@ Verify the design against conversion heuristics before testing.
 - **The Hidden Footer Trap:** Positioning a `position: fixed; bottom: 0;` bar without adding bottom padding to `<body>`, permanently obscuring the "Place Order" button or footer links.
 - **Stale Price Disconnect:** Updating the selected options in the main product form without updating the price or plan shown inside the sticky bar, causing user confusion and mistrust.
 
-## Validation Methods
+## Validation Criteria
 
 - **Sticky CTA Click-Through Rate (CTR):** (Clicks on Sticky CTA / Total Views of Sticky Bar) * 100. Target: 15–35% of all conversion clicks.
 - **Primary Conversion Rate:** Measure overall conversion lift (Add to Cart Rate, Trial Sign-Up Rate, Lead Form Completion Rate). Target: +8% to +22% lift.

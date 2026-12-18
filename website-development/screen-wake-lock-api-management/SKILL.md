@@ -228,7 +228,7 @@ Bind wake lock state to accessible toggle buttons using `aria-pressed` and dynam
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 ### 1. Verification of Capability Detection
 - Load the application over `http://` and verify that the wake lock manager safely reports unsupported status without throwing unhandled exceptions.

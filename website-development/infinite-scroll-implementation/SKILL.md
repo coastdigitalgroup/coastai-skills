@@ -37,6 +37,9 @@ accessibility (ensuring screen readers are notified of new content), and UX
 - **Highly Structured Data with Specific Page References:** If users need to
   frequently share or bookmark "Page 5" specifically, traditional pagination is
   better.
+- For pagination markup, `aria-current`, and page-change focus code, use `accessible-pagination-implementation`.
+- For pagination visual design and when to paginate, use `pagination-system`.
+- For rendering only visible rows of very long lists, use `virtual-list-implementation`.
 
 ## Inputs
 

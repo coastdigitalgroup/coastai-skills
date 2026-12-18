@@ -35,6 +35,7 @@ maximizes the "scent of information."
   sufficient for findability.
 - **Purely Relational Dashboards:** Where data is accessed exclusively via
   defined filters and tabs rather than free-text search.
+- For recovering searches that return no results, use `zero-search-results-optimization`.
 
 ## Inputs
 

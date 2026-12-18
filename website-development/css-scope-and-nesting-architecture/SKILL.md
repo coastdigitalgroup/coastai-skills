@@ -249,7 +249,7 @@ Maintain support for browsers lacking native `@scope` support while progressivel
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Scope Leakage Test:** Inspect DOM elements outside `.scoping-root`. Confirm zero scoped properties are applied to external siblings or parents.
 - [ ] **Donut Boundary Audit:** Inspect child components located inside `.scoping-limit`. Verify they do NOT inherit styles declared in the parent's `@scope` block.

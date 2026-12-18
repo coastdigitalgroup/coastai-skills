@@ -39,6 +39,7 @@ without hiding critical information or creating accessibility barriers.
   frequently; hidden accordion content is often not searchable by default.
 - **Single Item Disclosure:** Use a simple "Show More" link or a single
   disclosure component if there is only one piece of content to toggle.
+- For the accordion's disclosure markup, ARIA state, and keyboard behaviour in code, use `accessible-accordion-implementation`.
 
 ## Inputs
 

@@ -31,6 +31,7 @@ responsive behaviors like horizontal scrolling or truncation.
 - **History-Based Navigation:** If the goal is to return the user to their
   previous page (e.g., "Back to Search Results"), use a simple "Back" button
   rather than a hierarchical breadcrumb.
+- For breadcrumb visual design and wayfinding strategy, use `breadcrumb-wayfinding-system`.
 
 ## Inputs
 

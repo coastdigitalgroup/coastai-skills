@@ -24,6 +24,8 @@ The Fluid Typography System skill enables the creation of a typographic scale th
 - **Legacy Browser Support:** If the project must support browsers that do not understand `clamp()` (e.g., Internet Explorer).
 - **Fixed-Width Designs:** When the layout is strictly fixed and does not attempt to be responsive.
 - **Extreme Precision:** If specific brand guidelines mandate exact pixel sizes at every possible resolution that do not align with a linear scale.
+- For the fluid spacing scale as a design decision, use `fluid-spacing-system`.
+- For the `clamp()` code that implements fluid type and spacing, use `fluid-typography-and-spacing`.
 
 ## Inputs
 

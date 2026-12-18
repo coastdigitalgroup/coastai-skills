@@ -33,6 +33,7 @@ The `inert` boolean attribute natively disables all user focus, pointer/touch ev
 - **Single Interactive Form Controls:** Disabling a single `<button>` or `<input>`. Use the native HTML `disabled` attribute instead.
 - **Hiding Content Permanently or Conditionally:** Removing elements from layout completely. Use `display: none` or the HTML `hidden` attribute, which removes elements from both render tree and accessibility tree without needing `inert`.
 - **Purely Decorative Visual Fading:** Lowering visual opacity without suppressing keyboard focus, pointer events, or screen reader interaction.
+- For trapping keyboard focus inside a container in code, use `focus-trap-implementation`.
 
 ---
 
@@ -148,7 +149,7 @@ aside:inert {
 
 ---
 
-## Validation Steps
+## Validation Criteria
 
 - [ ] **Tab Trapping Check:** Open the overlay/drawer. Press `Tab` and `Shift+Tab` repeatedly. Confirm focus cycles strictly within the overlay and never jumps to background elements.
 - [ ] **Screen Reader Virtual Cursor Check:** Turn on VoiceOver (Cmd+F5) or NVDA (Insert+Space). Navigate with arrow keys while an overlay is active. Confirm background heading, text, and link nodes are completely skipped.

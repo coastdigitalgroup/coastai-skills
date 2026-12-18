@@ -42,6 +42,7 @@ and reduce errors in complex or unfamiliar environments.
   modals instead.
 - **Large Content Blocks:** If the explanation requires more than 2-3 sentences
   or complex formatting, use a Modal or a dedicated Help page.
+- For tooltip trigger, `aria-describedby`, hover and focus timing, and Escape code, use `accessible-tooltip-implementation`.
 
 ## Inputs
 

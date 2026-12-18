@@ -34,6 +34,7 @@ consistent proportions without the need for excessive media queries.
   non-negotiable pixel values at every resolution.
 - **Legacy Browser Support:** If the target audience primarily uses browsers
   that do not support CSS `clamp()` (e.g., Internet Explorer).
+- For the `clamp()` code that implements fluid type and spacing, use `fluid-typography-and-spacing`.
 
 ## Inputs
 

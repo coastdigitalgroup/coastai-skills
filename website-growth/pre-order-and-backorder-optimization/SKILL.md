@@ -187,7 +187,7 @@ Run controlled A/B tests to verify conversion lift and monitor guardrail metrics
 
 ---
 
-## Validation Methods
+## Validation Criteria
 
 ### Outcome Metrics & Target Thresholds
 
