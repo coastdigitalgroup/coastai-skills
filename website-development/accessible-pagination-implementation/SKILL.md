@@ -84,8 +84,10 @@ updates dynamically via AJAX.
 - **Option A (Container):** Move focus to the top of the newly updated content
   container. Ensure the container has `tabindex="-1"` to make it programmatically
   focusable.
-- **Option B (Status):** Move focus to an `aria-live` status message (e.g.,
-  "Showing page 2 of 10") then allow the user to navigate into the content.
+- **Option B (Heading):** Move focus to the results heading (with
+  `tabindex="-1"`) whose text includes the position, e.g. "Results, page 2 of
+  10". Do not move focus into an `aria-live` region; update a live region
+  only when focus stays on the pagination control.
 
 ### 5. Handle Disabled States
 
@@ -106,7 +108,8 @@ updates dynamically via AJAX.
 
 ## Constraints
 
-- **Touch Targets:** All pagination items must be at least 44x44px.
+- **Touch Targets:** All pagination items must be at least 24x24 CSS px (WCAG
+  2.2 SC 2.5.8, AA); target 44x44px on touch layouts.
 - **Contrast:** Page numbers and active states must meet WCAG AA (4.5:1).
 - **No Invisible Focus:** Custom focus styles must be clear and high-contrast.
 
@@ -126,8 +129,11 @@ updates dynamically via AJAX.
   when using assistive technology.
 - **Tabindex Abuse:** Using positive `tabindex` values, which breaks the
   natural reading order of the page.
-- **Keyboard Traps:** Forcing the user to tab through every single page number
+- **Tab Fatigue:** Forcing the user to tab through every single page number
   (1 to 50) without truncation.
+- **Dynamic Link Without URL:** Updating results client-side behind `<a href>`
+  links without calling `history.pushState`, so Back, refresh, and shared
+  URLs lose the page.
 
 ## Validation Criteria
 
@@ -136,6 +142,7 @@ updates dynamically via AJAX.
       "Previous/Next" have descriptive labels.
 - [ ] **Focus Audit (AJAX):** Confirm that focus moves to the new content or a
       status message after a dynamic update.
-- [ ] **Touch Test:** Verify tap targets on mobile are at least 44x44px.
+- [ ] **Touch Test:** Verify tap targets are at least 24x24px, and 44x44px on
+      touch layouts.
 - [ ] **Automated Check:** Run Axe or Lighthouse to confirm landmark and ARIA
       compliance.

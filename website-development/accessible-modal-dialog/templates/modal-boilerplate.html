@@ -13,6 +13,12 @@
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
 
+    /* showModal() does not stop the page behind from scrolling */
+    html:has(dialog[open]) {
+      overflow: hidden;
+      scrollbar-gutter: stable;
+    }
+
     .modal-dialog::backdrop {
       background: rgba(0, 0, 0, 0.4);
     }
@@ -36,7 +42,8 @@
     }
 
     .modal-close-btn:focus-visible {
-      border-color: currentColor;
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
     }
   </style>
 </head>
@@ -82,7 +89,16 @@
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
 
-    // Close on click outside (backdrop)
+    // Focus restoration: the browser returns focus to the trigger on close.
+    // If the trigger was removed or re-rendered, focus falls to <body>.
+    modal.addEventListener('close', () => {
+      if (document.activeElement === document.body) trigger.focus();
+    });
+
+    // Close on click outside (backdrop). The dialog has no padding and
+    // .modal-content fills it, so the dialog itself is the target only on the
+    // backdrop. Prefer closedby="any" where supported; skip this for dialogs
+    // that hold unsaved input.
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });

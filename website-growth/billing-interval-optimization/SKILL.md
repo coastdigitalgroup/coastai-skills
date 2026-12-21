@@ -12,7 +12,7 @@ description:
 
 The Billing Interval Optimization skill provides a systematic framework for auditing and improving how billing intervals (primarily Monthly vs. Annual options) are designed, priced, framed, and presented across subscription websites.
 
-By removing calculation fatigue, resolving commitment anxiety, correcting default states, and introducing micro-nudges, this skill shifts the customer distribution mix toward longer-term (annual) plans. This directly increases immediate cash flow (Annual Contract Value / ACV), increases Average Order Value (AOV), and reduces subscriber churn (improving Customer Lifetime Value / LTV).
+By removing calculation fatigue, resolving commitment anxiety, correcting default states, and introducing micro-nudges, this skill aims to shift the customer distribution mix toward longer-term (annual) plans, which raises upfront cash collected (Annual Contract Value / ACV) and Average Order Value (AOV) and usually lowers churn (improving Customer Lifetime Value / LTV). Verify each effect against the baseline rather than assuming it.
 
 ## Use Cases
 
@@ -75,10 +75,11 @@ Avoid raw percentages alone. Instead, frame the value using multiple parallel an
 The billing switch/selector must be highly visible, interactive, and utilize behavioral nudges:
 - **The "Nudge" Badge:** Place a high-contrast pill badge directly on or next to the "Annual" toggle switch or plan button.
   - *Examples:* "SAVE 20% (BEST VALUE)", "2 MONTHS FREE", "MOST POPULAR".
-- **Visual Micro-Animations:** Ensure the toggle switch has an active transition. When clicked, the prices on the cards should animate smoothly (e.g., a fast cross-fade) to signal the dynamic price change.
+- **Accessible Toggle Markup:** Build the selector as two native radio buttons in a `<fieldset>` with a `<legend>` ("Billing period"), or as a `<button role="switch" aria-checked>` labeled "Bill annually". Each option must state its state in text, not color alone. After a switch, the new prices must be readable by screen readers; associate each card's price with its heading, and avoid live-announcing every price change.
+- **Visual Micro-Animations:** Ensure the toggle switch has an active transition. When clicked, the prices on the cards should update instantly with a fast cross-fade (under 200ms) to signal the change; drop the animation under `prefers-reduced-motion: reduce`.
 - **The "Dynamic Savings Indicator":** Near each individual tier's price, display a dynamic text line that changes state depending on the toggle.
   - *Monthly State:* "Billed monthly, cancel anytime."
-  - *Annual State:* "Billed annually. You are saving $48/year on this plan! 🎉"
+  - *Annual State:* "Billed annually at $144. You save $48/year on this plan."
 
 ### 4. Set the Default Strategy (The Choice Default Rule)
 
@@ -94,14 +95,14 @@ Select the default interval state based on your primary growth metric:
 ### 5. Reinforce Trust and Risk Reversal at Checkout
 
 Mitigate "Upfront Payment Shock" during the checkout process:
-- **The Pro-Rated Refund Promise:** Add a micro-copy statement near the checkout CTA. (e.g., "Change your mind? Cancel within 30 days for a full refund. No questions asked.").
+- **The Refund Window Promise:** Add a micro-copy statement near the checkout CTA that states the actual refund policy (e.g., "Change your mind? Cancel within 30 days for a full refund." or, if refunds are pro-rated, say so). The copy must match the terms of service and what support will honor.
 - **Invoice Transparency:** Display a clear breakdown of the today's payment before they click submit.
   - *Billing Summary:*
     - "Plan: Professional (Annual Commitment)"
     - "Immediate Charge: $144.00"
     - "Next Renewal: [Date, 1 Year Later]"
     - "Equivalent Monthly Rate: $12.00/mo (Standard rate: $17.00/mo)"
-- **Active Reminder Promise:** Offer to send an email notification 7 days before their annual renewal. This significantly lowers commitment anxiety for enterprise and corporate credit card users.
+- **Renewal Reminder:** Send an email reminder before each annual renewal and say so at checkout; it lowers commitment anxiety. Several jurisdictions (for example some US state automatic-renewal laws) require an advance renewal notice for longer terms with specific timing windows, so confirm current rules for each market and set the send date to satisfy the strictest one that applies.
 
 ---
 
@@ -124,7 +125,7 @@ Mitigate "Upfront Payment Shock" during the checkout process:
 ## Constraints
 
 - **Absolute Upfront Transparency:** You must never conceal that an annual plan is billed as a single upfront sum. Concealing the total annual fee until the final payment step is a dark pattern that leads to massive checkout abandonment, refund disputes, and payment processor chargebacks.
-- **Auto-Renewal Disclosure:** The UI must explicitly state that subscriptions auto-renew at the end of the billing cycle unless cancelled.
+- **Auto-Renewal Disclosure:** The UI must explicitly state, next to the payment CTA, that subscriptions auto-renew at the end of the billing cycle unless cancelled, the renewal price, and how to cancel. Automatic-renewal and consumer-contract laws in many markets set specific disclosure, consent, and cancellation requirements; confirm current rules for each market.
 - **Uniform Interval Options:** Keep options clean. Avoid introducing too many billing intervals (e.g., Weekly, Monthly, Quarterly, Semi-Annual, Annual) on a single pricing page. This causes severe choice paralysis. Stick to a maximum of two (Monthly vs. Annual) or three (Monthly vs. Quarterly vs. Annual) options.
 
 ## Non-Goals
@@ -147,7 +148,7 @@ Mitigate "Upfront Payment Shock" during the checkout process:
 
 ## Validation Criteria
 
-- [ ] **Annual Plan Adoption Rate (APAR):** Measure the percentage shift from monthly to annual commitments among new signups. Target a $15\text{--}35\%$ increase.
+- [ ] **Annual Plan Adoption Rate (APAR):** Measure the percentage shift from monthly to annual commitments among new signups. Target a statistically significant increase over the Step 1 baseline without a drop in total signups.
 - [ ] **Funnel Conversion Rate (FCR):** Track the overall page-to-payment completion rate. Ensure that optimizing the annual presentation does not drag down overall signups.
 - [ ] **Average Order Value (AOV) Lift:** Measure the average revenue collected during initial checkout sessions.
 - [ ] **Checkout Page Drop-off Rate:** Monitor the abandonment rate of users who enter the checkout funnel with an annual plan selected versus those who enter with a monthly plan.

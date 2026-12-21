@@ -9,12 +9,12 @@ A strategic guide to browser permission mechanics, user psychology, timing rules
 Modern web browsers (Chrome, Firefox, Safari, Edge) treat unprompted push notification requests as invasive spam. Understanding browser enforcement mechanisms is essential to designing compliant, high-converting opt-in flows:
 
 ### Chrome Quiet Notification UI
-Chrome automatically suppresses native notification prompts and displays a "Quiet UI" (a crossed-out bell icon in the address bar) under the following conditions:
-- **High Block Rate:** Domains with a historical user block rate exceeding ~80%.
-- **Page Load Triggers:** Prompts fired automatically without direct user gesture interaction.
-- **Incognito Browsing / Low Acceptance Profiles:** Users who routinely deny push requests across the web.
+Chrome can replace the native notification prompt with a "Quiet UI" (a crossed-out bell icon in the address bar) under conditions such as:
+- **Low Site Acceptance:** Sites whose notification requests are accepted by very few users across Chrome (Google does not publish an exact threshold).
+- **Abusive Patterns:** Sites flagged for abusive notification prompts or content.
+- **User Settings / Low Acceptance Profiles:** Users who routinely deny push requests across the web, or who turned on quieter messaging.
 
-*Impact:* When Chrome activates Quiet UI, native permission popups never appear, reducing native opt-in rates to <0.5%. Using two-step soft prompts prevents triggering Chrome's site-wide block penalty.
+*Impact:* When Chrome activates Quiet UI, the full permission popup does not appear and native opt-in rates collapse. Using two-step soft prompts prevents triggering Chrome's site-wide block penalty.
 
 ### Apple Safari User Gesture Requirement
 Safari on macOS and iOS requires `Notification.requestPermission()` to be invoked **strictly within a user gesture event handler** (e.g., `onclick` or `ontouchend`). If fired asynchronously or inside a timer without direct user action, Safari silences the request or throws a permission error.

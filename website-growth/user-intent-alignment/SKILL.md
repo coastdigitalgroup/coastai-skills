@@ -12,7 +12,7 @@ description:
 ## Purpose
 
 The User Intent Alignment skill provides a systematic framework for matching a
-website's experience to the user's psychological state. Most conversion
+website's experience to the user's psychological state. Many conversion
 failures stem from "Intent Mismatch"—asking a user for a high-friction
 commitment (like "Buy Now") when they are still in the early "Problem Aware"
 stage. This skill focuses on diagnosing the user's level of awareness and
@@ -108,7 +108,7 @@ Verify that the page provides a "Bridge" to the next level of awareness.
 
 ## Decision Rules
 
-- **The Awareness Ladder Rule:** You cannot jump more than one level of
+- **The Awareness Ladder Rule:** Users rarely jump more than one level of
   awareness in a single session without significant friction. Align your page
   to move the user *one* step forward.
 - **Friction vs. Value:** The friction of the CTA must be proportional to the

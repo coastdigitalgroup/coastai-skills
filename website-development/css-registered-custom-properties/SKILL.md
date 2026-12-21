@@ -8,13 +8,13 @@ description:
 
 ## Purpose
 
-The CSS Registered Custom Properties skill provides a standardized engineering methodology for declaring, typing, encapsulating, and animating CSS variables using the W3C CSS Properties and Values API (`@property` in CSS and `CSS.registerProperty()` in JavaScript). Standard CSS custom properties (`--my-var: 10px`) are treated as untyped token streams by browser rendering engines. Consequently, browsers cannot interpolate or animate standard CSS variables when used inside gradients, clip paths, angles, or numeric counters, resulting in abrupt, jarring UI state changes. Furthermore, untyped variables inherit unconditionally down the DOM tree, causing CSS token leakage and unpredictable component styling. Registering custom properties with explicit types (`<color>`, `<length>`, `<percentage>`, `<angle>`, `<number>`, `<transform-function>`), inheritance flags (`inherits: false`), and initial values unlocks smooth 60fps native CSS transitions, strong runtime type safety, and robust component encapsulation without JavaScript animation loops.
+The CSS Registered Custom Properties skill provides a standardized engineering methodology for declaring, typing, encapsulating, and animating CSS variables using the W3C CSS Properties and Values API (`@property` in CSS and `CSS.registerProperty()` in JavaScript). Standard CSS custom properties (`--my-var: 10px`) are treated as untyped token streams by browser rendering engines. Consequently, browsers cannot interpolate standard CSS variables used inside gradients, clip paths, angles, or numeric counters, so state changes snap instead of animating. Furthermore, untyped variables inherit unconditionally down the DOM tree, causing CSS token leakage and unpredictable component styling. Registering custom properties with explicit types (`<color>`, `<length>`, `<percentage>`, `<angle>`, `<number>`, `<transform-function>`), inheritance flags (`inherits: false`), and initial values unlocks native CSS transitions of those values, runtime type checking, and robust component encapsulation without JavaScript animation loops.
 
 ## Use Cases
 
 - **Smooth Gradient Animations:** Interpolating color stops, stop percentages, or gradient angles in `linear-gradient()`, `radial-gradient()`, or `conic-gradient()` using standard CSS `:hover`, `:focus`, or `@keyframes` transitions.
 - **Animated Conic Progress Rings & Timers:** Driving smooth 360-degree radial or conic progress indicators by animating a typed `<angle>` or `<percentage>` variable.
-- **Spinning Gradient Borders:** Creating high-performance animated border glow effects using an animated `<angle>` token inside `conic-gradient()` borders.
+- **Spinning Gradient Borders:** Creating animated border glow effects using an animated `<angle>` token inside `conic-gradient()` borders.
 - **Component Token Encapsulation:** Preventing scoped CSS variable tokens (e.g., `--card-bg`, `--button-border-width`) from unintentionally leaking into nested child components by setting `inherits: false`.
 - **CSS-Driven Numeric Counters:** Interpolating numeric values (`syntax: "<integer>"`) for animated statistics or counter badges without relying on RequestAnimationFrame JS render loops.
 - **Dynamic Clip-Path Morphing:** Smoothly morphing geometric masks or clip paths by animating typed `<percentage>` or `<length>` coordinates.
@@ -30,13 +30,13 @@ The CSS Registered Custom Properties skill provides a standardized engineering m
 1. **Custom Property Name:** Standard CSS variable identifier starting with `--` (e.g., `--gradient-angle`, `--stop-color-1`, `--progress-percent`).
 2. **Syntax Descriptor (`syntax`):** W3C data type string defining the property value type (e.g., `"<angle>"`, `"<color>"`, `"<percentage>"`, `"<length>"`, `"<number>"`, `"<integer>"`, `"<transform-function>"`).
 3. **Inheritance Flag (`inherits`):** Boolean indicating whether child DOM elements inherit the custom property value from parent containers (`true` or `false`).
-4. **Initial Value (`initial-value`):** Guaranteed fallback value matching the declared `syntax` type, required whenever `inherits` is explicitly set or when using typed syntax.
+4. **Initial Value (`initial-value`):** Guaranteed fallback value matching the declared `syntax` type, required for every syntax other than `"*"`.
 
 ## Outputs
 
 1. **Declarative CSS `@property` Blocks:** Production-ready CSS syntax rules declaring typed custom properties with guaranteed initial values and inheritance control.
 2. **Imperative JS `CSS.registerProperty()` Fallbacks:** Feature-detected JavaScript registration code for dynamic or runtime property registration using `'registerProperty' in CSS`.
-3. **Hardware-Accelerated CSS Transitions/Keyframes:** CSS rules binding typed variables to transition properties (`transition: --gradient-angle 0.5s ease`) for hardware-accelerated 60fps compositor thread execution.
+3. **Declarative CSS Transitions/Keyframes:** CSS rules binding typed variables to transition properties (`transition: --gradient-angle 0.5s ease`). Note that custom property animations run on the main thread and repaint each frame; they are not compositor-accelerated like `transform` and `opacity`.
 4. **Accessible Reduced-Motion Overrides:** `@media (prefers-reduced-motion: reduce)` rules that disable or simplify variable transitions for users with vestibular sensitivity.
 
 ## Workflow
@@ -154,14 +154,14 @@ Users with vestibular disorders or motion sensitivity must not be subjected to c
   - Set `inherits: false` for component-level private variables (e.g., `--card-angle`, `--button-glow-x`) to prevent unexpected style leaks into nested elements and improve browser style calculation efficiency.
   - Set `inherits: true` for design-system global themes (e.g., `--brand-primary`, `--text-main`) where cascading throughout the DOM tree is required.
 - **Initial Value Requirement (`initial-value`):**
-  - An `initial-value` is **mandatory** whenever `syntax` is anything other than `"*"` or when `inherits` is set.
-  - The `initial-value` string must strictly match the declared `syntax` type syntax (e.g., `0deg` for `<angle>`, `0px` for `<length>`, `#000000` or `transparent` for `<color>`). Declarations with mismatched initial values are discarded as invalid by the browser parser.
+  - An `initial-value` is **mandatory** whenever `syntax` is anything other than `"*"`.
+  - The `initial-value` must parse as the declared `syntax` type (e.g., `0deg` for `<angle>`, `0px` for `<length>`, `#000000` or `transparent` for `<color>`) and must be computationally independent: relative units such as `em` and `var()` references are not allowed. An `@property` rule with an invalid initial value is discarded.
 
 ## Constraints
 
 - **Syntax Strictness:** Misspelled syntax strings (e.g., `syntax: "color"` without angle brackets, or `syntax: "<number>"` given `10px`) cause the entire `@property` block to be ignored by the browser parser.
-- **Re-Registration Immutability:** Once a property is registered via `@property` or `CSS.registerProperty()`, its descriptor (`syntax`, `inherits`, `initial-value`) cannot be altered or re-registered at runtime. Attempting to call `CSS.registerProperty()` with a different syntax for an already registered property throws a DOMException `InvalidModificationError`.
-- **Compositor Acceleration:** Animating custom properties driving paint-heavy operations (e.g., `background-image` or `clip-path`) triggers main-thread or paint-stage rasterization on each frame. Optimize container dimensions and avoid animating large full-screen radial/conic gradients continuously on low-power mobile devices.
+- **Re-Registration Rules:** Calling `CSS.registerProperty()` twice for the same name throws an `InvalidModificationError` DOMException, and a JS registration cannot be undone. A `CSS.registerProperty()` registration takes precedence over any `@property` rule for the same name, and among multiple `@property` rules for one name, the last valid one in document order wins.
+- **No Compositor Acceleration:** Animating custom properties runs on the main thread, and when they drive paint-heavy operations (e.g., `background-image` or `clip-path`) the element repaints on each frame. Keep the animated area small and avoid continuously animating large full-screen radial/conic gradients on low-power mobile devices.
 
 ## Non-Goals
 
@@ -172,15 +172,15 @@ Users with vestibular disorders or motion sensitivity must not be subjected to c
 ## Common Failure Patterns
 
 - **Missing Angle Brackets in Syntax:** Writing `syntax: "color"` or `syntax: "length"` instead of `syntax: "<color>"` or `syntax: "<length>"`. The browser discards the rule as invalid CSS syntax.
-- **Mismatched Initial Value:** Setting `syntax: "<length>"` with `initial-value: 0` (lacking unit). Non-zero length requires explicit units (`0px`, `0rem`), whereas `<number>` accepts unitless `0`.
-- **Forgetting `inherits` Descriptor:** Omitting `inherits` in `@property` declarations. Both `syntax`, `inherits`, and `initial-value` descriptors are mandatory in CSS `@property` blocks.
-- **Duplicate Registration Crash:** Calling `CSS.registerProperty()` in JavaScript on a property already declared in CSS without a `try...catch` block, resulting in unhandled JS errors.
+- **Invalid Initial Value:** Setting `syntax: "<length>"` with `initial-value: 10` (a non-zero length without a unit) or `initial-value: 1em` (not computationally independent). Use an absolute value such as `10px`; unitless `0` is allowed for `<length>`.
+- **Forgetting `inherits` Descriptor:** Omitting `inherits` in `@property` declarations. `syntax` and `inherits` are always required, and `initial-value` is required unless the syntax is `"*"`; a rule missing any required descriptor is ignored.
+- **Duplicate Registration Crash:** Calling `CSS.registerProperty()` more than once for the same name (for example, from a module that is evaluated twice) without a `try...catch` block, resulting in an unhandled `InvalidModificationError`.
 - **Missing Reduced Motion Overrides:** Animating gradient rotation custom variables infinitely without checking `prefers-reduced-motion`, causing physical discomfort or motion sickness for sensitive users.
 
 ## Validation Criteria
 
-- [ ] **Type & Syntax Syntax Audit:** Verify that all `@property` blocks include `syntax`, `inherits`, and `initial-value` with valid angle-bracket syntax descriptors (`"<color>"`, `"<angle>"`, etc.).
+- [ ] **Type & Syntax Audit:** Verify that all `@property` blocks include `syntax`, `inherits`, and (for any syntax other than `"*"`) `initial-value`, with valid angle-bracket syntax descriptors (`"<color>"`, `"<angle>"`, etc.).
 - [ ] **Transition Smoothness Check:** In Chrome DevTools / Safari Web Inspector, trigger state change (e.g., hover) on the target element. Confirm in the Animations panel that the custom property smoothly interpolates across intermediate frames rather than snapping instantly.
 - [ ] **Encapsulation Verification:** Create a nested child element inside a container with `inherits: false`. Verify that child elements do not inherit parent custom property overrides unless explicitly passed.
 - [ ] **Reduced Motion Test:** Enable `prefers-reduced-motion: reduce` in browser emulator settings and confirm custom property animations halt or simplify gracefully.
-- [ ] **Format Validation:** Run `node scripts/check-skills.mjs` to ensure zero structure or frontmatter errors.
+- [ ] **Fallback Check:** In a browser without `@property` support (or with the rule removed), confirm the end state still renders correctly even though the transition snaps.

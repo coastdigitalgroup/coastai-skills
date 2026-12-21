@@ -2,7 +2,8 @@
  * AccessibleTagInput - A portable, framework-agnostic Vanilla JavaScript boilerplate
  * for building and managing fully accessible multi-select tag (chip) inputs.
  *
- * Compliance: WCAG 2.1 AA, WAI-ARIA Authoring Practices (roving focus, status live region)
+ * Targets WCAG 2.2 AA: arrow-key focus between chips (remove buttons stay
+ * tabindex="-1" so Tab only stops on the text input), polite status live region.
  */
 class AccessibleTagInput {
   /**
@@ -110,25 +111,25 @@ class AccessibleTagInput {
   renderTags() {
     this.tagListElement.innerHTML = '';
 
-    Array.from(this.tags).forEach((tagValue, index) => {
-      const chipId = `ati-chip-${index}-${Math.random().toString(36).substring(2, 5)}`;
+    Array.from(this.tags).forEach((tagValue) => {
       const li = document.createElement('li');
       li.className = 'ati-tag-chip';
       li.setAttribute('role', 'listitem');
-      li.id = chipId;
       li.dataset.value = tagValue;
 
-      li.innerHTML = `
-        <span class="ati-chip-text">${tagValue}</span>
-        <button type="button"
-                class="ati-chip-remove"
-                aria-describedby="${chipId}"
-                aria-label="Remove ${tagValue}"
-                tabindex="-1">
-          &times;
-        </button>
-      `;
+      // Build with textContent: tag values are user input, never inject them as HTML
+      const text = document.createElement('span');
+      text.className = 'ati-chip-text';
+      text.textContent = tagValue;
 
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'ati-chip-remove';
+      removeBtn.setAttribute('aria-label', `Remove ${tagValue}`);
+      removeBtn.tabIndex = -1; // Reached with arrow keys, not Tab
+      removeBtn.innerHTML = '&times;';
+
+      li.append(text, removeBtn);
       this.tagListElement.appendChild(li);
     });
 
@@ -169,9 +170,9 @@ class AccessibleTagInput {
       }
     });
 
-    // Reset focused visual state when focus leaves the widget
-    document.addEventListener('click', (e) => {
-      if (!this.container.contains(e.target)) {
+    // Reset focused visual state when focus leaves the widget (Tab, click elsewhere)
+    this.container.addEventListener('focusout', (e) => {
+      if (!this.container.contains(e.relatedTarget)) {
         this.clearTagFocusState();
       }
     });
@@ -232,7 +233,7 @@ class AccessibleTagInput {
         break;
 
       case 'Backspace':
-      case 'Delete':
+      case 'Delete': {
         e.preventDefault();
         const valueToRemove = chips[this.focusedTagIndex].dataset.value;
         const indexToFocus = this.focusedTagIndex;
@@ -247,6 +248,7 @@ class AccessibleTagInput {
           this.focusTag(nextFocus);
         }
         break;
+      }
 
       case 'Escape':
         e.preventDefault();
@@ -309,8 +311,9 @@ class AccessibleTagInput {
       this.focusedTagIndex = index;
       const target = chips[index];
       target.classList.add('ati-chip-focused');
-      target.setAttribute('tabindex', '0');
-      target.focus();
+      // Focus the chip's remove button (tabindex="-1" still allows programmatic
+      // focus), so screen readers announce "Remove JavaScript, button"
+      target.querySelector('.ati-chip-remove').focus();
     }
   }
 
@@ -321,7 +324,6 @@ class AccessibleTagInput {
     const chips = this.getChips();
     chips.forEach(chip => {
       chip.classList.remove('ati-chip-focused');
-      chip.removeAttribute('tabindex');
     });
     this.focusedTagIndex = -1;
   }

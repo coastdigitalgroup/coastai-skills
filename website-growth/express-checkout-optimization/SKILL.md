@@ -10,9 +10,9 @@ description:
 
 The Express Checkout Optimization skill provides a systematic framework for auditing, positioning, configuring, and testing express payment buttons (Apple Pay, Google Pay, Shop Pay, PayPal Express, Amazon Pay) across e-commerce purchase funnels.
 
-Manual checkout form completion is the single largest friction point in digital commerce. Entering shipping addresses, billing addresses, credit card numbers, CVVs, and contact details on a mobile device requires between 18 to 28 manual form interactions and takes an average of 90+ seconds. On mobile viewports, this friction leads to severe cart and checkout drop-off rates (often exceeding 70–75%).
+Manual checkout form completion is a major friction point in digital commerce. Entering shipping addresses, billing addresses, credit card numbers, CVVs, and contact details on a mobile device takes many separate field interactions, and mobile checkout drop-off is typically higher than desktop. Measure your own field count, completion time, and device-level drop-off before sizing the opportunity.
 
-Express checkout methods bypass manual form entry altogether by utilizing stored authentication tokens and biometric verification (Face ID, Touch ID, fingerprint scanning) or saved platform credentials. When implemented correctly, express payment solutions reduce checkout completion time to under 15 seconds and eliminate typing errors. However, poorly implemented express checkouts create visual clutter, cause shipping cost calculation errors, conflict with promo codes or product options, and disrupt primary page actions. This skill provides an end-to-end blueprint to maximize express payment adoption, optimize thumb-zone ergonomics, resolve technical edge cases, and drive measurable conversion lift.
+Express checkout methods bypass manual form entry altogether by utilizing stored authentication tokens and biometric verification (Face ID, Touch ID, fingerprint scanning) or saved platform credentials. When implemented correctly, express payment cuts checkout to a wallet confirmation and removes most typing errors. However, poorly implemented express checkouts create visual clutter, cause shipping cost calculation errors, conflict with promo codes or product options, and disrupt primary page actions. This skill provides an end-to-end blueprint to maximize express payment adoption, optimize thumb-zone ergonomics, resolve technical edge cases, and measure the conversion effect.
 
 ## Use Cases
 
@@ -66,11 +66,11 @@ Audit existing purchase flows across mobile and desktop devices to identify tech
 Prevent visual clutter and broken interactions by displaying only wallet methods natively supported by the user's active browser and session.
 
 - **Implement Payment Request API / Native SDK Detection:**
-  - On **iOS Safari / Mac Safari**: Prioritize Apple Pay as the top single-tap express method.
+  - On **iOS Safari / Mac Safari**: Prioritize Apple Pay as the top single-tap express method. Since iOS 18, Apple Pay can also complete in other desktop browsers by scanning a code with an iPhone, so do not assume Apple Pay is Safari-only; rely on the provider's availability check.
   - On **Android Chrome / Windows Chrome**: Prioritize Google Pay / Payment Request API.
   - For **Shopify Stores / Shop Ecosystem**: Enable Shop Pay for accelerated one-click checkout across supported browsers.
   - For **Universal Cross-Platform**: Offer PayPal Express / Venmo as a secondary cross-platform wallet.
-- **Suppress Non-Functional Buttons:** Never display an inactive or greyed-out Apple Pay button on a Chrome/Windows desktop; dynamically hide unsupported buttons via browser capabilities detection (`window.ApplePaySession` or `PaymentRequest.canMakePayment()`).
+- **Suppress Non-Functional Buttons:** Never display an inactive or greyed-out wallet button. Render only the methods the provider reports as available for this browser and session (e.g., Stripe Express Checkout Element's `ready` event, `ApplePaySession.canMakePayments()`, Google Pay `isReadyToPay`, or `PaymentRequest.canMakePayment()`).
 
 ### 3. Establish Visual Hierarchy & Thumb-Zone Ergonomics
 
@@ -84,7 +84,7 @@ Design the layout to balance express payment speed without degrading standard ca
   - Place express payment buttons above or immediately below the main "Check Out" button.
   - Provide an "— OR —" visual separator when placing express buttons directly above the primary checkout trigger to clearly signal two distinct checkout paths.
 - **Checkout Top-of-Page Express Speedway:**
-  - Position express payment buttons in a distinct container at the very top of Step 1 (Contact Info), enclosed in a grey background card (`#F6F6F6`) with microcopy: *"Express Checkout"*.
+  - Position express payment buttons in a distinct container at the very top of Step 1 (Contact Info), enclosed in a subtle surface-colored card (from the design system's surface tokens) with a visible heading: *"Express Checkout"*.
   - Maintain a clear divider (`— OR CONTINUE BELOW FOR MANUAL CHECKOUT —`) to guide users who prefer standard credit card entry.
 
 ### 4. Optimize Address Sync, Shipping Rules, and Discount Handshakes
@@ -92,7 +92,7 @@ Design the layout to balance express payment speed without degrading standard ca
 Ensure seamless technical execution between the express wallet payload and the merchant's backend order system.
 
 - **Address Payload Mapping:** Ensure mandatory customer attributes (First Name, Last Name, Email, Phone, Street Address, City, State, Zip, Country) are requested during the wallet sheet authorization.
-- **Dynamic Shipping Callback:** Implement dynamic rate recalculation when the user updates their delivery address inside the express wallet modal (Apple Pay `onshippingaddressselected` / Google Pay `onPaymentDataChanged`).
+- **Dynamic Shipping Callback:** Implement dynamic rate recalculation when the user updates their delivery address inside the express wallet sheet (Apple Pay JS `ApplePaySession.onshippingcontactselected`, Google Pay `paymentDataCallbacks.onPaymentDataChanged`, Payment Request API `shippingaddresschange`, or the PSP's equivalent such as Stripe's `shippingaddresschange` event).
 - **Discount & Promo Code Transfer:** If a discount code was entered on the cart or PDP, ensure the discount amount is subtracted from the express wallet sheet subtotal *before* final biometric confirmation.
 - **Inventory Reservation:** Reserve line items when the express wallet sheet is triggered to prevent out-of-stock overselling during checkout execution.
 
@@ -106,11 +106,11 @@ Validate configuration against key conversion and UX heuristics.
 - **The "OR" Separator Requirement:** Express payment buttons must always be separated from standard checkout CTAs by an explicit visual text divider (e.g., "— OR —" or "— Express Checkout —").
 - **The Variant State Lock:** An express payment button on a PDP must be disabled or trigger a validation toast if mandatory variant options (e.g., Size, Color, Subscription Frequency) have not been selected by the user.
 - **The Viewport Height Ceiling:** In slide-out cart drawers, express payment buttons combined with the primary CTA and subtotal container must not exceed 35% of total screen height, ensuring cart items remain visible.
-- **The Keyboard Accessibility Rule:** All express payment triggers must be fully operable via keyboard navigation (`Tab` focusable, executable via `Enter` / `Space`) and labeled with appropriate ARIA attributes (`aria-label="Pay with Apple Pay"`).
+- **The Keyboard Accessibility Rule:** All express payment triggers must be fully operable via keyboard navigation (`Tab` focusable, executable via `Enter` / `Space`) and have an accessible name (e.g., "Pay with Apple Pay"). Use the official wallet buttons (Apple's `<apple-pay-button>` or the PSP-rendered button), which carry their own labels and satisfy brand guidelines; test them with a screen reader rather than wrapping them in custom ARIA.
 
 ## Constraints
 
-- **Browser Vendor Constraints:** Apple Pay requires HTTPS and domain verification via Apple Developer Account. Google Pay requires valid merchant ID configuration.
+- **Browser Vendor Constraints:** Apple Pay requires HTTPS and domain verification (through the Apple Developer account or your payment provider's domain registration). Google Pay requires valid merchant ID configuration. Both require their official button artwork per brand guidelines.
 - **Overlay & Modal Collisions:** Express wallet payment sheets (native OS overlays) can lock background DOM interaction. Ensure sticky bars or floating chat widgets are z-index managed to prevent visual layering glitches during modal launch.
 - **Address Selection Fallback:** If a customer selects an unsupported shipping destination (e.g., international address for a domestic-only store) inside the wallet sheet, return an explicit error message within the sheet (*"Shipping unavailable for this address"*).
 
@@ -123,14 +123,14 @@ Validate configuration against key conversion and UX heuristics.
 ## Common Failure Patterns
 
 - **The Wallet Clutter Stack:** Stacking 4 or 5 different express buttons (Apple Pay, Google Pay, Shop Pay, PayPal, Amazon Pay, Venmo) on mobile, consuming half the viewport and overwhelming the user.
-- **The Ghost Apple Pay Button:** Displaying an unclickable Apple Pay button on Windows Chrome desktop browsers, confusing shoppers and creating broken interaction states.
+- **The Ghost Wallet Button:** Displaying a wallet button the browser or session cannot complete (e.g., hard-coding Apple Pay or Google Pay instead of using the availability check), confusing shoppers and creating broken interaction states.
 - **The Uncollected Phone Number Bug:** Enabling express checkout without configuring the wallet sheet to require a phone number, causing downstream shipping carrier fulfillment failures.
 - **PDP Variant Bypassing:** Triggering express checkout from the PDP that defaults to the first available variant (e.g., Small) regardless of what the user selected, resulting in high return rates and customer support complaints.
 - **Hidden Discount Field:** Failing to display a discount code input option for express checkout users, forcing coupon-holding shoppers to abandon express checkout in favor of manual checkout just to redeem a promo code.
 
 ## Validation Criteria
 
-- **Express Checkout Adoption Rate:** (Orders Completed via Express Payment / Total Completed Orders) * 100. Target: 25% to 45%+ on mobile traffic.
-- **Mobile Checkout Completion Rate:** (Completed Orders / Users Reaching Cart or PDP Express Button on Mobile) * 100. Target: +15% to +30% lift post-implementation.
-- **Average Time-to-Purchase (TTP):** Seconds elapsed between clicking purchase trigger and order confirmation. Target: Reduction from 90+ seconds to < 20 seconds for express users.
-- **Address & Payment Error Rate:** Percentage of express checkout attempts resulting in gateway address or authorization errors. Target: < 1.5%.
+- **Express Checkout Adoption Rate:** (Orders Completed via Express Payment / Total Completed Orders) * 100. Target: an increase over baseline, reported separately for mobile and desktop.
+- **Mobile Checkout Completion Rate:** (Completed Orders / Users Reaching Cart or PDP Express Button on Mobile) * 100. Target: a statistically significant lift versus control.
+- **Average Time-to-Purchase (TTP):** Seconds elapsed between clicking purchase trigger and order confirmation. Target: express users complete clearly faster than manual-checkout users; track the median for each.
+- **Address & Payment Error Rate:** Percentage of express checkout attempts resulting in gateway address or authorization errors. Target: falling versus baseline; investigate each recurring error code (missing phone, unsupported address, variant mismatch).

@@ -20,13 +20,11 @@
   border: 0 !important;
 }
 
-/* Calendar Dialog Overlays */
+/* Calendar Dialog: native <dialog> opened with showModal() (top layer, centered by the UA) */
 .calendar-dialog {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 1000;
-  width: 320px;
+  width: min(100% - 2rem, 360px);
+  margin: auto;
+  color: inherit;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -34,8 +32,8 @@
   padding: 1.25rem;
 }
 
-.calendar-dialog[hidden] {
-  display: none !important;
+.calendar-dialog::backdrop {
+  background-color: rgba(17, 24, 39, 0.4);
 }
 
 /* Header & Controls styling */
@@ -57,8 +55,8 @@
 .calendar-nav-btn {
   background: none;
   border: 1px solid #d1d5db;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 6px;
   cursor: pointer;
   display: flex;
@@ -101,13 +99,13 @@
   text-align: center;
 }
 
-/* Interactive Day Buttons - Optimized touch targets */
+/* Interactive Day Buttons - 44px touch targets */
 .day-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: none;
   background: none;
   border-radius: 50%;
@@ -118,7 +116,7 @@
   transition: all 0.15s ease-in-out;
 }
 
-.day-btn:hover:not([disabled]) {
+.day-btn:hover:not([aria-disabled="true"]) {
   background-color: #f3f4f6;
 }
 
@@ -140,34 +138,35 @@
   font-weight: 700;
 }
 
-/* Selection state visual rules */
-.day-btn[aria-selected="true"] {
+/* Selection state visual rules (aria-selected lives on the gridcell <td>) */
+td[aria-selected="true"] .day-btn {
   background-color: #2563eb !important;
   color: #ffffff !important;
   font-weight: 700;
 }
 
-/* Disabled styling matching aria-disabled rules */
-.day-btn[disabled],
+/* Unavailable dates use aria-disabled so they stay reachable by arrow keys */
 .day-btn[aria-disabled="true"] {
   color: #d1d5db !important;
   cursor: not-allowed;
   text-decoration: line-through;
 }
 
-.day-btn[disabled]:hover,
 .day-btn[aria-disabled="true"]:hover {
   background-color: transparent !important;
 }
 
-/* High Contrast Mode Adjustments (WCAG) */
+/* Forced Colors (Windows High Contrast) Adjustments */
 @media (forced-colors: active) {
   .day-btn:focus-visible {
-    outline: 2px solid SelectedText;
+    outline: 2px solid Highlight;
   }
-  .day-btn[aria-selected="true"] {
-    background-color: SelectedText !important;
-    color: SelectedTextText !important;
+  td[aria-selected="true"] .day-btn {
+    background-color: Highlight !important;
+    color: HighlightText !important;
+  }
+  .day-btn[aria-disabled="true"] {
+    color: GrayText !important;
   }
   .day-btn.today {
     border: 2px solid ButtonText;

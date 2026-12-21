@@ -10,7 +10,7 @@ description:
 
 The Quantity Break & Volume Discount Optimization skill provides a systematic framework for auditing, structuring, pricing, framing, and merchandising multi-buy tier discounts, quantity break selectors, per-unit price calculations, and cart drawer volume nudges across e-commerce, DTC, CPG, wholesale, and B2B ordering portals.
 
-In digital commerce, encouraging shoppers to purchase higher quantities per order is the single most efficient lever for expanding Average Order Value (AOV), Units Per Transaction (UPT), and Net Contribution Margin. Higher unit volume per order dilutes fixed pick-pack-and-ship fulfillment costs, customer acquisition cost (CAC), and payment processing fees. However, volume discount programs frequently underperform due to critical merchandising and UX flaws:
+In digital commerce, encouraging shoppers to purchase higher quantities per order is one of the most direct levers for expanding Average Order Value (AOV), Units Per Transaction (UPT), and Net Contribution Margin. Higher unit volume per order dilutes fixed pick-pack-and-ship fulfillment costs, customer acquisition cost (CAC), and payment processing fees. However, volume discount programs frequently underperform due to critical merchandising and UX flaws:
 1. **Mental Math Friction:** Displaying bulk prices as gross totals (e.g., "Buy 3 for $75") without prominent per-unit breakdown (e.g., "$25/unit — Save 20%"), forcing shoppers to calculate savings manually.
 2. **Invisible In-Cart Upgrades:** Hiding quantity break thresholds on product pages while failing to nudge shoppers in the cart drawer when they are 1 unit away from unlocked savings.
 3. **Margin-Eroding Tier Structures:** Setting volume discount thresholds too close to baseline purchasing behavior or discounting too aggressively at low quantities, shrinking gross margin dollars despite higher revenue.
@@ -85,8 +85,8 @@ Rebuild standard single-quantity dropdowns into visual quantity option cards:
   - *Good:* "**$20.00 / ea** (Total $60.00) — **SAVE 33%**"
 - **Apply Behavioral Badging & Visual Anchoring:**
   - Highlight Tier 2 or Tier 3 with a "MOST POPULAR" or "BEST VALUE" pill badge.
-  - Pre-select the target volume tier (Tier 2) by default to leverage default bias.
-  - Show strike-through original prices next to discounted per-unit rates.
+  - Pre-select the target volume tier (Tier 2) by default to leverage default bias, but only on the PDP selector where the selected quantity and total are visible before Add to Cart; never raise quantity silently in the cart.
+  - Show strike-through prices next to discounted per-unit rates only when the struck price is the real current single-unit price.
 
 ### 3. Cart Drawer Volume Progress Nudges
 
@@ -94,7 +94,7 @@ Intercept shoppers who added 1 or 2 units on PDP and nudge them to cross the nex
 - **Dynamic Volume Progress Bar:** Render an interactive banner at the top of the cart drawer showing real-time proximity to the next tier:
   - *"You're 1 item away from unlocking 20% OFF your entire order!"*
 - **1-Click Tier Upgrade Button:** Include an immediate "+ Add 1 More to Save $12" CTA inside the progress nudge card so shoppers do not have to leave the cart drawer or navigate back to PDP.
-- **Unlocked Threshold Celebration:** Once the threshold is crossed, transform the progress bar into an active green badge (*"🎉 Tier 2 Unlocked! You saved $12.00"*).
+- **Unlocked Threshold Celebration:** Once the threshold is crossed, transform the progress bar into an active green badge (*"Tier 2 unlocked. You saved $12.00"*).
 
 ### 4. B2B & Wholesale Quantity Matrix Optimization
 
@@ -154,8 +154,8 @@ For B2B and bulk ordering portals with wide quantity ranges:
 
 ## Validation Criteria
 
-- [ ] **Average Order Value (AOV) Lift:** Measure baseline AOV vs post-optimization AOV. Target: **+12% to +25% lift**.
-- [ ] **Units Per Transaction (UPT):** Track average unit count per completed order. Target: **+18% to +35% increase**.
-- [ ] **Multi-Unit Tier Selection Share:** Percentage of orders choosing 2+ unit tiers vs 1 unit. Target: **>40% of total orders selecting multi-unit tiers**.
-- [ ] **Cart Drawer Upgrade Conversion:** Percentage of cart drawer views that click the "+ Add 1 More to Save" progress nudge CTA. Target: **>15% interaction rate**.
+- [ ] **Average Order Value (AOV) Lift:** Measure baseline AOV vs post-optimization AOV in an A/B test; set the minimum detectable effect before the test.
+- [ ] **Units Per Transaction (UPT):** Track average unit count per completed order against the control group.
+- [ ] **Multi-Unit Tier Selection Share:** Percentage of orders choosing 2+ unit tiers vs 1 unit, compared with the pre-change order distribution.
+- [ ] **Cart Drawer Upgrade Conversion:** Percentage of cart drawer views that click the "+ Add 1 More to Save" progress nudge CTA, tracked from launch as its own baseline.
 - [ ] **Net Contribution Margin Dollars:** Ensure total net margin dollars per order grow alongside AOV.

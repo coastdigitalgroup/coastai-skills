@@ -11,7 +11,7 @@ description:
 
 The Dynamic Text Truncation and Clamping skill provides a technical protocol for shortening long textual content (such as card body text, user bios, review excerpts, or article previews) to fit within visual layouts.
 
-Most custom "Read More" implementations fail because they make hardcoded assumptions about text length (such as character count limits) which do not map to actual visual layout constraints across different device widths and font scalings. This skill ensures that truncation is calculated programmatically using the browser's rendering engine (`ResizeObserver`), that toggle controls are *only* visible when the text actually overflows, and that the widget remains 100% accessible to assistive technologies.
+Most custom "Read More" implementations fail because they make hardcoded assumptions about text length (such as character count limits) which do not map to actual visual layout constraints across different device widths and font scalings. This skill ensures that truncation is calculated programmatically using the browser's rendering engine (`ResizeObserver`), that toggle controls are *only* visible when the text actually overflows, and that the full text stays available to assistive technologies.
 
 ## Use Cases
 
@@ -35,9 +35,9 @@ Most custom "Read More" implementations fail because they make hardcoded assumpt
 
 ## Outputs
 
-1. **Semantic HTML Structure:** An expandable wrapper utilizing clear ARIA connections (`aria-expanded`, `aria-controls`, and `id` relations).
+1. **Semantic HTML Structure:** An expandable wrapper with a toggle button carrying `aria-expanded` and `aria-controls` pointing to the content's `id`.
 2. **Container-Aware Observer Script:** Optimized JavaScript that utilizes `ResizeObserver` to check if the content has exceeded its line/height limit, dynamically toggling the display of the control button.
-3. **GPU-Safe Layout Transitions:** Clean CSS styling employing `-webkit-line-clamp` and layout-shift-minimized animations to handle state transitions.
+3. **Clamping Styles:** CSS employing `-webkit-line-clamp` with an instant (or reduced-motion-aware) expand/collapse state change.
 
 ---
 
@@ -49,9 +49,9 @@ The content must live in a wrapper with a unique `id`. The control button must s
 ```html
 <div class="expandable-text-container">
   <!-- The content block that gets clamped -->
+  <!-- aria-expanded belongs on the button only; it is not valid on a generic div -->
   <div id="content-bio-1"
-       class="expandable-text-content"
-       aria-expanded="false">
+       class="expandable-text-content">
     <p>
       Jane Doe is a senior systems architect specializing in distributed storage systems and high-throughput real-time messaging pipelines. Over the past decade, she has successfully designed and scaled backend architectures for multiple Fortune 100 enterprise clients, optimizing memory usage and eliminating garbage collection bottleneck stalls.
     </p>
@@ -88,8 +88,7 @@ Use CSS variables and the native `-webkit-line-clamp` engine. This is highly per
 
   /* Fallback for browsers that do not support line-clamp */
   max-height: calc(1em * var(--line-height) * var(--line-clamp-limit));
-
-  transition: max-height 0.25s ease-out;
+  /* No transition: max-height cannot animate to "none" */
 }
 
 /* Expanded state class */
@@ -170,20 +169,19 @@ class DynamicTextTruncator {
     if (this.isExpanded) {
       // Expand
       this.content.classList.add('is-expanded');
-      this.content.setAttribute('aria-expanded', 'true');
       this.trigger.setAttribute('aria-expanded', 'true');
       this.triggerText.textContent = 'Show less';
     } else {
       // Collapse
       this.content.classList.remove('is-expanded');
-      this.content.setAttribute('aria-expanded', 'false');
       this.trigger.setAttribute('aria-expanded', 'false');
       this.triggerText.textContent = 'Show more';
 
       // Keep keyboard focus from being lost if the trigger remains visible,
       // but if collapse pushes the trigger off screen or to a new position,
       // optionally scroll the container back into view so focus is not disoriented.
-      this.container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
     }
   }
 
@@ -201,7 +199,7 @@ class DynamicTextTruncator {
 When an element's text content is visually truncated with an ellipsis, screen readers read the **entire** un-truncated text block present in the DOM. This is actually a great native accessibility feature!
 
 However, we must ensure that our interactive elements stay in sync:
-- **`aria-expanded` Synchronization:** Both the content panel and the trigger button must keep their `aria-expanded` attributes in sync (`true` vs `false`).
+- **`aria-expanded` Synchronization:** The trigger button's `aria-expanded` must always match the visual state (`true` vs `false`). Do not put `aria-expanded` on the content `<div>`; it is not a supported attribute for that role.
 - **No Character Slicing:** Avoid using JavaScript's `.substring()` or `.slice()` to truncate text. If you mutate the DOM string to append `"..."`, screen reader users will *never* hear the hidden text, even if they want to. Keep the text intact in the DOM and let CSS `-webkit-line-clamp` handle the visual cut-off.
 - **Contextual Labels:** Ensure the button has hidden context (e.g., using a `<span class="visually-hidden">`) so that screen reader users navigating by buttons hear "Show more about Jane Doe's biography" instead of just "Show more, button".
 
@@ -216,7 +214,7 @@ However, we must ensure that our interactive elements stay in sync:
 | **UX Context** | Content is static and can remain permanently cut off; no inline read-more required (e.g., dashboard data tables, grid lists with detail pages). | Content is interactive; user needs to expand/collapse without navigating away. |
 | **DOM Dependency** | Zero JavaScript. | Requires `ResizeObserver` listener and DOM lifecycle cleanup. |
 | **Trigger Visibility** | No trigger needed. | Trigger button visibility is completely dynamic; automatically disappears if the card is placed in a wider column where the text fits. |
-| **Core Advantage** | High performance; zero main-thread work. | Elite UX; zero broken or non-functional "Read More" buttons on wide viewports. |
+| **Core Advantage** | No JavaScript to run or maintain. | No broken or non-functional "Read More" buttons on wide viewports. |
 
 ---
 
@@ -225,12 +223,13 @@ However, we must ensure that our interactive elements stay in sync:
 - **Dynamic Resize Clashing:** When expanding text that is positioned inside a CSS Grid with `grid-auto-rows: min-content`, expanding one item will recalculate row alignments across the grid. Utilize robust grid structures to avoid shifting other cards unexpectedly (see `css-grid-layout-implementation`).
 - **Memory Management:** For pages containing dozens of expandable text nodes (e.g., long blog rolls or review grids), always call `destroy()` or `.disconnect()` on the `ResizeObserver` when the parent component is unmounted to prevent memory leaks.
 - **Layout Performance:** Ensure `requestAnimationFrame` is used inside the `ResizeObserver` callback to batch DOM reads and writes, avoiding Layout Thrashing during rapid window resizing.
+- **Find-in-Page:** Browser find (Ctrl/Cmd+F) can match text inside the clamped overflow but cannot reveal it. If users are likely to search the hidden text, consider a native `<details>` disclosure, whose content browsers can auto-expand on a find match.
 
 ## Non-Goals
 
 - Implementing paginated server-side fetch on expand (this skill handles expanding client-side truncated content already present in the DOM).
 - Inline editing of the truncated text (purely focused on read-only rendering).
-- Animating height perfectly from `3 lines` to `auto` without layout-shift. (Animate `max-height` with a safe upper limit or perform a instant layout transition as attempting to calculate height dynamically in an animation can cause significant rendering jank on low-end devices).
+- Animating height perfectly from `3 lines` to `auto`. Prefer an instant state change; `interpolate-size: allow-keywords` (Chromium only at the time of writing) can animate to `height: auto` as a progressive enhancement, while JS height measurement during animation can cause jank on low-end devices.
 
 ---
 

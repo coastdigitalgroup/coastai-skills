@@ -28,8 +28,10 @@ recalculations (reflows) and expensive repaints on the main thread.
   distract from the user's task or content.
 - **Data-Heavy Visualizations:** For thousands of moving parts, `<canvas>` or
   WebGL is preferred over individual DOM element animations.
-- **Legacy Browser Requirements:** Some advanced properties (like `filter` or
-  modern `will-change` optimizations) may require fallbacks for very old browsers.
+- **Layout Changes That Must Reflow:** When content genuinely has to change
+  size and push siblings (accordion height, list reordering), animating
+  `transform` alone cannot do it; use a FLIP technique or View Transitions
+  instead.
 - For motion design: durations, easing, and choreography, use `interface-motion-system`.
 - For animations controlled from script with the Web Animations API, use `waapi-animation-implementation`.
 
@@ -53,12 +55,18 @@ recalculations (reflows) and expensive repaints on the main thread.
 
 ### 1. Identify the "Cheap" Properties
 
-Only four CSS properties are consistently handled by the compositor thread
-without triggering layout or paint:
-- **`transform`:** (translate, scale, rotate, skew)
-- **`opacity`:** (transparency)
-- **`filter`:** (mostly optimized in modern browsers, but can be expensive)
-- **`backdrop-filter`:** (expensive, use sparingly)
+Only two CSS properties are reliably animated on the compositor thread in
+every engine without triggering layout or paint:
+- **`transform`** (and the individual `translate`, `scale`, `rotate` properties)
+- **`opacity`**
+
+Treat these as conditional, and profile before relying on them:
+- **`filter`:** composited in Chromium for many filter functions, but `blur()`
+  with a large radius is GPU-expensive and other engines may repaint.
+- **`backdrop-filter`:** re-samples everything behind the element every frame;
+  keep the blurred area small and avoid animating the blur radius.
+- **`clip-path`:** recent Chromium composites some `clip-path` animations;
+  elsewhere it repaints.
 
 ### 2. Avoid Layout-Triggering Properties
 
@@ -101,8 +109,10 @@ Respect users who have "Reduce Motion" enabled at the OS level.
 - **Scale vs. Dimensions:** Use `transform: scale()` instead of changing
   `width` or `height`. Note: Scale affects children; if layout-relative sizing
   is needed, animate a wrapper or use a "FLIP" technique.
-- **Hardware Acceleration:** Force layer promotion using `transform: translateZ(0)`
-  or `will-change` if the browser isn't automatically optimizing.
+- **Layer Promotion:** Use `will-change: transform` (or `opacity`) for
+  promotion only when profiling shows a first-frame hitch. The older
+  `transform: translateZ(0)` hack does the same thing less clearly; do not add
+  it by default.
 
 ## Constraints
 

@@ -134,8 +134,11 @@ Plan how the layout transforms for smaller screens:
   should be fluid, not fixed-height, to accommodate varying text lengths.
   Avoid `100vh` locks on mobile, which misbehave with dynamic browser
   chrome — prefer `100dvh` or a min-height with fluid padding.
-- **Performance:** Background videos should be muted and have a "poster" image
-  fallback for slow connections.
+- **Performance:** The hero image is usually the Largest Contentful Paint
+  element: never set `loading="lazy"` on it, add `fetchpriority="high"`, and
+  serve responsive sizes with `srcset`/`sizes`. Background videos must be
+  `muted` and `playsinline` (required for autoplay on mobile browsers) and
+  have a `poster` image fallback for slow connections.
 
 ## Common Failure Patterns
 

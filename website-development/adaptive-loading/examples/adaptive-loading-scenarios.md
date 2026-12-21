@@ -253,6 +253,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Smooth transition once the first frame of video is ready
     video.addEventListener('loadeddata', () => {
       heroTarget.appendChild(video);
+      // A looping video that plays for more than 5 seconds also needs a
+      // visible pause control (WCAG 2.2 SC 2.2.2 Pause, Stop, Hide).
     });
   } else {
     console.log('Bypassed video hero loading. Retaining static optimized poster.');
@@ -273,6 +275,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Clean up listener after one-time execution to prevent redundant appends
       cta.removeEventListener('mouseenter', triggerPrefetch);
     });
+    // Re-check on 'change' from navigator.connection (see the Adaptive Loading
+    // Manager template) if the user's network can drop mid-session.
   } else {
     console.log('Speculative hover prefetch disabled due to device/network tier constraints.');
   }
@@ -308,10 +312,12 @@ function showCSSFooterFallback() {
 
 ## Performance Differences & Impact
 
-| Metric / Experience | Before (Unoptimized) | After (Adaptive) | Impact |
+The table shows the expected direction of each change. Actual numbers depend on your assets, hosting, and audience, so measure before and after (for example with field data from the `web-vitals` library or CrUX, plus throttled lab runs in Lighthouse or WebPageTest) rather than assuming a fixed improvement.
+
+| Metric / Experience | Before (Unoptimized) | After (Adaptive) | Expected Impact |
 | :--- | :--- | :--- | :--- |
-| **Data Downloaded (4G)** | **14.2 MB** (Video + Heavy JS) | **14.2 MB** (Fully loaded) | High fidelity preserved for capable networks |
-| **Data Downloaded (3G/Data-saver)** | **14.2 MB** (Wasted data) | **640 KB** (Poster + static fallback) | **95.5% Bandwidth savings** for restricted users |
-| **First Input Delay (FID) on Moto G4**| **320ms** (Main thread blocked by 10k particle rendering) | **45ms** (Scripts bypassed, rendering omitted) | **Excellent responsiveness**, no UI freezing |
-| **Cumulative Layout Shift (CLS)** | **0.24** (Video load shifts elements) | **0.00** (Pre-sized absolute fallback container) | Perfect visual alignment, no shifting |
-| **LCP Time (Slow 3G)** | **8.4 seconds** (Video competes with primary content) | **1.8 seconds** (Poster image loads instantly) | **78.5% improvement** in Largest Contentful Paint |
+| **Data downloaded (fast, unmetered)** | Video + Three.js + prefetch | Same full experience | High fidelity preserved for capable devices and networks |
+| **Data downloaded (slow or Save-Data)** | Video + Three.js + prefetch, all wasted | Poster image + CSS fallback only | Large bandwidth savings for restricted users (the video is usually the largest asset) |
+| **Interaction to Next Paint (INP) on low-end phones** | Main thread busy rendering the particle scene | WebGL module never loaded | Fewer long tasks, so interactions respond faster |
+| **Cumulative Layout Shift (CLS)** | Video arrives late and can shift content if its box is unsized | Poster and video share one pre-sized container | Shift from the swap avoided |
+| **Largest Contentful Paint (LCP) on slow networks** | Video download competes with the LCP resource | Only the compressed poster competes | LCP resource gets more bandwidth, so LCP should improve |

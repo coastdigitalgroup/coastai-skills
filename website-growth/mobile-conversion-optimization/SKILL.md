@@ -65,8 +65,11 @@ portability, speed, and thumb-driven ergonomics.
 
 Determine the priority level by comparing device performance.
 - Formula: `(Mobile CVR / Desktop CVR) * 100`.
-- **Target:** 60-70% for E-commerce; 80%+ for simple Lead Gen. If you are below
-  these benchmarks, a significant gap exists.
+- **Target:** There is no universal ratio; mobile CVR is commonly well below
+  desktop, especially for high-consideration purchases. Compare the ratio with
+  your own history and with industry benchmarks from your analytics or
+  commerce platform, and prioritize pages where mobile traffic share is high and
+  the ratio is lowest.
 
 ### 2. Conduct the "Thumb-Zone" Audit
 
@@ -80,9 +83,16 @@ Overlay a "Thumb-Zone" map onto your key conversion pages.
 Audit and fix common mobile-only bottlenecks:
 - **Sticky CTAs:** For long pages, implement a sticky "Buy" or "Sign Up" button
   at the bottom of the viewport so the user never has to scroll back up.
-- **Tap Target Size:** Ensure all interactive elements are at least 44x44px.
-- **Remove "Intrusive Interstitials":** Audit pop-ups and overlays. If they cover
-  more than 25% of the screen or are hard to close, remove them.
+- **Tap Target Size:** Make primary interactive elements at least 44x44 CSS px
+  (Apple guidance; Android Material uses 48x48 dp). WCAG 2.2 SC 2.5.8 (Level AA)
+  sets the floor at 24x24 CSS px or equivalent spacing; 44x44 is the AAA
+  criterion 2.5.5.
+- **Remove "Intrusive Interstitials":** Audit pop-ups and overlays. Google's
+  page experience guidance treats overlays that cover the main content right
+  after landing from search, or that must be dismissed before reading, as
+  intrusive. Replace them with small banners or inline modules, and make any
+  remaining overlay closable with a visible 44x44 close button and the Escape
+  key.
 - **Keyboard Optimization:** Ensure every field triggers the correct keyboard
   (e.g., `type="tel"` for phone, `type="email"` for email).
 
@@ -107,11 +117,15 @@ focus.
   primary button in the "Hard" thumb zone on mobile, prioritize reachability.
 - **The "One-Handed" Rule:** A user should be able to complete the primary
   conversion action using only their thumb, without repositioning their phone.
-- **Speed is CVR:** For mobile, every 100ms of latency can drop conversion by
-  1%. Prioritize lightweight assets and native browser patterns over heavy
-  scripts.
-- **Sticky is Mandatory:** On any page longer than 1.5 viewports, the primary
-  CTA must be persistent or repeat frequently.
+- **Speed is CVR:** Slower mobile pages convert worse; quantify the
+  relationship on your own site by comparing conversion across LCP and INP
+  buckets in real-user monitoring data. Hold mobile pages to the Core Web
+  Vitals "good" thresholds at the 75th percentile (LCP 2.5 s or less, INP
+  200 ms or less, CLS 0.1 or less) and prefer lightweight assets and native
+  browser patterns over heavy scripts.
+- **Sticky by Default:** On any page longer than 1.5 viewports, the primary
+  CTA should be persistent or repeat at each major section; test the sticky
+  version against the repeated-inline version.
 
 ## Constraints
 
@@ -120,14 +134,15 @@ focus.
   mobile touch behavior or network latency.
 - **Technical Implementation:** Some sticky or fixed-position patterns may
   conflict with mobile OS UI (like bottom navigation bars) and require CSS
-  adjustment for "Safe Areas."
+  adjustment for "Safe Areas": add `viewport-fit=cover` to the viewport meta
+  tag and pad fixed bars with `env(safe-area-inset-bottom)`.
 - **Brand Consistency:** Mobile-specific simplifications must not strip away
   essential brand identity or legal requirements.
 
 ## Non-Goals
 
 - Building a native mobile application.
-- Improving mobile-specific SEO (AMP, mobile-friendly indexing).
+- Improving mobile-specific SEO (AMP, mobile-first indexing).
 - Deep technical performance tuning (server-side caching, CDN config), though
   front-end performance is relevant.
 
@@ -138,7 +153,9 @@ focus.
 - **Tiny Touch Targets:** Placing links too close together, leading to "rage
   clicks" and accidental navigation.
 - **The Keyboard Block:** Fixed headers or footers that overlap the input field
-  when the mobile keyboard is active.
+  when the mobile keyboard is active. Hide sticky bars while a form field has
+  focus, or use the `interactive-widget=resizes-content` viewport setting or
+  the `visualViewport` API so fixed elements sit above the keyboard.
 - **Hidden CTAs:** Forcing the user to scroll through a long hero image or
   paragraph before seeing the first button.
 - **Heavy Media:** Using desktop-sized images that take seconds to load on
@@ -150,7 +167,7 @@ focus.
   optimization.
 - [ ] **Mobile Add-to-Cart (ATC) Rate:** Percentage of mobile visitors who start the
   conversion process.
-- [ ] **Interaction to Next Paint (INP):** Verify that mobile interactions (taps,
-  swipes) feel snappy and responsive.
+- [ ] **Interaction to Next Paint (INP):** Mobile INP at the 75th percentile is
+  200 ms or less in field data (CrUX or your RUM tool).
 - [ ] **Form Error Rate (Mobile):** Measure if errors decrease after implementing
   optimized input types and labels.

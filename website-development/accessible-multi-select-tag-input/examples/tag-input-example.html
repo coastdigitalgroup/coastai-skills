@@ -336,7 +336,6 @@
               <span class="tag-text">HTML</span>
               <button type="button"
                       class="tag-remove-btn"
-                      aria-describedby="chip-html"
                       aria-label="Remove HTML"
                       tabindex="-1">
                 &times;
@@ -346,7 +345,6 @@
               <span class="tag-text">React</span>
               <button type="button"
                       class="tag-remove-btn"
-                      aria-describedby="chip-react"
                       aria-label="Remove React"
                       tabindex="-1">
                 &times;
@@ -376,7 +374,7 @@
       <ul class="explanation-list">
         <li>✅ <strong>Roving Focus:</strong> Focus remains single-entry on the page, but arrow keys let keyboard users navigate the tags effortlessly.</li>
         <li>✅ <strong>Safe Backspace Action:</strong> The first Backspace press on an empty input highlights the last tag; the second press confirms deletion, protecting users from accidental data loss.</li>
-        <li>✅ <strong>Accessible close labels:</strong> Button has an explicit <code>aria-label="Remove React"</code>, and is linked to its parent via <code>aria-describedby</code>.</li>
+        <li>✅ <strong>Accessible close labels:</strong> Each remove button has an explicit <code>aria-label="Remove React"</code>, so it never reads as "times, button".</li>
         <li>✅ <strong>Polite Live Announcements:</strong> Updates are instantly read aloud (e.g., "Added tag: JavaScript", "Removed tag: HTML. 2 tags remaining").</li>
       </ul>
     </div>
@@ -528,23 +526,24 @@
           return;
         }
 
-        const id = 'chip-' + Math.random().toString(36).substr(2, 9);
         const li = document.createElement('li');
         li.className = 'tag-chip';
         li.setAttribute('role', 'listitem');
-        li.setAttribute('id', id);
         li.dataset.value = name;
 
-        li.innerHTML = `
-          <span class="tag-text">${name}</span>
-          <button type="button"
-                  class="tag-remove-btn"
-                  aria-describedby="${id}"
-                  aria-label="Remove ${name}"
-                  tabindex="-1">
-            &times;
-          </button>
-        `;
+        // Build with textContent: the tag name is user input, never inject it as HTML
+        const text = document.createElement('span');
+        text.className = 'tag-text';
+        text.textContent = name;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'tag-remove-btn';
+        removeBtn.setAttribute('aria-label', `Remove ${name}`);
+        removeBtn.tabIndex = -1; // Reached with arrow keys, not Tab
+        removeBtn.innerHTML = '&times;';
+
+        li.append(text, removeBtn);
 
         this.listElement.appendChild(li);
         this.announce(`Added tag: ${name}`);
@@ -586,9 +585,9 @@
           const targetChip = chips[index];
           targetChip.classList.add('is-focused');
 
-          // Let screen readers announce focus shift by targeting the visual container
-          targetChip.setAttribute('tabindex', '0');
-          targetChip.focus();
+          // Focus the chip's remove button (tabindex="-1" allows programmatic
+          // focus); screen readers announce "Remove React, button"
+          targetChip.querySelector('.tag-remove-btn').focus();
         }
       }
 
@@ -596,7 +595,6 @@
         const chips = this.getChips();
         chips.forEach(chip => {
           chip.classList.remove('is-focused');
-          chip.removeAttribute('tabindex');
         });
         this.focusedTagIndex = -1;
       }

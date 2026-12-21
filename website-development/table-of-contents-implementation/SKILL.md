@@ -77,8 +77,10 @@ tracking) without scroll-event bottlenecks.
 - **Observer Configuration:**
   - `rootMargin`: Adjust this to define the "trigger zone" (usually the top
     20-30% of the viewport).
-  - `threshold`: Usually set to `0` or `1.0` depending on whether you want to
-    trigger when the section _starts_ or _finishes_ entering the zone.
+  - `threshold`: Use `0` and observe the headings (not whole sections). A
+    threshold of `1.0` on a section taller than the trigger zone never fires.
+  - Several headings can intersect at once; pick the topmost intersecting
+    one (or the last heading above the zone) so only one link is active.
 - **State Update:** When an entry is intersecting, update the corresponding
   link in the ToC with an `active` class and `aria-current="true"`.
 

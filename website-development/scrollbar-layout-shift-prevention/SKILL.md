@@ -63,11 +63,18 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* For dual-scrollbar layouts (e.g. centered content with two gutters) */
+/* Alternative: reserve an equal gutter on both edges so centered
+   content stays visually centered */
 html {
   scrollbar-gutter: stable both-edges;
 }
 ```
+
+`scrollbar-gutter` keeps reserving the gutter when the same element has
+`overflow: hidden`, so with it on `<html>` a scroll lock applied as
+`html { overflow: hidden; }` (for example
+`html:has(dialog[open]) { overflow: hidden; }`) causes no shift and needs no
+JavaScript compensation. Lock `<html>`, not `<body>`, in this setup.
 
 ### 2. Handle Scroll Locking (Modals)
 
@@ -122,23 +129,25 @@ html {
 - **`scrollbar-gutter: stable` vs `overflow-y: scroll`:** Use `scrollbar-gutter`
   as the primary modern approach. Use `overflow-y: scroll` only if you need to
   support very old browsers and don't mind a permanent scrollbar track.
-- **JS vs CSS Locking:** Use JS-based padding compensation when you need
-  to lock the scroll for modals/overlays. CSS-only solutions (like
-  `scrollbar-gutter`) handle the appearance/disappearance during content
-  growth but not the total removal during a "lock".
-- **Fixed Element Management:** If your site has a sticky header, you MUST
-  use the JS approach to prevent the header from shifting independently of the
-  content.
+- **JS vs CSS Locking:** Prefer `scrollbar-gutter: stable` on `<html>` plus
+  `overflow: hidden` on `<html>` for scroll locks; the gutter stays reserved.
+  Use JS padding compensation only where `scrollbar-gutter` is unsupported or
+  where the lock must be applied to `<body>` and cannot be moved.
+- **Fixed Element Management:** With the JS padding approach, `position:
+  fixed` headers must receive the same compensation, or they shift
+  independently of the content. With the `scrollbar-gutter` approach, verify
+  fixed elements in each target browser during the lock.
 
 ## Constraints
 
 - **Dynamic Resize:** If the user changes their system scrollbar settings (e.g.,
   plugging in a mouse on macOS), the width may change. Re-calculate on
   significant lifecycle events.
-- **Browser Support:** `scrollbar-gutter` is supported in Chromium and Firefox.
-  Safari does not support it as of 2026, but this matters less there since
-  macOS/iOS Safari defaults to overlay scrollbars that don't consume layout
-  width in the first place.
+- **Browser Support:** `scrollbar-gutter` is supported in Chromium and Firefox;
+  confirm current Safari support for your matrix. Gaps there matter less,
+  since macOS/iOS Safari defaults to overlay scrollbars that don't consume
+  layout width in the first place (but macOS users can switch to always-shown
+  scrollbars).
 - **User Preference:** Avoid forcing scrollbars on users who prefer a clean,
   minimal UI unless it's critical for layout integrity.
 

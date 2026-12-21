@@ -7,7 +7,7 @@ This reference guide details psychological principles, user behavior patterns, a
 ## 1. Searcher Psychology & Cognitive Load
 
 ### High Intent vs. Low Friction Expectation
-Users who perform an internal site search exhibit **2x to 3x higher purchasing intent** than passive browser navigation visitors. When a user types a query into a site search bar, they enter a state of active goal-directed behavior.
+Users who perform an internal site search typically convert at a higher rate than visitors who only browse (confirm the ratio in your own analytics). When a user types a query into a site search bar, they enter a state of active goal-directed behavior.
 
 - **The Expectation:** Immediate validation or direct access to their desired item.
 - **The Shock of "0 Results":** A stark "No Results Found" error screen breaks momentum, triggering an immediate drop in cognitive trust. The user interprets a blank result screen as a statement that *"this store does not sell what I need"*.
@@ -54,7 +54,7 @@ Text-only lists of links fail on mobile screens after a zero-results hit because
 ### Rule 2: Persistent Query Input
 - **Never auto-clear the search input box.**
 - Retain the user's string with a clear button (`×`) and active cursor focus.
-- Over 40% of users who hit zero results will attempt an immediate 1-to-2 character correction if their original query remains visible.
+- Users who hit zero results often make a quick 1-to-2 character correction when their original query remains visible.
 
 ### Rule 3: Explicit Header Context on Recommendations
 - **Never render product carousels without explicit header labels.**

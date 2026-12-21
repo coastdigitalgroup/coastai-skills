@@ -35,8 +35,9 @@ conversion experiments.
 
 - **High-Friction Transaction Steps:** Avoid interrupting a user who is
   actively typing credit card info or in the final 10% of a complex flow.
-- **Low-Traffic Pages:** If a page gets fewer than 500 visitors a month, it will
-  take too long to gather statistically significant qualitative patterns.
+- **Low-Traffic Pages:** If a page cannot produce roughly 30-50 responses
+  within a few weeks at a realistic response rate, patterns will take too long
+  to emerge; use user interviews or session recordings instead.
 - **Brand Awareness/Top-of-Funnel:** Generic "How do you like the site?" surveys
   on the homepage often yield low-value data and annoy new visitors.
 - **Sensitive Contexts:** Avoid surveys on pages dealing with sensitive medical,
@@ -76,7 +77,11 @@ Look at your funnel. Where is the data "silent"?
 ### 2. Choose the Strategic Trigger
 
 Match the survey appearance to the user's state of mind.
-- **Exit Intent:** Capture the "Why" as they are about to leave.
+- **Exit Intent:** Capture the "Why" as they are about to leave. On desktop
+  this fires when the pointer leaves the top of the viewport; touch devices
+  have no equivalent, so on mobile use a fallback such as a fast upward scroll,
+  a period of inactivity, or a back-navigation attempt detected by the survey
+  tool, and do not hijack the browser back button.
 - **Time on Page:** Ask a question once they've had enough time to form an
   opinion (e.g., 30+ seconds).
 - **Behavioral Trigger:** Show the survey after they've interacted with a
@@ -148,8 +153,9 @@ Verify that the survey is helpful, not a hurdle.
 
 ## Validation Criteria
 
-- [ ] **Response Rate (RR):** (Surveys Started / Surveys Shown) * 100. Target:
-  3–5% for contextual micro-surveys.
+- [ ] **Response Rate (RR):** (Surveys Started / Surveys Shown) * 100. Record
+  the baseline per trigger and placement and set a target from it; compare
+  against your survey tool's published benchmarks rather than a fixed figure.
 - [ ] **Completion Rate:** (Surveys Finished / Surveys Started) * 100. Target:
   >80%.
 - [ ] **Insight-to-Experiment Ratio:** The number of valid A/B test hypotheses

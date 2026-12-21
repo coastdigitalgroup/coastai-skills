@@ -15,8 +15,13 @@
   /* Naming prevents conflicts when components are nested */
   container-name: my-component-container;
 
-  /* Optional: Ensure the wrapper doesn't collapse if empty/loading */
-  min-width: 1px;
+  /*
+   * Inline-size containment ignores the children's width. A block-level
+   * wrapper stretches to its parent, which is fine. If the wrapper is a flex
+   * item, inline-block, auto/max-content grid track, or absolutely positioned,
+   * give it a definite or stretch-derived width or it collapses to zero, e.g.:
+   * width: 100%;  or  flex: 1 1 auto;
+   */
 }
 
 /**
@@ -34,7 +39,7 @@
  * 3. ADAPTIVE LAYOUT (WIDE STATE)
  * Apply transformations based on the container's width.
  */
-@container my-component-container (min-width: 500px) {
+@container my-component-container (width >= 500px) {
   .my-component {
     flex-direction: row;
     align-items: center;

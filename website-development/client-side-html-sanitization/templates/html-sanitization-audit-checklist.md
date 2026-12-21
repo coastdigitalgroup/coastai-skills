@@ -8,13 +8,15 @@ Use this checklist during code reviews, security audits, and frontend architectu
 
 - [ ] **No Unsanitized `innerHTML` Usage:** Ensure no untrusted variables, API payloads, or user inputs are directly assigned to `element.innerHTML`, `element.outerHTML`, or `element.insertAdjacentHTML()`.
 - [ ] **Prefer `textContent` for Plain Text:** Confirm that plain text values (usernames, titles, timestamps) use `element.textContent` or `element.innerText` instead of HTML sanitization pipelines.
-- [ ] **No String-to-`innerHTML` Roundtripping:** Verify that sanitized outputs are inserted as DOM DocumentFragments or via `Element.prototype.setHTML()`, NOT converted to strings and re-assigned to `innerHTML` (which causes mXSS parsing bugs).
+- [ ] **No String-to-`innerHTML` Roundtripping:** Verify that sanitized outputs are inserted as DOM DocumentFragments or via `Element.prototype.setHTML()`. The only acceptable string path is `innerHTML = DOMPurify.sanitize(str)` with the output unmodified and inserted in the same context it was sanitized for; any concatenation, regex edit, decode, or move into another context (`<svg>`, `<math>`, `<textarea>`, `<noscript>`) re-parses unseen markup and opens mXSS holes.
 
 ---
 
 ## 2. Sanitizer API & DOMPurify Configuration
 
-- [ ] **Feature Detection:** Verify the codebase detects native W3C `Element.prototype.setHTML()` before falling back to DOMPurify.
+- [ ] **Feature Detection:** Verify the codebase detects native W3C `Element.prototype.setHTML()` before falling back to DOMPurify, and that any native config uses the current shape (`elements`, `attributes`, `removeElements`, `removeAttributes`), not the removed Chrome 105 shape (`allowElements`, `blockElements`, `dropElements`).
+- [ ] **Current DOMPurify Version:** Confirm DOMPurify is on a current 3.x release (older releases have known bypasses) and is self-hosted or loaded with a Subresource Integrity hash.
+- [ ] **Trusted Types Enforcement:** Confirm the CSP header `require-trusted-types-for 'script'` is sent with a single sanitizing policy, so any direct `innerHTML` assignment that bypasses the sanitizer throws.
 - [ ] **Forbidden Execution Tags:** Confirm the sanitizer config explicitly forbids/strips execution tags:
   - `<script>`
   - `<style>`

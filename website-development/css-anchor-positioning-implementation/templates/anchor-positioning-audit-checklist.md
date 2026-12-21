@@ -32,7 +32,9 @@ Use this checklist to audit, verify, and remediate CSS Anchor Positioning implem
 
 ## 4. Performance & Layout Stability
 
-- [ ] **Compositor Engine Execution:** Is positioning handled entirely in CSS without main-thread `getBoundingClientRect()` or JS `scroll`/`resize` listeners?
+- [ ] **No Positioning Script:** Is positioning handled entirely by the browser's layout engine, without `getBoundingClientRect()` or JS `scroll`/`resize` listeners?
+- [ ] **Popover UA Reset:** Do anchored popovers reset the UA `inset: 0; margin: auto` with `inset: auto; margin: 0;` before adding the anchor gap?
+- [ ] **Implicit Anchor Not Relied On Alone:** Is an explicit `anchor-name`/`position-anchor` pair declared, unless every supported browser has implicit popover anchoring?
 - [ ] **Layout Thrashing Elimination:** Are legacy JS positioning libraries disabled or bypassed when native CSS Anchor Positioning support is detected?
 - [ ] **Discrete Transitions:** Are entry and exit animations utilizing `@starting-style` and `transition: display 0.2s allow-discrete` to avoid flash-of-unpositioned-content?
 

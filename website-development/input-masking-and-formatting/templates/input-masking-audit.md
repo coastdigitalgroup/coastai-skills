@@ -28,8 +28,8 @@ implementation.
 
 - [ ] **ARIA Description:** An `aria-describedby` or `title` provides clear
       instructions on the required format.
-- [ ] **Placeholder:** A visible placeholder or `aria-placeholder` shows the
-      expected pattern.
+- [ ] **Format Hint:** A visible hint (linked with `aria-describedby`) shows
+      the expected pattern and stays visible after the user starts typing.
 - [ ] **Error Announcement:** If the mask enforces a limit, invalid attempts
       trigger a polite announcement or visual feedback.
 - [ ] **Screen Reader Reading:** The value is read back sensibly (e.g., "One

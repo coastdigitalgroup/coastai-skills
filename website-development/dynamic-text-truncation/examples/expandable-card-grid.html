@@ -104,7 +104,7 @@
       overflow: hidden;
       line-height: var(--line-height);
       color: var(--color-text);
-      transition: max-height 0.25s ease-out;
+      /* No transition: max-height cannot animate to "none"; state changes instantly */
       margin-bottom: 1rem;
     }
 
@@ -401,18 +401,17 @@
         if (this.isExpanded) {
           // Expand state
           this.content.classList.add('is-expanded');
-          this.content.setAttribute('aria-expanded', 'true');
           this.trigger.setAttribute('aria-expanded', 'true');
           if (this.triggerText) this.triggerText.textContent = 'Show less';
         } else {
           // Collapse state
           this.content.classList.remove('is-expanded');
-          this.content.setAttribute('aria-expanded', 'false');
           this.trigger.setAttribute('aria-expanded', 'false');
           if (this.triggerText) this.triggerText.textContent = 'Show more';
 
           // Prevent jarring viewport scroll loss
-          this.container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          this.container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
         }
       }
 

@@ -51,9 +51,9 @@ This skill optimizes the spatial hierarchy, progressive disclosure architecture,
 Analyze every field on the current RFQ form. Most RFQ forms are designed for internal convenience rather than conversion.
 - **Identify "Deal Breakers":** Categorize fields as *Mandatory* (cannot calculate price without it), *Nice-to-Have* (helps qualification but isn't required for quoting), or *Postpone* (can be asked during the initial sales call or after the first quote draft).
 - **Kill Administrative Friction:** Eliminate fields like "Fax Number," "Middle Initial," "How did you hear about us" (use UTM tracking), or "Billing Address" (which is irrelevant for an initial quote).
-- **Rule of Thumb:** Every mandatory field removed at this stage leads to an immediate 7-12% lift in form submissions.
+- **Rule of Thumb:** Every mandatory field is a chance to abandon; remove or postpone each one that is not needed to produce the first quote, and confirm the effect with field-level drop-off data.
 
-### 2. progressive Disclosure Architecture
+### 2. Progressive Disclosure Architecture
 A single, long form with 15 fields is highly intimidating and triggers immediate cognitive abandonment. Break the form into a multi-step sequence using the **Sunk Cost Effect**.
 - **Step 1: The Project Hook (Zero Commitment).** Ask for the product interest or project name first. No personal info. Make it highly visual (e.g., clickable cards representing product categories).
 - **Step 2: Specifications & Configuration.** Gather necessary dimensions, quantities, and file attachments (CAD blueprints/spec sheets).
@@ -63,11 +63,11 @@ A single, long form with 15 fields is highly intimidating and triggers immediate
 ### 3. File Upload Optimization (Reducing Technical Friction)
 For manufacturing and industrial RFQs, uploading a blueprint or CAD file is the highest-friction action.
 - **Drag-and-Drop Area:** Provide a highly visible, dashed drag-and-drop landing area with an explicit list of accepted file formats (e.g., "Accepted formats: STEP, IGES, PDF up to 50MB").
-- **Instant Processing Visuals:** When a file is dropped, show an immediate visual upload progress bar. A spinner with "Analyzing file..." builds massive confidence that the system is actively working.
+- **Instant Processing Visuals:** When a file is dropped, show an immediate upload progress bar with percentage, then the file name, size, and a remove button once it completes. Only show a status such as "Analyzing file..." if the system really parses the file (for example, reading part dimensions from a STEP file); otherwise show "Uploaded".
 - **Error Remediation:** If the file size is too large or the format is invalid, show a clear, helpful error message explaining how to correct it (e.g., "File exceeds 50MB limit. Please compress to a ZIP or contact our support team at [email]").
 
 ### 4. SLA Signaling and Commitment Placement
-Prospects request quotes from multiple vendors and usually award the project to the team that responds first. Address their speed anxiety directly next to the form.
+Prospects usually request quotes from several vendors, and slow responses lose deals to faster competitors. Address their speed anxiety directly next to the form.
 - **The Speed SLA:** Place a bold response-time commitment adjacent to the final CTA (e.g., "SLA: Custom quote delivered within 2 business hours" or "Our estimating team is online. Current response time: 45 minutes").
 - **The "No Obligation" Guarantee:** Reinforce risk reversal under the main submit button: *"Zero cost. No credit card required. Unconditional confidentiality guaranteed (NDA available)."*
 - **The Certification Badges:** Place relevant industry standards (e.g., ISO 9001, AS9100, ITAR registered, or secure payment symbols) directly within the form visual framework to build instant professional trust.
@@ -75,15 +75,15 @@ Prospects request quotes from multiple vendors and usually award the project to 
 ### 5. Post-Submission Momentum (The "Don't Wait" Redirect)
 Once submitted, the prospect's intent is at its absolute peak. Do not show a generic "We received your request" message.
 - **The Double-Conversion Path:** Redirect users to a custom success page that says: *"Your request has been routed to [Estimator Name] in our [Region] division. Want to review your specs live?"*
-- **Instant Scheduling Integration:** Embed a calendar scheduling widget (e.g., Calendly) on the thank-you page allowing them to book a 10-minute technical review call immediately. This locks in the buyer and stops them from searching competitor sites.
+- **Instant Scheduling Integration:** Embed a calendar scheduling widget (e.g., Calendly) on the thank-you page allowing them to book a 10-minute technical review call immediately. This turns the submission into a scheduled conversation while intent is high.
 
 ---
 
 ## Decision Rules
 
-- **The Guest RFQ Rule:** Do not require user registration or account creation to submit a quote request. This introduces an immediate 30%+ drop-off.
+- **The Guest RFQ Rule:** Do not require user registration or account creation to submit a quote request; offer account creation on the confirmation page instead.
 - **The 24-Hour SLA Rule:** If the internal team cannot produce an exact quote within 24 hours, the form must promise an "Initial Estimate" or "Feasibility Review" within 4 hours, keeping the momentum.
-- **The Single-Email Capture Rule:** Always capture the business email as early as possible. If the user abandons on Step 2 or 3, use the Step 1 email to trigger an "RFQ Abandonment" recovery sequence.
+- **The Single-Email Capture Rule:** Capture the business email as soon as the user has committed to the project (at the end of Step 1 or the start of Step 2, after the no-personal-info project hook), and save progress against it. Only send an "RFQ Abandonment" recovery email where it is lawful: tell the user at the email field that their progress will be saved and they may be contacted, and confirm current rules for each market (EU/UK rules generally require a lawful basis and disclosure for using unsubmitted form data).
 - **The Mobile Field Limit:** On screens under 768px, no input step should require more than 3 text input fields. Use clickable toggle buttons and dropdowns to replace typing where possible.
 
 ---
@@ -122,7 +122,7 @@ Once submitted, the prospect's intent is at its absolute peak. Do not show a gen
 
 ## Validation Criteria
 
-- [ ] **Quote Request Conversion Rate (QRCR) Lift:** Measure the percentage of page visitors who successfully complete the RFQ flow. Target: 15–35% relative lift.
+- [ ] **Quote Request Conversion Rate (QRCR) Lift:** Measure the percentage of page visitors who successfully complete the RFQ flow. Record the baseline and confirm any lift with an A/B test.
 - [ ] **Average Form Completion Time:** Track the reduction in seconds from the moment a user begins step one to the final click of "Request My Quote."
 - [ ] **Step-Level Drop-Off (Form Analytics):** Monitor exit rates per step. High drop-off at Step 2 indicates specifications are too complex; high drop-off at Step 3 indicates contact details are too intrusive.
 - [ ] **Sales Qualified Leads (SQL) Volume:** Verify that simplifying the form increases the total volume of qualified sales opportunities without degrading lead quality.

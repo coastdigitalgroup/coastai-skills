@@ -13,7 +13,7 @@ This reference guide provides a deep dive into the W3C Long Animation Frames (Lo
 
 ### Long Animation Frame API (`PerformanceLongAnimationFrameTiming`)
 - Measures the entire rendering frame loop taking > 50ms from start of task execution through frame presentation to screen.
-- Exposes full frame pipeline phase timestamps (`startTime`, `desiredExecutionStart`, `renderStart`, `styleAndLayoutStart`).
+- Exposes frame phase timestamps (`startTime`, `renderStart`, `styleAndLayoutStart`) and `firstUIEventTimestamp` (when the first input event queued during the frame arrived).
 - Exposes `blockingDuration` (total main-thread time exceeding the 50ms frame budget).
 - Contains an array of `PerformanceScriptTiming` entries detailing every script executed during the frame.
 
@@ -21,9 +21,9 @@ This reference guide provides a deep dive into the W3C Long Animation Frames (Lo
 ┌────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │                                   Long Animation Frame (> 50ms)                                        │
 ├──────────────────────────────┬───────────────────────────────┬─────────────────────────┬───────────────┤
-│ Input / Queue Delay          │ Script Execution Phase        │ Style & Layout Phase    │ Paint         │
-│ (desiredExecutionStart ->    │ (PerformanceScriptTiming)     │ (styleAndLayoutStart -> │ (renderStart  │
-│  startTime)                  │                               │  renderStart)           │  -> end)      │
+│ Task / Script Execution      │ Rendering: rAF, observers     │ Style & Layout Phase    │ Paint         │
+│ (startTime -> renderStart)   │ (renderStart ->               │ (styleAndLayoutStart -> │ (to startTime │
+│ (PerformanceScriptTiming)    │  styleAndLayoutStart)         │  paint)                 │  + duration)  │
 └──────────────────────────────┴───────────────────────────────┴─────────────────────────┴───────────────┤
                                 ▲                                                        ▲
                                 50ms Budget Threshold                                    Frame Presented
@@ -40,7 +40,7 @@ This reference guide provides a deep dive into the W3C Long Animation Frames (Lo
 | `duration` | `DOMHighResTimeStamp` | Total duration of the animation frame in milliseconds. |
 | `blockingDuration` | `DOMHighResTimeStamp` | Cumulative time spent executing tasks in excess of 50ms. |
 | `startTime` | `DOMHighResTimeStamp` | Timestamp when the frame execution started. |
-| `desiredExecutionStart` | `DOMHighResTimeStamp` | Timestamp when the frame was scheduled to start (reveals main-thread queue delay). |
+| `firstUIEventTimestamp` | `DOMHighResTimeStamp` | Timestamp of the first UI event (click, keydown) queued during this frame; compare with `startTime` to see input queueing delay. |
 | `renderStart` | `DOMHighResTimeStamp` | Timestamp when the rendering pipeline (style, layout, paint) began. |
 | `styleAndLayoutStart` | `DOMHighResTimeStamp` | Timestamp when style recalculation and layout computation began. |
 | `scripts` | `Array<PerformanceScriptTiming>` | Array of script entries executed within this frame. |
@@ -64,10 +64,10 @@ This reference guide provides a deep dive into the W3C Long Animation Frames (Lo
 
 | `invokerType` | Description | Typical Cause | Recommended Action |
 | :--- | :--- | :--- | :--- |
-| `user-callback` | Native event listener callback attached via `addEventListener`. | Click, pointer, or keypress handler performing heavy work. | Defer heavy work using `scheduler.yield()` or microtask/rAF chunking. |
-| `event-listener` | Inline HTML event attribute (e.g., `onclick="..."`). | Legacy inline event handlers. | Migrate to delegated passive event listeners. |
-| `promise-resolve` | Promise `.then()`, `.catch()`, or `async/await` microtask continuation. | Heavy data transformation or VDOM reconciliation after `fetch()`. | Split microtask chain across event loop turns using `setTimeout(0)`. |
-| `base-render` | Browser intrinsic rendering routine (`ResizeObserver`, `IntersectionObserver`). | Heavy layout calculations inside observer callbacks. | Batch DOM writes inside `requestAnimationFrame`. |
+| `event-listener` | A DOM event listener (`addEventListener` or an `onclick` property/attribute); `invoker` reads like `BUTTON#save.onclick`. | Click, pointer, or keypress handler performing heavy work. | Defer non-visual work with `scheduler.yield()` after the first visual update. |
+| `user-callback` | A callback from a platform API: `setTimeout`, `setInterval`, `requestAnimationFrame`, `requestIdleCallback`, observer callbacks. | Heavy timer, rAF, or `ResizeObserver`/`IntersectionObserver` callback work. | Chunk the work and batch DOM writes in one `requestAnimationFrame`. |
+| `resolve-promise` | Continuation of a resolved promise (`.then()`, `await`). | Heavy data transformation or VDOM reconciliation after `fetch()`. | Yield between chunks with `scheduler.yield()` or `setTimeout(0)`. |
+| `reject-promise` | Continuation of a rejected promise (`.catch()`, `try/await`). | Expensive error handling or retry logic. | Same as `resolve-promise`. |
 | `classic-script` | Top-level execution of a standard `<script>` element. | Synchronous third-party SDK or bundle initialization during page load. | Add `async` or `defer` attributes to script tag. |
 | `module-script` | Top-level execution of an ES Module (`<script type="module">`). | Large module bundle execution during page boot. | Code-split modules into dynamic `import()` chunks. |
 
@@ -106,10 +106,10 @@ If a cross-origin script lacks CORS/Timing headers:
 | forcedStyleAndLayoutDuration > 20ms               | Synchronous Layout Thrashing                      |
 | script.sourceFunctionName identified              | Separate DOM geometric reads from style writes    |
 +---------------------------------------------------+---------------------------------------------------+
-| styleAndLayoutStart -> renderStart > 50ms         | CSS Engine / Large DOM Tree Bottleneck            |
+| (startTime + duration) - styleAndLayoutStart > 50ms | CSS Engine / Large DOM Tree Bottleneck          |
 | scripts array is empty or short                   | Simplify CSS selectors; use content-visibility    |
 +---------------------------------------------------+---------------------------------------------------+
-| desiredExecutionStart -> startTime > 30ms         | Main-Thread Scheduling Delay                      |
+| startTime - firstUIEventTimestamp > 30ms          | Main-Thread Scheduling Delay                      |
 | high Input Delay before handler run               | Clear main thread queue; eliminate background tasks|
 +---------------------------------------------------+---------------------------------------------------+
 ```

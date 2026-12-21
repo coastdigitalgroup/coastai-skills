@@ -30,9 +30,12 @@ $$b_{rem} = \frac{b}{16}$$ (assuming 16px base)
 ## Accessibility Considerations (WCAG)
 
 ### 1. User Zoom
-WCAG 1.4.4 requires that content can be zoomed to 200%. If you use `clamp()` with only `vw` units (e.g., `font-size: clamp(1rem, 5vw, 3rem)`), the text might not grow when the user zooms in some older browsers, or it might grow too slowly.
+WCAG 1.4.4 requires that text can be resized to 200% without loss of content. Browser zoom shrinks the viewport in CSS pixels, so the `vw` part of a fluid value shrinks as the user zooms in and can cancel out the zoom. With only `vw` in the preferred value (e.g., `font-size: clamp(1rem, 5vw, 3rem)`), text at wide viewports may barely grow at 200% zoom.
 
-**Solution:** Always include a `rem` or `em` component in the middle "preferred" value calculation. This ensures that the base font size is tied to the user's browser settings.
+**Solution:**
+- Use `rem` for the min, max, and intercept so they follow both zoom and the user's default font size.
+- Keep the max size no more than about 2.5 times the min size (a widely used rule of thumb), so that 200% zoom still produces roughly 200% text.
+- Test: at a wide desktop width, measure the computed font size before and after 200% zoom and confirm it roughly doubles. Also change the browser's default font size (e.g., to 20px) and confirm fluid values scale with it.
 
 ### 2. Minimum Legibility
 Never set the $S_{min}$ of body text below `1rem` (16px). Fluid typography should enhance the experience on larger screens, not degrade it on smaller ones.
@@ -41,7 +44,7 @@ Never set the $S_{min}$ of body text below `1rem` (16px). Fluid typography shoul
 
 ## Browser Support
 
-`clamp()` is widely supported in all modern browsers (95%+ global support).
+`clamp()` is supported in all current browsers.
 
 | Browser | Version |
 |---------|---------|
@@ -51,7 +54,7 @@ Never set the $S_{min}$ of body text below `1rem` (16px). Fluid typography shoul
 | Edge    | 79+     |
 
 ### Fallback Strategy
-If you must support IE11 or older browsers, provide a static value before the `clamp()` declaration:
+If you must support browsers older than these versions, provide a static value before the `clamp()` declaration:
 
 ```css
 h1 {

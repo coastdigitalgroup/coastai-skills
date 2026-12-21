@@ -13,7 +13,7 @@ description:
 
 The Shipping & Delivery Transparency Optimization skill provides a systematic framework for calculating, framing, and displaying real-time fulfillment and delivery expectations across every stage of the e-commerce shopping journey (Product Detail Pages, Cart Drawer, Checkout, and Post-Purchase tracking).
 
-Unexpected shipping costs and ambiguous delivery windows (such as "3–5 business days") are consistently cited as the single leading cause of e-commerce cart abandonment (accounting for over 48% of abandoned carts according to Baymard Institute benchmarks). Furthermore, vagueness around dispatch times, international duties, carrier options, and order processing creates high purchase anxiety ("When will this actually arrive?").
+Baymard Institute's recurring checkout-abandonment survey consistently ranks unexpectedly high extra costs (shipping, taxes, fees) as the top reason shoppers abandon a checkout, with slow or unclear delivery also among the leading reasons. Ambiguous delivery windows (such as "3–5 business days") add to that uncertainty. Furthermore, vagueness around dispatch times, international duties, carrier options, and order processing creates high purchase anxiety ("When will this actually arrive?").
 
 This skill bridges the gap between customer expectation and logistical reality. By replacing vague shipping speeds with dynamic calendar delivery dates (e.g., "Arrives Thursday, Oct 18"), showing real-time location-based delivery estimators early in the funnel, transparently disclosing handling cutoffs, and setting clear customs/duties expectations, this skill increases Add-to-Cart rates, drives Cart-to-Checkout progression, elevates Checkout Completion Rates (CCR), and dramatically reduces post-purchase customer support burden ("Where Is My Order?" / WISMO tickets).
 
@@ -23,7 +23,7 @@ This skill bridges the gap between customer expectation and logistical reality. 
 
 - **E-Commerce Direct-to-Consumer (DTC) Brands:** Online stores experiencing high cart-to-checkout drop-off where shipping fees or delivery dates are only revealed at the final checkout payment step.
 - **Time-Sensitive / Gifting Retailers:** Apparel, luxury goods, floral, food/beverage, and holiday/gift retailers where customers require strict delivery guarantees before committing to a purchase.
-- **Cross-Border / International E-Commerce:** Merchants shipping internationally who need to clarify landed costs (DDP vs DDU / duties and taxes), customs clearance times, and regional carrier handoffs.
+- **Cross-Border / International E-Commerce:** Merchants shipping internationally who need to clarify landed costs (DDP vs. DAP, formerly called DDU / duties and taxes), customs clearance times, and regional carrier handoffs.
 - **Custom / Made-to-Order & Backorder Goods:** Furniture, personalized jewelry, or print-on-demand brands where lead times include 2–14 days of processing before fulfillment begins.
 - **Multi-Warehouse / Dropshipping Networks:** Businesses shipping from multiple distribution centers or third-party logistics (3PL) providers where fulfillment speeds vary by customer ZIP code and product inventory allocation.
 
@@ -86,8 +86,8 @@ Position delivery estimates at key intent-building touchpoints without clutterin
 
 - **PDP Placement:** Position the delivery estimate widget directly below the main "Add to Cart" / "Buy Now" button or near the stock availability badge.
 - **Visual Structure:**
-  - **Primary Line:** Calendar arrival date in bold green/neutral (e.g., `🚚 Arrives between Thu, Oct 18 – Sat, Oct 20`).
-  - **Secondary Line:** Cutoff countdown or dispatch status (e.g., `⚡ Order in the next 1h 22m for dispatch today`).
+  - **Primary Line:** Calendar arrival date in bold green/neutral (e.g., `Arrives between Thu, Oct 18 – Sat, Oct 20`).
+  - **Secondary Line:** Cutoff countdown or dispatch status (e.g., `Order in the next 1h 22m for dispatch today`). Update the visible countdown no more than once a minute and do not put it in an `aria-live` region, or screen readers will announce every tick.
   - **Location Pin:** Editable postal code or city chip (e.g., `Deliver to 90210` with an "Edit" toggle).
 - **Cart Drawer Integration:** Include a mini shipping estimator and dispatch note in the slide-out cart (e.g., `Estimated Delivery: Oct 18–20`). Show free shipping progress if applicable.
 
@@ -123,7 +123,7 @@ Maintain active communication from order placement to doorstep delivery.
 - **Include Processing Lead Time:** Never display carrier transit time alone if warehouse handling takes 24–48 hours. The displayed delivery date must always equal $\text{Processing Time} + \text{Transit Time}$.
 - **Honesty Over Optimism:** Always round estimates conservatively. Promising delivery on Thursday and delivering on Wednesday creates delight; promising Thursday and delivering Friday triggers negative reviews and support tickets.
 - **Upfront Cost Disclosure Rule:** Never conceal shipping fees until the final step of checkout. If shipping costs depend on location, provide a shipping estimator in the cart drawer or state standard shipping rates upfront.
-- **Cross-Border Duty Pre-payment:** Whenever feasible, use DDP (Delivered Duty Paid) shipping models so international customers pay duties at checkout. If DDU (Delivered Duty Unpaid) must be used, display a mandatory visual warning badge before payment completion.
+- **Cross-Border Duty Pre-payment:** Whenever feasible, use DDP (Delivered Duty Paid) shipping models so international customers pay duties at checkout. If DAP (Delivered at Place, formerly DDU, Delivered Duty Unpaid) must be used, display a mandatory visual warning badge before payment completion.
 - **Mobile Thumb-Zone Placement:** On mobile PDPs and carts, ensure the shipping date badge and postal code modifier are fully visible within the initial scroll view without requiring modal popups.
 
 ---
@@ -151,7 +151,7 @@ Maintain active communication from order placement to doorstep delivery.
 - **The "Business Day" Trap:** Displaying "Ships in 2–3 business days" without explaining what happens on weekends. A customer ordering on Thursday night assumes Sunday delivery, leading to frustration when the item arrives the following Wednesday.
 - **Hidden Processing Delay:** Promising "2-Day Expedited Shipping" at checkout when the warehouse takes 4 days to pack the order. The customer pays $20 for expedited transit but receives the package a week later.
 - **The Unexpected Checkout Spike:** Adding unexpected $15 shipping fees at the very last step of checkout after the customer has spent 5 minutes entering their name and address.
-- **DDU Customs Shock:** Shipping internationally without disclosing import tariffs, resulting in the customer receiving a surprise $40 customs bill from DHL/FedEx before package release, leading to refused deliveries and chargebacks.
+- **DAP/DDU Customs Shock:** Shipping internationally without disclosing import tariffs, resulting in the customer receiving a surprise $40 customs bill from DHL/FedEx before package release, leading to refused deliveries and chargebacks.
 - **Broken Cutoff Timers:** Displaying a static "Order within 2 hours for today's dispatch" banner that doesn't actually count down or still shows same-day dispatch at 11:00 PM on a Sunday.
 - **Ghost Tracking Numbers:** Sending an "Order Shipped" email with a tracking link that shows "Label Created / Carrier Awaiting Package" for 4 days without explaining that the package is in warehouse staging.
 
@@ -159,8 +159,11 @@ Maintain active communication from order placement to doorstep delivery.
 
 ## Validation Criteria
 
-- **Cart-to-Checkout Transition Rate:** Measure the percentage of users who move from Cart to Checkout Start. Target: **+8% to +18% lift** after adding cart-level shipping transparency and calendar dates.
-- **Checkout Completion Rate (CCR):** Measure completion rate among users who start checkout. Target: **+5% to +12% lift** by eliminating final-step shipping fee surprises and clarifying landed costs.
-- **Add-to-Cart (ATC) Rate on PDP:** Compare PDP conversion before and after introducing dynamic delivery date badges and location-aware cutoff timers. Target: **+4% to +10% lift**.
-- **WISMO ("Where Is My Order?") Ticket Volume:** Measure post-purchase customer service ticket volume regarding shipping status. Target: **25% to 50% reduction** in shipping-related support inquiries.
+Record a baseline for each metric before launch and confirm conversion lifts with an A/B test; set the minimum detectable effect before the test starts.
+
+- **Cart-to-Checkout Transition Rate:** Measure the percentage of users who move from Cart to Checkout Start, before and after adding cart-level shipping transparency and calendar dates.
+- **Checkout Completion Rate (CCR):** Measure completion rate among users who start checkout, before and after eliminating final-step shipping fee surprises and clarifying landed costs.
+- **Add-to-Cart (ATC) Rate on PDP:** Compare PDP conversion before and after introducing dynamic delivery date badges and location-aware cutoff timers.
+- **Delivery Promise Accuracy:** Percentage of orders delivered on or before the displayed date. If it falls, the date logic is too optimistic and the conversion gains will turn into support load.
+- **WISMO ("Where Is My Order?") Ticket Volume:** Measure post-purchase customer service ticket volume regarding shipping status per 100 orders against the baseline.
 - **International Conversion Rate:** Measure conversion rate for international visitors after implementing upfront duties/taxes disclosure and localized carrier options.

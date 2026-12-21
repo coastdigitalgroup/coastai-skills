@@ -54,7 +54,7 @@ With modern CSS features (`@starting-style`, `transition-behavior: allow-discret
 
 ### 1. Structure the Base Visible and Hidden States
 
-Define the element's default hidden state (`display: none`, `opacity: 0`, hidden transforms) and its open/active state (`display: block` / `display: revent`, `opacity: 1`, identity transform).
+Define the element's default hidden state (`display: none`, `opacity: 0`, hidden transforms) and its open/active state (`display: block`, `opacity: 1`, identity transform). Drive the state with a class or `data-state` attribute on the panel itself; `aria-expanded` belongs on the trigger button, not on the panel.
 
 ```css
 /* Closed / Hidden State (Default) */
@@ -70,7 +70,7 @@ Define the element's default hidden state (`display: none`, `opacity: 0`, hidden
 }
 
 /* Open / Active State */
-.toggle-panel[aria-expanded="true"],
+.toggle-panel[data-state="open"],
 .toggle-panel.is-open {
   display: block;
   opacity: 1;
@@ -85,7 +85,7 @@ Use the `@starting-style` rule block to establish the "before-change" property v
 ```css
 /* Step 2: Set initial properties for entry transition */
 @starting-style {
-  .toggle-panel[aria-expanded="true"],
+  .toggle-panel[data-state="open"],
   .toggle-panel.is-open {
     opacity: 0;
     transform: translateY(-8px);
@@ -97,14 +97,14 @@ Use the `@starting-style` rule block to establish the "before-change" property v
 
 For native `<dialog>` and Popover API elements, transition the `overlay` property along with `display` to allow the top-layer overlay state to persist during the exit transition. Also apply `@starting-style` to `::backdrop`.
 
+Declare the `transition` on the closed (base) selector, not only on the open one: an exit transition uses the transition defined for the state being transitioned *to*, so a transition declared only under `[open]` never runs on close. The browser's own styles already set `display: none` on closed dialogs and popovers, so you do not need to redeclare it.
+
 ```css
-/* Top-layer dialog or popover base styles */
-dialog[open],
-[popover]:popover-open {
-  display: block;
-  opacity: 1;
-  transform: scale(1);
-  /* Transition display AND overlay allow-discrete */
+/* Closed state (exit target) and shared transition */
+dialog,
+[popover] {
+  opacity: 0;
+  transform: scale(0.95);
   transition:
     display 0.25s allow-discrete,
     overlay 0.25s allow-discrete,
@@ -112,51 +112,56 @@ dialog[open],
     transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Starting style for dialog opening */
+/* Open state */
+dialog[open],
+[popover]:popover-open {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Entry starting point */
 @starting-style {
   dialog[open],
   [popover]:popover-open {
     opacity: 0;
     transform: scale(0.95);
   }
-
-  dialog[open]::backdrop {
-    background-color: rgb(0 0 0 / 0%);
-    backdrop-filter: blur(0px);
-  }
 }
 
-/* Closed dialog styles */
-dialog {
-  opacity: 0;
-  transform: scale(0.95);
-  display: none;
-}
-
-/* Backdrop closed & transition */
+/* Backdrop: closed state and transition */
 dialog::backdrop {
-  background-color: rgb(0 0 0 / 50%);
-  backdrop-filter: blur(4px);
+  background-color: rgb(0 0 0 / 0%);
+  backdrop-filter: blur(0px);
   transition:
     display 0.25s allow-discrete,
     overlay 0.25s allow-discrete,
     background-color 0.25s ease-out,
     backdrop-filter 0.25s ease-out;
 }
+
+/* Backdrop: open state */
+dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0%);
+    backdrop-filter: blur(0px);
+  }
+}
 ```
 
 ### 4. Provide Fallback for Older Browsers
 
-Ensure that browsers without `@starting-style` support degrade gracefully to instant toggling without getting stuck invisible.
+Ensure that browsers without `@starting-style` support degrade gracefully to instant toggling without getting stuck invisible. In those browsers the whole `transition` shorthand containing `allow-discrete` is invalid and dropped, so the open/closed `display` and `opacity` rules from step 1 still apply instantly. Only add a fallback block if you need a different transition there:
 
 ```css
 @supports not (transition-behavior: allow-discrete) {
-  /* Fallback: Instant display toggle without broken opacity loops */
+  /* Fallback: animate only continuous properties; display switches instantly */
   .toggle-panel {
-    transition: opacity 0.3s ease-out;
-  }
-  .toggle-panel:not([aria-expanded="true"]) {
-    display: none;
+    transition: opacity 0.3s ease-out, transform 0.3s ease-out;
   }
 }
 ```
@@ -179,7 +184,8 @@ Ensure that browsers without `@starting-style` support degrade gracefully to ins
 ## Constraints
 
 - **Browser Requirements:**
-  - `transition-behavior: allow-discrete` / `@starting-style`: Supported in Chrome 117+, Edge 117+, Firefox 129+, Safari 17.4+.
+  - `transition-behavior: allow-discrete` / `@starting-style`: Supported in Chrome and Edge 117+, Firefox 129+, and Safari 17.4+ (`transition-behavior`) / 17.5+ (`@starting-style`).
+  - The `overlay` property is Chromium-only at the time of writing (confirm current Firefox and Safari support), so elsewhere top-layer exit animations may end abruptly; entry animations still work.
   - Always verify graceful degradation on older iOS Safari / Android WebView versions.
 - **Top-Layer Requirements:**
   - For `<dialog>` and `[popover]`, `overlay` property **must** be included in the transition list with `allow-discrete` to delay top-layer dismissal until the exit animation finishes.
@@ -202,7 +208,8 @@ Ensure that browsers without `@starting-style` support degrade gracefully to ins
 - **Missing `allow-discrete` Keyword:** Specifying `transition: display 0.3s;` without `allow-discrete` or `transition-behavior: allow-discrete`. Result: The display switches instantly without exit animation.
 - **Forgetting `overlay` on Dialogs:** Transitioning `display` and `opacity` on a `<dialog>` but omitting `overlay`. Result: The dialog drops out of top-layer instantly upon closing, hiding backdrop and clipping content behind other elements during exit.
 - **Omitting `@starting-style`:** Defining exit transitions but no `@starting-style`. Result: Entry animation fails or flashes instantaneously because the browser compares new `display: block` styles against current `display: block` styles rather than pre-render initial styles.
-- **Specificity Overrides on `@starting-style`:** Placing `@starting-style` blocks above selector rule definitions with lower specificity, causing starting styles to be overridden.
+- **Specificity Overrides on `@starting-style`:** `@starting-style` adds no specificity, so a block placed *before* the rule it targets (with equal specificity) is overridden by that rule. Place `@starting-style` after the open-state rule, or nest it inside that rule.
+- **Transition Only on the Open State:** Declaring `transition` only on `dialog[open]` or `.is-open`. Result: entry animates but exit is instant, because the closing change uses the closed state's (missing) transition.
 
 ---
 

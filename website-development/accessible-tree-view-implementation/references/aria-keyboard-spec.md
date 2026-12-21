@@ -21,7 +21,7 @@ The Tree View is built on three essential ARIA roles, which must align with stri
 | Attribute | State/Type | Applies To | Value | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
 | **`aria-expanded`** | Boolean | Parent `treeitem` | `"true"` or `"false"` | Announces to screen readers whether the folder node's child `group` is currently visible or hidden. |
-| **`aria-selected`** | Boolean | Any `treeitem` | `"true"` or `"false"` | Tracks active focus selection of nodes. On single-selection trees, exactly one node should be `"true"` at a time. |
+| **`aria-selected`** | Boolean | Any `treeitem` | `"true"` or `"false"` | Tracks which node is selected (the activated item), which is separate from which node has focus. On single-selection trees, at most one node is `"true"` at a time. |
 | **`aria-level`** | Integer | Any `treeitem` | `1`, `2`, `3`, etc. | Defines the hierarchical depth of the node (1-indexed). Highly recommended for flat layouts. |
 | **`aria-setsize`** | Integer | Any `treeitem` | Number of siblings | Declares the total number of items in the current hierarchical group (level). |
 | **`aria-posinset`** | Integer | Any `treeitem` | `1`, `2`, `3`, etc. | Declares the item's 1-indexed position in the current group level. |
@@ -65,7 +65,7 @@ In this model, only one `role="treeitem"` is focusable (`tabindex="0"`) at any g
 In this model, physical focus remains strictly on the parent `role="tree"` container (`tabindex="0"`).
 1. The container has the attribute `aria-activedescendant="node-id"`.
 2. As the user navigates, JavaScript updates `aria-activedescendant` to reference the `id` of the newly highlighted node.
-3. CSS styles use selector rules like `.tree-container[aria-activedescendant="node-id"] #node-id` to paint artificial focus rings.
+3. JavaScript adds a class (for example `.is-active-descendant`) to the referenced node, and CSS paints the artificial focus ring from that class. The tree container must show its own focus state too, since it is the element with real focus.
 * **Why use it:** Avoids having to update multiple `tabindex` attributes in large-scale virtualized trees. However, it requires perfect `id` tracking and custom styling tricks for focus-ring emulation.
 
 ---
@@ -73,6 +73,6 @@ In this model, physical focus remains strictly on the parent `role="tree"` conta
 ## 5. Screen Reader Compatibility Gotchas
 
 * **Virtual vs. Application Mode (NVDA & JAWS):**
-  Windows-based screen readers (like NVDA or JAWS) use specialized keystroke modes (Virtual PC cursor / Browse mode) to read static content. When entering a `role="tree"`, they must automatically switch to **Forms/Application mode** so that arrow keys are intercepted by the tree's JS rather than reading page lines. Ensure your containers are marked with correct roles; otherwise, users will get stuck and arrowing will skip nodes.
+  Windows-based screen readers (like NVDA or JAWS) use a browse (virtual cursor) mode to read static content. When focus lands on a `role="treeitem"`, they normally switch to focus (forms) mode automatically so that arrow keys reach the tree's JavaScript rather than moving the reading cursor. This depends on correct roles and on real focus moving to the treeitem; without them, arrowing reads page lines and skips the tree's keyboard handling.
 * **VoiceOver on macOS:**
-  VoiceOver uses native system controls for navigating trees (e.g., `VO + Shift + DownArrow` to enter and interact). When building custom JS trees, VoiceOver handles roving tabindex perfectly, but will verbally announce both the nesting level and relative node count (e.g., "Level 2, 1 of 4"). Let the screen reader compute this natively by using proper nested structure; do not override `aria-level` manually unless you are dealing with flat DOM configurations.
+  With roving tabindex, VoiceOver follows real focus as the arrow keys move it, and typically announces the item's expanded state, nesting level, and position (for example "level 2, 1 of 4"); exact wording varies by version. Let the browser compute level and position from a properly nested structure; set `aria-level`, `aria-setsize`, and `aria-posinset` manually only for flat or virtualized DOM layouts. Test with VoiceOver in Safari specifically, since tree support has differed between browsers.

@@ -17,13 +17,13 @@ re-engaged, active customers. When former customers return to a website (via win
 email campaigns, remarketing ads, or organic visits), sending them to a generic
 homepage or standard checkout requires them to re-enter all credentials, re-select
 plans, or pay full price without acknowledging their history or addressing why they
-left. This results in high drop-off rates (80-90% bounce) on expensive winback traffic.
+left. This wastes expensive winback traffic through high drop-off.
 
 By implementing context-aware winback landing pages, personalized "Welcome Back"
 banners, dynamic "What's New Since You Left" feature changelogs, targeted incentive
 framing based on cancellation reason, and 1-click account restoration, this skill
-drastically increases winback conversion rates, reduces reactivation Cost Per
-Acquisition (CPA), and restores Customer Lifetime Value (LTV).
+targets higher winback conversion rates, lower reactivation Cost Per
+Acquisition (CPA), and recovered Customer Lifetime Value (LTV).
 
 ## Use Cases
 
@@ -94,15 +94,15 @@ Acquisition (CPA), and restores Customer Lifetime Value (LTV).
 ### 3. Design the Personalization & "What's New" Showcase
 - **Hero Recognition:** Craft a warm, non-guilt-inducing headline (e.g., "Welcome back, Sarah. We've made some big improvements since you've been gone.").
 - **Targeted Feature Showcase:** Render 2-3 visual highlights of product updates launched *since* their cancellation date, directly addressing past feedback.
-- **Data Preservation Guarantee:** Reassure the user that their historical settings, projects, order history, or saved items are preserved and waiting for them.
+- **Data Preservation Guarantee:** Reassure the user that their historical settings, projects, order history, or saved items are preserved and waiting for them, but only where your data retention policy actually kept them (retention of churned users' data must follow the privacy policy and storage-limitation rules).
 
 ### 4. Optimize the Reactivation Mechanism
 - **1-Click Restoration:** Implement magic-link authentication or auto-authenticated tokenized links to bypass password resets.
-- **Saved Payment & Plan Memory:** Show their prior plan pre-selected, with saved card on file (masked) ready for 1-click authorization.
+- **Saved Payment & Plan Memory:** Show their prior plan pre-selected, with saved card on file (masked, last 4 digits from the payment provider) ready for 1-click authorization. Expect issuer authentication (3-D Secure under SCA for EU/UK cards) on the reactivation charge and handle it in the same flow.
 - **Flexible Re-entry Options:** Offer a "Pause for 30 more days" or "Downgrade to Lite tier" option if they are not ready for full subscription restoration.
 
 ### 5. Establish Strategic Incentive Framing
-- **Time-Bound Urgency:** Frame winback discounts with clear expiration countdowns (e.g., "Your 35% return discount expires in 72 hours").
+- **Time-Bound Urgency:** Frame winback discounts with a clear expiration (e.g., "Your return discount expires on [date]") only when the offer truly ends then; never reset a countdown for the same user.
 - **Tiered Incentive Structure:** Match discount depth to customer lifetime value (higher former LTV = higher allowable winback incentive).
 - **Grace Period Guarantee:** Offer a "14-day no-questions-asked refund" on reactivation to reduce risk.
 
@@ -112,9 +112,9 @@ Acquisition (CPA), and restores Customer Lifetime Value (LTV).
 ## Decision Rules
 
 - **The Tokenized Security Rule:** Never allow 1-click charges without explicit single-action confirmation (e.g., clicking "Confirm & Reactivate $29/mo"). Always use cryptographically signed, short-lived, single-use winback tokens.
-- **The "Data Preserved" Rule:** Explicitly highlight preserved account data (e.g., "Your 142 saved projects are intact"). Preserved data is the single largest switching cost benefit over competitors.
+- **The "Data Preserved" Rule:** Explicitly highlight preserved account data (e.g., "Your 142 saved projects are intact"). Preserved data is a switching-cost advantage a competitor cannot match.
 - **The Cancellation Reason Alignment Rule:** Never offer a blanket discount to users who churned due to a missing feature; show them the feature first. Discounts given to feature-seeking users result in rapid secondary churn.
-- **The Non-Punitive Pricing Rule:** Never charge returning customers higher rates or legacy penalty fees. If pricing increased globally, lock in their legacy rate as a winback privilege.
+- **The Non-Punitive Pricing Rule:** Never charge returning customers penalty or re-setup fees. If pricing increased globally, decide deliberately whether to restore their legacy rate as a winback privilege; if not, state the new price and what was added, before the confirm step.
 - **Incentive Threshold Heuristic:**
   - *High LTV (> $500 prior spend):* Up to 40% discount or 1 month free + dedicated priority support.
   - *Medium LTV ($100 - $500 prior spend):* 25-30% discount for 3 months.
@@ -134,16 +134,16 @@ Acquisition (CPA), and restores Customer Lifetime Value (LTV).
 
 ## Common Failure Patterns
 
-- **The Generic Homepage Landing:** Sending winback campaign traffic to `example.com`, forcing former users to navigate login, remember passwords, and locate pricing. Result: >85% bounce rate.
-- **The "Password Reset" Wall:** Requiring returning users to go through multi-step email password resets before seeing their return offer. Result: 60% funnel drop-off.
+- **The Generic Homepage Landing:** Sending winback campaign traffic to `example.com`, forcing former users to navigate login, remember passwords, and locate pricing. Result: high bounce on paid winback traffic.
+- **The "Password Reset" Wall:** Requiring returning users to go through multi-step email password resets before seeing their return offer. Result: a large share drop off before seeing the offer.
 - **The Ignored Feedback Trap:** Promising "We missed you!" without addressing why they churned in the first place.
 - **Unaware Price Hikes:** Attempting to reactivate a former user at a significantly higher price point without explaining added value, triggering user resentment.
 - **The "Cold Start" Re-Onboarding:** Forcing a reactivated user through the initial 10-step wizard as if they were a brand-new user, creating immediate friction.
 
 ## Validation Criteria
 
-- [ ] **Winback Page Conversion Rate:** (% of churned visitors landing on winback page who reactivate) Target: >18-25% (vs. 3-5% generic login baseline).
-- [ ] **Reactivation Friction Time:** Time from page land to active account restoration. Target: <30 seconds.
-- [ ] **Winback CPA:** Total campaign spend divided by reactivated paying customers. Target: <40% of standard acquisition CPA.
-- [ ] **90-Day Post-Winback Retention Rate:** (% of reactivated users who remain active 90 days post-return) Target: >65%.
+- [ ] **Winback Page Conversion Rate:** (% of churned visitors landing on winback page who reactivate) Target: higher than the generic-login baseline measured for the same campaign (A/B test the two destinations).
+- [ ] **Reactivation Friction Time:** Time from page land to active account restoration. Target: shorter than the baseline flow; aim for one screen plus payment confirmation.
+- [ ] **Winback CPA:** Total campaign spend divided by reactivated paying customers. Target: below standard new-customer acquisition CPA.
+- [ ] **90-Day Post-Winback Retention Rate:** (% of reactivated users who remain active 90 days post-return) Target: at or above the retention of the original cohort at the same tenure.
 - [ ] **Secondary Churn Reduction:** Reduction in 30-day re-cancellation rate compared to non-personalized winback flows.

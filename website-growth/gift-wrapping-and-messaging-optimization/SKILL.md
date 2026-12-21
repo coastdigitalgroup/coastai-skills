@@ -10,13 +10,13 @@ description:
 
 The Gift Wrapping and Messaging Optimization skill provides a systematic framework for auditing, designing, and integrating gift-giving UX features—including premium gift wrapping, custom gift messages, gift box selections, and price-blind packing slips—across direct-to-consumer (DTC) and B2C e-commerce websites.
 
-Gifting represents 20% to 45% of annual sales for lifestyle, apparel, jewelry, beauty, home, and specialty retail brands, peaking dramatically during Q4 holidays, Valentine's Day, Mother's Day, Father's Day, and wedding seasons. However, standard e-commerce platforms either relegate gift options to an easily missed checkbox on the final step of checkout or present clunky, unstyled form fields that leave gift givers anxious about price transparency, delivery presentation, and card formatting.
+Gifting is a large share of annual sales for many lifestyle, apparel, jewelry, beauty, home, and specialty retail brands (measure your own share from orders shipped to a different address than billing), peaking during Q4 holidays, Valentine's Day, Mother's Day, Father's Day, and wedding seasons. However, standard e-commerce platforms either relegate gift options to an easily missed checkbox on the final step of checkout or present clunky, unstyled form fields that leave gift givers anxious about price transparency, delivery presentation, and card formatting.
 
 When a shopper buys a gift to be shipped directly to the recipient, they experience two distinct anxieties:
 1. **Price Tag Anxiety:** Will a physical receipt or invoice displaying prices be accidentally included in the package?
 2. **Presentation Anxiety:** Will the package arrive unboxing-ready with a clean printed note, or look like a generic brown cardboard warehouse shipment?
 
-Unresolved gifting friction leads directly to cart abandonment or forces gift buyers to ship items to themselves first, adding shipping delays and cost. This skill systematically resolves gifting friction across the user journey to directly increase **Gift-Option Attachment Rate**, **Gift Buyer Conversion Rate (GBCR)**, and **Average Order Value (AOV)** through high-margin add-on revenue.
+Unresolved gifting friction leads directly to cart abandonment or forces gift buyers to ship items to themselves first, adding shipping delays and cost. This skill resolves gifting friction across the user journey, targeting **Gift-Option Attachment Rate**, **Gift Buyer Conversion Rate (GBCR)**, and **Average Order Value (AOV)** through high-margin add-on revenue.
 
 ## Use Cases
 
@@ -29,7 +29,7 @@ Unresolved gifting friction leads directly to cart abandonment or forces gift bu
 ## When NOT to Use
 
 - **Free Gift-With-Purchase (GWP) Promotions:** For tier-based promotional free items added automatically based on cart spend thresholds, use `gift-with-purchase-optimization`.
-- **Digital Gift Cards & E-Vouchers:** For selling stored-value digital gift cards or instant email vouchers, use `cart-experience-optimization` or `checkout-flow-optimization`.
+- **Digital Gift Cards & E-Vouchers:** For selling stored-value digital gift cards or instant email vouchers, use `digital-gift-card-and-store-credit-optimization`.
 - **Pure B2B Industrial Wholesale:** For bulk industrial supplies, raw materials, or wholesale restocking orders where packaging aesthetics and gift notes are non-factors.
 
 ## Inputs
@@ -73,7 +73,7 @@ Evaluate the website across three primary touchpoints: Product Detail Page (PDP)
 
 ### 2. Establish Gifting Hierarchy and Pricing Strategy
 
-Determine the optimal structure and pricing tiers for gifting options:
+Determine the structure and pricing tiers for gifting options. The figures below are illustrative; replace them with your own packaging and labor costs:
 
 | Tier | Option | Typical Retail Price | COGS + Labor | Margin % | UX Placement |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -90,16 +90,16 @@ Determine the optimal structure and pricing tiers for gifting options:
 Position a persistent, un-collapsed gifting trigger in the cart drawer right above the Subtotal line:
 
 ```
-[🎁 Adding a gift? (Free Note & Packaging Options)  [+ Add Options]]
+[gift icon] Adding a gift? (Free Note & Packaging Options)  [+ Add Options]
 ```
 
-When expanded, render an elegant, low-friction inline form:
+Make the trigger a `<button aria-expanded="false" aria-controls="gift-options">` (the icon is decorative, `aria-hidden="true"`). When expanded, render a low-friction inline form:
 
 1. **Price Suppression Toggle:**
    - `[X] Hide prices on packing slip / packing list` (Pre-checked by default when widget is opened).
 2. **Gift Message Textarea:**
    - Label: `Gift Message (Printed on a premium card)`
-   - Input: Dynamic textarea with real-time character counter (`0 / 250 characters`).
+   - Input: `<textarea maxlength="250">` with a visible character counter (`0 / 250 characters`) tied to it via `aria-describedby`; announce the remaining count politely only near the limit, not on every keystroke.
    - Helper text: *"We'll print your exact message on an enclosed gift card."*
 3. **Gift Packaging Selector (Cards / Boxes):**
    - Visual radio tiles showing high-resolution thumbnail images of wrapping styles (e.g., "Signature Navy Gift Box - $6.00", "Holiday Holly Wrapping - $5.00", "No Box - Free Note Only").
@@ -107,7 +107,7 @@ When expanded, render an elegant, low-friction inline form:
 
 #### B. Product Detail Page (PDP) Gifting Micro-Badges
 Place a subtle badge directly beneath the primary CTA or shipping callout:
-- Icon: `🎁`
+- Icon: decorative gift SVG (`aria-hidden="true"`)
 - Copy: *"Ships in our signature gift-ready box. Add a free personal gift note in your cart."*
 - Click action: Opens a lightweight modal or drawer demonstrating the unboxing presentation.
 
@@ -136,7 +136,7 @@ Gift options in the UI are useless if the warehouse accidentally packs a receipt
 ## Decision Rules
 
 ### Rule 1: Placement Priority
-- **Primary Touchpoint:** Place gift options inside the **Cart Drawer / Cart Page**. This catches 100% of buyers who have decided to purchase without forcing PDP clutter.
+- **Primary Touchpoint:** Place gift options inside the **Cart Drawer / Cart Page**. This reaches every buyer who goes through the cart without forcing PDP clutter (express-checkout buyers who skip the cart are covered by the tertiary touchpoint).
 - **Secondary Touchpoint:** Expose gift packaging selection on the **PDP** *only* if the product is inherently a high-ticket gift item (e.g., fine jewelry, luxury watches, personalized baby blankets) where packaging is a core purchasing driver.
 - **Tertiary Touchpoint:** Include a fallback "Is this a gift?" link on the **Checkout Payment/Review Page** for shoppers who bypassed the cart drawer via Express Checkout buttons (Apple Pay, Shop Pay).
 
@@ -180,7 +180,7 @@ Gift options in the UI are useless if the warehouse accidentally packs a receipt
 
 ## Validation Criteria
 
-- **Gift-Option Attachment Rate:** `(Orders with Gift Note or Gift Wrap / Total Orders) * 100`. Target: 12% to 25% during normal periods; 35% to 55% during peak holiday seasons.
-- **Gift Buyer Conversion Rate (GBCR):** Conversion rate of visitors who interact with gifting options vs. control visitors. Target: +10% to +20% relative uplift among gift-intent sessions.
-- **Gift Add-On Revenue / AOV Lift:** Incremental gross profit generated from paid gift wrap/box add-ons ($4–$8 per attachment at ~75% gross margin). Target: +$1.50 to +$4.00 overall AOV lift across all site orders.
+- **Gift-Option Attachment Rate:** `(Orders with Gift Note or Gift Wrap / Total Orders) * 100`. Target: an increase over the same period's baseline, reported separately for normal and peak seasons.
+- **Gift Buyer Conversion Rate (GBCR):** Conversion rate of visitors who interact with gifting options vs. control visitors. Target: a statistically significant uplift among gift-intent sessions versus control.
+- **Gift Add-On Revenue / AOV Lift:** Incremental gross profit generated from paid gift wrap/box add-ons, using your actual add-on price and cost. Target: a positive AOV and gross-profit lift across all site orders versus baseline.
 - **Price Disclosure CS Ticket Volume:** Zero customer support tickets complaining about prices disclosed on gift orders. Target: 0 tickets.

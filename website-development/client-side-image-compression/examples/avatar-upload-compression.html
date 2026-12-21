@@ -86,7 +86,7 @@
       margin-bottom: 1.25rem;
     }
 
-    label {
+    label, .field-label {
       display: block;
       font-size: 0.875rem;
       font-weight: 600;
@@ -123,8 +123,13 @@
       padding: 2rem;
       text-align: center;
       cursor: pointer;
-      transition: background-color 0.2s, border-color 0.2s;
       background-color: #f8fafc;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .drop-zone {
+        transition: background-color 0.2s, border-color 0.2s;
+      }
     }
 
     .drop-zone:hover, .drop-zone.drag-over {
@@ -335,12 +340,13 @@
 
         <!-- Accessible Interactive Drop Zone -->
         <div class="form-group">
-          <label>Profile Avatar Selection</label>
-          <div class="drop-zone" id="file-drop-zone" tabindex="0" role="button" aria-describedby="drop-zone-desc">
-            <div class="drop-icon">📸</div>
+          <span class="field-label" id="drop-zone-label">Profile Avatar Selection</span>
+          <!-- role="button" + tabindex="0" + Enter/Space handling; the hidden file input is opened programmatically -->
+          <div class="drop-zone" id="file-drop-zone" tabindex="0" role="button" aria-labelledby="drop-zone-label" aria-describedby="drop-zone-desc drop-zone-hint">
+            <div class="drop-icon" aria-hidden="true">📸</div>
             <p class="drop-text" id="drop-zone-desc">Drag and drop profile image, or <strong>browse files</strong></p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.5rem;">Supports JPEG, PNG, WebP up to 15MB</p>
-            <input type="file" id="file-input" accept="image/jpeg, image/png, image/webp">
+            <p id="drop-zone-hint" style="font-size: 0.75rem; color: #64748b; margin-top: 0.5rem;">Supports JPEG, PNG, WebP up to 15MB</p>
+            <input type="file" id="file-input" accept="image/jpeg, image/png, image/webp" tabindex="-1">
           </div>
         </div>
 
@@ -429,15 +435,24 @@
     let originalObjectUrl = null;
     let compressedObjectUrl = null;
     let compressedBlob = null;
+    let processRun = 0; // Guards against stale results when settings change mid-run
 
-    // Listeners for ranges
+    const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const CANVAS_MAX_CEILING = 4096; // Conservative limit for iOS Safari canvas area
+
+    // Update the visible value while dragging; re-compress only when the value is committed
+    // ('change'), so the live region is not flooded and work is not repeated per pixel.
     qualityRange.addEventListener('input', (e) => {
       qualityDisplay.textContent = `${e.target.value}%`;
+    });
+    qualityRange.addEventListener('change', () => {
       if (currentSourceFile) processFile(currentSourceFile);
     });
 
     dimensionRange.addEventListener('input', (e) => {
       dimensionDisplay.textContent = `${e.target.value}px`;
+    });
+    dimensionRange.addEventListener('change', () => {
       if (currentSourceFile) processFile(currentSourceFile);
     });
 
@@ -454,7 +469,10 @@
     });
 
     // Keyboard trigger on drag zone
-    fileDropZone.addEventListener('click', () => fileInput.click());
+    fileDropZone.addEventListener('click', (e) => {
+      if (e.target === fileInput) return; // The input's own click bubbles here; do not re-open
+      fileInput.click();
+    });
     fileDropZone.addEventListener('keydown', (e) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
@@ -488,120 +506,171 @@
 
     // File selection boundary routing
     function handleFileSelection(file) {
-      if (!file.type.match('image.*')) {
-        announceToScreenReader("Error: The selected file is not a supported image format.");
-        alert("Please upload a valid raster image (JPEG, PNG, WebP).");
+      // Allowlist by MIME type: GIF (animation), SVG, and other types bypass the compressor
+      if (!SUPPORTED_TYPES.includes(file.type)) {
+        announceToScreenReader("Error: The selected file is not a supported image format. Please choose a JPEG, PNG, or WebP image.");
         return;
       }
       currentSourceFile = file;
       processFile(file);
     }
 
+    // Keep any canvas under the size ceiling while preserving aspect ratio
+    function clampToCeiling(width, height) {
+      if (width > CANVAS_MAX_CEILING || height > CANVAS_MAX_CEILING) {
+        const scale = Math.min(CANVAS_MAX_CEILING / width, CANVAS_MAX_CEILING / height);
+        return { width: Math.round(width * scale), height: Math.round(height * scale) };
+      }
+      return { width, height };
+    }
+
+    function createContext(width, height) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      return { canvas, ctx };
+    }
+
+    // Step-down downsampling: halve in passes while the ratio is 2x or more, then draw the final size
+    function drawScaled(source, sourceWidth, sourceHeight, targetWidth, targetHeight) {
+      let current = source;
+      let currentWidth = sourceWidth;
+      let currentHeight = sourceHeight;
+
+      while (Math.min(currentWidth / targetWidth, currentHeight / targetHeight) >= 2) {
+        const step = clampToCeiling(
+          Math.max(targetWidth, Math.round(currentWidth / 2)),
+          Math.max(targetHeight, Math.round(currentHeight / 2))
+        );
+        const { canvas, ctx } = createContext(step.width, step.height);
+        ctx.drawImage(current, 0, 0, step.width, step.height);
+        if (current !== source) current.width = 0; // Release the previous intermediate canvas
+        current = canvas;
+        currentWidth = step.width;
+        currentHeight = step.height;
+      }
+
+      const output = createContext(targetWidth, targetHeight);
+      output.ctx.drawImage(current, 0, 0, targetWidth, targetHeight);
+      if (current !== source) current.width = 0;
+      return output.canvas;
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      // JPEG has no alpha channel: flatten transparency onto white instead of black
+      if (type === 'image/jpeg') {
+        const flat = createContext(canvas.width, canvas.height);
+        flat.ctx.fillStyle = '#ffffff';
+        flat.ctx.fillRect(0, 0, canvas.width, canvas.height);
+        flat.ctx.drawImage(canvas, 0, 0);
+        canvas = flat.canvas;
+      }
+      return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+    }
+
     // Dynamic Image Compression Processing Routine
     async function processFile(file) {
+      const run = ++processRun;
       const startTime = performance.now();
 
       // Revoke any previous URLs to prevent memory leak
       if (originalObjectUrl) URL.revokeObjectURL(originalObjectUrl);
       if (compressedObjectUrl) URL.revokeObjectURL(compressedObjectUrl);
+      compressedObjectUrl = null;
+      simulateBtn.disabled = true;
 
       // 1. Create native object URL representing the selected original source file
       originalObjectUrl = URL.createObjectURL(file);
       originalWrapper.innerHTML = `<img src="${originalObjectUrl}" alt="Original uploaded image preview">`;
-
-      const originalKB = (file.size / 1024).toFixed(1);
       originalSizeBadge.textContent = formatBytes(file.size);
 
       announceToScreenReader(`Compressing image ${file.name}, please wait...`);
 
-      // 2. Load the source image to extract dimensions and prepare scaling
-      const img = new Image();
-      img.src = originalObjectUrl;
-
-      img.onload = () => {
-        const origWidth = img.naturalWidth;
-        const origHeight = img.naturalHeight;
-        metricOriginalRes.textContent = `${origWidth}px x ${origHeight}px`;
-
-        const maxBound = parseInt(dimensionRange.value);
-        metricTargetCap.textContent = `${maxBound}px max`;
-
-        // 3. Compute target aspect-ratio-locked constraints
-        let targetWidth = origWidth;
-        let targetHeight = origHeight;
-
-        if (origWidth > maxBound || origHeight > maxBound) {
-          const ratio = origWidth / origHeight;
-          if (ratio > 1) {
-            targetWidth = maxBound;
-            targetHeight = Math.round(maxBound / ratio);
-          } else {
-            targetHeight = maxBound;
-            targetWidth = Math.round(maxBound * ratio);
-          }
-        }
-
-        // 4. Configure intermediate sizing passes (Bilinear / Step-down optimization to avoid aliasing)
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        const ctx = canvas.getContext('2d');
-
-        // Check if downsampling is large enough to warrant a step-down pass to prevent visual jaggedness
-        if (origWidth / targetWidth >= 2) {
-          // Double scale-down: process on a temporary intermediate halved canvas size
-          const stepCanvas = document.createElement('canvas');
-          stepCanvas.width = origWidth / 2;
-          stepCanvas.height = origHeight / 2;
-          const stepCtx = stepCanvas.getContext('2d');
-          stepCtx.drawImage(img, 0, 0, stepCanvas.width, stepCanvas.height);
-
-          ctx.drawImage(stepCanvas, 0, 0, targetWidth, targetHeight);
-        } else {
-          // Direct canvas render (small scaling, sharp details)
-          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        }
-
-        // 5. Export to compressed blob format
-        const targetFormat = formatSelect.value;
-        const qualityVal = parseInt(qualityRange.value) / 100;
-
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            console.error("Blob extraction failed.");
-            announceToScreenReader("Error: Image processing canvas pipeline failed.");
-            return;
-          }
-
-          compressedBlob = blob;
-          compressedObjectUrl = URL.createObjectURL(blob);
-          compressedWrapper.innerHTML = `<img src="${compressedObjectUrl}" alt="Compressed optimized image preview">`;
-
-          const compSize = blob.size;
-          compressedSizeBadge.textContent = formatBytes(compSize);
-          metricCompressedRes.textContent = `${targetWidth}px x ${targetHeight}px`;
-
-          // Statistics tracking
-          const duration = (performance.now() - startTime).toFixed(0);
-          metricDuration.textContent = `${duration}ms`;
-
-          const savings = (((file.size - compSize) / file.size) * 100).toFixed(1);
-          metricSavings.textContent = `${savings}% (${formatBytes(file.size - compSize)} saved)`;
-
-          simulateBtn.disabled = false;
-
-          // Announce success for assistive accessibility screen readers
-          announceToScreenReader(
-            `Optimization complete. Image size reduced by ${savings} percent, from ${formatBytes(file.size)} down to ${formatBytes(compSize)} in ${duration} milliseconds.`
-          );
-        }, targetFormat, targetFormat === 'image/png' ? undefined : qualityVal);
-      };
-
-      img.onerror = () => {
+      let bitmap;
+      try {
+        // 2. Decode asynchronously; createImageBitmap applies EXIF orientation by default
+        bitmap = await createImageBitmap(file);
+      } catch (err) {
+        if (run !== processRun) return;
         announceToScreenReader("Error: Could not load selected file as a readable image.");
         originalWrapper.innerHTML = `<span class="placeholder-text" style="color: var(--error-color);">Invalid Image</span>`;
         compressedWrapper.innerHTML = `<span class="placeholder-text" style="color: var(--error-color);">Processing Failed</span>`;
-      };
+        return;
+      }
+
+      const origWidth = bitmap.width;
+      const origHeight = bitmap.height;
+      metricOriginalRes.textContent = `${origWidth}px x ${origHeight}px`;
+
+      const maxBound = parseInt(dimensionRange.value, 10);
+      metricTargetCap.textContent = `${maxBound}px max`;
+
+      // 3. Compute target aspect-ratio-locked constraints
+      let targetWidth = origWidth;
+      let targetHeight = origHeight;
+      if (origWidth > maxBound || origHeight > maxBound) {
+        const scale = Math.min(maxBound / origWidth, maxBound / origHeight);
+        targetWidth = Math.max(1, Math.round(origWidth * scale));
+        targetHeight = Math.max(1, Math.round(origHeight * scale));
+      }
+      ({ width: targetWidth, height: targetHeight } = clampToCeiling(targetWidth, targetHeight));
+
+      // 4. Downsample (step-down passes for large ratios to avoid aliasing)
+      const canvas = drawScaled(bitmap, origWidth, origHeight, targetWidth, targetHeight);
+      bitmap.close();
+
+      // 5. Export to compressed blob format
+      const requestedFormat = formatSelect.value;
+      const qualityVal = parseInt(qualityRange.value, 10) / 100;
+      const quality = requestedFormat === 'image/png' ? undefined : qualityVal;
+
+      let blob = await canvasToBlob(canvas, requestedFormat, quality);
+
+      // A browser that cannot encode the requested type silently returns PNG: fall back to JPEG
+      let fellBack = false;
+      if (blob && blob.type !== requestedFormat) {
+        blob = await canvasToBlob(canvas, 'image/jpeg', qualityVal);
+        fellBack = true;
+      }
+      canvas.width = 0;
+
+      // A newer run started while this one was encoding: discard this result
+      if (run !== processRun) return;
+
+      if (!blob) {
+        console.error("Blob extraction failed.");
+        announceToScreenReader("Error: Image processing failed. The original file will be used instead.");
+        return;
+      }
+
+      compressedBlob = blob;
+      compressedObjectUrl = URL.createObjectURL(blob);
+      compressedWrapper.innerHTML = `<img src="${compressedObjectUrl}" alt="Compressed optimized image preview">`;
+
+      const compSize = blob.size;
+      compressedSizeBadge.textContent = formatBytes(compSize);
+      metricCompressedRes.textContent = `${targetWidth}px x ${targetHeight}px`;
+
+      // Statistics tracking
+      const duration = (performance.now() - startTime).toFixed(0);
+      metricDuration.textContent = `${duration}ms`;
+
+      const savings = (((file.size - compSize) / file.size) * 100).toFixed(1);
+      metricSavings.textContent = savings >= 0
+        ? `${savings}% (${formatBytes(file.size - compSize)} saved)`
+        : `None (output is ${formatBytes(compSize - file.size)} larger)`;
+
+      simulateBtn.disabled = false;
+
+      // Announce the result for screen reader users
+      const formatNote = fellBack ? ' This browser cannot encode the selected format, so JPEG was used.' : '';
+      announceToScreenReader(
+        savings >= 0
+          ? `Optimization complete. Image size reduced by ${savings} percent, from ${formatBytes(file.size)} down to ${formatBytes(compSize)}.${formatNote}`
+          : `Optimization complete, but the output is larger than the original (${formatBytes(compSize)}). Consider uploading the original.${formatNote}`
+      );
     }
 
     // Format bytes helper
@@ -633,8 +702,8 @@
       setTimeout(() => {
         simulateBtn.textContent = 'Simulate Server Upload';
         simulateBtn.disabled = false;
-        announceToScreenReader("Success: Optimized avatar image uploaded successfully.");
-        alert(`Successfully simulated upload!\n\nPayload Sent: ${formatBytes(compressedBlob.size)} (originally ${formatBytes(currentSourceFile.size)})\nFormat: ${compressedBlob.type}`);
+        announceToScreenReader(`Success: Optimized avatar image uploaded (${formatBytes(compressedBlob.size)}, ${compressedBlob.type}).`);
+        console.log(`Simulated upload. Payload sent: ${formatBytes(compressedBlob.size)} (originally ${formatBytes(currentSourceFile.size)}), format: ${compressedBlob.type}`);
       }, 1500);
     });
   </script>

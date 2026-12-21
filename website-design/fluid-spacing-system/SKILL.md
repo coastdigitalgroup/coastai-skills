@@ -89,7 +89,20 @@ Create a range of sizes. A typical scale includes:
 Convert pixel values into fluid formulas.
 `clamp(min_rem, intercept_rem + slope_vw, max_rem)`
 
-_Slope calculation:_ `(max_px - min_px) / (max_viewport - min_viewport) * 100`
+_Slope (vw coefficient):_ `(max_px - min_px) / (max_viewport - min_viewport) * 100`
+_Intercept (px, then divide by 16 for rem):_ `min_px - (max_px - min_px) / (max_viewport - min_viewport) * min_viewport`
+
+_Worked example:_ 16px to 24px between 320px and 1440px viewports gives a
+slope of `8 / 1120 * 100 = 0.714vw` and an intercept of
+`16 - 0.00714 * 320 = 13.71px = 0.857rem`:
+
+```css
+:root {
+  --space-m: clamp(1rem, 0.857rem + 0.714vw, 1.5rem);
+}
+```
+
+Check the result: at 320px it resolves to 16px, at 1440px to 24px.
 
 ### 5. Assign Semantic Roles
 

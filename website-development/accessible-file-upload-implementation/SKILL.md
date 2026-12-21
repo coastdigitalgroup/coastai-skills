@@ -59,8 +59,12 @@ announcements.
 ### 1. Maintain Native Accessibility
 
 - Use a real `<input type="file">` as the source of truth.
-- Hide it visually but keep it in the tab order (e.g., `opacity: 0; position: absolute;`)
-  or ensure the custom trigger button programmatically invokes it.
+- Either hide it visually but keep it in the tab order (e.g., `opacity: 0;
+  position: absolute;` over the visible trigger, with focus styling applied via
+  `.dropzone:has(input:focus-visible)`), or keep it out of view and give a real
+  `<button type="button">` that calls `input.showPicker()` (fall back to
+  `input.click()`). A `<label for="file-id">` styled as a button is not
+  keyboard-focusable on its own, so it only works with the first approach.
 - **Important:** Avoid redundant `tabindex="0"` on non-interactive drop-zone siblings.
 
 ### 2. Implement the Drop Zone
@@ -73,7 +77,10 @@ announcements.
 
 - Listen for the `change` event on the native input and the `drop` event on the
   container.
-- Validate files (type, size) immediately on the client side.
+- Validate files (type, size) immediately on the client side. The `accept`
+  attribute only filters the picker; dropped files bypass it, so check
+  `file.type` and the extension against the same allow-list, and compare
+  `file.size` to the limit. Repeat all validation on the server.
 - Use `URL.createObjectURL(file)` to generate temporary URLs for image previews
   to minimize memory overhead compared to `FileReader`.
 
@@ -119,8 +126,9 @@ announcements.
 
 ## Common Failure Patterns
 
-- **Unreachable Inputs:** Hiding the native input with `display: none`, making it
-  inaccessible to keyboard users and screen readers.
+- **Unreachable Inputs:** Hiding the native input with `display: none` and
+  using only a styled `<label>` or `<div>` as the trigger, so keyboard users
+  have nothing to focus.
 - **Missing "Remove" Feedback:** Visually removing a file from a list without
   informing assistive technologies, leaving the user unsure of the state.
 - **Memory Leaks:** Failing to call `URL.revokeObjectURL()` after the preview is

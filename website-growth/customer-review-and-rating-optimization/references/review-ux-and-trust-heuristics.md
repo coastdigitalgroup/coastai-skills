@@ -62,7 +62,7 @@ To maximize scanning efficiency, structure the review section header into three 
 
 ### A. Touch-Friendly Filter Chips
 - Filter chips must have a minimum height of **40px** and horizontal padding of **16px** to ensure effortless tapping on mobile touchscreens.
-- Render filter chips in a single-row horizontally scrollable container with smooth momentum scrolling (`-webkit-overflow-scrolling: touch`) and subtle edge gradient fade indicating more options.
+- Render filter chips in a single-row horizontally scrollable container with native momentum scrolling and subtle edge gradient fade indicating more options.
 
 ### B. Full-Screen Mobile Lightbox Modals
 - When tapping customer photo thumbnails on mobile, open a dedicated touch-swipeable lightbox modal with:

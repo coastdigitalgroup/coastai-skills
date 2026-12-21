@@ -1,7 +1,7 @@
 ---
 name: focus-visible-styling-system
 description:
-  Build, audit, and remediate high-contrast focus indicators using :focus-visible and CSS outline/box-shadow techniques that comply with WCAG 2.2 AA (SC 2.4.7, SC 2.4.11, SC 2.4.13) without disturbing pointer interactions.
+  Build, audit, and remediate high-contrast focus indicators using :focus-visible and CSS outline/box-shadow techniques that meet WCAG 2.2 AA (SC 2.4.7 Focus Visible, SC 2.4.11 Focus Not Obscured (Minimum), SC 1.4.11 Non-text Contrast) and the AAA target SC 2.4.13 Focus Appearance, without disturbing pointer interactions.
 ---
 
 # Focus Visible Styling System
@@ -10,7 +10,7 @@ description:
 
 The Focus Visible Styling System provides a comprehensive architecture, standard implementation patterns, and debugging guidelines for designing and implementing accessible focus indicators across modern web components.
 
-It solves the core frontend challenge of maintaining clear keyboard navigation cues that comply with **WCAG 2.2 AA (SC 2.4.7 Focus Visible, SC 2.4.11 Focus Appearance, and SC 2.4.13 Focus Unobscured)** without introducing unwanted focus rings during mouse clicks or touch taps, and without suffering from contrast loss in dark mode or Windows High Contrast Mode (Forced Colors).
+It solves the core frontend challenge of maintaining clear keyboard navigation cues that meet **WCAG 2.2 AA (SC 2.4.7 Focus Visible, SC 2.4.11 Focus Not Obscured (Minimum), SC 1.4.11 Non-text Contrast)** and, where the design system targets it, the AAA criterion **SC 2.4.13 Focus Appearance** without introducing unwanted focus rings during mouse clicks or touch taps, and without suffering from contrast loss in dark mode or Windows High Contrast Mode (Forced Colors).
 
 ---
 
@@ -18,7 +18,7 @@ It solves the core frontend challenge of maintaining clear keyboard navigation c
 
 - **Design System Focus Ring Tokens:** Establishing standardized CSS custom properties for focus indicators across custom buttons, links, form controls, tabs, and interactive cards.
 - **Mouse vs. Keyboard Modality Separation:** Suppressing persistent focus outlines on mouse/touch clicks while strictly preserving focus styling for keyboard navigation (Tab/Shift+Tab) and screen reader focus.
-- **Component Remediation for WCAG 2.2 SC 2.4.11 / 2.4.13:** Refactoring components where focus outlines fail contrast ratios against dynamic background colors or are clipped by `overflow: hidden` containers.
+- **Component Remediation for WCAG 2.2 SC 1.4.11 / 2.4.11 / 2.4.13:** Refactoring components where focus outlines fail contrast against dynamic background colors, are clipped by `overflow: hidden` containers, or are hidden behind sticky UI.
 - **Windows High Contrast Mode (WHCM) Integration:** Ensuring focus indicators remain visible when custom `box-shadow` or background color tricks are stripped by forced-colors mode.
 - **Sticky / Floating Element Focus Guardrails:** Preventing fixed headers, banners, or floating footers from obscuring focused controls during sequential tabbing.
 
@@ -27,7 +27,7 @@ It solves the core frontend challenge of maintaining clear keyboard navigation c
 ## When NOT to Use
 
 - **Non-Interactive Content:** static text, structural containers, and non-actionable card wrappers should not receive focus or focus rings unless programmatically made focusable for screen reader roving tabindex patterns.
-- **Standard Native Native Browser Controls without Custom Styling:** If an application relies entirely on unstyled browser native elements (`<input type="text">`, `<button>`) and default user agent focus rings are acceptable to the design system, custom focus ring overrides are unnecessary.
+- **Standard Native Browser Controls without Custom Styling:** If an application relies entirely on unstyled browser native elements (`<input type="text">`, `<button>`) and default user agent focus rings are acceptable to the design system, custom focus ring overrides are unnecessary.
 - **Canvas / WebGL Rendering Contexts:** Internal rendering of canvas scenes cannot use CSS `:focus-visible`. Use fallback HTML accessibility nodes or custom canvas state management instead.
 - For the visual design of focus indicators: shape, colour, and contrast, use `focus-indicator-design-system`.
 
@@ -38,7 +38,7 @@ It solves the core frontend challenge of maintaining clear keyboard navigation c
 1. **Target Markup:** HTML/JSX structure for interactive elements (`<button>`, `<a>`, `<input>`, `[tabindex="0"]`).
 2. **Color Palette Tokens:** Theme color variables for surface background, primary accent, background contrast, and high-contrast outline borders.
 3. **Container Boundary Rules:** CSS property rules on parent containers (`overflow`, `position: sticky`, `z-index`, `clip-path`).
-4. **Target WCAG Conformance Level:** Level AA or Level AAA requirement for minimum contrast ratio (3:1 vs 4.5:1) and pixel thickness/area calculations.
+4. **Target WCAG Conformance Level:** Level AA (SC 1.4.11: indicator at 3:1 against adjacent colors; SC 2.4.11: not fully hidden) or Level AAA (SC 2.4.13: indicator area at least a 2 CSS px perimeter with 3:1 change between focused and unfocused states; SC 2.4.12: not hidden at all).
 
 ---
 
@@ -54,15 +54,11 @@ It solves the core frontend challenge of maintaining clear keyboard navigation c
 
 ### 1. Enforce Modality Separation via `:focus-visible`
 - **Never use `outline: none` or `outline: 0` without immediately providing a `:focus-visible` replacement.**
-- Reset legacy `:focus` outlines strictly when `:focus:not(:focus-visible)` is active, or rely on modern browsers' native `:focus-visible` semantics.
+- Browser default styles already draw the UA focus ring through `:focus-visible`, so no `:focus` reset is needed. Only if a legacy stylesheet sets an outline on `:focus`, neutralize it with `:focus:not(:focus-visible) { outline: none; }` rather than a blanket `:focus { outline: none; }`.
 - Apply focus indicator rules using `element:focus-visible` so that keyboard navigation triggers the visual ring, while mouse pointer clicks suppress it.
 
 ```css
-/* Core Modality Rule */
-.btn:focus {
-  outline: none; /* Suppress generic focus ring if focus-visible is supported */
-}
-
+/* Core Modality Rule: style :focus-visible only */
 .btn:focus-visible {
   outline: 2px solid var(--focus-ring-color, #0969da);
   outline-offset: 2px;
@@ -101,7 +97,7 @@ When an element inside a scrollable container with `overflow: hidden` or `overfl
 - For tight overflow containers, use negative `outline-offset` (e.g., `outline-offset: -2px`) or an inset `box-shadow` to keep the focus ring within the element's interior boundaries.
 - Ensure containers have sufficient padding (at least 3-4px) if outer outlines are required.
 
-### 5. Support SC 2.4.13 Focus Unobscured (WCAG 2.2)
+### 5. Support SC 2.4.11 Focus Not Obscured (WCAG 2.2)
 When users tab through elements, sticky headers, fixed navigation bars, or floating cookiebanners can obscure focused elements.
 - Apply `scroll-margin-top` and `scroll-margin-bottom` to interactive elements equal to the height of sticky headers/footers.
 - This ensures the browser automatically scrolls the focused element into full view with a visible buffer.
@@ -132,11 +128,10 @@ When users tab through elements, sticky headers, fixed navigation bars, or float
 
 ## Constraints
 
-- **WCAG 2.2 SC 2.4.7 (Level A - Focus Visible):** Any keyboard-operable user interface must have a mode of operation where the keyboard focus indicator is visible.
-- **WCAG 2.2 SC 2.4.11 (Level AA - Focus Appearance):**
-  - **Contrast:** Focus indicator must have a contrast ratio of at least **3:1** between its focused state color and unfocused state background, AND between focused state color and adjacent background colors.
-  - **Area:** Focus indicator area must be at least as large as a 1px thick perimeter around the component, or 4px thick solid line along the shortest side.
-- **WCAG 2.2 SC 2.4.13 (Level AA - Focus Unobscured):** When an item receives keyboard focus, it must not be fully hidden by author-created sticky headers, floating overlays, or sticky footers (Minimum: item must be partially visible; Level AAA requires 100% unobscured).
+- **WCAG 2.2 SC 2.4.7 (Level AA - Focus Visible):** Any keyboard-operable user interface must have a mode of operation where the keyboard focus indicator is visible.
+- **WCAG 2.2 SC 1.4.11 (Level AA - Non-text Contrast):** Visual information needed to identify the focused state must have at least **3:1** contrast against adjacent colors.
+- **WCAG 2.2 SC 2.4.11 (Level AA - Focus Not Obscured (Minimum)):** When an item receives keyboard focus, it must not be entirely hidden by author-created content such as sticky headers, cookie banners, or sticky footers. SC 2.4.12 (Level AAA - Focus Not Obscured (Enhanced)) requires that no part of it is hidden.
+- **WCAG 2.2 SC 2.4.13 (Level AAA - Focus Appearance):** The indicator must be at least as large as the area of a **2 CSS px thick perimeter** of the unfocused component and have at least **3:1** contrast between the same pixels in the focused and unfocused states. Treat this as the design-system target even when only AA is required.
 
 ---
 
@@ -151,7 +146,7 @@ When users tab through elements, sticky headers, fixed navigation bars, or float
 ## Common Failure Patterns
 
 - **The `outline: none` Sin:** Applying `* { outline: none; }` or `button:focus { outline: none; }` globally without providing a replacement `:focus-visible` rule. Keyboard users become completely lost.
-- **Low Contrast Focus Rings:** Using low-contrast pastel colors or subtle 1px gray rings that fail the 3:1 contrast requirement against dark or white backgrounds.
+- **Low Contrast Focus Rings:** Using low-contrast pastel colors or subtle 1px gray rings that fail the 3:1 contrast requirement (SC 1.4.11) against dark or white backgrounds.
 - **The Invisible Clipping Mask:** Setting `outline-offset: 4px` on interactive elements housed inside parent containers with `overflow: hidden`. The focus ring is completely chopped off visually.
 - **Forced-Colors Invisibility:** Relying exclusively on `box-shadow` or background color shifts for focus state. In Windows High Contrast Mode, `box-shadow` is removed, leaving zero visual indication of focus.
 - **Sticky Header Occlusion:** Tab focus moves to an input field behind a `position: sticky` top navigation bar, rendering the focus indicator completely invisible to the user.
@@ -173,4 +168,4 @@ When users tab through elements, sticky headers, fixed navigation bars, or float
 ### 3. Overflow & Sticky Occlusion Test
 - [ ] Audit elements inside scroll containers (`overflow: auto` / `overflow: hidden`). Ensure focus rings are not clipped by container edges.
 - [ ] Tab through the entire page on screens with fixed/sticky headers or footers.
-- [ ] Verify that focused elements are automatically scrolled into view and never hidden beneath sticky overlays (WCAG 2.2 SC 2.4.13).
+- [ ] Verify that focused elements are automatically scrolled into view and never hidden beneath sticky overlays (WCAG 2.2 SC 2.4.11; SC 2.4.12 at AAA).

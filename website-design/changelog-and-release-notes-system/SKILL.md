@@ -76,7 +76,7 @@ Choose the appropriate spatial layout composition depending on where and how rel
 |               |  OAuth scopes for enterprise SSO connectors.      |
 +-------------------------------------------------------------------+
 
-[ PATTERN B: IN-APP "WHAT'S NEW" DRAWER / OVERLAY ]
+[ PATTERN C: IN-APP "WHAT'S NEW" DRAWER / OVERLAY ]
 +-----------------------------------------------+
 | What's New?                       [ (X) Close]|
 | 2 Unread Updates                              |
@@ -103,7 +103,7 @@ Choose the appropriate spatial layout composition depending on where and how rel
 - **Pattern C: In-App "What's New" Drawer / Slide-out Panel:**
   - Viewport-docked overlay drawer (`width: 380px`–`420px`) triggered by a top-navigation bell icon or badge indicator.
   - Features unread notification dots, compact entry cards with direct deep links ("Try Feature Now"), and tab filtering.
-  - Must manage focus trap (`focus-trap-implementation`) when opened as a modal, or standard focus isolation when rendered as a non-modal slide-out drawer.
+  - When opened as a modal, build it on `<dialog>` with `showModal()` (the browser makes the page `inert` and handles `Escape`); see `focus-trap-implementation` for custom builds. A non-modal slide-out drawer keeps the page operable and needs no focus trap, but must move focus into the drawer on open and back to the bell trigger on close.
 
 ### 2. Establish Standardized Change Badge Taxonomy
 
@@ -147,7 +147,7 @@ Enable users to filter release notes by change type or keyword when entry volume
 
 - **Filter Pill Bar:**
   - Render category pills ("All Updates", "New Features", "Improvements", "Fixes", "Security") prominently above the feed stack.
-  - Active filter pill uses primary fill (`aria-pressed="true"` or `aria-selected="true"`).
+  - Active filter pill uses primary fill and is a `<button>` with `aria-pressed="true"` (inactive pills carry `aria-pressed="false"`). Reserve `aria-selected` for real `tablist`/`listbox` patterns.
   - Filtering updates the visible list dynamically without losing page scroll position.
 - **Search Field:**
   - Provide real-time live search matching titles, version strings, and body copy.
@@ -164,7 +164,7 @@ Ensure full accessibility compliance across assistive devices:
   - Each individual entry wrapped in an `<article aria-labelledby="entry-title-id">`.
   - Publication dates wrapped in `<time datetime="YYYY-MM-DD">` elements.
 - **Screen Reader Announcements:**
-  - Badge text must be explicitly readable without depending strictly on color (e.g., `aria-label="Category: New Feature"`).
+  - Badge text must be explicitly readable without depending strictly on color. Badges are plain text, not controls: put the visible label in the element and add a visually hidden prefix if needed (`<span class="badge"><span class="sr-only">Change type: </span>New</span>`). Do not put `aria-label` on a generic `<span>`; screen readers ignore it there.
   - Unread notification badges on in-app bell triggers must include hidden screen-reader text: `<span class="sr-only">3 unread product updates</span>`.
 - **Keyboard Navigation:**
   - All filter pills, links, deep-link CTAs, and media zoom triggers must be focusable via `Tab`.
@@ -180,8 +180,8 @@ Ensure full accessibility compliance across assistive devices:
 | :--- | :--- | :--- | :--- |
 | **SaaS Web App (Public Marketing)** | Weekly / Bi-weekly | **Sticky Timeline (Pattern A)** | Category Filter Bar, RSS Link, Media Embeds |
 | **Developer API / SDK Platform** | Daily / Versioned | **Version-Grouped List (Pattern A)** | Monospace Version Tags, Code Diffs, Breaking Change Flags |
-| **In-App Web Dashboard** | Continuous | **In-App Overlay Drawer (Pattern B)** | Unread Dot Indicator, "Try Now" CTAs, Compact Cards |
-| **Mobile Web / Narrow Breakpoints** | Any | **Centered Card Stack (Pattern C)** | Inline Date Badges, Horizontal Scroll Pill Bar |
+| **In-App Web Dashboard** | Continuous | **In-App Overlay Drawer (Pattern C)** | Unread Dot Indicator, "Try Now" CTAs, Compact Cards |
+| **Mobile Web / Narrow Breakpoints** | Any | **Centered Card Stack (Pattern B)** | Inline Date Badges, Horizontal Scroll Pill Bar |
 
 ### Badge Priority & Stack Order
 When a single release entry contains multiple change types (e.g., both a new feature and a security patch), arrange badges in order of critical impact:
@@ -205,7 +205,7 @@ When a single release entry contains multiple change types (e.g., both a new fea
   - On viewports `< 768px`, the two-column sticky timeline MUST collapse into a single stacked column where dates and version numbers sit above the entry title.
   - Category filter pills on mobile must wrap cleanly or transform into a touch-friendly horizontal scrolling track with scroll snapping.
 - **Performance & Media Optimization:**
-  - All embedded screenshots and GIFs must use `loading="lazy"`, explicit `width` and `height` dimensions to prevent Cumulative Layout Shift (CLS), and modern image formats (WebP/AVIF).
+  - Embedded screenshots and GIFs below the first entry must use `loading="lazy"` (do not lazy-load media in the first visible entry), and all media needs explicit `width` and `height` dimensions to prevent Cumulative Layout Shift (CLS), and modern image formats (WebP/AVIF).
 
 ---
 
@@ -227,5 +227,5 @@ When a single release entry contains multiple change types (e.g., both a new fea
 - [ ] Release entries use semantic HTML5 (`<article>`, `<header>`, `<time datetime="...">`, `<h2>`/`<h3>`) with scannable line measure (≤68ch).
 - [ ] Visual media (screenshots/video) include alt text, explicit dimensions to prevent CLS, and optional click-to-expand lightboxes.
 - [ ] Filter pill bar or search input dynamically filters entries and announces status changes to screen readers via `aria-live="polite"`.
-- [ ] In-app "What's New" drawer features a non-disruptive trigger, unread status indicators, and keyboard focus trap management when opened.
+- [ ] In-app "What's New" drawer features a non-disruptive trigger, unread status indicators, focus moved into the drawer on open and returned to the trigger on close, and (if modal) a `<dialog>`/`inert` background.
 - [ ] Responsive layout collapses sticky timeline columns seamlessly onto mobile viewports (<768px).

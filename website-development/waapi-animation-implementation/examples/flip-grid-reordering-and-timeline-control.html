@@ -249,7 +249,7 @@
   <!-- Before vs After Implementation Patterns -->
   <div class="comparison-box">
     <div>
-      <div class="box-title" style="color: var(--accent);">❌ Naive Approach (Style Leak & Reflow Jank)</div>
+      <div class="box-title" style="color: var(--accent);">❌ Naive Approach (Stuck Fill & Reflow Jank)</div>
       <div class="code-block bad">// 1. Direct CSS top/left animation (Triggers Layout Reflow)
 // 2. Persistent fill: 'forwards' without cleanup
 element.animate([
@@ -257,7 +257,7 @@ element.animate([
   { top: `${dy}px`, left: `${dx}px` }
 ], {
   duration: 400,
-  fill: 'forwards' // ⚠️ LEAKS WAAPI STYLES IN MEMORY FOREVER!
+  fill: 'forwards' // ⚠️ Fill overrides later style changes until cancelled
 });</div>
     </div>
 
@@ -276,7 +276,7 @@ const animation = element.animate([
 // 3. Clean up style stack upon completion
 await animation.finished;
 animation.commitStyles();
-animation.cancel(); // Prevents memory leak!</div>
+animation.cancel(); // Removes the fill; inline style holds the end state</div>
     </div>
   </div>
 

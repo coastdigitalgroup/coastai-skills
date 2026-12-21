@@ -12,7 +12,7 @@ description:
 
 The Status Page System provides a standardized framework for designing, structuring, and layout-engineering public status pages, system health dashboards, availability transparency portals, and operational health monitors across SaaS platforms, API infrastructure, cloud services, e-commerce platforms, and enterprise applications.
 
-During infrastructure degradation or service outages, a well-designed status page is a critical trust-building surface. It deflects thousands of repetitive support tickets, sets accurate real-time expectations, and provides clear visibility into issue resolution progress. Conversely, poorly designed status pages erode trust through misleading "all green" indicators during active incidents, inaccessible visual status indicators, unstructured wall-of-text incident logs, or clunky subscriber entry points.
+During infrastructure degradation or service outages, a well-designed status page is a critical trust-building surface. It reduces duplicate "is it down?" support tickets, sets accurate real-time expectations, and provides clear visibility into issue resolution progress. Conversely, poorly designed status pages erode trust through misleading "all green" indicators during active incidents, inaccessible visual status indicators, unstructured wall-of-text incident logs, or clunky subscriber entry points.
 
 This system defines rules for global health header banners, component availability grids, 90-day interactive uptime history bars, timestamped incident progression timelines, scheduled maintenance windows, multi-channel subscription drawers, WCAG 2.1 AA accessibility, and responsive adaptation.
 
@@ -94,7 +94,7 @@ Organize individual services into logical category accordions or card grids:
 ```
 
 - **Category Grouping Structure:**
-  - Group related components under expandable category headers (`<h3>` with `aria-expanded`).
+  - Group related components under expandable category headers: an `<h3>` containing a `<button aria-expanded aria-controls>` (the state belongs on the button, not the heading), or a native `<details>`/`<summary>`.
   - Render component rows with clear vertical separation (`padding: 0.875rem 1rem`, `border-bottom: 1px solid var(--border-subtle)`).
 - **Component Row Elements:**
   - Left: Component name, optional tooltip describing component scope (e.g., "v1 & v2 API routes").
@@ -114,8 +114,9 @@ Provide transparent historical availability data through an accessible daily bar
   - Height: `32px`–`40px`, width: `3px`–`4px` with `1px`–`2px` gaps.
   - Bar colors map to daily health: Solid Green (100% / No incidents), Yellow (Minor incident / Latency), Red (Major outage), Blue (Maintenance).
 - **Accessibility & Interaction:**
-  - Wrap bars in a focusable grid (`role="region"`, `aria-label="Core API 90-day uptime history"`).
-  - Hover or Keyboard Focus (`Tab` through dates or Arrow keys) reveals a tooltip popover displaying exact date, status, and linked incident details.
+  - Wrap bars in a labelled group (`role="group"`, `aria-label="Core API 90-day uptime history"`) that is a single `Tab` stop: roving `tabindex` puts focus on one bar, and `ArrowLeft`/`ArrowRight` (plus `Home`/`End`) move between days. Do not make all 90 bars separate `Tab` stops.
+  - Hover or keyboard focus reveals a tooltip popover displaying exact date, status, and linked incident details; give each bar an accessible name with the same text (e.g., "October 12: partial outage, 42 minutes").
+  - Offer the same data as a table or list ("View uptime history as a table") for users who cannot use the bar strip.
   - Provide an accessible textual summary for screen readers (e.g., `<span class="sr-only">Core API uptime over the last 90 days is 99.95% with 1 minor incident on October 12th.</span>`).
 
 ### 4. Structure Active Incident Timeline & Historical Logs
@@ -133,7 +134,7 @@ Impact: Partial Outage | Affected: REST API, EU-West | Started: 14:22 UTC
   A fix has been deployed. We are monitoring API response times.
 
 ● IDENTIFIED - October 15, 2023 - 14:40 UTC
-  An issue with a upstream DNS provider was identified.
+  An issue with an upstream DNS provider was identified.
 
 ● INVESTIGATING - October 15, 2023 - 14:22 UTC
   We are investigating reports of elevated API response latencies.
@@ -160,7 +161,7 @@ Allow users to subscribe to real-time incident alerts via their preferred platfo
   - Tabbed selection interface (`tab-ui-system`): Email, SMS, Webhook, Slack/Teams, RSS/Atom.
   - Email Tab: Input field for email address + checkbox list for granular component selection (e.g., "Only alert me for REST API and EU-West region").
   - Webhook Tab: Input for endpoint URL + secret key generation preview.
-  - Accessible focus management: Auto-focus first input on open, trap focus within dialog, restore focus to trigger button on close.
+  - Accessible focus management: Open it as a native `<dialog>` with `showModal()` (page behind becomes inert, `Escape` closes), put `autofocus` on the first input, and restore focus to the trigger button on `close`.
 
 ---
 
@@ -190,7 +191,7 @@ Allow users to subscribe to real-time incident alerts via their preferred platfo
   - **SC 1.4.1 Use of Color:** All status states must include text labels and distinct icon shapes alongside color.
   - **SC 1.4.3 Contrast (Minimum):** Status badges, banner text, and timeline update body text must achieve at least **4.5:1** contrast ratio against backgrounds.
   - **SC 1.4.11 Non-Text Contrast:** Status icons, 90-day uptime bars, and focus rings must achieve at least **3:1** contrast against adjacent backgrounds.
-  - **SC 4.1.2 Name, Role, Value:** Dynamic status updates must be wrapped in `aria-live="polite"` regions to announce real-time state changes to screen readers.
+  - **SC 4.1.3 Status Messages:** Dynamic status updates (auto-refreshed banner state, new incident updates) must be in a `role="status"` / `aria-live="polite"` region so screen readers hear them without a focus change. Announce only changes, not every polling refresh.
   - **Forced Colors Mode:** Ensure status badges remain legible in Windows High Contrast Mode by applying `forced-color-adjust: auto` and explicit system color borders (`1px solid ButtonText`).
 - **Responsiveness & Layout Stacking:**
   - **Desktop (`≥ 1024px`):** 90-day uptime bars render all 90 daily ticks side-by-side.
@@ -217,7 +218,7 @@ Allow users to subscribe to real-time incident alerts via their preferred platfo
 - [ ] Global status hero banner dynamically reflects the highest severity level across all components.
 - [ ] Every status indicator combines background color, explicit text label, and distinct icon shape (WCAG 1.4.1).
 - [ ] All text and status badge foreground/background combinations meet or exceed 4.5:1 WCAG AA contrast ratio.
-- [ ] 90-day uptime bar chart items are keyboard focusable, support hover tooltips, and include accessible screen reader text summaries.
+- [ ] 90-day uptime bar chart is one `Tab` stop with arrow-key navigation between days, supports hover/focus tooltips, and includes an accessible text summary or table alternative.
 - [ ] Active incidents are structured chronologically with timestamped progression stages (Investigating -> Identified -> Monitoring -> Resolved).
 - [ ] Scheduled maintenance notices display UTC start/end times, affected services, and expected user impact.
 - [ ] A multi-channel "Subscribe to Updates" modal/drawer is prominently accessible from the global status header.

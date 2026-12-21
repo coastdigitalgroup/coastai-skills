@@ -61,7 +61,7 @@ By leveraging CSS Interaction Media Features, web applications inspect actual ha
 Identify all components relying on mouse interaction:
 - Check for hover transitions on cards, buttons, links, and table rows.
 - Search for components that reveal critical content or controls *only* on `:hover` (e.g., dropdown submenus, image zoom tools, action icons).
-- Measure tap targets on mobile and touch devices to ensure they meet the 44px x 48px target recommendation.
+- Measure tap targets on mobile and touch devices: every target must be at least 24x24 CSS px (WCAG 2.2 SC 2.5.8), and coarse-pointer targets should reach 44x44px.
 
 ### Step 2: Enclose Pure Hover Rules inside `@media (hover: hover)`
 Wrap all pure hover visual feedback inside a `@media (hover: hover)` feature query. This prevents mobile browsers from trapping persistent `:hover` styles on tap.
@@ -115,21 +115,20 @@ If secondary actions (e.g., card action buttons) are hidden by default and revea
 ```css
 .card-actions {
   opacity: 1; /* Exposed by default for touch / hover: none */
-  visibility: visible;
 }
 
 @media (hover: hover) {
-  /* Hide until hovered when precision mouse pointer is available */
+  /* Fade out until hovered when a precise hover-capable pointer is primary.
+     Use opacity only: visibility: hidden would remove the buttons from the
+     tab order, so :focus-within could never reveal them. */
   .card-actions {
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   .card:hover .card-actions,
   .card:focus-within .card-actions {
     opacity: 1;
-    visibility: visible;
   }
 }
 ```
@@ -138,13 +137,26 @@ If secondary actions (e.g., card action buttons) are hidden by default and revea
 When designing for hybrid hardware (like a touchscreen laptop or an iPad with trackpad), use `any-hover: hover` or `any-pointer: fine` to detect if a mouse or trackpad is connected as a secondary input mechanism, even if the primary device reported by OS is coarse.
 
 ```css
-/* If ANY connected input device supports precision pointing, show custom context tooltips */
-@media (any-hover: hover) {
-  .has-tooltip {
-    position: relative;
+/* Primary input is touch, but a mouse/trackpad is also connected:
+   keep touch-sized targets, and also allow hover-reveal for the pointer */
+@media (pointer: coarse) and (any-hover: hover) {
+  .card:hover .card-actions {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Hover-only tooltips are acceptable only when some input can hover;
+   on hover-less devices show the hint inline instead */
+@media (any-hover: none) {
+  .field-hint[popover] {
+    display: block;
+    position: static;
   }
 }
 ```
+
+Never use `any-hover`/`any-pointer` to hide controls: if one input can hover but the user is currently using touch, hover-only controls become unreachable. Hide content behind hover only when `(hover: hover)` matches for the primary input, and always keep a `:focus-within` path.
 
 ---
 
@@ -154,7 +166,7 @@ When designing for hybrid hardware (like a touchscreen laptop or an iPad with tr
 | :--- | :--- | :--- |
 | `(hover: hover) and (pointer: fine)` | Mouse, trackpad, desktop browser, laptop trackpad | Enable rich hover transformations, compact 32px buttons, hover tooltips, smooth cursor animations. |
 | `(hover: none) and (pointer: coarse)` | Smartphone, tablet, touchscreen kiosk, smartwatch | Strip `:hover` transforms. Enlarge target hitboxes to min 44x44px. Render hover controls inline. Use `:active` for tap state. |
-| `(hover: hover) and (pointer: coarse)` | Nintendo Switch, stylus-enabled touchscreen tablet, smart TV with air-mouse | Enable hover effects on focus/pointer over, but maintain large touch-friendly target hitboxes. |
+| `(hover: hover) and (pointer: coarse)` | Some stylus-first tablets and TVs with an air-mouse remote (verify on target hardware) | Enable hover effects on focus/pointer over, but maintain large touch-friendly target hitboxes. |
 | `(any-pointer: fine)` | Hybrid touchscreen laptop with plugged-in mouse, iPad with Bluetooth mouse | Keep touch targets accessible while exposing hover shortcuts and precise custom selection handles. |
 
 ---
@@ -190,7 +202,7 @@ When designing for hybrid hardware (like a touchscreen laptop or an iPad with tr
 
 ### 1. Automated Media Query Inspection
 - [ ] Verify that all `:hover` pseudo-class rules in stylesheets are enclosed in `@media (hover: hover)` or paired with accessible focus/active alternatives.
-- [ ] Validate that `@media (pointer: coarse)` rules enforce minimum target sizes of 44px x 48px for interactive elements.
+- [ ] Validate that `@media (pointer: coarse)` rules enforce minimum target sizes of 44x44px for interactive elements.
 
 ### 2. Device Emulation & Physical Testing
 - [ ] **Emulated Touch Check:** Open Chrome/Safari DevTools, activate Mobile Device Mode (coarse pointer). Tap buttons and verify that no hover styles remain stuck on screen after release.

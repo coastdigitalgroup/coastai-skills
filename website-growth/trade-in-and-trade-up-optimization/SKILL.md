@@ -14,7 +14,7 @@ The Trade-In & Trade-Up Optimization skill provides a systematic framework for d
 
 For high-ticket durable goods—such as consumer electronics, luxury watches, cycling/sports gear, musical instruments, camera equipment, and appliances—the primary obstacle to conversion is "sticker shock" paired with the perceived hassle of liquidating existing working equipment. Shoppers hesitate to pay $1,200 for a new generation device when their current 2-year-old device still functions, even if they desire the upgraded features.
 
-This skill eliminates upgrade friction by transforming existing customer-owned assets into instant purchasing power. By displaying effective net pricing (e.g., *"As low as $499 after $700 trade-in credit"*), providing a 60-second instant condition evaluation modal, and offering delayed trade-in shipping kits, this skill lowers upfront price barriers, increases Add-to-Cart rates, elevates high-tier SKU conversion, and accelerates customer replacement cycles (moving 36-month repurchase loops to 18–24 months).
+This skill eliminates upgrade friction by transforming existing customer-owned assets into instant purchasing power. By displaying effective net pricing (e.g., *"As low as $499 after $700 trade-in credit"*), providing a 60-second instant condition evaluation modal, and offering delayed trade-in shipping kits, this skill lowers upfront price barriers, increases Add-to-Cart rates, elevates high-tier SKU conversion, and can shorten customer replacement cycles.
 
 ---
 
@@ -42,7 +42,7 @@ This skill eliminates upgrade friction by transforming existing customer-owned a
 1. **Trade-In Valuation Matrix & Depreciation Schedules:** Historical secondary market prices, baseline trade-in credit values by model/generation, and condition tiers (e.g., Flawless, Good, Fair, Damaged).
 2. **Catalog COGS & Margin Profiles:** Retail prices, gross margin percentages, and maximum allowable trade-in subsidy limits per SKU.
 3. **Current PDP Buy Box & Cart UI:** Screenshots or HTML/CSS structure of product page buy boxes, price callouts, and payment options across desktop and mobile viewports.
-4. **Logistics & Inspection Capabilities:** Pre-paid return shipping cost, warehouse evaluation lead time, refurbishment capacity, and reverse logistics partner APIs (e.g., Phobio, Cartlow, Back Market, Apple Trade-In integrations).
+4. **Logistics & Inspection Capabilities:** Pre-paid return shipping cost, warehouse evaluation lead time, refurbishment capacity, and reverse logistics partner APIs (e.g., Phobio, Back Market, or another trade-in platform).
 
 ---
 
@@ -73,7 +73,7 @@ This skill eliminates upgrade friction by transforming existing customer-owned a
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │               3. 60-Second Instant Valuation Modal Flow                │
-│   Build 3-question condition quiz with instant guaranteed quote      │
+│   Build 3-question condition quiz with instant conditional quote     │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
                                     ▼
@@ -86,7 +86,7 @@ This skill eliminates upgrade friction by transforming existing customer-owned a
 ┌────────────────────────────────────────────────────────────────────────┐
 │                    5. Measurement & A/B Validation                     │
 │   Track Trade-In Attachment, PDP Conversion, AOV, & Replacement Cycle  │
-└───────────────────────────────────┬────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Step 1: Valuation & Margin Profiling
@@ -109,8 +109,8 @@ Position the trade-in option directly adjacent to standard retail pricing to dis
 - **Dual Price Strikethrough Layout:** Display the full retail price alongside the net trade-in price:
   - *Primary Price:* `$1,199.00`
   - *Net Price Callout:* **"As low as $499.00 after up to $700.00 trade-in credit"**
-- **Prominent Trade-In CTA Trigger:** Place an interactive trade-in trigger button within 40px of the main "Add to Cart" button:
-  - `[ 🔄 Trade In & Save Up to $700.00 — Estimate Credit ]`
+- **Prominent Trade-In CTA Trigger:** Place an interactive trade-in trigger button directly above or below the main "Add to Cart" button:
+  - `[ Trade In & Save Up to $700.00 — Estimate Credit ]`
 - **Financing Stack Compatibility:** Show monthly payment reductions after trade-in (e.g., *"Or $21/mo for 24 mos after $700 trade-in credit"*).
 
 ### Step 3: Design 60-Second Instant Valuation Modal
@@ -121,7 +121,7 @@ Minimize input friction during condition assessment to prevent drop-off.
   1. *Select Brand & Model:* Searchable dropdown or icon grid of popular models.
   2. *Select Variant / Spec:* Storage capacity, size, or generation.
   3. *Select Condition:* 3 visual cards with clear photo examples (Flawless, Good, Fair).
-- **Display Instant Guaranteed Quote:** Show calculated credit in large typography with instant applying capabilities:
+- **Display Instant Conditional Quote:** Show calculated credit in large typography with instant applying capabilities, and the inspection condition in the same view (see Constraints):
   - `Estimated Trade-In Credit: $450.00`
   - `Your New Net Total: $749.00 (Saved $450.00)`
   - `[ Apply $450.00 Credit & Add to Cart ]`
@@ -131,10 +131,10 @@ Minimize input friction during condition assessment to prevent drop-off.
 Address customer anxieties regarding shipping their old device and losing data.
 
 - **The "Grace Period" Guarantee:** Clearly inform buyers that they do not need to send their old device prior to receiving the new one:
-  - 📦 *"Keep your old device until your new one arrives. You have 14 days after delivery to send back your trade-in."*
+  - *"Keep your old device until your new one arrives. You have 14 days after delivery to send back your trade-in."*
 - **Free Pre-Paid Return Kit:** State that a box, pre-paid return label, and bubble wrap will be included inside the shipment or sent separately.
-- **Data Security & Wipe Certification:** Include a badge promising certified data erasure upon receipt:
-  - 🔒 *"Military-grade certified data wipe included with every trade-in."*
+- **Data Security & Wipe Certification:** Include a badge describing the data erasure performed on receipt, naming the standard actually used and only if the process meets it:
+  - *"Every trade-in is erased to NIST SP 800-88 guidelines. Certificate of erasure available on request."*
 
 ### Step 5: Measurement & Validation
 
@@ -148,10 +148,10 @@ Monitor both front-end conversion lifts and back-end reverse logistics execution
 ## Decision Rules
 
 - **Instant Discount vs. Deferred Refund Rule:**
-  - *Option A (Instant Net Checkout):* Deduct credit instantly at checkout and place a credit card hold for the trade-in value until the old device is received. (Yields **30–40% higher conversion** for tech savvy/trusted buyer segments).
+  - *Option A (Instant Net Checkout):* Deduct credit instantly at checkout and save the customer's payment method with explicit consent to charge the credit back if the device is not received by the deadline or fails inspection (a card authorization hold cannot last that long; see Constraints). Usually converts better for trusted, low-fraud buyer segments; confirm with an A/B test.
   - *Option B (Deferred Refund/Gift Card):* Customer pays full price upfront and receives credit to payment method or gift card within 5 days of inspection. (Best for high-risk categories or international shipments).
 - **The "No Dead Ends" Quote Rule:** If a user selects "Damaged" or an ineligible old model, never display `$0.00 Value` without offering a minimum $25 eco-recycling voucher or promo code toward the purchase.
-- **Condition Simplicity Rule:** Never require customers to answer more than 4 questions to obtain a trade-in estimate. Every additional question reduces modal completion by 12%.
+- **Condition Simplicity Rule:** Never require customers to answer more than 4 questions to obtain a trade-in estimate. Each added question is a chance to abandon; track step-level completion in the modal.
 - **Cart & Checkout Transparency:** Display the applied trade-in line item explicitly in the cart drawer and checkout order summary:
   - *Line Item:* `Trade-In Estimate (iPhone 13 Pro 128GB) — -$450.00`
 
@@ -180,7 +180,7 @@ Monitor both front-end conversion lifts and back-end reverse logistics execution
 | Failure Pattern | Mechanism | Impact | Correction |
 | :--- | :--- | :--- | :--- |
 | **Burying the Trade-In Link** | Placing trade-in details deep in footer navigation or separate landing pages. | High-intent buyers never realize trade-in is available; sticker shock remains high. | Embed effective net price callouts and valuation modal triggers directly inside the PDP buy box. |
-| **Prequel Return Traps** | Requiring customers to ship their old device *before* receiving the new one. | Severe buyer anxiety regarding downtime without a working device; 80%+ drop-off. | Implement a 14-day post-delivery trade-in window using pre-paid shipping kits. |
+| **Prequel Return Traps** | Requiring customers to ship their old device *before* receiving the new one. | Severe buyer anxiety regarding downtime without a working device; many buyers abandon the trade-in or the purchase. | Implement a 14-day post-delivery trade-in window using pre-paid shipping kits. |
 | **Over-Complicated Condition Forms** | Asking technical questions (e.g., battery health %, IMEI checks, minor serial numbers) upfront. | High modal abandon rate during appraisal quiz. | Simplify condition quiz to 3 visual cards; perform serial/IMEI validation post-checkout. |
 | **Post-Inspection Price Bait & Switch** | Arbitrarily downgrading trade-in value upon receipt without detailed photos/proof. | Triggers customer anger, bad reviews, and chargeback disputes. | Provide photo proof for condition adjustments and offer free return shipping if quote is rejected. |
 | **Hidden Net Price Math** | Displaying generic "Up to $800 off" badges without calculating exact model-based net prices. | Low trust; buyers assume "up to" applies only to brand-new flagship trade-ins. | Show dynamic, model-specific net prices as soon as the user selects their device model. |
@@ -189,8 +189,10 @@ Monitor both front-end conversion lifts and back-end reverse logistics execution
 
 ## Validation Criteria
 
-- **Trade-In Attachment Rate:** `(Orders with Trade-In / Total Orders) * 100`. Target: **12% to 25%** for high-ticket electronics/gear.
-- **PDP Conversion Rate Lift:** Measure conversion rate on PDPs featuring effective net pricing vs baseline. Target: **+10% to +22% relative lift**.
-- **High-Tier SKU Mix Lift:** Track percentage shift toward premium/flagship SKUs when trade-in offsets upfront cost. Target: **+15% increase** in top-tier SKU adoption.
-- **Customer Replacement Cycle Acceleration:** Measure time elapsed between customer order #1 and trade-up order #2. Target: **Reduce average replacement cycle from 36 months to 20–24 months**.
-- **Trade-In Return Completion Rate:** Track percentage of customers who ship their trade-in device within the 14-day grace period. Target: **>85% completion rate**.
+Record a baseline for each metric before launch and set targets from it; confirm conversion effects with an A/B test.
+
+- **Trade-In Attachment Rate:** `(Orders with Trade-In / Total Orders) * 100`, tracked by category from launch.
+- **PDP Conversion Rate Lift:** Measure conversion rate on PDPs featuring effective net pricing vs. a control without it.
+- **High-Tier SKU Mix Lift:** Track the shift toward premium/flagship SKUs when trade-in offsets upfront cost, against the control.
+- **Customer Replacement Cycle Acceleration:** Measure time elapsed between customer order #1 and trade-up order #2, against the pre-launch cohort.
+- **Trade-In Return Completion Rate:** Track percentage of customers who ship their trade-in device within the 14-day grace period; a low rate means unrecovered credit and needs reminder emails or a shorter window.

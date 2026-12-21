@@ -115,8 +115,11 @@ Since hover doesn't exist on touch:
 
 ## Decision Rules
 
-- **The "Persistence" Rule:** If >50% of users will need to read the info every
-  time, make it an **Inline Hint**. If <10%, make it a **Tooltip/Infotip**.
+- **The "Persistence" Rule:** If most users need the information every time
+  they use the control (e.g., a password format rule), make it an **Inline
+  Hint**. If only occasional or first-time users need it, make it a
+  **Tooltip/Infotip**. Use support tickets, session recordings, or usability
+  tests to decide, not a fixed percentage.
 - **The "Interactive" Rule:** If the help bubble contains a link or button, it
   MUST be an **Infotip** (which allows the mouse to enter the bubble without it
   disappearing). Tooltips should never contain interactive elements.
@@ -133,9 +136,13 @@ Since hover doesn't exist on touch:
   Hover or Focus): it must be dismissible, hoverable (the mouse can move over the
   content), and persistent (it stays until the trigger is removed or user
   dismisses it).
-- **Z-Index:** Tooltips must sit at the highest stacking level (System level,
-  z-index 1000+) to ensure they aren't clipped by containers with
-  `overflow: hidden`.
+- **Stacking & Clipping:** A higher `z-index` does not escape an ancestor's
+  `overflow: hidden` clipping. Render tooltips in the top layer (the native
+  `popover` attribute, e.g., `popover="hint"` or `"manual"`) or portal them
+  to the end of `<body>`, then position them with CSS anchor positioning or
+  a positioning library. Give the bubble `role="tooltip"` and reference it
+  from the trigger with `aria-describedby` (or `aria-labelledby` when it is
+  the name).
 - **Contrast:** Bubble backgrounds and text must meet WCAG AA (4.5:1).
 
 ## Common Failure Patterns

@@ -62,8 +62,11 @@ responsive behaviors like horizontal scrolling or truncation.
   programmatically identify it for assistive technology.
 
 ### 3. Implement Visual Separators
-- Use CSS (e.g., `::after` or `content`) or an SVG to add separators between links.
-- If using characters in HTML (like `/` or `>`), ensure they are hidden from
+- Use CSS or an inline SVG to add separators between links, e.g.
+  `li + li::before { content: "/" / ""; }`. The `/ ""` part sets empty
+  alternative text; without it, some screen readers announce generated
+  content.
+- If using characters or SVGs in HTML (like `/` or `>`), hide them from
   screen readers using `aria-hidden="true"` to prevent them from being announced
   between every link.
 

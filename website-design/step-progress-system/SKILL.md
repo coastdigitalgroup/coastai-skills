@@ -82,7 +82,8 @@ Determine the most appropriate visual pattern:
 
 Define clear visual distinctions for each state:
 
-- **Pending:** Low contrast, typically greyed out.
+- **Pending:** Muted (lighter weight, outlined node), but label text still
+  meets 4.5:1.
 - **Active:** High contrast, often using the primary brand color or a "glow"
   effect.
 - **Completed:** Use a "check" icon and a distinct color (often green or a muted
@@ -122,11 +123,16 @@ Multi-step indicators are notorious for breaking on mobile:
 ## Constraints
 
 - **Accessibility:**
-  - Use `role="progressbar"` with `aria-valuenow`, `aria-valuemin`,
-    `aria-valuemax`, and a human-readable `aria-valuetext` (e.g., "Step 2 of
-    4: Payment") for continuous bars.
+  - For continuous bars, prefer the native `<progress value max>` element
+    with a `<label>`; for a custom bar use `role="progressbar"` with
+    `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and a human-readable
+    `aria-valuetext` (e.g., "Step 2 of 4: Payment"). Omit `aria-valuenow` (or
+    the `value` attribute) for indeterminate progress.
   - Use `aria-current="step"` to identify the active step in a sequence.
-  - Ensure contrast ratios for active vs. inactive steps meet WCAG AA (4.5:1).
+  - All step label text, including pending steps, must meet WCAG AA 4.5:1
+    contrast; show the pending/active difference with weight, icon, and
+    node fill rather than by dropping pending text below 4.5:1. Nodes and
+    connectors that convey state need 3:1 (SC 1.4.11).
   - If steps are clickable, their targets must meet WCAG 2.2 SC 2.5.8 (24x24px
     minimum, 44px preferred) and expose visible `:focus-visible` states.
 - **Hierarchy:** The progress indicator should be a guide, not the main focus.

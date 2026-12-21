@@ -97,14 +97,14 @@ Verify compliance with safety, performance, and compliance rules prior to deploy
 ## Constraints
 
 - **Payment Gateway Tokenization Limitations:** Requires payment processors that support post-authorization charges, token vaulting, or order modification APIs (e.g., Stripe PaymentIntents, Shopify Post-Purchase Checkout Extensions).
-- **3D Secure (3DS) / SCA Compliance:** In regions requiring Strong Customer Authentication (SCA/PSD2 in Europe), post-purchase charges exceeding initial authorization limits may trigger re-authentication. Mitigation strategies (such as pre-authorizing maximum limits or using merchant-initiated transaction exemptions) must be configured correctly.
+- **3D Secure (3DS) / SCA Compliance:** In regions requiring Strong Customer Authentication (SCA under PSD2 in the EEA, and the UK equivalent), the post-purchase add-on is a new customer-initiated charge and may require its own 3DS challenge. Let the payment provider's post-purchase API decide when to authenticate and design the interstitial to handle a challenge step. Do not over-authorize the original payment to create headroom, and do not flag the add-on as a merchant-initiated transaction; it is initiated by the customer.
 - **Warehouse Fulfillment Speed:** Instant-fulfillment operations (e.g., automated digital delivery or same-minute label generation) must implement delay buffers so post-purchase additions can be merged into a single shipment.
 
 ## Non-Goals
 
 - Does not cover pre-purchase cart drawer cross-sells or cart recommendations — see `upsell-cross-sell-optimization`.
 - Does not cover inline single-checkbox payment form bumps — see `checkout-order-bump-optimization`.
-- Does not cover post-purchase transactional email sequences or Win-Back email flows — see `post-conversion-momentum`.
+- Does not cover post-purchase transactional email sequences or Win-Back email flows. For non-purchase secondary actions on success pages (referrals, profile setup, invites), see `post-conversion-momentum`.
 
 ## Common Failure Patterns
 
@@ -116,8 +116,8 @@ Verify compliance with safety, performance, and compliance rules prior to deploy
 
 ## Validation Criteria
 
-- [ ] **Post-Purchase Take Rate:** Measure the percentage of buyers who accept a post-purchase offer. Target: 5% - 15% conversion rate on 1-click post-purchase offers.
-- [ ] **Average Order Value (AOV) Lift:** Measure the net increase in total basket value across all orders. Target: 4% - 12% overall AOV increase.
-- [ ] **Primary Order Cancellation / Refund Rate:** Verify that post-purchase offers do not increase initial order refunds or customer support tickets. Target: <0.5% change in refund rate.
+- [ ] **Post-Purchase Take Rate:** Measure the percentage of buyers who accept a post-purchase offer. Record the baseline per offer and set a target from it; compare against your post-purchase app's published benchmarks rather than a fixed figure.
+- [ ] **Average Order Value (AOV) Lift:** Measure the net increase in total basket value across all orders. Measure against a holdout group that sees no post-purchase offer, and report net of refunds on the add-on items.
+- [ ] **Primary Order Cancellation / Refund Rate:** Verify that post-purchase offers do not increase initial order refunds or customer support tickets. Target: no statistically significant increase versus the holdout.
 - [ ] **Order Merging Accuracy:** Verify via test transactions that 100% of post-purchase additions are successfully merged into a single shipping label and parent order ID.
 - [ ] **Mobile Touch Efficiency:** Ensure post-purchase interstitial CTA buttons feature at least 48px height touch targets and dismiss cleanly on iOS and Android viewports.

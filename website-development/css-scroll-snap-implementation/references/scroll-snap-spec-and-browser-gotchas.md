@@ -50,12 +50,11 @@ This reference document outlines the technical specification details, browser re
 
 **Problem:** On iOS Safari, touch scrolling in custom scroll containers can feel sluggish or lock up completely if WebKit touch momentum is disabled or if parent page body scrolling interferes.
 
-**Solution:** Always include `-webkit-overflow-scrolling: touch` and isolate overscroll behavior:
+**Solution:** Momentum scrolling is the default since iOS 13, so the old `-webkit-overflow-scrolling: touch` is no longer needed. Isolate overscroll behavior instead:
 
 ```css
 .scroll-snap-container {
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
 }
 ```

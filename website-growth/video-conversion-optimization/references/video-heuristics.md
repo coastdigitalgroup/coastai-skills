@@ -14,9 +14,9 @@ visually (a cut, a zoom, a text overlay, or a new speaker) to "reset" the user's
 attention and prevent passive scrolling.
 
 ## 3. The "Silent Cinema" Principle
-Up to 80% of social and web video is consumed without sound. If your video
+A large share of social and web video is watched without sound. If your video
 requires audio to be understood, it will fail for the majority of users. Use:
-- **Burned-in Captions:** (Open captions) that cannot be turned off.
+- **Captions:** Burned-in (open) captions for social feeds; on your own site, closed captions via `<track kind="captions">` so users can resize or turn them off.
 - **Graphic Overlays:** To highlight key statistics or benefits.
 - **Visual Storytelling:** Showing the product in action rather than just a
   "talking head."

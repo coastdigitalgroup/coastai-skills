@@ -36,7 +36,7 @@ The Custom Web Components Implementation skill provides a standardized, framewor
 
 ## Outputs
 
-1. **Custom Element Class Definition:** An ES6 class extending `HTMLElement` (or specific subclass) registered via `customElements.define()`.
+1. **Custom Element Class Definition:** An ES6 class extending `HTMLElement` registered via `customElements.define()`. (Customized built-ins that extend a specific element class with `{ extends: 'button' }` are not supported in Safari; avoid them or ship a polyfill.)
 2. **Shadow Root & Style Architecture:** Scoped Shadow DOM tree with encapsulated CSS styles, `:host` selectors, and slotted content containers.
 3. **Reactive Attribute Reflectors:** Property getters/setters synchronized with DOM attributes (`getAttribute`, `setAttribute`, `hasAttribute`).
 4. **Custom Event Dispatches:** Standardized event emission (`CustomEvent`) configured with `bubbles`, `composed`, and `detail` properties.
@@ -187,13 +187,28 @@ class CustomToggle extends HTMLElement {
 
   constructor() {
     super();
-    this.internals_ = this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: 'open' });
     this._internals = this.attachInternals();
+    this._internals.role = 'switch'; // Default semantics without sprouting attributes
+  }
+
+  get value() {
+    return this._value ?? '';
   }
 
   set value(val) {
     this._value = val;
     this._internals.setFormValue(val);
+  }
+
+  // Called by the browser when the parent <form> is reset
+  formResetCallback() {
+    this.value = '';
+  }
+
+  // Called when a parent <fieldset disabled> toggles
+  formDisabledCallback(disabled) {
+    this._internals.ariaDisabled = String(disabled);
   }
 }
 ```
@@ -213,8 +228,8 @@ class CustomToggle extends HTMLElement {
 ## Constraints
 
 - **Tag Naming Requirement:** Custom element tag names MUST contain at least one hyphen (e.g. `<my-element>`, NOT `<myelement>`) and start with an ASCII letter to adhere to the HTML specification.
-- **Constructor Restrictions:** The `constructor()` MUST call `super()` first. Do NOT inspect attributes, append children, or manipulate light DOM siblings in the constructor because the element is not yet connected to the document.
-- **Accessibility & ARIA Boundaries:** ARIA references (`aria-labelledby`, `aria-describedby`, `aria-controls`) using IDs CANNOT cross Shadow DOM boundaries directly. Use slotted element hierarchies or programmatic `ElementInternals` target references.
+- **Constructor Restrictions:** The `constructor()` MUST call `super()` first. Attaching and populating the shadow root there is fine, but do NOT add attributes or light DOM children (the spec forbids it, and `document.createElement()` throws), and do not rely on reading attributes or children, which may not exist yet. Do that work in `connectedCallback()` or `attributeChangedCallback()`.
+- **Accessibility & ARIA Boundaries:** ARIA references (`aria-labelledby`, `aria-describedby`, `aria-controls`) using IDs CANNOT cross Shadow DOM boundaries. Slot the labelling content into the shadow tree, set an `aria-label` copied from a host attribute, or use element reflection (`input.ariaLabelledByElements = [lightDomHeading]`), which can point from inside a shadow root to elements in the light DOM; confirm current browser support for element reflection before relying on it. Use `ElementInternals` (`internals.role`, `internals.ariaChecked`) for the host's own default semantics.
 - **Form Interoperability:** Custom Elements do not submit values in native `<form>` elements unless `static formAssociated = true` and `ElementInternals.setFormValue()` are implemented.
 
 ## Non-Goals
@@ -225,7 +240,7 @@ class CustomToggle extends HTMLElement {
 
 ## Common Failure Patterns
 
-- **Constructor Attribute Access Error:** Reading `this.getAttribute()` inside `constructor()`, throwing an `Uncaught DOMException: Failed to construct 'CustomElement': The result must not have attributes`. Attributes MUST be read in `connectedCallback()` or `attributeChangedCallback()`.
+- **Constructor Attribute Errors:** Calling `this.setAttribute()` (or appending light DOM children) inside `constructor()`, which makes `document.createElement()` throw `NotSupportedError: ... The result must not have attributes`. Reading `this.getAttribute()` there does not throw but returns `null` for elements created via `createElement()`. Set and read attributes in `connectedCallback()` or `attributeChangedCallback()`.
 - **Slotted Content Styling Failure:** Expecting shadow root CSS selectors (like `.internal-class`) to style light DOM elements passed into `<slot>`. Slotted content remains in the light DOM and can only be styled using the `::slotted(selector)` pseudo-element (top-level children only).
 - **Leaked Document Event Listeners:** Attaching `window.addEventListener()` or `document.addEventListener()` in `connectedCallback()` without tearing them down in `disconnectedCallback()`, causing memory leaks and detached component retention.
 - **Cross-Boundary ARIA Broken Links:** Setting `aria-labelledby="title-id"` on a shadow DOM input where `title-id` resides in host light DOM. The ID reference fails to resolve across shadow roots.
@@ -236,5 +251,5 @@ class CustomToggle extends HTMLElement {
 - [ ] **Custom Element Registration Check:** Verify in DevTools Console that `customElements.get('tag-name')` returns the element class constructor without throwing errors.
 - [ ] **Attribute Reflection Test:** Set attribute via `element.setAttribute('variant', 'primary')` and verify that `element.variant === 'primary'` updates reactively and updates shadow DOM UI.
 - [ ] **Memory Teardown Verification:** Append component to DOM, remove it via `element.remove()`, and confirm via Chrome DevTools Memory Heap Snapshot that all attached `window`/`document` event listeners are removed.
-- [ ] **Shadow DOM Isolation Test:** Apply global CSS rule `* { background: red !important; }` on host page and verify component internal shadow DOM elements preserve internal scoped styling if isolated via CSS custom properties.
+- [ ] **Shadow DOM Isolation Test:** Apply a global CSS rule such as `div { background: red !important; }` on the host page and verify elements inside the shadow root are unaffected. Then confirm that inherited properties (`color`, `font`) and the documented custom properties still flow in as intended, since inheritance crosses the shadow boundary.
 - [ ] **Keyboard & ARIA Audit:** Confirm all interactive controls within the shadow root are focusable via `Tab` key, exhibit visible `:focus-visible` indicators, and announce correct ARIA roles in screen reader output.

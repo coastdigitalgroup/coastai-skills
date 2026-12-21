@@ -13,7 +13,6 @@
     gap: var(--gap);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -22,6 +21,12 @@
   .c-carousel__item {
     flex: 0 0 100%; /* Default to 1 slide visible */
     scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .c-carousel__list {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Hide scrollbars but allow scrolling */
@@ -60,12 +65,14 @@
       aria-roledescription="slide"
       aria-label="1 of [TOTAL]"
     >
-      <!-- Content -->
+      <!-- Content. In a button-driven carousel, script toggles `inert` on
+           slides that leave view (IntersectionObserver, threshold ~0.5). -->
     </li>
   </ul>
 
   <div class="c-carousel__controls">
     <button
+      type="button"
       aria-controls="carousel-list"
       aria-label="Previous Slide"
       onclick="/* Logic */"
@@ -73,6 +80,7 @@
       Previous
     </button>
     <button
+      type="button"
       aria-controls="carousel-list"
       aria-label="Next Slide"
       onclick="/* Logic */"

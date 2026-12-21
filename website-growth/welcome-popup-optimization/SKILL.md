@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Welcome Popup Optimization skill provides a systematic framework for auditing, designing, and refining welcome overlays and popups. First-time visitors represent the largest segment of traffic on most websites, yet up to 98% of them leave without purchasing. Welcome popups are the single most effective tool to capture these anonymous visitors and convert them into owned subscribers. However, poorly implemented popups create extreme user friction, trigger search engine penalties, and drive up mobile bounce rates. This skill balances aggressive subscriber growth with clean UX and accessibility.
+The Welcome Popup Optimization skill provides a systematic framework for auditing, designing, and refining welcome overlays and popups. First-time visitors are often the largest segment of traffic, and the large majority leave without purchasing. Welcome popups are one of the most effective tools to capture these anonymous visitors as owned subscribers. However, poorly implemented popups create extreme user friction, can hurt search visibility under Google's intrusive-interstitial guidance, and drive up mobile bounce rates. This skill balances aggressive subscriber growth with clean UX and accessibility.
 
 ## Use Cases
 
@@ -57,7 +57,7 @@ Most sites trigger their welcome popups immediately upon page load. This is a "d
 
 ### 2. Implement the Two-Step Opt-In Sequence
 
-Asking for both an Email address and a Phone number in a single form introduces extreme cognitive friction and drops conversion rates by up to 60%.
+Asking for both an Email address and a Phone number in a single form adds friction and usually lowers completion; splitting them lets you keep the email even when the user declines SMS.
 - **Step 1: Email Only:** Present a single input field for the email address with a highly visible primary CTA (e.g., "Unlocks 15% Off").
 - **Step 2: SMS Option (In-Line Progression):** Upon submitting the email, dynamically swap the form contents inside the same overlay to request the phone number. Reframe the motivation: "Want SMS updates? We'll text your discount code right away."
 - **Preserve Step 1 Submissions:** Ensure that even if the user closes the popup on Step 2, their Step 1 email is already successfully submitted and recorded in the database.
@@ -72,7 +72,7 @@ A welcome popup's conversion rate is directly tied to the perceived value of the
 - **Tiered Incentives:** If standard discounts erode margin, test alternative welcome hooks:
   - "Unlock free shipping on your first order."
   - "Get our exclusive [Asset Name] checklist."
-  - "Enter our monthly $500 product giveaway."
+  - "Enter our monthly $500 product giveaway." (A giveaway is a sweepstakes: it needs official rules, a free method of entry with no purchase necessary, and eligibility limits by region; have counsel review it.)
 - **Urgency Framing:** Add a subtle, non-coercive timeline to the success code (e.g., "Code valid for the next 48 hours") to drive immediate purchase velocity.
 
 ### 4. Solve the Mobile Dismissal Crisis
@@ -80,7 +80,7 @@ A welcome popup's conversion rate is directly tied to the perceived value of the
 The majority of welcome popup abandonment on mobile occurs because the popup is impossible to close. Users get stuck, feel trapped, and bounce.
 - **The 44x44px Touch Target:** The close button ("X") must be a minimum of **44px by 44px** to match touch-screen accessibility standards. Do not make the close button a tiny 12px text link.
 - **Off-Canvas/Scrim Tap-to-Dismiss:** Allow users to dismiss the popup by tapping any empty space outside the popup container (the dark background overlay or scrim).
-- **Keyboard Dismissal (ESC):** Ensure pressing the "Escape" key on desktop instantly closes the overlay.
+- **Keyboard Dismissal (ESC):** Ensure pressing the "Escape" key on desktop instantly closes the overlay. A native `<dialog>` opened with `showModal()` provides Escape-to-close, focus containment, and an inert background without custom ARIA; move focus to the dialog's heading or first field on open and back to the previously focused element on close.
 - **Suppress Mobile Keyboard Blocking:** Design the popup so input fields do not get covered by the mobile native keyboard when active. On mobile, place the input fields near the upper half of the screen.
 
 ### 5. Configure Suppression & Frequency Rules
@@ -95,7 +95,7 @@ A welcome popup should only be seen by anonymous first-time visitors who haven't
 ## Decision Rules
 
 - **The "Two-Step over Single-Step" Rule:** If you need to collect both email and SMS, always use a two-step multi-frame popup. Asking for both fields at once is prohibited as it creates high-friction drop-offs.
-- **The "No Intrusive Interstitial" Rule on Mobile:** To comply with Google's SEO mobile layout rules, mobile overlays must not cover the entire main screen immediately on entry. Keep mobile popups to a maximum of **35% of the viewport height** upon initial automatic display, or trigger them only on explicit user click/tap.
+- **The "No Intrusive Interstitial" Rule on Mobile:** Google's page experience guidance treats overlays that cover the main content right after a visitor arrives from search as intrusive, while banners that use a reasonable amount of screen space are acceptable. On mobile, show an automatic first display as a bottom sheet or banner (an internal ceiling of about a third of the viewport height is a sensible default), and open the full form only when the user taps it.
 - **The Immediate Submission Rule:** When a user clicks "Next" or "Submit" on Step 1 of a multi-step popup, the email must be sent to the database instantly. Do not wait for Step 2 or Step 3 completion.
 - **Actionable CTA Text:** Never use passive words like "Submit," "Subscribe," or "Send." Use high-motivation, action-oriented phrases: "Unlock My 10% Off," "Reveal Code," or "Claim My Free Gift."
 
@@ -103,9 +103,9 @@ A welcome popup should only be seen by anonymous first-time visitors who haven't
 
 ## Constraints
 
-- **Compliance & Legal Gating:** SMS opt-ins must include explicit, un-checked consent copy and link to the terms and conditions / privacy policy. You cannot pre-check the SMS marketing consent box.
-- **GDPR Compliance:** For European Union visitors, email signup forms must not pre-check the marketing newsletter checkbox. Consent must be an explicit, separate opt-in.
-- **Accessibility:** Ensure the popup is accessible via screen readers, uses sufficient color contrast, and follows logical tab ordering for keyboard navigability.
+- **Compliance & Legal Gating:** In the US, marketing SMS requires prior express written consent under the TCPA: show the consent disclosure next to the phone field (message type, frequency, "Msg & data rates may apply", "Reply STOP to cancel", consent not a condition of purchase) and link to the terms and privacy policy. Never pre-check an SMS consent box. Confirm current rules for each market.
+- **GDPR Compliance:** For EU and UK visitors, email signup forms must not pre-check the marketing newsletter checkbox. Consent must be an explicit, separate opt-in, and a discount offered for signing up must not be conditional on consenting to unrelated processing.
+- **Accessibility:** Give the dialog an accessible name (`aria-labelledby` pointing at its heading), label every field with a visible `<label>`, meet 4.5:1 text contrast, keep tab order logical, and make the close button a real `<button>` with an accessible name such as "Close".
 
 ## Non-Goals
 
@@ -127,8 +127,10 @@ A welcome popup should only be seen by anonymous first-time visitors who haven't
 
 ## Validation Criteria
 
-- [ ] **Opt-In Conversion Rate (OIR):** (Subscribers captured / Total unique visitors to the site) * 100. Target: **5% to 12%** for e-commerce sites.
-- [ ] **Step 1 to Step 2 Transition Rate:** Percentage of users who submit Step 1 (Email) and proceed to view Step 2 (SMS). Target: **>85%**.
-- [ ] **Welcome Code Redemption Rate (CVR):** (Orders using the welcome discount code / Total welcome subscribers captured) * 100. Target: **8% to 15%** within 7 days of subscribing.
+Record a baseline for each metric and set targets from it; compare against your popup platform's published benchmarks rather than fixed figures.
+
+- [ ] **Opt-In Conversion Rate (OIR):** (Subscribers captured / Total unique visitors to the site) * 100, by device and traffic source.
+- [ ] **Step 1 to Step 2 Transition Rate:** Percentage of users who submit Step 1 (Email) and proceed to view Step 2 (SMS). It should be close to 100%; a gap means the step transition is failing or slow.
+- [ ] **Welcome Code Redemption Rate (CVR):** (Orders using the welcome discount code / Total welcome subscribers captured) * 100, within 7 days of subscribing.
 - [ ] **Mobile Bounce Rate Stability:** Compare mobile bounce rates before and after implementing the optimized popup. If bounce rates spike by >2%, adjust triggers or reduce popup viewport coverage.
 - [ ] **Dismissal Rate and Exit Tracking:** Monitor the percentage of users who close the popup immediately vs. those who convert. If dismissal rate is >90%, test a stronger incentive or a longer trigger delay.

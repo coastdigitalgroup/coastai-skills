@@ -72,7 +72,19 @@ Use the linear interpolation formula to find the "preferred" middle value for
 ### 3. Implement with `clamp()`
 
 Apply the values to a CSS property:
-`font-size: clamp([min-size], [fluid-slope] + [intercept], [max-size]);`
+`font-size: clamp([min-size], [intercept] + [fluid-slope], [max-size]);`
+
+Worked example, 16px at 320px to 24px at 1280px:
+
+- slope = (24 - 16) / (1280 - 320) = 0.008333, so the viewport part is
+  `0.8333vw`
+- intercept = 16 - 0.008333 * 320 = 13.333px = `0.8333rem`
+
+```css
+:root {
+  --text-base: clamp(1rem, 0.8333rem + 0.8333vw, 1.5rem);
+}
+```
 
 ### 4. Use `rem` for Accessibility
 
@@ -97,9 +109,12 @@ space" in the design grows proportionally with the text.
 
 ## Constraints
 
-- **Accessibility (WCAG 1.4.4):** Fluid typography must allow users to zoom the
-  page to at least 200% without loss of content. Using `rem` inside `clamp()`
-  is critical here.
+- **Accessibility (WCAG 1.4.4):** Users must be able to resize text to 200%
+  without loss of content. Browser zoom shrinks the viewport in CSS pixels, so
+  the `vw` part of a fluid value can shrink as the user zooms in and cancel out
+  the zoom. Using `rem` for the min, max, and intercept is required, and keep
+  the max size no more than about 2.5 times the min size (a widely used rule of
+  thumb) so that 200% zoom still produces roughly 200% text.
 - **Readability:** Ensure that the fluid slope doesn't make body text too small
   (e.g., below 16px/1rem) on any device.
 - **Browser Math:** Large formulas in CSS can occasionally lead to sub-pixel
@@ -128,7 +143,10 @@ space" in the design grows proportionally with the text.
       Confirm that the text and spacing scale smoothly without "jumps."
 - [ ] **Breakpoint Check:** Verify that the size stops shrinking at the
       specified `min` width and stops growing at the `max` width.
-- [ ] **Accessibility (Zoom) Test:** Zoom to 200% in the browser. Ensure the
-      text scales up appropriately and remains readable.
+- [ ] **Accessibility (Zoom) Test:** Zoom to 200% in the browser at a wide
+      desktop width. Measure the computed font size before and after and
+      confirm it roughly doubles, not merely stays the same.
+- [ ] **Default Font Size Test:** Change the browser's default font size
+      (e.g., to 20px) and confirm fluid values scale up with it.
 - [ ] **Unit Verification:** Confirm that `rem` units are used for the base and
       intercept parts of the `clamp()` function.

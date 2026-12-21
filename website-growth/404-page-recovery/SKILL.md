@@ -12,7 +12,7 @@ description:
 
 The 404 Page Recovery skill provides a systematic framework for transforming
 broken links and missing pages into growth opportunities. A standard 404 page is
-a major friction point where 100% of users are at immediate risk of bouncing. By
+a dead end where every visitor is at risk of bouncing. By
 implementing "Smart Fallbacks," search-driven suggestions, and personalized
 recovery paths, this skill aims to maximize the "Recovery Rate" and maintain
 user momentum even when they encounter an error.
@@ -103,13 +103,17 @@ Ensure the page solves the user's problem without creating more confusion.
 
 ## Decision Rules
 
-- **The Search First Rule:** A search bar is the single most effective recovery
-  tool for a 404 page. It must be visible without scrolling.
+- **The Search First Rule:** A working site search is the primary recovery
+  tool on a 404 page. It must be visible without scrolling, and it should be
+  pre-filled with keywords parsed from the broken slug (e.g., `/mens/shoes/old-model`
+  pre-fills "mens shoes old model").
 - **Avoid the "Infinite Loop":** Never link to other pages that might also be
   broken. Ensure all recovery links are verified and stable.
 - **No Automatic Home Redirects:** Never automatically redirect 404s to the
-  homepage. It confuses users and is bad for SEO. They must land on an explicit
-  recovery page.
+  homepage. It confuses users, and Google treats mass redirects to the homepage
+  as soft 404s. Serve the recovery page with an HTTP `404` (or `410` for
+  intentionally removed content) status so it is not indexed; verify the
+  status in the network panel or with `curl -I`.
 - **Tone Match:** The "personality" of the 404 page must match the brand.
   Humor is acceptable for B2C, but B2B should prioritize efficiency and
   assistance.
@@ -142,7 +146,8 @@ Ensure the page solves the user's problem without creating more confusion.
 ## Validation Criteria
 
 - [ ] **Recovery Rate:** (Clicks to another page from 404 / Total 404 Views) * 100.
-  Target: >30% recovery.
+  Target: an increase over the pre-change baseline measured over the same
+  traffic window; set the absolute goal from that baseline.
 - [ ] **404 Bounce Rate:** The percentage of users who exit the site immediately
   upon seeing the 404 page. Goal: Decrease.
 - [ ] **Search Usage on 404:** Percentage of users who use the search bar on the

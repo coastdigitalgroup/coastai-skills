@@ -10,9 +10,9 @@ description:
 
 The Guest Checkout Account Creation Optimization skill provides a systematic framework for converting guest checkout buyers into registered account holders without introducing cart abandonment or friction into the primary checkout flow.
 
-Forcing shoppers to create an account prior to purchase is one of the leading drivers of checkout abandonment (accounting for up to 24–35% of cart drop-offs). Conversely, relying purely on guest checkouts creates anonymous one-time buyers with low lifetime value (LTV), zero order tracking persistence, and higher customer support inquiry costs.
+Forcing shoppers to create an account prior to purchase is one of the leading drivers of checkout abandonment (it consistently ranks among the top reasons in Baymard Institute's abandonment surveys). Conversely, relying purely on guest checkouts creates anonymous one-time buyers with low lifetime value (LTV), zero order tracking persistence, and higher customer support inquiry costs.
 
-This skill solves the dilemma by decoupling purchase completion from account registration. It optimizes **post-purchase account creation** (on the Order Confirmation/Thank You page, transactional emails, and order status pages) using 1-click password setting, passkey/magic link enrollment, automatic credential transfer, and explicit value framing (e.g., order tracking, instant returns, loyalty points). It directly improves **Guest-to-Account Conversion Rate**, **Repeat Purchase Rate**, **Customer Lifetime Value (LTV)**, and **Order Status Support Ticket Reduction**.
+This skill solves the dilemma by decoupling purchase completion from account registration. It optimizes **post-purchase account creation** (on the Order Confirmation/Thank You page, transactional emails, and order status pages) using 1-click password setting, passkey/magic link enrollment, automatic credential transfer, and explicit value framing (e.g., order tracking, instant returns, loyalty points). It targets **Guest-to-Account Conversion Rate**, **Repeat Purchase Rate**, **Customer Lifetime Value (LTV)**, and **Order Status Support Ticket Reduction**.
 
 ## Use Cases
 
@@ -69,7 +69,7 @@ Leverage the data already collected during checkout (Name, Email, Shipping Addre
 - **Option A: The 1-Click Password Prompt (Thank You Page)**
   - Position prominently at the top of the Order Confirmation page, above order details.
   - Show pre-filled email address: `Account for: user@example.com`.
-  - Single input field: `[ Create Password ]`.
+  - Single input field: `[ Create Password ]` with `autocomplete="new-password"`, plus a hidden or read-only email field with `autocomplete="username"` so password managers save the right credentials.
   - One CTA button: `[ Save Account & Track Order ]`.
 - **Option B: Passwordless / Passkey / Magic Link Enrollment**
   - "No password needed. Click to activate 1-tap login via SMS / Email magic link."
@@ -92,6 +92,7 @@ Never rely solely on the Thank You page; captured shoppers may close the tab imm
 Ensure the user never re-types information they provided during checkout:
 - **Silent Account Staging:** Store shipping/billing profiles, order history, and accumulated loyalty points in a temporary session/guest customer record.
 - **Instant Activation:** When the user enters a password or clicks a magic link, instantly merge the staged guest record into a full active account.
+- **Existing-Account Safety:** If the checkout email already belongs to a registered account, never merge or expose that account's order history from the Thank You page; send a sign-in or magic link to the email and attach the guest order only after the owner proves control of the address.
 - **Social Login / One-Tap SSO:** Provide 1-click "Continue with Google / Apple" options that automatically match the checkout email address.
 
 ### 5. Review Against Decision Rules & Launch
@@ -111,9 +112,9 @@ Validate the proposed implementation against safety, privacy, and UX rules.
 
 ## Constraints
 
-- **E-Commerce Platform Constraints:** Native platform limitations (e.g., Shopify classic checkout vs. Shopify Checkout Extensions) dictate where custom JavaScript or UI blocks can be inserted on the Thank You page.
+- **E-Commerce Platform Constraints:** Native platform limitations dictate where custom UI blocks can be inserted on the Thank You page (e.g., Shopify's Checkout Extensibility, which replaced `checkout.liquid` and "additional scripts" on the Thank You and Order Status pages, allows only extension blocks).
 - **GDPR & Privacy Compliance:** Account creation must explicitly state privacy terms, and opting into account creation must be distinct from subscribing to marketing emails (separate consent triggers).
-- **Authentication Security:** Password inputs must enforce standard security validation (e.g., minimum 8 characters) without forcing frustratingly complex regex rules that induce error states.
+- **Authentication Security:** Password rules should follow NIST SP 800-63B: length-based minimums, no forced composition rules (symbols, mixed case), screening against known-breached passwords, and paste and password-manager support. Offer passkeys where the platform supports them.
 
 ---
 
@@ -137,7 +138,7 @@ Validate the proposed implementation against safety, privacy, and UX rules.
 
 ## Validation Criteria
 
-- [ ] **Guest-to-Account Conversion Rate:** (Post-checkout account creations / Total guest checkouts) * 100. Target: **20% to 40%** conversion of guest checkouts into registered accounts.
-- [ ] **Checkout Completion Rate:** Verify that moving account creation post-checkout causes a **5% to 15%** increase in overall checkout conversion.
+- [ ] **Guest-to-Account Conversion Rate:** (Post-checkout account creations / Total guest checkouts) * 100. Target: an increase over the pre-change baseline.
+- [ ] **Checkout Completion Rate:** Verify in an A/B test that moving account creation post-checkout raises, or at least does not lower, overall checkout conversion.
 - [ ] **Repeat Purchase Velocity:** Registered accounts converted post-purchase show a higher 60-day repeat purchase rate compared to persistent guest buyers.
 - [ ] **Customer Support Ticket Reduction:** Measure a decrease in "Where Is My Order?" (WISMO) support tickets due to improved self-serve tracking account adoption.

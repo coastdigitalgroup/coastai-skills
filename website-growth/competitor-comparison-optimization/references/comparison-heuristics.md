@@ -29,7 +29,7 @@ credibility of your major strengths.
 Users don't buy features; they buy a "Better Version of Themselves."
 - **Heuristic:** Every row in a comparison table should answer the user's
   internal question: "What does this actually do for my day-to-day?"
-- _Technical:_ "SOC2 Type II Certified"
+- _Technical:_ "SOC 2 Type II audited"
 - _Benefit:_ "Sleep better knowing your customer data is enterprise-secure."
 
 ## 5. The Zeigarnik Effect (The "Unfinished Business")

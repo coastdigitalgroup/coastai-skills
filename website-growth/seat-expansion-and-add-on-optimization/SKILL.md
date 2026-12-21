@@ -10,7 +10,7 @@ description:
 
 The Seat Expansion & Add-On Optimization skill provides a systematic framework for auditing, designing, and optimizing team seat invitation workflows, role-based user provisioning, prorated billing previews, and modular feature add-on adoption flows in active customer accounts.
 
-In B2B SaaS and product-led growth (PLG) applications, existing customer expansion (adding seats, inviting collaborators, enabling add-on modules like security compliance, dedicated storage, or AI credits) is the single highest-margin driver of Net Revenue Retention (NRR) and Customer Lifetime Value (LTV). However, self-serve account expansion is frequently crippled by high UX friction:
+In B2B SaaS and product-led growth (PLG) applications, existing customer expansion (adding seats, inviting collaborators, enabling add-on modules like security compliance, dedicated storage, or AI credits) is among the highest-margin drivers of Net Revenue Retention (NRR) and Customer Lifetime Value (LTV). However, self-serve account expansion is frequently crippled by high UX friction:
 1. **Proration Anxiety:** Opaque billing mechanics where team admins hesitate to invite members because they cannot see immediate prorated charge breakdowns.
 2. **Permission Brick Walls:** Non-admin team members reaching workspace seat limits without an integrated "Request Seat / Request Add-On" workflow.
 3. **Broken Invitee Activation:** Clunky onboarding for invited collaborators who receive generic email invites and land on cold login screens without task context.
@@ -102,7 +102,7 @@ Turn non-admin user intent into automated expansion pipelines rather than brick 
 - **1-Click Admin Notification System:** Instantly dispatch a formatted request notification to the billing admin via email and/or Slack integration:
   - *Headline:* "[User Name] wants to invite [Invitee Name] ([Invitee Email]) to [Workspace Name]."
   - *Context:* "Adding 1 seat will cost **$15/mo** (prorated charge today: **$7.50**)."
-  - *Action:* Include a 1-click **[Approve & Add Seat]** button directly inside the notification or Slack message.
+  - *Action:* Include a 1-click **[Approve & Add Seat]** button in the notification or Slack message. The button must open an authenticated confirmation screen (or, in Slack, verify the approver's linked account and role) that shows the charge before it executes; never charge from an unauthenticated email link.
 - **Request State Tracker for Members:** Give the requesting user real-time visibility ("Request sent to Sarah (Admin) • Pending approval").
 
 ### 4. Optimize Invitee Onboarding & First-Run Activation
@@ -119,7 +119,7 @@ Ensure paid seats are rapidly occupied and activated to prevent seat churn:
 Drive high-margin add-on attach rates by embedding add-on triggers directly at point-of-use:
 - **In-Context Feature Teasers & Modules:** Place modular add-on banners where users experience feature limitations:
   - *Example (Storage):* When workspace storage reaches 90%, display an inline banner: *"Running low on cloud storage? [Add 500GB for $10/mo] (Instant 1-Click Activation)."*
-  - *Example (Security):* In the team security settings, display a SOC2 Compliance / Audit Logs module: *"Enable Advanced Audit Logs & IP Whitelisting for $49/mo."*
+  - *Example (Security):* In the team security settings, display a SOC2 Compliance / Audit Logs module: *"Enable Advanced Audit Logs & IP Allowlisting for $49/mo."*
 - **1-Click Add-On Activation Overlay:** When an admin clicks to enable an add-on, present a focused single-card modal highlighting the specific add-on benefits, exact prorated charge, and 1-click activation button.
 - **Flexible Usage Add-On Metering:** For usage-based add-ons (e.g., AI credits, API calls, contacts), offer auto-reload triggers (e.g., "Auto-add 1,000 AI credits for $20 when balance drops below 100") to prevent service disruptions.
 
@@ -173,9 +173,11 @@ Drive high-margin add-on attach rates by embedding add-on triggers directly at p
 
 ## Validation Criteria
 
-- [ ] **Expansion MRR Growth:** Measure the percentage increase in self-serve expansion revenue from existing accounts month-over-month. Target: **+15% to +35% lift**.
-- [ ] **Seat Addition Conversion Rate (SACR):** Track `(Completed seat additions / Total seat addition modal views) * 100`. Target: **>50% for admins**.
-- [ ] **Invitee Activation Rate:** Percentage of sent team invites that complete account activation and complete a product action within 7 days. Target: **>75%**.
-- [ ] **Non-Admin Request-to-Approval Rate:** Percentage of non-admin seat requests approved by admins within 48 hours. Target: **>60%**.
-- [ ] **Add-On Attach Rate:** Percentage of active accounts that adopt at least one modular paid add-on. Target: **+20% relative lift**.
-- [ ] **Billing Support Ticket Reduction:** Monitor support tickets related to "seat billing confusion" or "proration questions." Target: **>40% reduction**.
+Record a baseline for each metric before shipping changes and set targets from it; confirm lifts with an A/B test or a staged rollout where volume allows.
+
+- [ ] **Expansion MRR Growth:** Measure self-serve expansion revenue from existing accounts month-over-month against the pre-change trend.
+- [ ] **Seat Addition Conversion Rate (SACR):** Track `(Completed seat additions / Total seat addition modal views) * 100` for admins.
+- [ ] **Invitee Activation Rate:** Percentage of sent team invites that complete account activation and complete a product action within 7 days.
+- [ ] **Non-Admin Request-to-Approval Rate:** Percentage of non-admin seat requests approved by admins within 48 hours.
+- [ ] **Add-On Attach Rate:** Percentage of active accounts that adopt at least one modular paid add-on.
+- [ ] **Billing Support Ticket Reduction:** Support tickets related to "seat billing confusion" or "proration questions" fall after launch.

@@ -89,8 +89,10 @@ Craft the offer using proven persuasion principles.
 - **The Decoy Effect:** Present a middle option that makes the premium option
   look like a better value.
 - **Scarcity/Urgency:** "Add this to your order in the next 10 minutes for 20%
-  off."
-- **Social Proof:** "80% of customers also bought [Product]."
+  off." (Only when the offer really ends at that time for this customer; see
+  `urgency-and-scarcity-optimization`.)
+- **Social Proof:** "80% of customers also bought [Product]." (Only with the
+  real figure from order data for this product, refreshed regularly.)
 - **Progress Bias:** "You're only $10 away from Free Shipping! Add this [Product]?"
 
 ### 4. Optimize the UI/UX
@@ -119,9 +121,10 @@ Verify the strategy against the upsell heuristics.
 - **The "One-Click" Priority:** Post-purchase offers should always be
   one-click. Any additional form fields at this stage will tank the conversion
   rate.
-- **Friction Balance:** If the primary conversion rate drops by more than 2%
-  after adding an upsell, the offer is too intrusive and must be moved or
-  simplified.
+- **Friction Balance:** If the primary conversion rate shows a statistically
+  significant drop in an A/B test after adding an upsell, the offer is too
+  intrusive and must be moved or simplified, unless the gain in revenue per
+  visitor more than covers it.
 
 ## Constraints
 
@@ -150,8 +153,9 @@ Verify the strategy against the upsell heuristics.
 
 ## Validation Criteria
 
-- [ ] **Average Order Value (AOV) Lift:** (Total Revenue / Total Orders). Target:
-  10-25% increase.
+- [ ] **Average Order Value (AOV) Lift:** (Total Revenue / Total Orders),
+  compared with a control group in an A/B test; judge the result on revenue per
+  visitor, not AOV alone.
 - [ ] **Cross-sell Take Rate:** (Orders with Add-on / Total Orders) * 100.
 - [ ] **Revenue Per Visitor (RPV):** (Total Revenue / Total Unique Visitors).
 - [ ] **Secondary Conversion Impact:** Monitor the primary conversion rate to

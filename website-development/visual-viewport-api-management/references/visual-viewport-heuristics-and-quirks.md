@@ -27,11 +27,11 @@ When a virtual soft keyboard appears or the user pinch-zooms into a page:
 - **Event Timing:** iOS Safari fires `visualViewport` `resize` events slightly out-of-sync with the keyboard spring animation. Adding a 100ms–150ms CSS transform transition smooths out visual jumpiness.
 
 ### Android Chrome (Blink Resize Model)
-- **Default Behavior:** Blink historically resizes the layout viewport (`window.innerHeight` decreases) when the software keyboard opens.
+- **Default Behavior:** Before Chrome 108, Blink resized the layout viewport (`window.innerHeight` decreased) when the software keyboard opened. Since Chrome 108 the default is `resizes-visual`, matching iOS Safari.
 - **`interactive-widget` Support:** Chrome 108+ introduced explicit control via the meta viewport tag:
-  - `interactive-widget=resizes-content` (Default on Android Chrome): Resizes layout viewport; `position: fixed; bottom: 0;` natively docks above keyboard.
+  - `interactive-widget=resizes-content` (opt-in): Resizes layout viewport; `position: fixed; bottom: 0;` natively docks above keyboard.
   - `interactive-widget=overlays-content`: Overlays keyboard like iOS Safari without resizing layout viewport.
-  - `interactive-widget=resizes-visual`: Resizes visual viewport while leaving layout viewport untouched.
+  - `interactive-widget=resizes-visual` (default since Chrome 108): Resizes visual viewport while leaving layout viewport untouched.
 
 ---
 

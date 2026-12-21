@@ -24,7 +24,7 @@ Use this checklist to audit and validate frontend component stylesheets using na
 
 ## 3. Specificity & Proximity Mechanics
 
-- [ ] **Root Specificity Awareness:** Team is aware that selectors inside `@scope (.my-root)` carry the specificity of `.my-root` + target selector (unless wrapped in `:where()` or defined via inline HTML `<style @scope>`).
+- [ ] **Root Specificity Awareness:** Team is aware that the scoping root does NOT add specificity: `.title` inside `@scope (.my-root)` keeps `(0,1,0)`. Writing `:scope .title` adds `(0,1,0)` for `:scope`, and `& .title` adds the root selector's specificity (as with `:is()`).
 - [ ] **Proximity Cascade Verification:** In nested scope scenarios (e.g., `.light-theme` inside `.dark-theme`), verify that style conflicts resolve by proximity to the nearest scoping root as expected.
 - [ ] **No `!important` Escalation:** Ensure `@scope` proximity resolution eliminates the need for `!important` overrides across component themes or variants.
 
@@ -32,16 +32,14 @@ Use this checklist to audit and validate frontend component stylesheets using na
 
 ## 4. Progressive Enhancement & Cross-Browser Resilience
 
-- [ ] **Feature Queries in Place:** `@supports (scope: (.test))` is used to encapsulate native `@scope` rules where legacy browser support is necessary.
-- [ ] **Fallback Styles Provided:** Standard BEM or descendant class selectors provide a functional baseline layout for non-supporting browsers.
+- [ ] **No Invalid Feature Queries:** `@scope` rules are NOT wrapped in `@supports (scope: ...)`, which is invalid and always fails (hiding the scoped rules everywhere). Browsers without `@scope` drop the block on their own; gate in JS with `'CSSScopeRule' in window` if needed.
+- [ ] **Fallback Styles Provided:** Standard BEM or descendant class selectors, declared before the `@scope` blocks, provide a functional baseline layout for non-supporting browsers (accepting that they cannot express the donut limit).
+- [ ] **No Sass-Style Suffix Nesting:** Native nesting does not support `&--modifier` or `&__element` concatenation; nested rules write the full compound selector (e.g., `&.btn--primary`).
 - [ ] **No Build-Step Lock-in:** Vanilla CSS stylesheets process cleanly in native browser engines without requiring PostCSS pre-compilation unless explicitly configured for legacy transformations.
 
 ---
 
-## 5. Automated Skill Validation
+## 5. Browser Verification
 
-- [ ] Run repo skill validator:
-  ```bash
-  node scripts/check-skills.mjs
-  ```
-  Ensure 0 validation errors are returned.
+- [ ] **DevTools Inspection:** In a browser that supports `@scope` (Chrome 118+, Safari 17.4+, or a current Firefox), confirm rules appear under `@scope` groupings in the Styles pane.
+- [ ] **Fallback Check:** In a browser without `@scope`, confirm the cascade fallback still styles the component acceptably.

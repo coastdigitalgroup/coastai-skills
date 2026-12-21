@@ -6,7 +6,7 @@
 | :---------------- | :------------------- | :--------------------------------------------------------------------------------------------- |
 | `aria-expanded`   | Trigger (`<button>`) | Indicates whether the panel is currently open (`true`) or closed (`false`).                    |
 | `aria-controls`   | Trigger (`<button>`) | Contains the `id` of the panel element that the button controls.                               |
-| `role="region"`   | Panel (`<div>`)      | Defines the panel as a landmark region. Screen readers can navigate directly to these regions. |
+| `role="region"`   | Panel (`<div>`)      | Defines the panel as a landmark region. Screen readers can navigate directly to these regions. Omit it when more than about six panels can be open at once, to avoid cluttering the landmark list. |
 | `aria-labelledby` | Panel (`<div>`)      | Points to the `id` of the trigger button to provide a name for the region.                     |
 | `aria-hidden`     | Icon (`<svg>`)       | Set to `true` if the icon is purely decorative and shouldn't be read.                          |
 
@@ -39,7 +39,12 @@ When animating accordions, follow these rules:
 - **Duration:** Keep transitions between 200ms and 400ms. Anything longer feels
   sluggish; anything shorter feels jarring.
 - **Reduced Motion:** Respect user preferences by disabling animations if
-  `(prefers-reduced-motion: reduce)` is active.
+  `(prefers-reduced-motion: reduce)` is active (or, as below, only enable
+  transitions inside `@media (prefers-reduced-motion: no-preference)`).
+- **Find-in-page:** For script-driven panels, `hidden="until-found"` keeps
+  collapsed content out of the tab order while letting find-in-page match it;
+  listen for `beforematch` on the panel and set the trigger's
+  `aria-expanded="true"`.
 - **Content Visibility:** Ensure content is removed from the accessibility tree
   when fully collapsed (using `display: none`, `visibility: hidden`, or `hidden`
   attribute) AFTER the animation completes.

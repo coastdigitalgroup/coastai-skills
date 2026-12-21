@@ -32,24 +32,15 @@ Native CSS `@scope` is a W3C Cascading Style Sheets Module Level 6 specification
 
 ### Specificity Calculation
 
-Inside a scoped block defined as `@scope (.root-class)`, the selector specificity is calculated as:
+Inside a scoped block defined as `@scope (.root-class)`, the scoping root selector does **not** add specificity. Only the selector you write counts:
 
-$$\text{Total Specificity} = \text{Specificity}(\text{Scoping Root}) + \text{Specificity}(\text{Target Selector})$$
+| Selector inside `@scope (.card)` | Specificity | Why |
+| :--- | :--- | :--- |
+| `.title` | `(0, 1, 0)` | The root `.card` adds nothing (unlike the descendant selector `.card .title`, which is `(0, 2, 0)`). |
+| `:scope .title` | `(0, 2, 0)` | `:scope` is a pseudo-class and adds `(0, 1, 0)`. |
+| `& .title` | `(0, 2, 0)` | `&` takes the root selector's specificity, as with `:is(.card)`. |
 
-For example, `@scope (.card)` styling `.title` has a specificity equivalent to `.card .title` (`(0, 2, 0)`).
-
-#### Reducing Root Specificity with `:where()`
-
-To create zero-specificity scoping roots, wrap the root selector in `:where()`:
-
-```css
-@scope (:where(.card)) {
-  .title {
-    /* Specificity is (0, 1, 0) - equivalent to just .title */
-    color: #2563eb;
-  }
-}
-```
+Because the root already contributes nothing, wrapping it in `:where()` (`@scope (:where(.card))`) changes nothing for plain selectors such as `.title`. A prelude-less `@scope { }` inside an inline `<style>` element scopes its rules to that element's parent.
 
 ### Proximity-Based Cascade Resolution
 
@@ -123,6 +114,8 @@ In updated browser implementations (Chrome 120+, Safari 17.2+, Firefox 117+), di
 | Feature | Chrome / Edge | Safari | Firefox | Baseline |
 | :--- | :--- | :--- | :--- | :--- |
 | **Native CSS Nesting (`&`)** | 112+ (Relaxed 120+) | 16.5+ (Relaxed 17.2+) | 117+ | Newly Available |
-| **Native CSS `@scope`** | 118+ | 17.4+ | 128+ | Modern |
-| **Donut Scoping (`to (...)`)** | 118+ | 17.4+ | 128+ | Modern |
-| **Scope Proximity Cascade** | 118+ | 17.4+ | 128+ | Modern |
+| **Native CSS `@scope`** | 118+ | 17.4+ | Recent releases only (confirm the current version) | Newly Available |
+| **Donut Scoping (`to (...)`)** | 118+ | 17.4+ | Same as `@scope` | Newly Available |
+| **Scope Proximity Cascade** | 118+ | 17.4+ | Same as `@scope` | Newly Available |
+
+There is no reliable `@supports` test for `@scope` (`@supports (scope: ...)` is invalid and always fails). Browsers without `@scope` drop the whole block, so declare descendant-selector fallbacks first and the `@scope` rules after them, or gate in JavaScript with `'CSSScopeRule' in window`.

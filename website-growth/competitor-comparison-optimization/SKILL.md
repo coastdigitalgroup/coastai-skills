@@ -76,7 +76,12 @@ Create a "Persuasive Table" rather than a neutral one.
 - **Feature Naming:** Use benefit-driven names (e.g., "Real-time Sync" vs.
   "Manual Updates").
 - **Visual Cues:** Use checkmarks for you and clear "X" or "Missing" markers (or
-  limited indicators) for the competitor.
+  limited indicators) for the competitor. Build it as a real `<table>` with
+  `<th scope="col">` vendor headers and `<th scope="row">` feature names, and
+  give every icon a text equivalent (e.g., visually hidden "Included" / "Not
+  included") so screen readers do not read empty cells.
+- **Source and Date:** Add an "As of [Month Year]" stamp and link to the
+  competitor's public pricing or docs for each claim you can source.
 - **Weighting:** Place your most unique or valuable features at the top of the
   list.
 
@@ -106,8 +111,12 @@ Use testimonials specifically from people who switched.
 
 ## Decision Rules
 
-- **Ethical Integrity:** Never lie. If a competitor has a feature you don't,
-  either omit that row or frame it as "Complexity you don't need."
+- **Ethical Integrity:** Never lie or mislead by omission. If a competitor has a
+  feature buyers care about and you don't, keep the row and explain your
+  alternative or who the competitor is the better fit for; dropping only the
+  rows you lose can make an otherwise true table misleading. Frame a missing
+  feature as "complexity you don't need" only when that is true for the target
+  buyer.
 - **The "Rule of Three":** Limit the comparison to 3 competitors maximum.
   Comparing yourself to 10 companies dilutes your message and confuses the
   user.
@@ -119,7 +128,7 @@ Use testimonials specifically from people who switched.
 ## Constraints
 
 - **Factual Accuracy:** All competitive claims must be verifiable and current — outdated or false comparisons create legal liability and damage trust.
-- **Legal Review:** Directly naming competitors in comparative advertising may require legal sign-off depending on jurisdiction and phrasing.
+- **Legal Review:** Directly naming competitors in comparative advertising may require legal sign-off depending on jurisdiction and phrasing. Rules commonly require comparisons to be objective, verifiable, and of like-for-like features (e.g., the EU comparative advertising directive and US Lanham Act false-advertising exposure), and competitor trademarks must not imply endorsement. Confirm current rules for each market.
 - **Maintenance Burden:** Comparison pages require ongoing updates as competitor pricing, features, and positioning change.
 
 ## Non-Goals

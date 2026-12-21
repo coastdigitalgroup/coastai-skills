@@ -74,50 +74,55 @@
       background-color: #475569;
     }
 
-    /* Bad/Standard scroll lock class (only works on desktop) */
+    /* Standard scroll lock: overflow on <body> only. Fails on iOS Safari 15
+       and earlier, and inner scrollers can still chain at their boundaries. */
     .is-standard-locked {
       overflow: hidden;
     }
 
-    /* Robust scroll lock classes */
-    .is-robust-locked {
+    /* Robust scroll lock: overflow on <html> with a stable gutter, combined
+       with the JS touchmove interception below */
+    html.is-robust-locked {
       overflow: hidden;
-      /* Combined with JS touchmove listener cancellation */
+      scrollbar-gutter: stable;
     }
 
-    /* Styles for the Modal Overlays */
-    .overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(15, 23, 42, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      padding: 1rem;
-    }
-
-    .overlay.is-active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal {
+    /* Native modal dialogs: showModal() puts them in the top layer and makes
+       the rest of the page inert for keyboard and screen reader users */
+    dialog.modal {
       background: white;
+      border: none;
       border-radius: 12px;
-      width: 100%;
+      padding: 0;
+      width: calc(100% - 2rem);
       max-width: 500px;
       max-height: 80vh;
-      display: flex;
-      flex-direction: column;
       box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
       overflow: hidden; /* children will control scroll */
+    }
+
+    dialog.modal[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog.modal::backdrop {
+      background-color: rgba(15, 23, 42, 0.75);
+    }
+
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 1.5rem;
+      line-height: 1;
+      min-width: 44px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .close-btn:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
     }
 
     .modal-header {
@@ -138,8 +143,8 @@
       padding: 1.25rem;
       overflow-y: auto;
       flex: 1;
-      /* Enable inertia scrolling on iOS Safari */
-      -webkit-overflow-scrolling: touch;
+      /* Stop scroll chaining to the page at the top/bottom boundary */
+      overscroll-behavior: contain;
     }
 
     .modal-footer {
@@ -158,8 +163,8 @@
       background-color: #f8fafc;
       height: 150px;
       overflow-y: auto;
+      overscroll-behavior: contain;
       margin-bottom: 1rem;
-      -webkit-overflow-scrolling: touch;
     }
 
     .badge {
@@ -199,17 +204,17 @@
     </header>
 
     <div class="card">
-      <span class="badge badge-bad">Standard Lock (Fails on iOS)</span>
+      <span class="badge badge-bad">Standard Lock (Fails on older iOS)</span>
       <h2>Implementation A: Standard <code>overflow: hidden</code></h2>
       <p>This implementation sets <code>overflow: hidden</code> on the <code>&lt;body&gt;</code> element when the modal is active.</p>
-      <p><strong>The iOS Bug:</strong> If you open this modal on an iPhone/iPad or inside a mobile responsive emulator with touch simulation, tapping the background backdrop or swiping on the modal header will still cause the underlying page content to scroll up and down. This results in the background shifting and breaking layout continuity.</p>
+      <p><strong>The iOS Bug:</strong> On iOS Safari 15 and earlier, swiping on the backdrop or the modal header still scrolls the underlying page, because those versions ignore <code>overflow: hidden</code> on the root. On current iOS, a nested scroller without <code>overscroll-behavior: contain</code> can still chain its scroll to the page at its boundary. Test on a real device.</p>
       <button class="btn btn-secondary" id="open-standard-btn">Open Standard Modal</button>
     </div>
 
     <div class="card">
       <span class="badge badge-good">Robust Lock (Works on iOS)</span>
       <h2>Implementation B: Core iOS Touch Interception</h2>
-      <p>This implementation applies <code>overflow: hidden</code> on desktop, but activates a <code>touchmove</code> event coordinator for iOS touch users.</p>
+      <p>This implementation applies <code>overflow: hidden</code> to <code>&lt;html&gt;</code>, adds <code>overscroll-behavior: contain</code> to inner scrollers, and attaches a <code>touchmove</code> coordinator as the legacy iOS fallback. In production, add the touch fallback only if device testing shows leakage or you support iOS 15 and earlier.</p>
       <p><strong>The iOS Solution:</strong> It catches <code>touchmove</code> events on the document and prevents them, except inside marked container elements. Inside these scrollable elements, it measures finger movement (direction) to block scrolls at the extreme boundaries (fully scrolled up or down), preventing the scroll from leaking to the background <code>&lt;body&gt;</code>.</p>
       <button class="btn" id="open-robust-btn">Open Robust Modal</button>
     </div>
@@ -223,12 +228,11 @@
     </div>
   </div>
 
-  <!-- Standard Modal Overlay -->
-  <div class="overlay" id="standard-overlay" aria-hidden="true">
-    <div class="modal" role="dialog" aria-labelledby="standard-title">
+  <!-- Standard Modal Dialog -->
+  <dialog class="modal" id="standard-dialog" aria-labelledby="standard-title">
       <div class="modal-header">
         <h3 class="modal-title" id="standard-title">Standard Modal</h3>
-        <button class="close-btn" id="close-standard-btn" style="border: none; background: transparent; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <button type="button" class="close-btn" id="close-standard-btn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <p>This modal only uses <code>overflow: hidden</code> on the body element. Try scrolling on this text area on an iOS device. If it's too short, notice that dragging on the title or backdrop still drags the background page behind it.</p>
@@ -240,17 +244,15 @@
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Cras elementum eros id enim tempus elementum.</p>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="close-standard-footer-btn">Close</button>
+        <button type="button" class="btn btn-secondary" id="close-standard-footer-btn">Close</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
-  <!-- Robust Modal Overlay -->
-  <div class="overlay" id="robust-overlay" aria-hidden="true">
-    <div class="modal" role="dialog" aria-labelledby="robust-title">
+  <!-- Robust Modal Dialog -->
+  <dialog class="modal" id="robust-dialog" aria-labelledby="robust-title">
       <div class="modal-header">
         <h3 class="modal-title" id="robust-title">Robust iOS-Safe Modal</h3>
-        <button class="close-btn" id="close-robust-btn-x" style="border: none; background: transparent; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <button type="button" class="close-btn" id="close-robust-btn-x" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" id="robust-scrollable-body">
         <p>This modal is fully locked using a touch-intercepting coordinate tracking system on iOS Safari.</p>
@@ -262,28 +264,28 @@
         <p>Swipe on this paragraph or on the title above. You will see that touch gestures are safely captured and do not leak.</p>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="close-robust-footer-btn">Close</button>
+        <button type="button" class="btn btn-secondary" id="close-robust-footer-btn">Close</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
   <script>
     // --- State & DOM Selection ---
-    const standardOverlay = document.getElementById('standard-overlay');
-    const robustOverlay = document.getElementById('robust-overlay');
+    // Both modals are native <dialog> elements opened with showModal(): the
+    // browser handles Escape, inert background, and focus return on close.
+    const standardDialog = document.getElementById('standard-dialog');
+    const robustDialog = document.getElementById('robust-dialog');
 
     // Standard buttons
     document.getElementById('open-standard-btn').addEventListener('click', () => {
       document.body.classList.add('is-standard-locked');
-      standardOverlay.classList.add('is-active');
-      standardOverlay.setAttribute('aria-hidden', 'false');
+      standardDialog.showModal();
     });
 
-    const closeStandard = () => {
+    // 'close' fires for every close path (buttons, Escape), so unlock there
+    standardDialog.addEventListener('close', () => {
       document.body.classList.remove('is-standard-locked');
-      standardOverlay.classList.remove('is-active');
-      standardOverlay.setAttribute('aria-hidden', 'true');
-    };
+    });
+    const closeStandard = () => standardDialog.close();
     document.getElementById('close-standard-btn').addEventListener('click', closeStandard);
     document.getElementById('close-standard-footer-btn').addEventListener('click', closeStandard);
 
@@ -292,10 +294,6 @@
 
     // Touch positions tracker
     let touchStartY = 0;
-
-    // Detect if we are on iOS
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     // List of scrollable containers inside the active overlay
     let allowedScrollContainers = [];
@@ -343,48 +341,39 @@
       touchStartY = e.touches[0].clientY;
     }
 
-    function lockBodyScroll(overlayElement, scrollableSelectors = []) {
-      // Baseline locking for desktop
-      document.body.classList.add('is-robust-locked');
+    function lockBodyScroll(scrollableSelectors = []) {
+      // CSS baseline (desktop, Android, iOS Safari 16+)
+      document.documentElement.classList.add('is-robust-locked');
 
-      // iOS Safari specific setup
-      if (isIOS) {
-        // Collect references to any elements inside the modal that are allowed to scroll
-        allowedScrollContainers = scrollableSelectors.map(sel => document.querySelector(sel)).filter(Boolean);
+      // Legacy iOS touch fallback. Detected by need in device testing, not by
+      // user-agent sniffing; touch listeners simply never fire on non-touch devices.
+      allowedScrollContainers = scrollableSelectors.map(sel => document.querySelector(sel)).filter(Boolean);
 
-        // Bind touchstart and touchmove to document.
-        // passive: false is REQUIRED so preventDefault() can be successfully called.
-        document.addEventListener('touchstart', touchStartHandler, { passive: true });
-        document.addEventListener('touchmove', touchMoveHandler, { passive: false });
-      }
+      // Bind touchstart and touchmove to document.
+      // passive: false is REQUIRED so preventDefault() can be successfully called.
+      document.addEventListener('touchstart', touchStartHandler, { passive: true });
+      document.addEventListener('touchmove', touchMoveHandler, { passive: false });
     }
 
     function unlockBodyScroll() {
-      // Unlock baseline desktop
-      document.body.classList.remove('is-robust-locked');
+      document.documentElement.classList.remove('is-robust-locked');
 
-      // Unbind iOS Touch listeners
-      if (isIOS) {
-        document.removeEventListener('touchstart', touchStartHandler);
-        document.removeEventListener('touchmove', touchMoveHandler);
-        allowedScrollContainers = [];
-      }
+      // Unbind touch listeners
+      document.removeEventListener('touchstart', touchStartHandler);
+      document.removeEventListener('touchmove', touchMoveHandler);
+      allowedScrollContainers = [];
     }
 
     // Bind robust UI controls
     document.getElementById('open-robust-btn').addEventListener('click', () => {
-      robustOverlay.classList.add('is-active');
-      robustOverlay.setAttribute('aria-hidden', 'false');
-
       // Lock body scroll and mark our scrollable sections inside the robust modal
-      lockBodyScroll(robustOverlay, ['#robust-scrollable-body', '#robust-scrollable-terms']);
+      lockBodyScroll(['#robust-scrollable-body', '#robust-scrollable-terms']);
+      robustDialog.showModal();
     });
 
-    const closeRobust = () => {
-      unlockBodyScroll();
-      robustOverlay.classList.remove('is-active');
-      robustOverlay.setAttribute('aria-hidden', 'true');
-    };
+    // Teardown runs on every close path, including Escape
+    robustDialog.addEventListener('close', unlockBodyScroll);
+    const closeRobust = () => robustDialog.close();
     document.getElementById('close-robust-btn-x').addEventListener('click', closeRobust);
     document.getElementById('close-robust-footer-btn').addEventListener('click', closeRobust);
 

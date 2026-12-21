@@ -7,8 +7,8 @@ Use this checklist to audit custom web component implementations for standard sp
 ## 1. Registration & Specification Compliance
 
 - [ ] **Valid Tag Name:** Does the custom element tag name contain at least one hyphen (e.g., `<ui-toggle-switch>`, NOT `<uitoggle>`) and start with an ASCII letter?
-- [ ] **Subclass Extension:** Does the custom element class correctly extend `HTMLElement` or a standard HTML element interface?
-- [ ] **Constructor Restrictions:** Does `constructor()` call `super()` before any other action? Does it avoid reading attributes, inspecting light DOM children, or creating side effects before `connectedCallback()`?
+- [ ] **Subclass Extension:** Does the custom element class extend `HTMLElement`? (Customized built-ins using `{ extends: 'button' }` are not supported in Safari; avoid them or ship a polyfill.)
+- [ ] **Constructor Restrictions:** Does `constructor()` call `super()` before any other action? Does it avoid adding attributes or light DOM children (which makes `document.createElement()` throw) and avoid relying on attribute or child values that may not exist yet? Attaching and populating the shadow root there is fine.
 - [ ] **Duplicate Registration Guard:** Is component registration wrapped in `if (!customElements.get('tag-name')) { customElements.define(...); }` to prevent runtime error collisions during module re-imports or hot-reloading?
 
 ---
@@ -52,5 +52,5 @@ Use this checklist to audit custom web component implementations for standard sp
 
 - [ ] **Keyboard Navigability:** Are all interactive shadow DOM controls focusable via `Tab` key with clear `:focus-visible` ring indicators?
 - [ ] **ARIA Roles & States:** Do component containers specify appropriate ARIA roles (`tab`, `dialog`, `button`, `switch`) and reactive state attributes (`aria-selected`, `aria-expanded`, `aria-checked`)?
-- [ ] **Cross-Boundary ARIA Isolation Guard:** Are `aria-labelledby`, `aria-describedby`, and `aria-controls` references checked to ensure they do NOT target element IDs across shadow root boundaries?
-- [ ] **Form Participation (`ElementInternals`):** If acting as a form control, does the class specify `static formAssociated = true`, instantiate `this.attachInternals()`, and update `setFormValue()` on value mutation?
+- [ ] **Cross-Boundary ARIA Isolation Guard:** Are `aria-labelledby`, `aria-describedby`, and `aria-controls` references checked to ensure they do NOT target element IDs across shadow root boundaries? Where a cross-boundary relationship is needed, is it provided via slotted content, a copied `aria-label`, or element reflection (`ariaLabelledByElements`)?
+- [ ] **Form Participation (`ElementInternals`):** If acting as a form control, does the class specify `static formAssociated = true`, instantiate `this.attachInternals()`, update `setFormValue()` on value mutation, and implement `formResetCallback()` / `formDisabledCallback()`? Is the host's default role set via `internals.role` rather than a constructor `setAttribute()`?

@@ -25,7 +25,7 @@ This skill provides the methodology to diagnose why users initiate cancellation,
 - **Involuntary (Payment Failure) Churn:** When cancellations stem from expired credit cards, failed bank drafts, or insufficient funds. Use `checkout-payment-decline-optimization` to handle failed payment recovery and retry logic.
 - **Custom Enterprise Accounts:** High-touch B2B contracts with dedicated Customer Success Managers (CSMs), bespoke master services agreements (MSAs), or annual invoice billing where cancellations are negotiated offline.
 - **Single-Purchase or Non-Recurring E-Commerce:** Standard direct-to-consumer purchases with no recurring billing cycle or subscription component.
-- **Immediate Account Deletion / Security Offboarding:** GDPR/CCPA "Right to be Forgotten" data erasure requests, which must be executed immediately without promotional interception or deflection gating.
+- **Immediate Account Deletion / Security Offboarding:** GDPR/CCPA data erasure or deletion requests, which must be honored within the statutory deadline and never routed through promotional interception or deflection gating.
 - **Churn Driven by Product Failure:** If exit surveys show most subscribers leave because the core product does not work for them, a cancel flow only delays the loss. Fix core product value first.
 
 ## Inputs
@@ -77,7 +77,7 @@ Present a single, highly relevant alternative offer tailored specifically to the
 If the user declines the deflection offer, respect their decision immediately.
 - **Instant Processing:** Complete the cancellation in 1 click without additional confirmation popups or guilt-tripping graphics.
 - **Clear Date & Access Summary:** Explicitly state: *"Your subscription will remain active until [Renewal Date]. You will not be charged again."*
-- **Data Preservation Reassurance:** Remind the user that their settings, history, and workspace will be saved securely for 6-12 months, making returning effortless.
+- **Data Preservation Reassurance:** Remind the user how long their settings, history, and workspace will be kept (state the actual period from your data retention policy, e.g., 6-12 months), making returning effortless.
 - **1-Click Re-activation:** Show a prominent "Re-activate Subscription" button on their billing dashboard during the remaining billing period.
 - **Confirmation Email:** Send an immediate email confirming the cancellation, the last day of access, and the re-activation link.
 
@@ -88,7 +88,7 @@ Ensure the optimized flow balances maximum deflection with strict ethical and re
 ## Decision Rules
 
 - **The Single-Offer Rule:** Present only **one** primary deflection offer based on the user's explicit survey response. Showing 3+ competing offers causes choice overload and increases frustration.
-- **The "Pause Over Discount" Rule:** For usage or seasonal concerns, prioritize an Account Pause over a price discount. Pauses preserve full price integrity and result in 40% higher long-term retention than discounting.
+- **The "Pause Over Discount" Rule:** For usage or seasonal concerns, prioritize an Account Pause over a price discount. Pauses preserve full price integrity and avoid training subscribers to cancel for discounts; compare long-term retention of pause and discount takers in your own data to confirm.
 - **The Equal-Prominence Rule:** The "Continue to Cancel" button must be visually clear and accessible alongside any deflection offer button. Never conceal or obscure the cancel button.
 - **The Max 3-Step Constraint:** The entire cancellation flow must never exceed 3 steps:
   1. *Step 1:* Diagnostic Exit Survey & Reason Selection.
@@ -122,8 +122,8 @@ Ensure the optimized flow balances maximum deflection with strict ethical and re
 
 ## Validation Criteria
 
-- [ ] **Cancellation Deflection Rate:** Measure the percentage of users entering the cancellation flow who accept a deflection offer (pause, downgrade, relief) and maintain active billing. Target: **15% to 30%**.
-- [ ] **Voluntary Churn Rate Lift:** Net reduction in overall monthly logo and MRR churn rate. Target: **10% to 25% relative reduction**.
-- [ ] **Pause-to-Reactivation Rate:** The percentage of paused subscribers who automatically or manually resume paid status after the pause period ends. Target: **>60%**.
-- [ ] **Post-Deflection 90-Day Retention:** Track subscribers who accepted a deflection offer to ensure they remain active customers for at least 90 days. Target: **>70%**.
-- [ ] **Flow Completion Speed:** Time to complete cancellation for non-deflected users. Target: **<45 seconds** (ensuring low user frustration).
+- [ ] **Cancellation Deflection Rate:** Measure the percentage of users entering the cancellation flow who accept a deflection offer (pause, downgrade, relief) and maintain active billing. Target: an increase over the pre-change baseline, read together with the 90-day retention check below (a deflection that churns a month later is not a save).
+- [ ] **Voluntary Churn Rate Lift:** Net reduction in overall monthly logo and MRR churn rate. Target: a relative reduction versus the pre-change baseline or a holdout group.
+- [ ] **Pause-to-Reactivation Rate:** The percentage of paused subscribers who automatically or manually resume paid status after the pause period ends. Target: set from the first pause cohort; a low rate means pause is only delaying cancellation.
+- [ ] **Post-Deflection 90-Day Retention:** Track subscribers who accepted a deflection offer to ensure they remain active customers for at least 90 days. Target: higher than the retention of the same reason cohort before the change.
+- [ ] **Flow Completion Speed:** Time to complete cancellation for non-deflected users. Target: no longer than sign-up took, and never longer than the pre-change flow.

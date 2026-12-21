@@ -87,9 +87,10 @@ performance, providing immediate visual feedback, and preventing layout shifts.
 - Apply `aria-busy="true"` to the container while content is loading.
 - Apply `aria-hidden="true"` to the skeleton elements so they are ignored by
   screen readers.
-- Ensure the container has an appropriate label (e.g.,
-  `aria-label="Loading product list"`) if it replaces a significant page
-  section.
+- Announce the loading state with real text, not `aria-label` on a plain
+  `<div>` (generic elements do not support naming). Put visually hidden text
+  such as "Loading products" in a `role="status"` region, and replace it with
+  "Products loaded" (or clear it) when the swap completes.
 
 ### 5. Manage the Transition
 
@@ -132,8 +133,9 @@ performance, providing immediate visual feedback, and preventing layout shifts.
   causing the page to jump when data arrives (CLS).
 - **Infinite Loading:** Forgetting to remove `aria-busy` or the skeleton if an
   API call fails.
-- **Seizure Risk:** Shimmer animations that are too fast, high-contrast, or
-  ignore `prefers-reduced-motion`.
+- **Motion Discomfort:** Shimmer animations that are too fast, high-contrast,
+  or ignore `prefers-reduced-motion`. Keep the sweep slow (1.5s or longer) and
+  low-contrast; never flash more than three times per second (WCAG SC 2.3.1).
 - **Ghost Content:** Skeletons being read by screen readers as "blank" or
   "empty" because `aria-hidden` was omitted.
 

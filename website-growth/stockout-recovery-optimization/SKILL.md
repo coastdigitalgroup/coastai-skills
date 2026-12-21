@@ -24,7 +24,7 @@ The Stockout Recovery Optimization skill provides a systematic framework for tra
 - **Permanently Discontinued Items:** Do not use back-in-stock alerts if the product will never return; instead, implement 301 redirects to the newest model or closest category page, accompanied by discontinued announcements.
 - **Highly Custom / Bespoke Goods:** Where items are one-of-a-kind (e.g., original art, customized jewelry) and cannot be replicated or restocked.
 - **B2B Complex Services:** This skill is focused on physical product inventory or standardized digital goods. For custom consulting or software, use standard lead forms and contact-routing optimizations.
-- **Fast-Moving Trend Items with Low Restock Chance:** If an item is a seasonal clearances clearance or fast-fashion run that will not be remade, do not build a notify list; guide them immediately to new arrivals.
+- **Fast-Moving Trend Items with Low Restock Chance:** If an item is a seasonal clearance or fast-fashion run that will not be remade, do not build a notify list; guide them immediately to new arrivals.
 
 ## Inputs
 
@@ -54,7 +54,7 @@ Map out how a user learns a product or specific variant is out of stock.
 Maximize subscription rates by reducing interaction costs.
 - **The One-Click Opt-In:** For logged-in users, provide a single-click button "Notify Me" that uses their account email/phone number instantly, without showing a form or input fields.
 - **Inline Single-Input Form:** For guest users, show a single-field input (Email or SMS) right on the PDP in place of the quantity selector/Add to Cart button. Never open a heavy multi-step modal or ask for non-essential information (like name or billing zip code) just to register an alert.
-- **Dynamic Channels:** Offer a choice between Email and SMS. SMS often drives a 3-4x higher click-through rate upon restock due to immediacy.
+- **Dynamic Channels:** Offer a choice between Email and SMS. SMS is usually read faster than email, which matters when restocked units sell out quickly; compare click-through by channel in your own alert data.
 
 ### 3. Communicate Timelines and Build "Product Anticipation"
 
@@ -75,11 +75,11 @@ Do not let the page end at the stockout barrier.
 
 Ensure high-intent buyers convert the moment inventory touches the warehouse.
 - **Transactional Priority:** Treat back-in-stock notifications as high-priority transactional alerts, bypassing general marketing queue delays. Send the alert within 15 minutes of stock availability.
-- **Scarcity Reinforcement:** In the notification email/SMS, remind the user of high demand: "We've restocked, but quantities are limited. Complete your order now to secure your item." Use direct deep-linking that auto-adds the restocked item to their cart upon clicking.
+- **Scarcity Reinforcement:** In the notification email/SMS, remind the user of high demand only when it is true for this restock: "We've restocked, but quantities are limited. Complete your order now to secure your item." Use direct deep-linking that auto-adds the restocked item to their cart upon clicking.
 
 ## Decision Rules
 
-- **The Variant Priority Rule:** If a product has multiple variants (e.g., sizes), the out-of-stock alert form must appear inline and match the specific variant selected. A generic "notify me" form that asks the user to manually type their size reduces opt-in rates by over 40%.
+- **The Variant Priority Rule:** If a product has multiple variants (e.g., sizes), the out-of-stock alert form must appear inline and match the specific variant selected. A generic "notify me" form that asks the user to re-enter their size adds friction and produces alerts for the wrong variant.
 - **Notification Visibility Rule:** The "Notify Me" CTA must occupy the exact visual real estate as the primary "Add to Cart" button. Do not relegate it to a small text link below the fold.
 - **SMS vs. Email Priority:** If SMS is enabled, make it the default or equal-weight option. For time-sensitive, limited-drop products, SMS is the primary channel due to open-speed heuristics.
 - **The "High-Intent First" Rule:** Never gate the restock alert behind a marketing newsletter signup checkbox. Keep the transactional alert consent completely independent to maximize conversion and legal compliance.
@@ -87,7 +87,7 @@ Ensure high-intent buyers convert the moment inventory touches the warehouse.
 ## Constraints
 
 - **ERP & Inventory Lag:** Recovery emails must coordinate with live inventory counts. If restock quantity is less than 10 units, do not trigger alerts to the entire list at once; use tiered matching based on opt-in timestamp to avoid "double-out-of-stock" frustration.
-- **Compliance Rules (TCPA & GDPR):** SMS alert sign-ups must explicitly conform to TCPA guidelines (double-opt-in, clear terms, independent of purchase). Email alerts must comply with GDPR guidelines (clear consent for this transactional alert, with no pre-checked marketing subscription boxes).
+- **Compliance Rules (SMS and Email):** In the US, SMS alerts need the recipient's prior express consent under the TCPA (written consent if the texts are treated as marketing), with clear terms, consent not required as a condition of purchase, and STOP/HELP handling; carriers and SMS providers additionally require a confirmation message, which is why most programs use double opt-in. Under GDPR and ePrivacy rules, collect the alert email for that alert only, with no pre-checked marketing subscription box, and ask separately for marketing consent. Confirm current rules for each market.
 
 ## Non-Goals
 
@@ -104,7 +104,9 @@ Ensure high-intent buyers convert the moment inventory touches the warehouse.
 
 ## Validation Criteria
 
-- **Notification Opt-in Rate (OIR):** (Users who submit a restock alert / Total unique visitors to out-of-stock PDPs) * 100. Target: >12% for core items.
-- **Recovered Revenue Rate (RRR):** (Revenue generated from restock notification link clicks / Total valuation of out-of-stock notifications sent) * 100. Target: >15% conversion within 48 hours of alert.
-- **Bounce Rate Reduction on Out-of-Stock PDPs:** Comparative analysis of bounce rates on out-of-stock PDPs before and after implementing smart recommendations and alerts. Target: >20% reduction.
-- **Alternative Purchase Rate:** Percentage of users who land on an out-of-stock PDP but purchase a recommended alternative during the same session. Target: >5%.
+Record a baseline for each metric before launch and set targets from it; compare against your alert provider's published benchmarks rather than fixed figures.
+
+- **Notification Opt-in Rate (OIR):** (Users who submit a restock alert / Total unique visitors to out-of-stock PDPs) * 100, per product category.
+- **Recovered Revenue Rate (RRR):** (Revenue generated from restock notification link clicks / Total valuation of out-of-stock notifications sent) * 100, measured within 48 hours of each alert.
+- **Bounce Rate Reduction on Out-of-Stock PDPs:** Comparative analysis of bounce rates on out-of-stock PDPs before and after implementing smart recommendations and alerts.
+- **Alternative Purchase Rate:** Percentage of users who land on an out-of-stock PDP but purchase a recommended alternative during the same session.

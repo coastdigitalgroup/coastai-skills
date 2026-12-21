@@ -95,35 +95,57 @@ content regardless of parent `z-index` or `overflow`.
   border: 1px solid #ccc;
   padding: 1rem;
 }
-
-[popover]::backdrop {
-  background-color: rgba(0, 0, 0, 0.1);
-}
 ```
+
+Non-modal popovers normally have no visible backdrop; leave `::backdrop`
+transparent unless the design intentionally dims the page (and if it does,
+reconsider whether a modal `<dialog>` is the right element).
 
 ### 5. Handle Positioning
 
-- **Basic:** Use absolute positioning.
-- **Advanced:** Use the **CSS Anchor Positioning API** to pin the popover to the
-  trigger button without JavaScript. It reached Baseline in 2026 (Chrome 125+,
-  Firefox 132+, Safari 18.2+), though `@position-try` edge-flipping needs
-  Safari 18.4+.
+- **Basic:** The UA stylesheet gives an open popover `position: fixed` with
+  `inset: 0; margin: auto` (centered in the viewport), so `position: absolute`
+  relative to the trigger does not work. Set `inset: auto` and position it
+  with `top`/`left` from the trigger's `getBoundingClientRect()`.
+- **Advanced:** Use **CSS Anchor Positioning** to pin the popover to the
+  trigger button without JavaScript (`anchor-name` on the trigger,
+  `position-anchor` and `position-area` on the popover, `position-try-fallbacks`
+  for edge-flipping). It shipped in Chrome 125, Safari 26, and Firefox 147,
+  becoming Baseline in early 2026; confirm your support matrix.
 - **Fallback:** Use a JS library (like Floating UI) to calculate positions if
   Anchor Positioning is not yet supported in the target browsers.
 
 ### 6. Manage Transitions
 
-Use the `beforetoggle` event to add entrance/exit animations.
+Animate entry and exit in CSS. `@starting-style` defines the "from" state
+on open, and transitioning `display` and `overlay` with
+`transition-behavior: allow-discrete` keeps the popover in the top layer
+until the exit transition finishes:
 
-```javascript
-popover.addEventListener('beforetoggle', (event) => {
-  if (event.newState === 'open') {
-    // Start entrance animation
-  } else {
-    // Start exit animation
+```css
+[popover] {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 150ms, transform 150ms, display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+}
+[popover]:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  [popover]:popover-open {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-});
+}
+@media (prefers-reduced-motion: reduce) {
+  [popover] { transition: none; }
+}
 ```
+
+Use the `beforetoggle` event (`event.newState === 'open'`) for state work
+such as fetching content or updating the trigger's label, not for animation.
 
 ## Decision Rules
 
@@ -163,15 +185,17 @@ popover.addEventListener('beforetoggle', (event) => {
 - **Broken Transitions:** Forgetting that `display: none` (the default state of
   a popover) cannot be animated directly without using `@starting-style` or
   transitioning `display` (modern browsers).
-- **Missing Backdrop Style:** Forgetting to style `::backdrop`, which can make
-  the popover blend into the background.
+- **Missing Surface Style:** Leaving the popover without a border, shadow, or
+  background that contrasts with the page, so it blends into the content
+  behind it. Style the popover itself, not `::backdrop`.
 
 ## Validation Criteria
 
 - [ ] **Top Layer Check:** Inspect the element in DevTools; verify it appears in
       the `#top-layer` section.
 - [ ] **Light Dismiss Test:** With `popover="auto"`, verify the popover closes
-      when pressing `Esc` or clicking the backdrop.
+      when pressing `Esc` or clicking outside it, and that focus returns to
+      the invoker when it was inside the popover.
 - [ ] **Keyboard Invocation:** Tab to the trigger button and press `Enter` or
       `Space`. Verify the popover opens.
 - [ ] **Accessibility Audit:** Use a screen reader to verify that the popover

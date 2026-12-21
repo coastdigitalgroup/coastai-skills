@@ -3,7 +3,7 @@ name: conversational-chat-ui-system
 description:
   Design and implement a systematic, highly accessible, and responsive visual layout framework
   for conversational chat widgets, live chat boxes, and chatbot panels that ensures clear message
-  scannability, native focus flow, and seamless mobile keyboard adaptation.
+  scannability, native focus flow, and correct layout when the mobile keyboard opens.
 ---
 
 # Conversational Chat UI System
@@ -83,7 +83,7 @@ The text entry area is where the highest friction occurs. Design to maximize usa
 ### 5. Establish Mobile Viewport Adaptation (The Drawer Shift)
 Desktop chat boxes are small overlays (usually `360px` to `400px` wide, `500px` to `650px` tall). On mobile, these proportions are unusable and clash with virtual keyboards.
 - **Full Viewport Takeover:** Below the `576px` breakpoint, transition the chat container from a floating panel to a full-screen drawer (`width: 100%; height: 100%; top: 0; left: 0; border-radius: 0;`).
-- **Virtual Keyboard Safe Area:** Ensure the Input Bar uses `position: sticky; bottom: 0;` and anchors to the bottom of the visible viewport, accounting for the mobile browser's bottom address bar and the virtual keyboard.
+- **Virtual Keyboard Safe Area:** Size the drawer with `height: 100dvh` (not `100vh`), keep the Input Bar as the last flex child (or `position: sticky; bottom: 0;`) with `padding-bottom: env(safe-area-inset-bottom)`, and add `interactive-widget=resizes-content` to the viewport `<meta>` so supporting browsers shrink the layout viewport when the keyboard opens. Where that is unsupported (notably iOS Safari), listen to `window.visualViewport` `resize` events and set the drawer height to `visualViewport.height`.
 - **Prevent Scroll Leaks:** Lock the background body scroll using `body { overflow: hidden; }` or standard touch-interception classes whenever the full-screen mobile chat drawer is active.
 
 ---
@@ -104,10 +104,10 @@ Desktop chat boxes are small overlays (usually `360px` to `400px` wide, `500px` 
 - **Landmark & ARIA Roles:**
   - Wrap the main chat widget in a landmark container: `<section aria-label="Customer Chat">` or `<div role="region" aria-label="Support Chat">`.
   - The scrollable message log area must use `role="log"` and `aria-live="polite"`. This tells screen readers to announce new messages as they are appended, without interrupting the user's active keyboard navigation or text input.
-  - The typing indicator bubble must set `aria-busy="true"` and include a hidden text alternative (e.g., `<span class="sr-only">Support agent is typing...</span>`).
+  - The typing indicator bubble includes a hidden text alternative (e.g., `<span class="sr-only">Support agent is typing...</span>`) and its animation is hidden with `aria-hidden="true"`. When a bot response streams in token by token, set `aria-busy="true"` on the `role="log"` container while the message is being written and back to `false` when it completes, so screen readers announce the finished message once instead of every fragment.
 - **Keyboard Access & Focus Trap:**
   - Standard `Tab` navigation must move through header controls, the scrollable message stream, quick-reply chips, and the input fields in logical sequence.
-  - When the mobile full-screen chat drawer is open, trap keyboard focus within the drawer. Pressing `Escape` must instantly minimize or close the chat panel and return focus back to the floating launcher button.
+  - When the mobile full-screen chat drawer is open, keep keyboard focus within the drawer (build it on `<dialog>` with `showModal()`, or apply `inert` to the page behind it). Pressing `Escape` must instantly minimize or close the chat panel and return focus back to the floating launcher button.
 - **Text & Component Contrast:**
   - All text within message bubbles (both incoming and outgoing) must meet a minimum contrast ratio of `4.5:1` against their respective bubble backgrounds.
   - Interactive icons (attachment clip, send arrow, close X) and form boundaries must meet a minimum contrast ratio of `3:1` against the adjacent background surfaces.

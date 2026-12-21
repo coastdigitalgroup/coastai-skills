@@ -69,9 +69,9 @@ Modern bezel-less mobile screens (e.g., iPhones with Face ID, Android devices wi
 
 | WCAG Criteria | Guideline | Implementation Rule |
 | :--- | :--- | :--- |
-| **SC 1.4.3 Contrast (Minimum)** | Text labels & icons must have a minimum 4.5:1 contrast ratio against the nav background. | Inactive text: `#4B5563` on `#FFFFFF` (4.8:1 contrast ratio). Active text: `#2563EB` on `#FFFFFF` (6.1:1 ratio). |
-| **SC 2.1.1 Keyboard Accessibility** | Navigation must be operable via keyboard (`Tab` / `Shift+Tab` and `Arrow` keys). | Use standard `<nav>` wrapper with semantic `<a>` links or `<button role="tab">` controls. |
+| **SC 1.4.3 Contrast (Minimum)** | Text labels & icons must have a minimum 4.5:1 contrast ratio against the nav background. | Inactive text: `#4B5563` on `#FFFFFF` (about 7.6:1 contrast ratio). Active text: `#2563EB` on `#FFFFFF` (about 5.2:1 ratio). |
+| **SC 2.1.1 Keyboard Accessibility** | Navigation must be operable via keyboard (`Tab` / `Shift+Tab`). | Use a standard `<nav>` wrapper with semantic `<a href>` links. Do not use `role="tab"`; the tab pattern is for in-page panels, not page navigation. |
 | **SC 2.4.7 Focus Visible** | Focused tab links must display a distinct focus ring. | Use `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }`. |
-| **SC 2.5.8 Target Size (Minimum)** | Touch target minimum height and width. | Minimum **48x48px** touch target per tab link (`min-height: 48px; min-width: 48px;`). |
+| **SC 2.5.8 Target Size (Minimum)** | WCAG floor is 24x24px; this system targets 48x48px. | Minimum **48x48px** touch target per tab link (`min-height: 48px; min-width: 48px;`). |
 | **SC 4.1.2 Name, Role, Value** | Tab state and destination must be conveyed to assistive technologies. | Use `aria-current="page"` on the active tab link, and descriptive `aria-label` or visible text labels on all tabs. |
 | **Badge Accessibility** | Counter and dot badges must be read by screen readers. | Wrap badge counts in `<span aria-label="3 items in cart">3</span>` or provide `<span class="sr-only">Unread notification</span>`. |

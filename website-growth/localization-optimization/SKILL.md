@@ -54,8 +54,9 @@ Analyze the conversion delta between your "Home" market and international market
 ### 2. Functional Localization (The "Utility" Fix)
 
 Remove the technical barriers that prevent a transaction from even starting.
-- **Currency Parity:** Implement auto-detection based on IP to show prices in the user's local currency.
-- **Payment Localization:** Integrate the "Big 3" local payment methods for the target region (e.g., Alipay for China, Klarna for DACH region).
+- **Currency Parity:** Use IP geolocation to preselect the user's local currency, and let the user override it with a visible switcher. The currency shown on the product page must be the currency charged at checkout.
+- **Language Routing:** Do not force-redirect users or crawlers to a language based on IP or `Accept-Language`; suggest the matching locale with a dismissible banner, keep every locale reachable at its own URL, and connect them with `hreflang` annotations (including `x-default`).
+- **Payment Localization:** Use the payment provider's checkout data for the target region to pick the most-used local methods, and add the top two or three (examples: iDEAL in the Netherlands, Pix in Brazil, Bancontact in Belgium, Alipay or WeChat Pay for Chinese shoppers, invoice/buy-now-pay-later options in Germany).
 - **Form Adaptation:** Remove US-specific requirements like "State" or "Zip Code" for regions that don't use them.
 
 ### 3. Linguistic Optimization (Translation vs. Transcreation)
@@ -70,7 +71,7 @@ Audit the quality of the language.
 Adjust the "Look and Feel" to match regional expectations.
 - **Social Proof Relevance:** Replace US customer logos/testimonials with regional ones for users in that specific market.
 - **Imagery Audit:** Ensure models and lifestyle shots reflect the diversity and cultural norms of the target region.
-- **Hierarchy of Values:** Some cultures value "Innovation" (US), while others value "Stability" (Germany) or "Community" (Japan). Adjust the messaging hierarchy accordingly.
+- **Hierarchy of Values:** Messaging priorities can differ by market (for example novelty versus reliability versus peer endorsement). Do not assume national stereotypes; derive the order from local customer interviews, local competitor pages, and in-market tests.
 
 ### 5. Review Against Decision Rules
 
@@ -81,13 +82,13 @@ Verify that the localized experience is seamless, trustworthy, and performant.
 - **The Trust Bubble Rule:** Once a user enters a localized path, they must never see "Home" market content (untranslated strings, US-only links) until they exit the funnel.
 - **Default to Locale:** If you can detect a user's location, default to their currency and language immediately (with an easy-to-find switcher for corrections).
 - **Transcreation Over Translation:** Headlines and CTAs must be adapted for impact, not just translated for accuracy.
-- **Localized Social Proof:** One testimonial from a local customer in the user's language is more valuable than ten high-profile testimonials from a foreign market.
+- **Localized Social Proof:** Prefer testimonials and logos from customers in the user's market and language over better-known foreign ones whenever local proof exists.
 - **Price Transparency:** Always show prices in the format the user expects (e.g., including VAT in the UK/EU, excluding it in the US).
 
 ## Constraints
 
 - **Data Privacy:** Localization must comply with regional data laws (GDPR, LGPD, CCPA) which may require changes to cookie banners and data storage.
-- **Technical Latency:** Dynamic locale detection and high-res localized assets must not significantly increase Page Load Time (LCP).
+- **Technical Latency:** Dynamic locale detection and high-res localized assets must not push Largest Contentful Paint (LCP) past 2.5 seconds at the 75th percentile; do not block rendering on a geolocation lookup.
 - **Regulatory Truth:** Pricing and shipping claims must be legally accurate for each specific region.
 
 ## Non-Goals

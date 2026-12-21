@@ -113,10 +113,15 @@ Verify that the triggers are authentic, visible, and non-intrusive.
   overlap with critical navigation.
 - **The "Low-Pressure" Exit:** Allow users to dismiss popups or notifications
   easily to avoid frustration.
+- **Accessible Countdowns:** A ticking timer is auto-updating content, so give
+  users a way to hide it or update it no more often than once a minute (WCAG
+  2.2.2 Pause, Stop, Hide). Mark it up with the deadline as text (e.g., "Sale
+  ends Friday 11:59 PM ET") and do not place the ticking value in an
+  `aria-live` region.
 
 ## Constraints
 
-- **Truthfulness Mandatory:** All urgency and scarcity signals must be factually accurate — manufactured deadlines or false stock levels are dark patterns that may violate FTC and ASA regulations.
+- **Truthfulness Mandatory:** All urgency and scarcity signals must be factually accurate. Manufactured deadlines or false stock levels are deceptive practices under the FTC Act in the US, the UK's consumer protection rules enforced by the CMA and ASA, and the EU Unfair Commercial Practices Directive, whose blacklist includes falsely claiming a product is available only for a very limited time. Confirm current rules for each market.
 - **No Evergreen Countdowns:** Countdown timers that reset per page load or per visitor are deceptive and must not be used.
 - **Proportional Placement:** Urgency signals must be proportional to the actual stakes — excessive pressure on low-commitment actions reads as manipulative.
 

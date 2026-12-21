@@ -77,6 +77,7 @@ Enforce strong visual contrast between the active tab and inactive tabs:
   - Icon Fill/Stroke: Brand primary or high-contrast accent (`var(--brand-primary, #2563EB)`). Use filled icon variant if available.
   - Label Color: Primary text or brand color (`var(--text-primary, #111827)` or `var(--brand-primary)`).
   - Font Weight: Semi-bold (`600`).
+  - Semantics: Set `aria-current="page"` on the active link so the state is not conveyed by color alone.
   - Active Indicator (Optional): A 3px top border or pill indicator (`background: var(--brand-primary)`), or a subtle background capsule fill (`var(--brand-subtle, #EFF6FF)`).
 - **Contrast Requirement:** Ensure inactive text and active text both pass WCAG AA minimum contrast ratio (4.5:1 against the bar's background color).
 
@@ -133,10 +134,10 @@ Bottom navigation bars are optimized for touch screens and look unnatural stretc
 ## Constraints
 
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
-  - **SC 2.1.1 Keyboard Accessibility:** Bottom navigation tabs must be implemented using standard `<nav>` with semantic `<a>` links or `<button role="tab">` controls navigable via `Tab` key or `Arrow` keys.
-  - **SC 2.4.7 Focus Visible:** Focused bottom nav items must display an unclipped focus ring with a minimum 3:1 contrast ratio against the background.
-  - **SC 2.5.8 Target Size (Minimum):** Touch targets must measure at least **48x48px** (or 24x24px with surrounding spacing ensuring 48px touch zone).
-  - **SC 1.4.3 Visual Contrast:** Inactive tab labels and icons must maintain at least 4.5:1 contrast against the background fill.
+  - **SC 2.1.1 Keyboard / SC 4.1.2 Name, Role, Value:** Bottom navigation destinations are page links: use `<nav aria-label="Primary">` containing a list of `<a href>` elements, reachable with `Tab`, and mark the current destination with `aria-current="page"`. Do not use `role="tablist"`/`role="tab"`; the tab pattern is for switching panels within one page, not for routing between pages.
+  - **SC 2.4.7 Focus Visible / SC 1.4.11 Non-text Contrast:** Focused bottom nav items must display an unclipped focus ring with at least 3:1 contrast against the bar background.
+  - **SC 2.5.8 Target Size (Minimum):** WCAG sets a 24x24px floor; this system's design target is **48x48px** per tab, which the full-height, equal-width tab layout meets at 3 to 5 items.
+  - **SC 1.4.3 / SC 1.4.11 Contrast:** Inactive tab labels must keep at least 4.5:1 contrast against the bar background; inactive icons need at least 3:1.
 - **Scroll Behavior:** Bottom navigation bars must remain reliably pinned (`position: fixed`) during touch momentum scrolling without flicker or vertical jitter.
 - **Safe Area Insets:** Must include `env(safe-area-inset-bottom)` to avoid overlapping hardware home indicators on gesture-based mobile viewports.
 
@@ -160,5 +161,5 @@ Bottom navigation bars are optimized for touch screens and look unnatural stretc
 - [ ] CSS includes `padding-bottom: env(safe-area-inset-bottom)` for safe area inset support.
 - [ ] Main page content container includes bottom padding so page content is never hidden behind the fixed bar.
 - [ ] Badges include accessible screen-reader-only text (e.g., `sr-only`).
-- [ ] Navigation is fully reachable via keyboard (`Tab` and `Shift+Tab` or `Arrow` keys with clear `:focus-visible` indicators).
+- [ ] Navigation is a `<nav>` of links, fully reachable with `Tab` and `Shift+Tab`, with clear `:focus-visible` indicators and `aria-current="page"` on the active destination.
 - [ ] On viewports ≥1024px, the bottom bar cleanly hides or transitions into a desktop header or sidebar.

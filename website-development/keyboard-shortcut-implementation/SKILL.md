@@ -59,8 +59,8 @@ assistive technology defaults.
 
 - Group shortcuts by priority: Global (always available) vs. Local (only in
   specific components).
-- Choose combinations that follow user expectations (e.g., `S` for Save, `/` for
-  Search).
+- Choose combinations that follow user expectations (e.g., `Mod+S` for Save,
+  `Mod+K` for a command palette, `/` to focus search).
 
 ### 2. Implement the Keyboard Listener
 
@@ -74,16 +74,26 @@ assistive technology defaults.
 - **Important:** Check if the user is currently typing in an input field
   (`input`, `textarea`, `select`, or `contenteditable`). Generally,
   single-key shortcuts should be disabled when focus is in an input.
-- Use `event.target.closest('input, textarea, select, [contenteditable="true"]')`
-   to bail out early.
+- Bail out early when `event.target.closest('input, textarea, select')` matches
+  or `event.target.isContentEditable` is true (this also covers
+  `contenteditable=""` and `plaintext-only`).
+- Bail out when `event.isComposing` is true so IME composition (Japanese,
+  Chinese, Korean input) is never hijacked, and ignore `event.repeat` for
+  actions that must not fire repeatedly while a key is held.
 
 ### 4. Normalize Modifier Keys
 
 - Use a utility to check for "Platform Command Key":
   ```javascript
-  const isMod = (e) => (navigator.platform.includes('Mac') ? e.metaKey : e.ctrlKey);
+  // navigator.platform is deprecated; prefer UA Client Hints where available.
+  const isApple = /mac|iphone|ipad/i.test(
+    navigator.userAgentData?.platform ?? navigator.userAgent
+  );
+  const isMod = (e) => (isApple ? e.metaKey : e.ctrlKey);
   ```
-- Use `event.key` for the primary key value (e.g., `"k"`, `"Enter"`, `"Escape"`).
+- Use `event.key` for the primary key value (e.g., `"k"`, `"Enter"`, `"Escape"`),
+  lower-cased for letters, because `Shift` turns `"k"` into `"K"`. Never use the
+  deprecated `keyCode` or `which`.
 
 ### 5. Prevent Browser Defaults
 
@@ -93,7 +103,8 @@ assistive technology defaults.
 ### 6. Implement Accessibility
 
 - **`aria-keyshortcuts`:** Add this attribute to the button or element that
-  performs the action, listing the shortcut (e.g., `aria-keyshortcuts="Control+S"`).
+  performs the action, listing the shortcut for the current platform (e.g.,
+  `aria-keyshortcuts="Control+S"` on Windows/Linux, `"Meta+S"` on macOS).
 - **Discovery:** Ensure all shortcuts are listed in a help menu or indicated in
   tooltips. Use the `?` key as a standard trigger for this menu.
 
@@ -111,8 +122,11 @@ assistive technology defaults.
 
 ## Constraints
 
-- **Accessibility:** Users must be able to turn off or remap shortcuts if they
-  use assistive technology that relies on those keys.
+- **Accessibility (WCAG 2.2 SC 2.1.4 Character Key Shortcuts, Level A):** Any
+  shortcut that uses only a letter, punctuation, number, or symbol key (no
+  `Ctrl`/`Alt`/`Meta`) must be either turn-off-able, remappable to include a
+  modifier, or active only while the relevant component has focus. Speech-input
+  users trigger these accidentally by dictating words.
 - **Cross-Browser:** `event.code` is more reliable for physical key position,
   but `event.key` is better for the character produced. Usually, `event.key` is
   preferred for shortcuts.

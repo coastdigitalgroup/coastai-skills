@@ -27,6 +27,11 @@ class IdleMonitor {
     this.throttleDelay = options.throttleDelay || 1000; // Throttle to 1s
     this.syncChannelName = options.syncChannelName || 'idle_monitor_sync';
 
+    // WCAG 2.2.1 (Timing Adjustable): users need at least 20 seconds to respond
+    if (this.warningDuration < 20 * 1000) {
+      console.warn('IdleMonitor: warningDuration is under 20 seconds, which does not meet WCAG 2.2.1.');
+    }
+
     // Callbacks
     this.onWarning = options.onWarning || null;
     this.onTimeout = options.onTimeout || null;
@@ -45,6 +50,7 @@ class IdleMonitor {
 
     // Cross-tab Synchronization
     this.syncChannel = null;
+    this.storageHandler = null;
 
     // Bind event handlers
     this.handleInteraction = this.handleInteraction.bind(this);
@@ -104,6 +110,11 @@ class IdleMonitor {
       this.syncChannel.close();
       this.syncChannel = null;
     }
+
+    if (this.storageHandler) {
+      window.removeEventListener('storage', this.storageHandler);
+      this.storageHandler = null;
+    }
   }
 
   /**
@@ -127,14 +138,15 @@ class IdleMonitor {
    * Fallback for tabs sync when BroadcastChannel is not supported.
    */
   setupLocalStorageFallback() {
-    window.addEventListener('storage', (event) => {
+    this.storageHandler = (event) => {
       if (event.key === `${this.syncChannelName}_activity`) {
         const remoteTime = parseInt(event.newValue, 10);
         if (!isNaN(remoteTime)) {
           this.resetTimerLocally(remoteTime, false);
         }
       }
-    });
+    };
+    window.addEventListener('storage', this.storageHandler);
   }
 
   /**
@@ -163,6 +175,10 @@ class IdleMonitor {
    * Throttled input handler to record active interactions.
    */
   handleInteraction() {
+    // While the warning is showing, require an explicit extendSession() call
+    // (the dialog's "Extend Session" button); otherwise any keypress, such as
+    // Tab-ing between the dialog's buttons, would silently dismiss the warning.
+    if (this.isWarningActive) return;
     const now = Date.now();
     // Throttle checks to avoid hammering CPU during rapid movements/scrolling
     if (now - this.lastProcessedTime >= this.throttleDelay) {

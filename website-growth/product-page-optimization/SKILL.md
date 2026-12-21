@@ -93,8 +93,9 @@ Place "Security Blankets" near the ATC button:
   immediately.
 - **Return Policy:** A simple "30-Day Money Back Guarantee" or "Free Returns"
   link.
-- **Stock Urgency:** If stock is low, show a "Only 3 left" indicator to drive
-  action.
+- **Stock Urgency:** If stock is genuinely low, show an "Only 3 left" indicator
+  driven by live inventory for that variant. Never show a static or invented
+  count (see `urgency-and-scarcity-optimization`).
 
 ### 5. Social Proof Integration
 
@@ -109,8 +110,10 @@ Place "Security Blankets" near the ATC button:
 
 - **The "Fold" Rule:** On mobile, the Product Title, Price, and at least the top
   of the ATC button must be visible without scrolling.
-- **Contrast Rule:** The ATC button must use a color that has high contrast
-  against the rest of the page (e.g., a "Pop" color).
+- **Contrast Rule:** The ATC button must stand out from the rest of the page
+  (a color used for no other element), with its label at 4.5:1 or more against
+  the button fill (WCAG 1.4.3) and the button boundary at 3:1 or more against
+  the page background (WCAG 1.4.11).
 - **No Mystery Meat:** Variant selectors (size, color) must be intuitive. Don't
   hide them in deep dropdowns if there are fewer than 5 options.
 - **Mobile First:** Ensure touch targets (buttons, variant swatches) are at
@@ -119,7 +122,7 @@ Place "Security Blankets" near the ATC button:
 ## Constraints
 
 - **Content Accuracy:** Product specifications, compatibility claims, and pricing must reflect real facts — inaccurate PDPs increase returns and erode brand trust.
-- **Review Authenticity:** Review content is user-generated and cannot be fabricated; incentivized reviews must comply with FTC and ASA guidelines.
+- **Review Authenticity:** Review content is user-generated and cannot be fabricated, bought, or selectively suppressed. In the US, the FTC rule on consumer reviews and testimonials (effective October 2024) prohibits fake reviews and review suppression; incentivized reviews must be disclosed and must not be conditioned on positive sentiment. UK and EU consumer law has similar bans. Confirm current rules for each market.
 - **Variant Accuracy:** Variant availability and pricing must reflect actual inventory in real time.
 
 ## Non-Goals
@@ -142,8 +145,8 @@ Place "Security Blankets" near the ATC button:
 
 ## Validation Criteria
 
-- [ ] **Add-to-Cart (ATC) Rate:** (ATC clicks / PDP Views) \* 100. Target a 10-20%
-  relative lift.
+- [ ] **Add-to-Cart (ATC) Rate:** (ATC clicks / PDP Views) \* 100. Record the baseline
+  and confirm any lift with an A/B test before rolling out.
 - [ ] **Review Sentiment:** Monitor if questions asked in reviews decrease (due to
   better descriptions).
 - [ ] **Heatmap Interaction:** Verify that users are engaging with variant selectors

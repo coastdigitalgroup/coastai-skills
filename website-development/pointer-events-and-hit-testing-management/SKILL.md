@@ -32,7 +32,7 @@ This skill equips engineers to declaratively pass pointer events through transpa
 
 ## When NOT to Use
 
-- **Native Native `<dialog>` and Popover Top-Layer Toggling:** When dealing strictly with modal dialog entry/exit transitions or backdrop blur where native `<dialog showModal()>` or the Popover API natively manages top-layer focus trapping and backdrop hit-testing.
+- **Native `<dialog>` and Popover Top-Layer Toggling:** When dealing strictly with modal dialog entry/exit transitions or backdrop blur where native `<dialog showModal()>` or the Popover API natively manages top-layer focus trapping and backdrop hit-testing.
 - **Standard CSS Z-Index Stacking without Layer Overlap:** When elements do not physically overlap and standard normal layout flow handles mouse/touch interactions cleanly.
 - **Backend Event Analytics:** When the goal is logging user click telemetry or tracking analytics events server-side rather than managing DOM event propagation and hit-testing on the client.
 
@@ -41,7 +41,7 @@ This skill equips engineers to declaratively pass pointer events through transpa
 ## Inputs
 
 1. **Target DOM Layer Hierarchy:** The HTML layout structure containing overlapping cards, floating toolbars, backdrops, or canvas overlays.
-2. **Desired Interaction Behavior:** Specifications detailing which regions must pass pointer events through, which elements must capture pointer events, and which touch gestures (scroll, pinch-zoom) should be permitted or permitted.
+2. **Desired Interaction Behavior:** Specifications detailing which regions must pass pointer events through, which elements must capture pointer events, and which touch gestures (scroll, pinch-zoom) should be permitted or blocked.
 3. **Pointer Event Specifications:** Touch, pen, or mouse interaction requirements (e.g., minimum 44×44px or 48×48px hit target sizes, smooth drag tracking during fast cursor movement).
 
 ---
@@ -122,7 +122,7 @@ handle.addEventListener('pointercancel', (e) => {
 
 ### Step 3: Optimize Touch Action and Hit-Box Target Sizing
 
-Prevent unwanted default browser gestures (such as page scrolling or pull-to-refresh) during canvas drawing or dragging by setting `touch-action`. Expand small hit-boxes to meet accessibility standards (minimum 24×24px WCAG 2.2 AAA / 44×44px iOS / 48×48px Android) using transparent pseudo-element overlays.
+Prevent unwanted default browser gestures (such as page scrolling or pull-to-refresh) during canvas drawing or dragging by setting `touch-action`. Expand small hit-boxes to meet accessibility standards (minimum 24×24 CSS px for WCAG 2.2 SC 2.5.8, Level AA; 44×44 for SC 2.5.5, Level AAA, and Apple's guideline; 48×48dp for Android) using transparent pseudo-element overlays. For a horizontal slider, prefer `touch-action: pan-y` on the track so vertical page scrolling still works and only horizontal drags reach your handler.
 
 ```css
 /* Prevent browser pan/zoom on custom drawing or drag surfaces */
@@ -194,7 +194,7 @@ function inspectHitTargetAt(x, y) {
 - **Browser Pointer Event Support:** W3C Pointer Events (`pointerdown`, `pointermove`, `pointerup`, `setPointerCapture`) are supported across all modern browsers (Chrome, Firefox, Safari 13+, Edge). Always test touch and mouse parity.
 - **Accessibility Requirements:**
   - Setting `pointer-events: none` on an element **does not** remove it from the keyboard tab order or screen reader tree! Keyboard users can still focus and activate controls inside `pointer-events: none` containers unless `tabindex="-1"`, `disabled`, or `inert` is applied.
-  - Interactive touch targets must meet WCAG 2.2 Target Size (Minimum) Criterion 2.5.8 (at least 24×24px, with 44×44px or 48×48px strongly recommended for primary controls).
+  - Interactive touch targets must meet WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA (at least 24×24 CSS px, or enough spacing that a 24px circle around each target does not overlap another), with 44×44px (SC 2.5.5, Level AAA) recommended for primary controls.
 - **Shadow DOM Boundaries:** `document.elementFromPoint()` retargets to the shadow host when encountering a shadow root. Use shadowRoot `.elementFromPoint()` to inspect inside Web Components.
 
 ---
@@ -210,7 +210,7 @@ function inspectHitTargetAt(x, y) {
 ## Common Failure Patterns
 
 - **The Invisible Shield Blocker:** Adding a full-bleed `div` overlay (e.g., for positioning or animation) without `pointer-events: none`. Result: Page appears broken; buttons beneath the overlay cannot be clicked.
-- **Keyboard Trap via `pointer-events: none`:** Relying on `pointer-events: none` to disable an interactive element. Result: Mouse clicks pass through, but keyboard users can still tab to and trigger the control via Space/Enter.
+- **Keyboard Bypass via `pointer-events: none`:** Relying on `pointer-events: none` to disable an interactive element. Result: Mouse clicks pass through, but keyboard users can still tab to and trigger the control via Space/Enter.
 - **Lost Pointer Streams on Fast Drag:** Failing to use `setPointerCapture()`. Result: If the user moves the cursor outside the slider handle during rapid mouse movements, `mousemove` events stop firing on the handle.
 - **Uncontrolled Touch Page Scrolling:** Building a canvas signature pad without `touch-action: none`. Result: Attempting to draw on touch screens scrolls the entire page instead of drawing lines.
 - **Misunderstanding Stacking Contexts:** Attempting to place a `pointer-events: auto` child inside a container that has `display: none` or zero height with overflow clipping. Result: The child remains invisible and non-interactive regardless of `pointer-events`.

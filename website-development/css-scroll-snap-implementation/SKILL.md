@@ -1,14 +1,14 @@
 ---
 name: css-scroll-snap-implementation
 description:
-  Implement and audit native, hardware-accelerated scroll snapping layouts for horizontal carousels, full-page presentation decks, and tab panels with full keyboard focus and touch gesture accessibility.
+  Implement and audit native CSS scroll snapping layouts for horizontal carousels, full-page presentation decks, and tab panels with full keyboard focus and touch gesture accessibility.
 ---
 
 # CSS Scroll Snap Implementation
 
 ## Purpose
 
-The CSS Scroll Snap Implementation skill provides a comprehensive technical protocol for implementing, auditing, and debugging native CSS scroll snapping. Standard web scrolling allows touch gestures and scroll wheels to halt at arbitrary pixel coordinates, which often leaves card items partially clipped, slides off-center, or tab panels stranded mid-transition. CSS Scroll Snap provides GPU-accelerated, declarative viewport alignment to designated snap points (`scroll-snap-type`, `scroll-snap-align`, `scroll-padding`, `scroll-margin`, `scroll-snap-stop`). This skill guides developers through building smooth, accessible, swipeable component interfaces while solving real-world browser quirks including sticky header offsets, iOS Safari momentum scrolling, keyboard focus synchronization, and `prefers-reduced-motion` considerations.
+The CSS Scroll Snap Implementation skill provides a comprehensive technical protocol for implementing, auditing, and debugging native CSS scroll snapping. Standard web scrolling allows touch gestures and scroll wheels to halt at arbitrary pixel coordinates, which often leaves card items partially clipped, slides off-center, or tab panels stranded mid-transition. CSS Scroll Snap provides declarative, browser-native viewport alignment to designated snap points (`scroll-snap-type`, `scroll-snap-align`, `scroll-padding`, `scroll-margin`, `scroll-snap-stop`). This skill guides developers through building smooth, accessible, swipeable component interfaces while solving real-world browser quirks including sticky header offsets, keyboard focus synchronization, and `prefers-reduced-motion` considerations.
 
 ## Use Cases
 
@@ -53,16 +53,17 @@ Structure the scroll container and child items with proper ARIA roles and keyboa
   </div>
 
   <!-- Scroll Container -->
-  <div class="scroll-snap-container" tabindex="0" role="region" aria-live="polite" aria-label="Product list">
-    <article class="scroll-snap-item" id="item-1" tabindex="0" aria-label="Slide 1 of 4">
+  <!-- No aria-live here: announcing every scroll position floods screen readers -->
+  <div class="scroll-snap-container" tabindex="0" role="region" aria-label="Product list">
+    <article class="scroll-snap-item" id="item-1" tabindex="0" aria-label="Slide 1 of 3">
       <h3>Product Alpha</h3>
       <p>Description of product alpha...</p>
     </article>
-    <article class="scroll-snap-item" id="item-2" tabindex="0" aria-label="Slide 2 of 4">
+    <article class="scroll-snap-item" id="item-2" tabindex="0" aria-label="Slide 2 of 3">
       <h3>Product Beta</h3>
       <p>Description of product beta...</p>
     </article>
-    <article class="scroll-snap-item" id="item-3" tabindex="0" aria-label="Slide 3 of 4">
+    <article class="scroll-snap-item" id="item-3" tabindex="0" aria-label="Slide 3 of 3">
       <h3>Product Gamma</h3>
       <p>Description of product gamma...</p>
     </article>
@@ -103,9 +104,6 @@ Apply `scroll-snap-type` to the scrollable parent container and `scroll-snap-ali
 
   /* Prevent overscroll bounce chaining on touch devices */
   overscroll-behavior-x: contain;
-
-  /* iOS momentum scrolling enable */
-  -webkit-overflow-scrolling: touch;
 
   /* Visual containment */
   padding: 1rem 2rem;
@@ -227,10 +225,15 @@ class ScrollSnapController {
 
   setupKeyboardNav() {
     this.container.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      // Only handle keys on the container or a slide itself, never inside
+      // inputs or other controls that need their own arrow-key behavior
+      if (e.target !== this.container && !this.items.includes(e.target)) return;
+
+      // Horizontal carousel: leave ArrowUp/ArrowDown for page scrolling
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         this.scrollToIndex(this.activeIndex + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         this.scrollToIndex(this.activeIndex - 1);
       } else if (e.key === 'Home') {
@@ -259,6 +262,10 @@ class ScrollSnapController {
   - **Use `scroll-padding` (on Container):** When fixed layout elements (sticky header, persistent bottom bar, container gutters) obscure part of the scroll viewport. Applies uniformly to all snapped children.
   - **Use `scroll-margin` (on Child Item):** When specific individual items require custom snap offsets relative to their siblings (e.g., featured hero cards with extra padding).
 
+- **`IntersectionObserver` vs. snap events:**
+  - **Use `IntersectionObserver`:** As the cross-browser default for syncing pagination state.
+  - **Use `scrollsnapchange` / `scrollsnapchanging`:** As a progressive enhancement where supported (shipped in Chromium 129; confirm other engines), since they report the actual snap target instead of a visibility threshold. Feature-detect with `'onscrollsnapchange' in window`.
+
 ## Constraints
 
 - **Accessibility (WCAG 2.1 AA):**
@@ -278,14 +285,14 @@ class ScrollSnapController {
 - **Clipping under Sticky Headers:** Setting `scroll-snap-type` without configuring `scroll-padding-top` / `scroll-padding-inline`, causing the top/left edge of snapped items to hide under fixed navigation bars.
 - **Missing `display` / `overflow` Context:** Applying `scroll-snap-type` to containers that lack explicit `overflow-x: auto` / `overflow-y: auto`, resulting in non-functional snapping.
 - **Flick Skipping on Step Guides:** Omitting `scroll-snap-stop: always` on sequential slides, causing touch screen swipes to fly past critical steps.
-- **Scroll Lockup on iOS Safari:** Failing to include `-webkit-overflow-scrolling: touch` or applying `height: 100%` without `overflow: auto` on mobile webviews.
+- **Scroll Lockup on Mobile Webviews:** Applying `height: 100%` to a snap container without `overflow: auto`, or giving it no constrained height, so the container never becomes scrollable. (`-webkit-overflow-scrolling: touch` is obsolete; momentum scrolling has been the default since iOS 13.)
 - **Layout Thrashing via Scroll Handlers:** Using synchronous `scroll` event listeners with `getBoundingClientRect()` to compute active pagination index instead of asynchronous `IntersectionObserver`.
 
 ## Validation Criteria
 
 - [ ] **Touch Swipe Test:** Perform touch swipe gestures on mobile viewports. Confirm items lock cleanly to target snap points without sticking off-center or flickering.
 - [ ] **Sticky Header Offset Check:** Focus or scroll to the first and last snap items. Confirm no content is hidden beneath fixed navigation headers or sticky UI elements.
-- [ ] **Keyboard Navigation Test:** Focus the container and press `ArrowLeft`/`ArrowRight` / `Home`/`End`. Verify smooth navigation between items and verify `Tab` order accesses interactive children inside cards.
+- [ ] **Keyboard Navigation Test:** Focus the container and press `ArrowLeft`/`ArrowRight` / `Home`/`End`. Verify smooth navigation between items, that `ArrowUp`/`ArrowDown` still scroll the page, and that `Tab` order accesses interactive children inside cards.
 - [ ] **IntersectionObserver Sync Check:** Scroll through items programmatically and manually. Confirm active pagination dots and disabled Next/Prev button states update in real-time.
 - [ ] **Reduced Motion Verification:** Enable "Reduce Motion" in system settings or DevTools rendering emulator. Verify that scrolling jumps instantly to snap targets without smooth animation delays.
 - [ ] **Console Audit:** Confirm no browser warnings or duplicate focus trap errors occur during rapid scroll gestures.

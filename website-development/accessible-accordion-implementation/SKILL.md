@@ -70,8 +70,9 @@ animations without sacrificing accessibility.
   - `id="button-id"`: For the panel to reference back via `aria-labelledby`.
 - **Panel:**
   - `id="panel-id"`: Matches the `aria-controls` on the trigger.
-  - `role="region"`: Defines the panel as a landmark region (useful for screen
-    readers).
+  - `role="region"`: Exposes the panel as a named landmark. Omit it when the
+    accordion has more than about six panels that can be open at once; too
+    many regions clutter the landmark list.
   - `aria-labelledby="button-id"`: Provides a name for the region.
 
 ### 3. Implement Toggle Logic
@@ -81,14 +82,22 @@ animations without sacrificing accessibility.
 - For **Exclusive Accordions**: Before opening a new panel, find the currently
   open panel and close it (setting its `aria-expanded="false"`).
 - Handle the `hidden` attribute or `display: none` on the panel to ensure its
-  contents are removed from the accessibility tree when closed.
+  contents are removed from the accessibility tree when closed. Prefer
+  `hidden="until-found"` where supported: the content stays out of the tab
+  order but browser find-in-page can match it, firing `beforematch` on the
+  panel; listen for it and set the trigger's `aria-expanded="true"`.
 
 ### 4. Enable Smooth Transitions
 
-- To animate height from `0` to `auto`, use the CSS Grid trick:
-  `grid-template-rows: 0fr;` to `1fr;`.
-- Ensure that `visibility: hidden` or `overflow: hidden` is used during the
-  transition to prevent content from leaking out.
+- To animate height from `0` to `auto` on a custom panel, use the CSS Grid
+  technique: a wrapper transitions `grid-template-rows` from `0fr` to `1fr`,
+  and its single child has `min-height: 0; overflow: hidden`.
+- For `<details>`, animate `::details-content` with `interpolate-size:
+  allow-keywords` and `transition: height, content-visibility allow-discrete`
+  as a progressive enhancement; browsers without support simply snap open.
+- Set `visibility: hidden` on the collapsed panel after the transition ends
+  so its contents leave the tab order, and wrap all motion in
+  `@media (prefers-reduced-motion: no-preference)`.
 
 ### 5. Keyboard Interactions
 
@@ -99,13 +108,18 @@ animations without sacrificing accessibility.
 ## Decision Rules
 
 - **`<details>` and `<summary>` vs. Custom ARIA:**
-  - Use `<details>`/`<summary>` for simple disclosures where standard browser
-    behavior is sufficient and IE support isn't required.
+  - Default to `<details>`/`<summary>`. It needs no JavaScript, exposes
+    expanded/collapsed state natively, and supports find-in-page. Give a group
+    of `<details>` elements the same `name` attribute to make them exclusive
+    (opening one closes the others) without script.
   - Use Custom ARIA (`button` + `aria-expanded`) when you need:
-    - Specific animation control (easier to animate height).
-    - Exclusive expansion logic.
-    - Integration into a complex design system with specific heading
-      requirements.
+    - The trigger inside a real heading element (`<summary>` cannot contain
+      the heading semantics reliably across screen readers; `<h3><button>`
+      can).
+    - Behavior `<details>` does not offer, such as preventing the last open
+      panel from closing or arrow-key navigation between triggers.
+    - Integration into a design system that already ships a button-based
+      disclosure component.
 - **Exclusive vs. Multi-expand:**
   - Use **Exclusive** for FAQs or configurations where focus on a single item is
     preferred.

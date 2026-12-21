@@ -63,19 +63,34 @@
       .accordion-icon {
         width: 1.25rem;
         height: 1.25rem;
-        transition: transform 0.3s ease;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .accordion-icon {
+          transition: transform 0.3s ease;
+        }
       }
 
       .accordion-trigger[aria-expanded="true"] .accordion-icon {
         transform: rotate(180deg);
       }
 
-      /* Animation implementation using CSS Grid trick */
+      /* Animation implementation using CSS Grid trick.
+         visibility: hidden removes collapsed content from the tab order and
+         the accessibility tree; transitioning it delays the switch until the
+         collapse finishes. */
       .accordion-panel {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 0.3s ease-out;
         visibility: hidden;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .accordion-panel {
+          transition:
+            grid-template-rows 0.3s ease-out,
+            visibility 0.3s;
+        }
       }
 
       /* Selector fix: panel is sibling of H2 which contains the trigger */
@@ -85,17 +100,17 @@
         visibility: visible;
       }
 
+      /* The single grid child must be allowed to shrink to 0 */
       .accordion-content {
+        min-height: 0;
         overflow: hidden;
-        padding: 0 1rem;
         color: #555;
       }
 
-      /* Inner padding for the content when expanded */
-      .accordion-header:has(.accordion-trigger[aria-expanded="true"])
-        + .accordion-panel
-        .accordion-content {
-        padding-bottom: 1rem;
+      /* Padding lives on an inner element so the collapsed row reaches 0 */
+      .accordion-content > p {
+        margin: 0;
+        padding: 0 1rem 1rem;
       }
     </style>
   </head>
@@ -186,7 +201,7 @@
       document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
         trigger.addEventListener("click", () => {
           const isExpanded = trigger.getAttribute("aria-expanded") === "true";
-          trigger.setAttribute("aria-expanded", !isExpanded);
+          trigger.setAttribute("aria-expanded", String(!isExpanded));
         });
       });
     </script>

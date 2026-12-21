@@ -35,7 +35,7 @@ The Adaptive Loading skill provides a programmatic protocol for adjusting websit
    - `navigator.connection.saveData`: Boolean indicating if the user has enabled the browser's data-saving/metered-connection option.
    - `navigator.connection.rtt`: Round-trip time estimate in milliseconds.
 3. **User-Preference Media Queries:**
-   - `prefers-reduced-data`: Standard media query indicating if the user wants to minimize data usage (active via `window.matchMedia('(prefers-reduced-data: reduce)')`).
+   - `prefers-reduced-data`: Experimental media query (Media Queries Level 5) indicating if the user wants to minimize data usage (`window.matchMedia('(prefers-reduced-data: reduce)')`). It is not enabled by default in any major browser as of this writing, so it always evaluates false in practice; query it for forward compatibility, but rely on `saveData` today.
    - `prefers-reduced-motion`: Standard media query indicating if the user wants to minimize optional motion and transitions.
 
 ## Outputs
@@ -189,9 +189,10 @@ if (conn) {
 
 ## Constraints
 
-- **API Availability & Fallbacks:** Many of these APIs are Chromium-only (`navigator.deviceMemory`, `navigator.connection`). Your code **must** assume they are undefined in Firefox or Safari and fall back to safe, standard values (such as treating them as a medium-to-high tier device while respecting standard media queries like `prefers-reduced-motion` and `prefers-reduced-data`).
-- **Accuracy Heuristics:** `navigator.deviceMemory` values are rounded to the nearest power of 2 (capped at 8GB to prevent fingerprinting). Do not rely on them for precise system profiling.
-- **CUP/Thread Locking:** Dynamic imports must not block the main thread. Always handle the promise rejection when loading optional modules dynamically.
+- **API Availability & Fallbacks:** Many of these APIs are Chromium-only (`navigator.deviceMemory`, `navigator.connection`). Your code **must** assume they are undefined in Firefox or Safari and fall back to safe, standard values (such as treating them as a medium-to-high tier device while respecting `prefers-reduced-motion`).
+- **Accuracy Heuristics:** `navigator.deviceMemory` values are coarse, rounded buckets (a power of 2, clamped to a fixed range) to limit fingerprinting. Do not rely on them for precise system profiling.
+- **Speculation Rules:** Chromium already skips speculation-rules prefetch/prerender when Save-Data is on or the device is under memory pressure; your own tier check is still needed for `<link rel="prefetch">` and script-driven prefetching.
+- **Error Handling:** Always handle the promise rejection when loading optional modules with `import()`, and render the simplified fallback on failure.
 
 ## Non-Goals
 
@@ -214,7 +215,7 @@ if (conn) {
 ## Validation Criteria
 
 - [ ] **Existence Checks:** Verify in the console that the application loads perfectly in Safari (where Connection and DeviceMemory APIs are absent) and falls back to a functional, stable state.
-- [ ] **Network Throttling Test:** Open the Chrome DevTools Network panel, set throttling to "Slow 3G," reload, and verify that the video background is bypassed and speculative prefetch calls are correctly skipped.
-- [ ] **User Preference Test:** In Chrome, enable the "Group/Save Data" or toggle the `prefers-reduced-data` emulation in the DevTools rendering tab. Confirm that the application immediately transitions to the low-data/low-performance tier.
+- [ ] **Network Throttling Test:** Open the Chrome DevTools Network panel, set throttling to the "3G" preset (which reports `effectiveType` as `'3g'` or lower), reload, and verify that the video background is bypassed and speculative prefetch calls are correctly skipped.
+- [ ] **User Preference Test:** Simulate Save-Data by overriding `navigator.connection.saveData` in a test (or enabling a data-saver mode on an Android device), and if available, toggle the `prefers-reduced-data` emulation in the DevTools Rendering tab. Confirm that the application transitions to the low-data tier.
 - [ ] **Memory Emulation Test:** Test with mocked `navigator.deviceMemory` properties (e.g. `Object.defineProperty(navigator, 'deviceMemory', { value: 1 })`) and ensure that heavy interactions/animations are bypassed.
 - [ ] **Console Audit:** Confirm that no JS errors or promise rejections occur during dynamic module imports under heavy network latency simulation.

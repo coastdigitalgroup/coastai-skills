@@ -63,32 +63,42 @@ segments.
 
 - Use a single `<form>` element wrapping all steps OR individual forms per step
   if using a modular component architecture.
-- Group each step's fields inside a container (e.g., `<section>` or
-  `<div>`) with `role="group"` or `role="region"`.
-- Assign a unique ID and a descriptive heading to each step container.
+- Group each step's fields in a `<fieldset>` with a `<legend>` (or a
+  `<section>` labelled by its heading via `aria-labelledby`).
+- Assign a unique ID and a descriptive heading to each step container; give
+  the heading `tabindex="-1"` so it can receive programmatic focus.
 
 ### 2. Manage State & Visibility
 
-- Use CSS to hide inactive steps (e.g., `display: none` or the `hidden`
-  attribute).
+- Hide inactive steps with the `hidden` attribute (or `inert` if they must stay
+  visible, e.g., a dimmed preview), so they leave the tab order and the
+  accessibility tree.
 - Maintain a "Current Step" index in JavaScript.
 - Ensure that "Back" navigation preserves previously entered data.
 
 ### 3. Implement Per-Step Validation
 
 - Intercept the "Next" action.
-- Use the Constraint Validation API (`checkValidity()`) on only the fields
-  within the *current* step.
-- Display error messages and prevent progression if the step is invalid.
+- Use the Constraint Validation API on only the fields within the *current*
+  step, e.g. `[...currentFieldset.elements].every((el) => el.checkValidity())`,
+  then call `reportValidity()` (or render custom messages) on the first
+  invalid field.
+- Display error messages, move focus to the first invalid field, and prevent
+  progression if the step is invalid.
+- With one `<form>` around all steps, a required field in a hidden step blocks
+  native submission with "An invalid form control is not focusable". Validate
+  every step in script before submit, and submit with
+  `form.noValidate = true` only after that check passes.
 
 ### 4. Handle Focus Management (Critical)
 
-- When moving to a **Next** step: Move focus to the first focusable element
-  (usually the first input or the step heading).
-- When moving to a **Previous** step: Move focus to the "Next" button of that
-  step or the first input.
-- Use `aria-live="polite"` to announce "Step X of Y: [Step Name]" when the
-  view changes.
+- When moving to a **Next** or **Previous** step: move focus to the new
+  step's heading (`heading.focus()`), whose text includes "Step X of Y:
+  [Step Name]". Focusing the heading announces the change and puts the
+  user at the top of the step.
+- Use an `aria-live="polite"` region only when focus cannot move (for example
+  an auto-advance); do not do both, or screen readers announce twice.
+- Update `document.title` to include the step name and number.
 
 ### 5. Final Submission
 
@@ -113,7 +123,8 @@ segments.
   (either via the History API or by prompting the user) to avoid accidental
   data loss.
 - **Keyboard Path:** The tab order must remain logical. Hidden steps must be
-  removed from the tab order (`display: none` or `tabindex="-1"`).
+  removed from the tab order with `hidden`/`display: none` or `inert`;
+  `tabindex="-1"` on the container does not affect the fields inside it.
 
 ## Non-Goals
 

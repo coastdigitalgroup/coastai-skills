@@ -10,7 +10,7 @@ To ensure assistive technologies can parse, identify, and navigate the notificat
 
 ### Header Trigger Button
 - **`role="button"`** (implied natively by `<button>`): Do not use a `<div>` or `<a>` as a trigger.
-- **`aria-haspopup="true"`** (or `"menu"` / `"dialog"`): Announces to assistive technology that activating this button opens an overlay/dropdown.
+- **`aria-haspopup`**: Omit it for a notification popover (a list of cards and links is not a menu; `"true"` means `"menu"`). Use `aria-haspopup="dialog"` only when the panel is a modal drawer opened with `showModal()`.
 - **`aria-expanded="true" | "false"`**: Dynamically toggled via JavaScript. When the panel is visible, set to `true`. When hidden, set to `false`.
 - **`aria-controls="panel-container-id"`**: Explicitly links the trigger button to the panel container element.
 - **`aria-label="Notifications, 4 unread items"`**: Explains the button's purpose and dynamically updates when the unread count changes.

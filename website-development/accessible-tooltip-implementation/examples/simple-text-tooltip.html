@@ -29,11 +29,31 @@
         border-radius: 4px;
         font-size: 14px;
         white-space: nowrap;
-        pointer-events: none; /* Prevents interference with the trigger */
+        /* No pointer-events: none here. The tooltip must stay hoverable
+           (WCAG 2.2 SC 1.4.13): it is inside .tooltip-container, so hovering it
+           keeps the container's :hover state. */
         opacity: 0;
         visibility: hidden;
-        transition: opacity 0.2s ease-in-out;
         z-index: 100;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .tooltip-content {
+          transition:
+            opacity 0.2s ease-in-out,
+            visibility 0.2s;
+        }
+      }
+
+      /* Invisible bridge across the 8px gap so moving the pointer from the
+         trigger to the tooltip does not drop the hover */
+      .tooltip-content::before {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        height: 8px;
       }
 
       /* Tooltip Arrow */
@@ -50,20 +70,14 @@
 
       /* Show on Hover and Focus */
       /* Container hover ensures the tooltip stays visible when the mouse moves over it (WCAG 2.2 SC 1.4.13) */
-      .tooltip-container:hover .tooltip-content,
-      .tooltip-trigger:focus + .tooltip-content {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      /* Keep visible when tooltip itself is hovered */
-      .tooltip-content:hover {
+      .tooltip-container:not(.is-dismissed):hover .tooltip-content,
+      .tooltip-container:not(.is-dismissed) .tooltip-trigger:focus + .tooltip-content {
         opacity: 1;
         visibility: visible;
       }
 
       /* Accessibility: Ensure focus ring is visible */
-      .tooltip-trigger:focus {
+      .tooltip-trigger:focus-visible {
         outline: 2px solid #005fcc;
         outline-offset: 2px;
       }
@@ -73,11 +87,12 @@
     <h1>CSS Tooltip Example</h1>
     <p>
       This example uses <code>aria-describedby</code> to link the trigger to the
-      tooltip.
+      tooltip. CSS handles hover and focus; a few lines of JavaScript add the
+      <code>Escape</code> dismissal that CSS cannot provide.
     </p>
 
     <div class="tooltip-container">
-      <button class="tooltip-trigger" aria-describedby="tooltip-info">
+      <button type="button" class="tooltip-trigger" aria-describedby="tooltip-info">
         Hover or Focus Me
       </button>
 
@@ -85,5 +100,16 @@
         This is additional information.
       </div>
     </div>
+
+    <script>
+      // Escape dismisses without moving hover or focus (SC 1.4.13 Dismissible)
+      const container = document.querySelector(".tooltip-container");
+      const reset = () => container.classList.remove("is-dismissed");
+      container.addEventListener("mouseenter", reset);
+      container.querySelector(".tooltip-trigger").addEventListener("focus", reset);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") container.classList.add("is-dismissed");
+      });
+    </script>
   </body>
 </html>

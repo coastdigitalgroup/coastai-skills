@@ -26,12 +26,13 @@
       gap: 2px;
     }
 
-    /* Hide radio but keep reachable for keyboard */
+    /* Hide radio but keep reachable for keyboard and screen readers (never display: none) */
     .rating-container input {
       position: absolute;
       opacity: 0;
-      width: 0;
-      height: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
     }
 
     .rating-container label {
@@ -43,7 +44,12 @@
       justify-content: center;
       /* High contrast for empty state (approx 4.5:1 against white) */
       color: #4b5563;
-      transition: color 0.1s ease, transform 0.1s ease;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .rating-container label svg {
+        transition: color 0.1s ease, transform 0.1s ease;
+      }
     }
 
     .rating-container label svg {
@@ -73,14 +79,10 @@
       transform: scale(1.1);
     }
 
-    /* Focus State */
-    .rating-container input:focus-visible + label svg {
-      /* Not used because input follows label. Need to use label focus if input is focused. */
-    }
-
-    .rating-container:has(input:focus-visible) label:has(+ input:focus-visible) {
-        outline: 2px solid #2563eb;
-        outline-offset: 4px;
+    /* Focus State: the input follows its label, so draw the ring on the label with :has() */
+    .rating-container label:has(+ input:focus-visible) {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
     }
 
     .sr-only {
@@ -147,7 +149,10 @@
         <input type="radio" id="star-5" name="experience" value="5">
       </div>
 
-      <div class="rating-status" aria-live="polite" id="rating-announcer">
+      <!-- Visible summary only. Not a live region: screen readers already announce
+           the checked radio ("3 Stars, radio button, checked, 3 of 5"), so a live
+           announcement would double-speak the selection. -->
+      <div class="rating-status" id="rating-summary">
         No rating selected
       </div>
     </fieldset>
@@ -157,12 +162,12 @@
 
   <script>
     const form = document.getElementById('rating-form');
-    const announcer = document.getElementById('rating-announcer');
+    const summary = document.getElementById('rating-summary');
 
     form.addEventListener('change', (e) => {
       if (e.target.name === 'experience') {
         const val = e.target.value;
-        announcer.textContent = `Selected ${val} out of 5 stars`;
+        summary.textContent = `Selected ${val} out of 5 stars`;
       }
     });
 

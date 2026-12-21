@@ -28,7 +28,7 @@ By default, DOM mutation or layout changes in a single element (such as toggling
 
 - **Flow-Dependent Inline Layouts:** Do not apply `size` or `layout` containment to elements that rely on their children to dictate their height/width without explicit dimensions (e.g., auto-expanding inline buttons, un-dimensioned auto text wrappers). Applying `contain: size` on an un-dimensioned element causes it to collapse to `0px x 0px`.
 - **Absolute Positioning Overflow Targets:** Do not apply `contain: paint` or `contain: strict` to container elements if child dropdowns, tooltips, or popover menus need to extend visually outside the container bounds (unless using top-layer positioning like Popover API or `position: fixed`). `contain: paint` clips all child rendering to the padding box.
-- **Global Anchor & Counter Tracking:** Do not apply `style` containment (`contain: style` or `contain: strict` / `content`) if child elements rely on global CSS counters (`counter-increment`, `counter-reset`) or CSS custom property inheritance that must propagate outside the sub-tree boundary.
+- **Global Counter & Quote Tracking:** Do not apply `style` containment (`contain: style` or `contain: strict` / `content`) if child elements rely on page-wide CSS counters (`counter-increment`, `counter-set`) or `open-quote`/`close-quote` nesting that must propagate outside the subtree boundary. (Style containment does not affect custom property inheritance.)
 - **Simple Static Pages:** Lightweight document pages with few DOM nodes (< 200 nodes) derive negligible benefit from CSS Containment and do not justify containment debugging overhead.
 
 ---
@@ -191,7 +191,7 @@ Recognize that `contain: layout`, `contain: paint`, `contain: strict`, and `cont
 - **Size Containment Collapse:** Setting `contain: size` or `contain: strict` without explicit height/width causes the element to collapse to `0px` height because child nodes are ignored during intrinsic sizing calculations.
 - **Fixed Position Trapping:** `contain: layout` and `contain: paint` force `position: fixed` child elements to be contained relative to *this element* rather than the global viewport window. Use the native Popover API (`popover`) or `<dialog>` to elevate fixed elements to the top-layer if viewport binding is required.
 - **Scrollbar Shift on `content-visibility`:** Omitting `contain-intrinsic-size` when using `content-visibility: auto` causes severe layout jumps and scrollbar jitter as off-screen elements render upon scroll.
-- **Browser Support Baseline:** CSS Containment (`layout`, `paint`, `size`, `strict`, `content`) is supported in all modern evergreen browsers (Chrome 52+, Firefox 69+, Safari 15.4+). `contain: inline-size` requires Chrome 105+, Safari 16+, Firefox 110+.
+- **Browser Support Baseline:** CSS Containment (`layout`, `paint`, `size`, `strict`, `content`) is supported in all modern evergreen browsers (Chrome 52+, Firefox 69+, Safari 15.4+). `contain: inline-size` arrived later, alongside container queries; check current support data before relying on it for older targets.
 
 ---
 

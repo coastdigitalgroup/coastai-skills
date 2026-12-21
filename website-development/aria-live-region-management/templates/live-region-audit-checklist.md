@@ -9,14 +9,14 @@ Use this diagnostic checklist to audit, implement, and remediate dynamic screen 
 - [ ] **Static Container Initialization:** Are `aria-live` containers (`aria-live="polite"` and `aria-live="assertive"`) present in the DOM prior to dynamic event triggers? *(Do NOT dynamically create live region containers in the same tick as content injection).*
 - [ ] **Accessibility Tree Visibility:** Do live region containers avoid using `display: none`, `visibility: hidden`, or `hidden` attributes? *(Use standard `.sr-only` CSS clipping so the element remains active in the accessibility tree).*
 - [ ] **Atomic Announcement Configuration:** Is `aria-atomic="true"` present on status message containers to ensure screen readers speak the full sentence context rather than isolated diff fragments?
-- [ ] **Role Equivalency:** Are `role="status"` containers paired with `aria-live="polite"` and `role="alert"` containers paired with `aria-live="assertive"`?
+- [ ] **Role Equivalency:** Does each container use either a role or an explicit `aria-live` value consistently (`role="status"` behaves as `aria-live="polite"`, `role="alert"` as `aria-live="assertive"`), never a contradictory pair such as `role="alert"` with `aria-live="polite"`?
 
 ---
 
 ## 2. Dynamic Update & Queue Management
 
 - [ ] **Search & Filter Debouncing:** Are dynamic search results or filter count announcements debounced by at least 300ms–500ms to prevent speech clipping on keydown events?
-- [ ] **Identical Text Micro-Clearing:** Is the text node of the live container cleared briefly (`textContent = ''` with a microtask/setTimeout delay) before re-populating identical strings (e.g., clicking "Copy" multiple times)?
+- [ ] **Identical Text Micro-Clearing:** Is the text node of the live container cleared briefly (`textContent = ''`, then the message after a `setTimeout` of roughly 50 to 100ms; a microtask is too fast for some screen readers) before re-populating identical strings (e.g., clicking "Copy" multiple times)?
 - [ ] **High-Frequency Filtering:** Are continuous rapid updates (such as media timecodes, progress bar percentages, or typing counters) excluded from `aria-live` regions to prevent speech flooding?
 - [ ] **Consecutive Announcement Queueing:** Are multiple asynchronous notifications queued with a delay (e.g., 800ms gap) to prevent consecutive messages from clobbering each other?
 

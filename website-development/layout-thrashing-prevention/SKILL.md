@@ -9,9 +9,9 @@ description: Eliminate forced synchronous layouts and frame drops by decoupling 
 
 The Layout Thrashing Prevention skill provides a technical protocol, architectural pattern, and diagnostic checklist for eliminating forced synchronous reflows (layout thrashing) in frontend web applications.
 
-Layout thrashing occurs when JavaScript repeatedly interleaves reading geometric properties from the DOM (e.g., `offsetHeight`, `getBoundingClientRect()`, `scrollTop`) with modifying DOM styles or structure (e.g., `style.width`, `classList.add()`, `appendChild()`). This forces the browser rendering engine to stop script execution, flush pending dirty layout trees, and recalculate geometry synchronously within the same frame loop—leading to severe frame rate degradation (10-15 FPS), input lag, and poor Interaction to Next Paint (INP) performance.
+Layout thrashing occurs when JavaScript repeatedly interleaves reading geometric properties from the DOM (e.g., `offsetHeight`, `getBoundingClientRect()`, `scrollTop`) with modifying DOM styles or structure (e.g., `style.width`, `classList.add()`, `appendChild()`). This forces the browser rendering engine to stop script execution, flush pending dirty layout trees, and recalculate geometry synchronously within the same frame loop—leading to dropped frames, input lag, and poor Interaction to Next Paint (INP) performance. Cost scales with DOM size and the number of interleaved read/write pairs.
 
-This skill provides the techniques required to decouple read and write operations, queue frame-aligned mutations, cache layout state, and ensure buttery-smooth 60fps/120fps interactions.
+This skill provides the techniques required to decouple read and write operations, queue frame-aligned mutations, cache layout state, so that layout runs at most once per frame during interactions.
 
 ---
 
@@ -145,9 +145,9 @@ class ElementTracker {
 
 ## Constraints
 
-- **Frame Budget Target:** To maintain 60fps, total JavaScript execution (including layout calculations) must complete within **< 10ms** per frame (to allow 6.6ms for browser style, layout, paint, and composite). For 120fps displays, the budget is **< 4.5ms**.
+- **Frame Budget Target:** A frame lasts 16.7ms at 60Hz and 8.3ms at 120Hz, and the browser needs part of that for style, layout, paint, and composite. As a working target, keep script in a scroll or pointer handler to a few milliseconds per frame and measure the remainder in a trace rather than assuming a fixed split.
 - **`getComputedStyle` Performance:** `window.getComputedStyle(element)` flushes the entire document layout tree if any styles are dirty. Never call `getComputedStyle()` inside high-frequency loops or scroll handlers.
-- **Passive Event Listeners:** Always attach `scroll` and `touchmove` listeners with `{ passive: true }` so the compositor thread can scroll immediately without waiting for main-thread event listener execution.
+- **Passive Event Listeners:** Attach `touchstart`, `touchmove`, and `wheel` listeners with `{ passive: true }` unless they must call `preventDefault()`, so the compositor can scroll without waiting for the main thread. (`scroll` events cannot be cancelled, so `passive` changes nothing for them.)
 - **CSS Property Isolation:** Prefer changing `transform` and `opacity` over layout-triggering properties (`width`, `height`, `top`, `left`, `margin`). `transform` changes run on the compositor thread and do not trigger reflows.
 
 ---
@@ -164,7 +164,7 @@ class ElementTracker {
 
 - **The Interleaved Loop:** Reading layout properties inside a loop that also updates element styles, triggering N reflows for N elements instead of 1 reflow.
 - **Reading Geometry After Adding/Removing Classes:** Adding a CSS class (`element.classList.add('active')`) and immediately reading `element.offsetHeight` on the same line to trigger an animation. This forces a synchronous reflow.
-- **Unbatched `ResizeObserver` Callbacks:** Performing direct DOM writes inside a `ResizeObserver` callback, which can trigger additional resize events and cause "ResizeObserver loop limit exceeded" errors.
+- **Unbatched `ResizeObserver` Callbacks:** Performing direct DOM writes inside a `ResizeObserver` callback, which can trigger additional resize events and the "ResizeObserver loop completed with undelivered notifications" error.
 - **Over-Querying Scroll Offsets:** Calling `element.getBoundingClientRect()` inside an active `scroll` event handler without `requestAnimationFrame` debouncing or `IntersectionObserver`.
 
 ---
@@ -173,11 +173,11 @@ class ElementTracker {
 
 ### 1. DevTools Performance Panel Verification
 - [ ] Record a 5-second trace while triggering the interactive flow (scrolling, dragging, height equalization).
-- [ ] Inspect the **Main Thread** timeline for red warning flags on "Recalculate Style" or "Layout".
+- [ ] Inspect the **Main** track for "Layout" events marked with a red triangle and the "Forced reflow" warning, and follow the stack to the script line that read geometry.
 - [ ] Confirm that "Layout" occurs at most **once** per animation frame rather than multiple times inside a single event handler execution.
 
 ### 2. Rendering Frame Rate Check
-- [ ] Open DevTools Command Menu (`Cmd+Shift+P` / `Ctrl+Shift+P`) and enable **Show Rendering (FPS meter)**.
+- [ ] Open DevTools Command Menu (`Cmd+Shift+P` / `Ctrl+Shift+P`), run **Show Rendering**, and enable **Frame Rendering Stats**.
 - [ ] Confirm frame rate remains stable at 60 FPS (or 120 FPS on high refresh displays) during continuous user interaction.
 
 ### 3. Automated Code Audit

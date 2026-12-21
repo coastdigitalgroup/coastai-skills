@@ -9,7 +9,8 @@
     --grid-gap: 1.5rem;
 
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--min-column-width), 1fr));
+    /* min(..., 100%) stops the single column overflowing on narrow screens */
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--min-column-width), 100%), 1fr));
     gap: var(--grid-gap);
 }
 
@@ -66,7 +67,7 @@
 /* 4. THE SUBGRID CARD ALIGNER */
 .blueprint-subgrid-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     /* Each logical 'row' in the UI spans 3 rows in the grid */
     grid-template-rows: auto 1fr auto;
     align-items: stretch;

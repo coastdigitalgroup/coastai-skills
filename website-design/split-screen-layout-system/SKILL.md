@@ -12,7 +12,7 @@ description:
 
 The Split-Screen Layout System provides a standardized, responsive, and accessible design framework for structuring dual-panel web pages. Split-screen designs divide the viewport into two distinct horizontal or vertical zones—typically pairing a visual or media pane (brand illustration, video, interactive product canvas, or testimonial spotlight) with an interactive or content pane (authentication form, onboarding step, value proposition narrative, or feature configurator).
 
-Designing an effective split-screen interface requires balancing spatial proportions, ensuring equal or deliberate visual hierarchy between the two panels, maintaining independent panel scrolling without double scrollbar bugs, managing high-contrast transitions across asymmetric background color themes, and implementing responsive mobile stacking that preserves logical reading order and focus management under WCAG 2.1 AA.
+Designing an effective split-screen interface requires balancing spatial proportions, ensuring equal or deliberate visual hierarchy between the two panels, maintaining independent panel scrolling without double scrollbar bugs, managing high-contrast transitions across asymmetric background color themes, and implementing responsive mobile stacking that preserves logical reading order and focus management under WCAG 2.2 AA.
 
 ## Use Cases
 
@@ -49,7 +49,7 @@ Designing an effective split-screen interface requires balancing spatial proport
 
 ### 1. Establish Viewport Container & Pane Geometry
 Construct the outer split-screen wrapper and set layout bounds to avoid unwanted browser scrollbars:
-- **Viewport Height Containment:** For full-screen experiences (such as Auth pages or landing heroes), set the main container to `display: grid; min-height: 100vh; width: 100%; overflow: hidden;`.
+- **Viewport Height Containment:** For full-screen experiences (such as Auth pages or landing heroes), set the main container to `display: grid; height: 100dvh; width: 100%; overflow: hidden;` when each pane scrolls independently (a fixed `height` is required; percentage heights on the panes do not resolve against `min-height`). When the whole page should scroll as one, use `min-height: 100dvh` and drop the pane-level overflow rules.
 - **Desktop Column Ratios:**
   - *50/50 Balanced Split:* `grid-template-columns: 1fr 1fr;` (Ideal for equal weight value props or auth pages).
   - *60/40 Feature Split:* `grid-template-columns: 3fr 2fr;` (Gives prominent space to interactive product previews).
@@ -74,7 +74,7 @@ The interactive pane drives user actions (form input, conversion clicks, reading
 On mobile viewports (typically `< 768px` or `< 1024px`), side-by-side panes become cramped and unreadable:
 - **Breakpoint Stacking Transition:** Switch `grid-template-columns` to a single column layout (`grid-template-columns: 1fr; min-height: auto; overflow: visible;`).
 - **DOM Order vs. Visual Stacking Priority:**
-  - *Auth & Form Pages:* The interactive form (Pane B) is the primary user goal. Place Pane B first in the DOM so mobile users see the input fields immediately without scrolling past lengthy marketing artwork. Use CSS `order` or natural DOM placement.
+  - *Auth & Form Pages:* The interactive form (Pane B) is the primary user goal. Place Pane B first in the DOM so mobile users see the input fields immediately without scrolling past lengthy marketing artwork. Prefer natural DOM placement. If the desktop design shows the form on the right, position it with `grid-column: 2` rather than reordering the DOM; avoid `order` on interactive panes, because it separates visual order from focus order (SC 2.4.3).
   - *Hero & Showcase Pages:* Place the narrative headline (Pane B) first, followed by the product visual (Pane A).
 - **Media Height Reduction:** On mobile stacked views, reduce the visual pane height (`max-height: 280px` or `aspect-ratio: 16/9`) so it does not dominate the entire mobile screen.
 
@@ -94,7 +94,7 @@ On mobile viewports (typically `< 768px` or `< 1024px`), side-by-side panes beco
 | Page Type | Desktop Split Ratio | Mobile Stack Order | Recommended Pane Roles |
 | :--- | :--- | :--- | :--- |
 | **Login / Sign-Up Auth** | **50 / 50 Split** | Form Top, Media Bottom | Pane A: Brand Art / Testimonial; Pane B: Login Form (`<main>`) |
-| **Product Hero Section** | **60 / 40 Split** | Copy Top, Media Bottom | Pane A: Copy & CTA (`<main>`); Pane B: Interactive App Canvas |
+| **Product Hero Section** | **60 / 40 Split** | Copy Top, Media Bottom | Pane B: Copy & CTA (first in DOM); Pane A: Interactive App Canvas. The hero is a `<section>` inside the page's single `<main>`, not its own `<main>`. |
 | **Onboarding Wizard** | **40 / 60 Split** | Steps Top, Inputs Bottom | Pane A: Step Checklist / Preview; Pane B: Active Form Fields |
 | **Dual Comparison** | **50 / 50 Split** | Option A Top, Option B Bottom | Pane A: Tier A / Before; Pane B: Tier B / After |
 
@@ -106,7 +106,7 @@ On mobile viewports (typically `< 768px` or `< 1024px`), side-by-side panes beco
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA):**
+- **Accessibility (WCAG 2.2 AA):**
   - **SC 1.4.3 Contrast (Minimum):** Text on both panes must meet at least **4.5:1** contrast ratio against its respective background.
   - **SC 1.3.2 Meaningful Sequence:** The visual tab order and screen reader reading order must match the logical priority of the page (Interactive Form first on Auth; Value Prop headline first on Heroes).
   - **SC 2.4.7 Focus Visible:** Focused input fields and buttons must feature unclipped focus indicators with ≥3:1 contrast against pane surface colors.

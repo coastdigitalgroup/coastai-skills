@@ -82,9 +82,12 @@ providing robust fallbacks for users with JavaScript disabled.
 
 - **Motion Sensitivity:** Wrap your transition properties in a
   `@media (prefers-reduced-motion: no-preference)` block.
-- **Focus Management:** Ensure that hidden elements are not focusable
-  (if they contain links or buttons) until they are revealed, or use
-  `opacity` and `visibility` carefully.
+- **Focus Management:** Content at `opacity: 0` is still focusable and read by
+  screen readers. Add a `focusin` listener on the page that immediately adds
+  `.is-revealed` to the nearest unrevealed ancestor of the focused element, so
+  keyboard users never focus an invisible control. Do not use
+  `visibility: hidden` for the hidden state; it removes the content from the
+  accessibility tree and find-in-page until JavaScript runs.
 
 ### 5. Progressive Enhancement
 

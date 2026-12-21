@@ -5,7 +5,8 @@
  * - High-performance BroadcastChannel communication with automatic StorageEvent fallback.
  * - Single-tab Leader Election using Web Locks API with fallback heartbeat mechanism.
  * - Message deduplication, sequencing, and self-echo prevention.
- * - Structured lifecycle cleanup on window unload/pagehide.
+ * - Back/forward-cache-aware lifecycle: suspends on pagehide, resumes on
+ *   pageshow (event.persisted), and never uses unload/beforeunload.
  */
 
 export class CrossTabStateManager {
@@ -31,6 +32,7 @@ export class CrossTabStateManager {
     this.sequenceNumber = 0;
     this.eventListeners = new Map(); // eventType -> Set<function>
     this.leaderChangeCallbacks = new Set();
+    this.resumeCallbacks = new Set();
     this.lastProcessedSeqByTab = new Map(); // tabId -> lastSeenSeq
 
     // Storage fallback key
@@ -42,7 +44,9 @@ export class CrossTabStateManager {
     this.hasWebLocks = typeof navigator !== 'undefined' && 'locks' in navigator && typeof navigator.locks.request === 'function';
 
     this._boundHandleStorageEvent = this._handleStorageEvent.bind(this);
-    this._boundHandlePageHide = this._destroy.bind(this);
+    this._boundHandlePageHide = this._suspend.bind(this);
+    this._boundHandlePageShow = this._handlePageShow.bind(this);
+    this._destroyed = false;
 
     this._initTransport();
 
@@ -51,8 +55,10 @@ export class CrossTabStateManager {
     }
 
     if (typeof window !== 'undefined') {
+      // pagehide/pageshow (not unload/beforeunload) keep the page eligible for
+      // the back/forward cache and let it reconnect when restored from it.
       window.addEventListener('pagehide', this._boundHandlePageHide);
-      window.addEventListener('beforeunload', this._boundHandlePageHide);
+      window.addEventListener('pageshow', this._boundHandlePageShow);
     }
 
     this._log(`Initialized tab [${this.tabId}]. Transport: ${this.hasBroadcastChannel ? 'BroadcastChannel' : 'StorageEvent'}`);
@@ -81,7 +87,9 @@ export class CrossTabStateManager {
   /**
    * Broadcast an event to all other open same-origin tabs.
    * @param {string} eventType - Category or name of event (e.g. 'AUTH_LOGOUT', 'CART_UPDATED')
-   * @param {any} payload - Data payload (must be structured cloneable / JSON serializable)
+   * @param {any} payload - Plain data only (structured cloneable / JSON serializable).
+   *   Functions and DOM nodes throw DataCloneError; class instances arrive
+   *   without their methods, so send DTOs and rehydrate on receipt.
    */
   postMessage(eventType, payload = {}) {
     if (!eventType || typeof eventType !== 'string') {
@@ -107,7 +115,8 @@ export class CrossTabStateManager {
       }
     } else if (typeof localStorage !== 'undefined') {
       try {
-        // Force storage event by appending high-precision timestamp to bypass identical key deduplication
+        // The unique seq/timestamp in every message guarantees a changed value,
+        // so the storage event always fires in other tabs
         localStorage.setItem(this.storageMsgKey, JSON.stringify(message));
       } catch (err) {
         console.error('[CrossTabStateManager] Failed to write message to localStorage:', err);
@@ -156,6 +165,20 @@ export class CrossTabStateManager {
 
     return () => {
       this.leaderChangeCallbacks.delete(callback);
+    };
+  }
+
+  /**
+   * Subscribe to back/forward-cache restores. Messages sent while this tab
+   * was cached were missed, so re-read state from the source of truth here.
+   * @param {function(): void} callback
+   * @returns {function(): void} Unsubscribe callback
+   */
+  onResume(callback) {
+    if (typeof callback !== 'function') return () => {};
+    this.resumeCallbacks.add(callback);
+    return () => {
+      this.resumeCallbacks.delete(callback);
     };
   }
 
@@ -238,15 +261,18 @@ export class CrossTabStateManager {
 
   /**
    * Web Locks API Leader Election Strategy.
-   * Holds a non-releasing lock as long as this tab is active.
+   * Every tab queues on the same lock (no ifAvailable): the holder is the
+   * leader, the rest wait as followers, and when the leader closes or crashes
+   * the browser grants the lock to the next waiter automatically.
    * @private
    */
   async _acquireWebLockLeader() {
     const lockName = `lock_${this.channelName}_leader`;
+    // Lets _suspend() cancel a request that is still queued
+    this._lockAbortController = new AbortController();
 
     try {
-      await navigator.locks.request(lockName, async (lock) => {
-        if (!lock) return;
+      await navigator.locks.request(lockName, { signal: this._lockAbortController.signal }, async () => {
         this._setLeaderStatus(true);
 
         // Keep lock held indefinitely until tab closes
@@ -257,6 +283,7 @@ export class CrossTabStateManager {
         this._setLeaderStatus(false);
       });
     } catch (err) {
+      // AbortError is expected when _suspend() cancels a queued request
       this._log('Web Locks leader request failed/released:', err);
       this._setLeaderStatus(false);
     }
@@ -325,11 +352,12 @@ export class CrossTabStateManager {
   }
 
   /**
-   * Destroy instance, release locks, and close open channels.
+   * Suspend on pagehide: release locks and close channels, but keep
+   * subscriptions so the instance can resume from the back/forward cache.
    * @private
    */
-  _destroy() {
-    this._log('Destroying CrossTabStateManager instance...');
+  _suspend() {
+    this._log('Suspending CrossTabStateManager instance...');
 
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
@@ -340,6 +368,12 @@ export class CrossTabStateManager {
       try {
         localStorage.removeItem(this.storageLeaderKey);
       } catch (e) {}
+    }
+
+    if (this._lockAbortController) {
+      // Cancels a lock request that is still waiting in the queue
+      this._lockAbortController.abort();
+      this._lockAbortController = null;
     }
 
     if (this._releaseLockResolver) {
@@ -354,12 +388,49 @@ export class CrossTabStateManager {
 
     if (typeof window !== 'undefined') {
       window.removeEventListener('storage', this._boundHandleStorageEvent);
-      window.removeEventListener('pagehide', this._boundHandlePageHide);
-      window.removeEventListener('beforeunload', this._boundHandlePageHide);
     }
 
     this._setLeaderStatus(false);
+  }
+
+  /**
+   * Resume after a back/forward-cache restore.
+   * @private
+   */
+  _handlePageShow(event) {
+    if (!event.persisted || this._destroyed) return;
+
+    this._log('Restored from back/forward cache, reconnecting...');
+    this._initTransport();
+    if (this.enableLeaderElection) {
+      this._initLeaderElection();
+    }
+
+    this.resumeCallbacks.forEach((cb) => {
+      try {
+        cb();
+      } catch (err) {
+        console.error('[CrossTabStateManager] Error in resume callback:', err);
+      }
+    });
+  }
+
+  /**
+   * Destroy instance permanently: suspend, then drop all subscriptions.
+   * @private
+   */
+  _destroy() {
+    this._log('Destroying CrossTabStateManager instance...');
+    this._suspend();
+    this._destroyed = true;
+
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', this._boundHandlePageHide);
+      window.removeEventListener('pageshow', this._boundHandlePageShow);
+    }
+
     this.eventListeners.clear();
+    this.resumeCallbacks.clear();
     this.leaderChangeCallbacks.clear();
   }
 

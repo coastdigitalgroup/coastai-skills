@@ -102,6 +102,6 @@ Axis locking prevents multi-directional "diagonal jitter" when a user attempts a
 
 ## 5. iOS Safari Quirks & Touch Gotchas
 
-1. **Passive Event Listener Default:** Mobile Safari and Chrome default touch event listeners to `{ passive: true }`. Calling `event.preventDefault()` inside a passive listener will fail and throw a console warning. Rely on CSS `touch-action` instead of JS `event.preventDefault()`.
+1. **Passive Event Listener Default:** Browsers default `touchstart`/`touchmove` (and `wheel`) listeners on `window`, `document`, and `body` to `{ passive: true }`. Calling `event.preventDefault()` inside a passive listener is ignored and logs a console warning. Rely on CSS `touch-action` instead of JS `event.preventDefault()`.
 2. **Text Highlight Spills:** On iOS, dragging a finger across text triggers callout menus unless `-webkit-user-select: none` is declared on the gesture target or container.
 3. **Palm Rejection & `pointercancel`:** Hardware multi-touch screens frequently fire `pointercancel` when a palm touches the screen margin or when an OS gesture (e.g., bottom bar home swipe on iPhone) takes precedence. Always treat `pointercancel` as an immediate reset signal.

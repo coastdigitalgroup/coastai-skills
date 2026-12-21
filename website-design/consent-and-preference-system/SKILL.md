@@ -52,7 +52,10 @@ for data sharing.
 4. **Layout Context:** Where the banner should sit (Bottom Bar, Floating Box,
    Full-screen Modal).
 5. **Browser Signals:** Whether the site must detect and honor Global Privacy
-   Control (GPC) or "Do Not Track" signals as a valid opt-out.
+   Control (GPC) as a valid opt-out (required for sale/sharing opt-out under
+   several US state laws, including California and Colorado). "Do Not Track" is
+   deprecated in browsers and is not a recognized legal opt-out in most
+   jurisdictions; confirm current rules for each market.
 
 ## Outputs
 
@@ -73,7 +76,11 @@ Determine the required level of interruption based on legal and UX goals:
 - **Level 1 (Implicit/Info):** A subtle bar that doesn't block interaction.
   Best for low-risk regions or non-tracking sites.
 - **Level 2 (Active/Modal):** A floating box or modal that requires a choice
-  before or during navigation. Best for GDPR/CCPA compliance.
+  before non-essential cookies are set. Typical for GDPR/ePrivacy markets
+  (EU/EEA, UK), which require prior opt-in consent. US state laws such as
+  CCPA/CPRA are largely opt-out regimes (a "Do Not Sell or Share" link plus
+  GPC handling) rather than prior-consent banners; confirm current rules for
+  each market with counsel.
 - **Level 3 (Hard Gate):** A full-screen overlay that prevents any access until
   a choice is made. Only for extreme compliance or age-verification scenarios.
 
@@ -90,7 +97,7 @@ Determine the required level of interruption based on legal and UX goals:
 
 Avoid "Wall of Legalese" fatigue:
 - **Heading:** Clear and honest (e.g., "Your Privacy Choices").
-- **Primary Description:** 1-2 punchy sentences explaining *why* data is
+- **Primary Description:** 1-2 plain sentences explaining *why* data is
   collected and the user's rights.
 - **Category Labels:** High-level buckets (e.g., "Personalization,"
   "Advertising") with expandable "Learn More" details.
@@ -127,9 +134,11 @@ recognition of Global Privacy Control):
 
 ## Decision Rules
 
-- **The "Equal Weight" Rule:** If your region requires "Reject All" (like the EU),
-  the button must be as easy to find and click as "Accept All." Avoid making
-  the "Reject" button a tiny text link while "Accept" is a large blue button.
+- **The "Equal Weight" Rule:** Where regulators expect refusing to be as easy as
+  accepting (EU/EEA and UK data protection authority guidance, for example),
+  "Reject All" must be on the first layer and as easy to find and click as
+  "Accept All." Avoid making the "Reject" button a tiny text link while
+  "Accept" is a large blue button. Confirm current rules for each market.
 - **The "No Pre-checked" Rule:** All non-essential (Analytics, Marketing)
   toggles must be OFF by default for GDPR compliance.
 - **The "Clear Language" Rule:** Avoid technical jargon. Use "Improve our site"

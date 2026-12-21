@@ -51,7 +51,7 @@ This skill produces:
 ### Step 1: Baseline Audit & Data Analysis
 - Measure median time spent on the address form step across mobile and desktop devices.
 - Quantify carrier address correction fees and return-to-sender (RTS) rates over the last 90 days.
-- Audit existing HTML form attributes (`autocomplete="shipping street-address"`, `inputmode`, `autocorrect="off"`).
+- Audit existing HTML form attributes (`autocomplete="shipping address-line1"` on single-line inputs; `street-address` belongs only on a multi-line `<textarea>`; `inputmode`, `autocorrect="off"`).
 - Test current address entry across edge cases: secondary unit/suite numbers, PO boxes, military APO/FPO addresses, rural route formats, and multi-language characters.
 
 ### Step 2: Predictive Autocomplete UI Design
@@ -73,8 +73,8 @@ This skill produces:
 ### Step 5: Mobile Ergonomics & Accessibility Optimization
 - Set appropriate mobile keyboard attributes on every input:
   - Street Address / Lookup: `autocomplete="shipping address-line1"`, `autocorrect="off"`, `spellcheck="false"`
-  - Postal Code: `autocomplete="shipping postal-code"`, `inputmode="numeric"`, `pattern="[0-9]*"` (for US/numeric postal codes) or `inputmode="text"` for alphanumeric (UK/Canada).
-- Wire accessible combobox patterns (`role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-activedescendant`) for screen reader support.
+  - Postal Code: `autocomplete="shipping postal-code"`. Use `inputmode="numeric"` only when the selected country's codes are purely numeric (and accept the ZIP+4 hyphen in the US); switch to `inputmode="text"` with `autocapitalize="characters"` for alphanumeric codes (UK, Canada, Netherlands). Do not hard-code a US-only `pattern` that rejects valid international codes.
+- Wire the ARIA 1.2 combobox pattern: the `<input>` carries `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, and `aria-controls` pointing to a `role="listbox"` popup whose items are `role="option"`; track the highlighted option with `aria-activedescendant` while DOM focus stays in the input. Announce the suggestion count through a `role="status"` region that exists before results load.
 - Ensure focus transitions smoothly from address selection directly to Apartment/Suite or Phone field.
 
 ### Step 6: Testing & Validation
@@ -121,10 +121,12 @@ This skill produces:
 
 Track the following key performance indicators to prove impact:
 
-| Metric | Benchmark Target | Measurement Method |
+Set each target against the Step 1 baseline; the ranges below are directions to measure, not guaranteed outcomes.
+
+| Metric | Target | Measurement Method |
 | :--- | :--- | :--- |
-| **Address Form Completion Time** | 30–50% reduction in seconds spent | Session recording / form field timing analytics |
-| **Mobile Checkout Conversion Rate** | +3.5% to +7.0% increase | A/B test split on checkout completion |
-| **Carrier Delivery Failure / RTS Rate** | 60–85% reduction in delivery errors | Post-shipping carrier status & support ticket logs |
-| **Address Correction Fee Cost** | 75–90% reduction in carrier penalty fees | Monthly logistics / 3PL billing invoice audit |
-| **Address Step Drop-off Rate** | 15–30% relative decrease | Funnel analysis on Shipping Address step |
+| **Address Form Completion Time** | Lower median than baseline | Session recording / form field timing analytics |
+| **Mobile Checkout Conversion Rate** | Statistically significant increase or no regression | A/B test split on checkout completion |
+| **Carrier Delivery Failure / RTS Rate** | Lower than the 90-day baseline | Post-shipping carrier status & support ticket logs |
+| **Address Correction Fee Cost** | Lower than the 90-day baseline | Monthly logistics / 3PL billing invoice audit |
+| **Address Step Drop-off Rate** | Lower than baseline | Funnel analysis on Shipping Address step |

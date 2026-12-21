@@ -12,12 +12,12 @@ description:
 ## Purpose
 
 The Internal Search Optimization skill provides a systematic framework for
-improving the site search experience. Internal searchers often convert at 2-3x
-the rate of non-searchers because they represent the highest-intent segment of
-your audience. This skill focuses on reducing "Search Friction" by improving
+improving the site search experience. Internal searchers usually convert at a higher rate than non-searchers
+because they are a high-intent segment (part of that gap is self-selection,
+so compare like-for-like sessions before crediting search changes). This skill focuses on reducing "Search Friction" by improving
 search bar visibility, result relevancy, and discovery-driven recovery for "no
 results" queries. By aligning search results with user intent, this skill
-directly improves Search Conversion Rate and reduces Search Exit Rate.
+targets a higher Search Conversion Rate and a lower Search Exit Rate.
 
 ## Use Cases
 
@@ -98,6 +98,11 @@ Reduce the interaction cost of typing.
   terms to speed up the entry.
 - **Category Scoping:** Allow users to search within a specific category (e.g.,
   "Search in Electronics").
+- **Accessible Suggestions:** Build the input as an ARIA 1.2 combobox
+  (`role="combobox"`, `aria-expanded`, `aria-controls` pointing to a
+  `role="listbox"`, `aria-activedescendant` for the highlighted option) with
+  Arrow, Enter, and Escape support, and announce the suggestion or result
+  count through a `role="status"` region.
 
 ### 4. Implement Zero-Results Recovery
 
@@ -160,8 +165,8 @@ Verify that the search strategy aligns with conversion heuristics.
 - **No Mystery Matches:** Any fallback products shown on a zero-results page
   must carry an explicit label (e.g., "Our Most Popular Items"). Never show
   unlabeled products that a user could mistake for actual search matches.
-- **The 3-Second Threshold:** Typo suggestions and fallback recommendations
-  must render instantly. If a recommendation API call would delay the page
+- **The Fallback Timeout Rule:** Typo suggestions and fallback recommendations
+  must render without noticeably delaying the page. If a recommendation API call would delay the page
   by more than 1.5 seconds, fall back immediately to a static category grid
   rather than block the page.
 
@@ -193,8 +198,10 @@ Verify that the search strategy aligns with conversion heuristics.
 - **Relevancy Drift:** Showing thousands of irrelevant results because the
   engine is using "OR" logic (any word matches) instead of "AND" logic (all
   words match).
-- **Mobile Keyboard Conflict:** Not using the correct input type, causing the
-  mobile keyboard to block the search results as they appear.
+- **Mobile Keyboard Conflict:** Not using `type="search"` with
+  `enterkeyhint="search"` (and `autocomplete="off"` when custom suggestions
+  are shown), causing the wrong keyboard, a missing Search key, or browser
+  autofill covering the results as they appear.
 - **The Input Wipeout:** Automatically clearing the search box on the
   results page, forcing a user who made a minor typo to retype the entire
   query.
@@ -219,10 +226,11 @@ Verify that the search strategy aligns with conversion heuristics.
 - [ ] **Zero-Results Rate:** The percentage of total searches that return no
   results. Goal: Decrease via synonym mapping and typo handling.
 - [ ] **Zero-Results Exit Rate:** (Exits from Zero-Results Pages / Total
-  Views of Zero-Results Pages) * 100. Target: 25-40% relative reduction.
+  Views of Zero-Results Pages) * 100. Target: a relative reduction versus
+  the pre-change baseline.
 - [ ] **Search Session Conversion Rate (SSCR):** The conversion rate of
-  users who hit a zero-results page but went on to buy. Target: 10-20%
-  absolute recovery lift.
+  users who hit a zero-results page but went on to buy. Target: an increase
+  over the pre-change baseline.
 - [ ] **Search Refinement Rate:** The percentage of users who hit zero
   results and immediately search again using the inline search box. Goal:
   Increase via auto-suggest and persistent input.

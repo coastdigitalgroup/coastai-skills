@@ -61,16 +61,14 @@ This skill equips frontend developers to reliably request, toggle, monitor, styl
 
 ### 1. Detect Fullscreen API Support and Vendor Prefixes
 
-Modern browsers (Chrome, Edge, Firefox, Safari 16.4+) support `Element.requestFullscreen()`. Legacy or specific mobile browsers may require vendor-prefixed methods (`webkitRequestFullscreen`, `webkitEnterFullscreen`).
+Chrome, Edge, Firefox, and Safari 16.4+ (macOS and iPadOS) support unprefixed `Element.requestFullscreen()`. Only the `webkit` prefix is still worth checking, for older Safari; the `moz` and `ms` prefixes belong to browsers that are no longer in use. Feature-detect with `document.fullscreenEnabled` rather than sniffing the user agent; iPhone Safari reports it as unavailable for elements.
 
 ```javascript
 function isFullscreenSupported() {
   const doc = document;
   return Boolean(
     doc.fullscreenEnabled ||
-    doc.webkitFullscreenEnabled ||
-    doc.mozFullScreenEnabled ||
-    doc.msFullscreenEnabled
+    doc.webkitFullscreenEnabled
   );
 }
 
@@ -79,8 +77,6 @@ function getFullscreenElement() {
   return (
     doc.fullscreenElement ||
     doc.webkitFullscreenElement ||
-    doc.mozFullScreenElement ||
-    doc.msFullscreenElement ||
     null
   );
 }
@@ -99,10 +95,6 @@ async function requestFullscreen(element, options = { navigationUI: 'auto' }) {
       await element.requestFullscreen(options);
     } else if (element.webkitRequestFullscreen) {
       await element.webkitRequestFullscreen();
-    } else if (element.mozRequestFullScreen) {
-      await element.mozRequestFullScreen();
-    } else if (element.msRequestFullscreen) {
-      await element.msRequestFullscreen();
     } else {
       return false;
     }
@@ -122,10 +114,6 @@ async function exitFullscreen() {
       await doc.exitFullscreen();
     } else if (doc.webkitExitFullscreen) {
       await doc.webkitExitFullscreen();
-    } else if (doc.mozCancelFullScreen) {
-      await doc.mozCancelFullScreen();
-    } else if (doc.msExitFullscreen) {
-      await doc.msExitFullscreen();
     }
     return true;
   } catch (err) {
@@ -141,7 +129,7 @@ iOS Safari on iPhones does not permit arbitrary `<div>` elements to enter full-s
 
 ```javascript
 function toggleVideoFullscreen(videoElement) {
-  if (!videoElement) return;
+  if (!videoElement) return false;
 
   // Standard Fullscreen API check first
   if (isFullscreenSupported() && videoElement.parentElement.requestFullscreen) {
@@ -150,7 +138,7 @@ function toggleVideoFullscreen(videoElement) {
     } else {
       requestFullscreen(videoElement.parentElement);
     }
-    return;
+    return true;
   }
 
   // iOS Safari iPhone Video Fallback
@@ -158,11 +146,14 @@ function toggleVideoFullscreen(videoElement) {
     const currentMode = videoElement.webkitPresentationMode;
     const targetMode = currentMode === 'fullscreen' ? 'inline' : 'fullscreen';
     videoElement.webkitSetPresentationMode(targetMode);
-  } else if (typeof videoElement.webkitEnterFullscreen === 'function') {
-    videoElement.webkitEnterFullscreen();
-  } else {
-    alert('Fullscreen mode is not supported on this device.');
+    return true;
   }
+  if (typeof videoElement.webkitEnterFullscreen === 'function') {
+    videoElement.webkitEnterFullscreen();
+    return true;
+  }
+  // No fullscreen path: the caller hides the toggle button (never use alert()).
+  return false;
 }
 ```
 
@@ -182,8 +173,6 @@ class FullscreenController {
 
     document.addEventListener('fullscreenchange', this.onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', this.onFullscreenChange);
-    document.addEventListener('mozfullscreenchange', this.onFullscreenChange);
-    document.addEventListener('MSFullscreenChange', this.onFullscreenChange);
 
     document.addEventListener('fullscreenerror', this.onFullscreenError);
     document.addEventListener('webkitfullscreenerror', this.onFullscreenError);

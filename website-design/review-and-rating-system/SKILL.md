@@ -125,14 +125,19 @@ Ensure the collection process is frictionless:
 
 ## Constraints
 
-- **Accessibility:** Star ratings must use `aria-label` (e.g., "4 out of 5
-  stars"). Interactive star inputs must be keyboard-accessible and use
-  `role="radiogroup"` or similar, with each star at least 24x24px (WCAG 2.2,
+- **Accessibility:** Display-only star rows must expose their value as text:
+  either visually hidden text ("4.3 out of 5 stars") or `role="img"` with
+  `aria-label` on the wrapper (`aria-label` on a plain `<div>`/`<span>` is not
+  reliably announced). Interactive star inputs must be keyboard-accessible:
+  use native `<input type="radio">` elements in a `<fieldset>` with a
+  `<legend>` (each radio labelled "1 star" ... "5 stars"), with each star at least 24x24px (WCAG 2.2,
   2.5.8) — 44x44px preferred given how easily a small star target is
   mis-tapped.
-- **Contrast:** Empty stars (background) must have a 3:1 contrast against the
-  page background; filled stars must have 4.5:1 against the background or a
-  strong border.
+- **Contrast:** Stars are graphical objects (SC 1.4.11): both filled and empty
+  star shapes need at least 3:1 contrast against the page background (add an
+  outline to pale amber or empty stars that fall short), and filled must be
+  distinguishable from empty by shape or outline, not by color alone. The
+  numeric average beside the stars is text and needs 4.5:1.
 - **Responsiveness:** Review lists must be fluid. Avoid multi-column review
   cards on mobile; stack all metadata vertically.
 

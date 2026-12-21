@@ -9,7 +9,7 @@ description:
 
 ## Purpose
 
-The Free Shipping Threshold Optimization skill provides a systematic framework for calculating, designing, and testing free shipping thresholds. Offering free shipping is the most powerful promotional lever in e-commerce, but setting the threshold too low erodes net profit margins, while setting it too high causes cart abandonment. This skill applies behavioral economics and margin-safe quantitative analysis to identify the optimal threshold and visually prompt shoppers to add higher-margin items to their carts. It directly improves Average Order Value (AOV), Conversion Rate (CVR), and net profitability.
+The Free Shipping Threshold Optimization skill provides a systematic framework for calculating, designing, and testing free shipping thresholds. Free shipping is one of the strongest promotional levers in e-commerce (unexpected shipping cost is a leading abandonment reason), but setting the threshold too low erodes net profit margins, while setting it too high causes cart abandonment. This skill applies behavioral economics and margin-safe quantitative analysis to identify the optimal threshold and visually prompt shoppers to add higher-margin items to their carts. It targets Average Order Value (AOV), Conversion Rate (CVR), and net profitability.
 
 ## Use Cases
 
@@ -49,21 +49,23 @@ The Free Shipping Threshold Optimization skill provides a systematic framework f
 Setting a threshold based on a "gut feeling" or copying a competitor often leads to negative margins. Use this data-driven formulaic approach:
 
 - **Calculate the Baseline Median & Average Order Value (AOV):** Do not rely on AOV alone, as high-value outliers can distort the mean. Map the distribution of order values.
-- **Apply the 15% to 20% Stretch Rule:** The optimal threshold is typically **15% to 20% higher than your current median/average order value**. This creates an attainable yet motivating "stretch goal" for the user.
+- **Apply the 15% to 20% Stretch Heuristic:** A common starting point is a threshold **15% to 20% above the current median/average order value**, which creates an attainable "stretch goal". Treat it as the first test cell, not a proven optimum.
   - *Formula:* $T_{opt} = \text{AOV} \times 1.15$ to $1.20$, rounded to the nearest psychological anchor (e.g., if AOV is $63, $63 \times 1.20 = $75.60, set threshold at $75 or $79).
 - **Verify Margin Safety (The Margin Protection Formula):** Ensure the gross margin on the incremental cart value covers the cost of absorbing the shipping fee.
   - *Incremental Cart Value (ICV)* = $T_{opt} - \text{AOV}$
   - *Incremental Gross Margin* = $\text{ICV} \times \text{Gross Margin \%}$
   - *Rule:* The Incremental Gross Margin *must* be greater than the Average Shipping Cost absorbed by the brand. If not, the threshold is too low or the shipping cost is too high.
+  - *Also count the subsidy on orders already above the threshold:* those orders now ship free with no lift in basket size. Model total shipping cost absorbed across the whole order distribution, not just the stretching orders.
 
 ### 2. High-Impact Visual Communication (The "Goal Gradient" Effect)
 
-Once the threshold is set, it must be continuously and dynamic communicated to the user as they shop.
+Once the threshold is set, it must be continuously and dynamically communicated to the user as they shop.
 
 - **Dynamic Cart Progress Bar:** Embed a real-time, high-contrast progress bar inside the mini-cart or slide-out drawer.
   - *Visual State 1 (Empty):* "Get FREE shipping on orders over $75!"
   - *Visual State 2 (Progressing):* "You are only $25 away from FREE shipping!" (with a colored bar filled to 66%).
-  - *Visual State 3 (Unlocked):* "🎉 You've unlocked FREE shipping!"
+  - *Visual State 3 (Unlocked):* "You've unlocked FREE shipping!"
+  - *Accessibility:* Use a native `<progress>` element (or `role="progressbar"` with `aria-valuenow`/`aria-valuemax`) labeled by the visible message, and announce state changes ("$25 away" to "unlocked") through a `role="status"` region rather than relying on the bar's color fill.
 - **Sticky Announcement Bar:** Display a persistent, thin utility banner at the top of the viewport on all pages. When an item is added, dynamically update the banner copy to match the cart gap.
 - **PDP Buy-Box Contextual Badge:** Place a micro-copy prompt below the main "Add to Cart" button: *"This item qualifies for free shipping"* or *"Add this item to get free shipping!"* based on the product's price relative to the threshold.
 
@@ -101,7 +103,7 @@ When a shopper is $10 away from free shipping, they will not search the entire s
 
 ## Constraints
 
-- **Regulatory Compliance:** Under FTC and regional consumer protection guidelines, any exclusions (e.g., "Excludes Alaska & Hawaii" or "Excludes heavy items") must be displayed in close proximity to the free shipping offer.
+- **Regulatory Compliance:** Consumer-protection rules in most markets (e.g., the FTC's clear-and-conspicuous disclosure standard in the US) expect material exclusions (e.g., "Excludes Alaska & Hawaii" or "Excludes heavy items") to appear close to the free shipping offer, not only in the terms. Confirm current rules for each market.
 - **Carrier Volatility:** Shipping carrier surcharge updates must trigger a re-evaluation of the threshold math at least once every 12 months.
 - **Platform Limitations:** The visual progress bar must update instantly via AJAX/client-state when cart contents change, without requiring a full page refresh.
 
@@ -125,7 +127,7 @@ When a shopper is $10 away from free shipping, they will not search the entire s
 
 ## Validation Criteria
 
-- [ ] **Average Order Value (AOV) Lift:** Measure the average order value before and after implementation. Target: **15% to 25%** relative lift.
+- [ ] **Average Order Value (AOV) Lift:** Measure the average order value before and after implementation. Target: a statistically significant lift versus control, with gross profit per order (below) not falling.
 - [ ] **Gross Profit Margin per Order:** Verify that the gross profit (including shipping revenue minus carrier costs) per order increases or remains neutral.
 - [ ] **Cart-to-Checkout Transition Rate:** Ensure that the percentage of users moving from cart to checkout remains stable or increases. A drop indicates the threshold is too high.
-- [ ] **Upsell Take Rate:** (Number of cart-filler items purchased / Total orders) * 100. Target: **>10%** of orders should include a recommended low-cost cart filler.
+- [ ] **Upsell Take Rate:** (Number of cart-filler items purchased / Total orders) * 100. Target: set from the first test's baseline; low take rates point to poorly matched filler items.

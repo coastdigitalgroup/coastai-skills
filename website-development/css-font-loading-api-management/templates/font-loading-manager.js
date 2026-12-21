@@ -73,9 +73,10 @@ export class FontLoadingManager {
     }
 
     const timeoutDuration = overrideTimeout || this.timeoutMs;
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(`Font load timeout (${timeoutDuration}ms) for ${family}`)), timeoutDuration)
-    );
+    let timerId;
+    const timeoutPromise = new Promise((_, reject) => {
+      timerId = setTimeout(() => reject(new Error(`Font load timeout (${timeoutDuration}ms) for ${family}`)), timeoutDuration);
+    });
 
     try {
       await Promise.race([font.load(), timeoutPromise]);
@@ -85,6 +86,8 @@ export class FontLoadingManager {
         console.warn(`FontLoadingManager: ${error.message}`);
       }
       return false;
+    } finally {
+      clearTimeout(timerId); // Do not leave a pending timer after the font settles
     }
   }
 

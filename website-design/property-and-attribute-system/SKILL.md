@@ -82,6 +82,13 @@ Select a pattern based on available horizontal space and attribute density:
 - **Grid (Multi-column):** Attributes arranged in a 2 or 3 column grid. Best
   for high-density "quick-glance" stats.
 
+Implementation: wrap each `<dt>`/`<dd>` pair in a `<div>` (valid inside `<dl>`).
+Horizontal: `dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; column-gap: var(--space-m); }`
+with `div { display: contents; }` or `grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;`.
+Grid: `dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }`.
+Switch horizontal to stacked with a container query (`@container (width < 28rem)`)
+so the list adapts to its own column rather than the viewport.
+
 ### 3. Establish Visual Hierarchy
 
 Distinguish between the "Key" and the "Value":

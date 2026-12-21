@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Zero Search Results Optimization skill provides a systematic framework for transforming "No Results Found" search screens from conversion "dead ends" into active discovery hubs. Site searchers possess 2x to 3x higher purchasing intent than non-searching visitors. When a search query returns zero items due to typos, regional terminology, out-of-stock SKUs, or catalog gaps, standard websites display stark error screens ("0 items found matching your query") that lead to an immediate exit rate of 60%–80%.
+The Zero Search Results Optimization skill provides a systematic framework for transforming "No Results Found" search screens from conversion "dead ends" into active discovery hubs. Visitors who use site search typically convert at a higher rate than those who do not (check this in your own analytics). When a search query returns zero items due to typos, regional terminology, out-of-stock SKUs, or catalog gaps, standard websites display stark error screens ("0 items found matching your query") that many searchers exit from immediately.
 
 This skill establishes a technical and psychological recovery framework that diagnoses the root cause of query failures, automates backend query normalization and synonym mapping, and renders adaptive, visual recovery layouts. By pairing visual category recommendations, contextual fallback carousels, persistent search inputs, and low-friction intent capture (e.g., product alerts or instant chat prompts), this skill recovers high-intent shoppers, lowers Search Exit Rates, and boosts net Search Session Conversion Rate (SSCR).
 
@@ -41,7 +41,7 @@ This skill establishes a technical and psychological recovery framework that dia
 ## Outputs
 
 1. **Zero-Results Analytics Audit & Query Categorization Matrix:** Categorized breakdown of failed queries into four core failure buckets (Typo/Misspelling, Synonym/Jargon Gap, Competitor/Out-of-Catalog Query, and Discontinued SKU/Stockout).
-2. **Search Engine Rule Configuration Spec:** Dictionary of synonym mappings, typo tolerance thresholds, and automated redirect rules to eliminate 40%–60% of avoidable zero-result queries at the search engine level.
+2. **Search Engine Rule Configuration Spec:** Dictionary of synonym mappings, typo tolerance thresholds, and automated redirect rules to eliminate avoidable zero-result queries at the search engine level.
 3. **Adaptive Zero-Results UI Wireframe & Architecture Spec:** Mobile and desktop layouts defining the high-converting recovery structure (humanized copy, visual category bubbles, dynamic fallback carousels, and persistent search bar).
 4. **Intent-Capture & Escalation Workflow:** Rules for triggering low-friction conversions of last resort (e.g., "Request a SKU" micro-forms, restock alerts, or contextual live-chat triggers).
 5. **A/B Testing & Validation Protocol:** Step-by-step experiment plan tracking metrics before and after implementation.
@@ -106,10 +106,10 @@ For queries that cannot be matched by search algorithms, render an optimized rec
 
 1. **Preserve and Highlight the Query in a Persistent Search Input:**
    - Keep the failed query pre-filled in the search bar with an active cursor or clear button (`×`). Never clear the input automatically.
-   - Display clear, humanized header copy: *"We couldn't find exact matches for '**[Query]**', but here are some popular ways to keep exploring:"*
+   - Display clear, humanized header copy: *"We couldn't find exact matches for '**[Query]**', but here are some popular ways to keep exploring:"* Render the query as escaped text (never raw HTML) and, when results update without a page load, announce the outcome in an `aria-live="polite"` region.
 2. **Deploy Visual Category Navigation Bubbles (4–6 Items):**
    - Place 4 to 6 clickable visual cards below the header featuring high-converting parent categories (e.g., "Best Sellers", "New Arrivals", "Clearance", "Top Category A").
-   - Visual category cards (thumbnail image + label) outperform plain-text links by 3x on mobile touchscreens.
+   - Visual category cards (thumbnail image + label) are easier to scan and tap on mobile than plain-text links; give each image empty `alt=""` when the label already names the category, so screen readers do not read it twice.
 3. **Provide Dynamic & Contextual Fallback Carousels:**
    - **Primary Fallback (Context-Aware):** If the search query matches a broader taxonomy tag (e.g., query "red running shoe" fails, but tag "Running Shoes" exists), render top-selling items from "Running Shoes".
    - **Secondary Fallback (Session-Aware):** Render a "Recently Viewed Items" carousel if session history exists.
@@ -144,7 +144,7 @@ When automated recommendations do not fit, capture the user's high-intent signal
 
 ### 2. Search Input Behavior
 - **Rule:** The search input box on a zero-results page MUST retain the user's typed query and remain editable.
-- **Rationale:** Clearing the input forces users who made a 1-character typo to retype the entire string, increasing abandonment by over 40%.
+- **Rationale:** Clearing the input forces users who made a 1-character typo to retype the entire string, which adds friction at the moment they are most likely to leave.
 
 ### 3. Fallback Product Grid Labeling
 - **Rule:** Fallback product recommendations on zero-results pages MUST carry explicit, unambiguous context headers (e.g., "Trending Best Sellers" or "Based on Your Browsing History").
@@ -176,7 +176,7 @@ When automated recommendations do not fit, capture the user's high-intent signal
 
 | Failure Pattern | Mechanism | Impact | Correction |
 | :--- | :--- | :--- | :--- |
-| **The Cold Error Screen** | Displaying "0 results found for '[Query]'. Try again." with vast empty white space. | Search exit rate exceeds 75% as users assume inventory is absent. | Replace with humanized heading + 4-6 visual category bubbles + best-seller carousel. |
+| **The Cold Error Screen** | Displaying "0 results found for '[Query]'. Try again." with vast empty white space. | High search exit rate as users assume inventory is absent. | Replace with humanized heading + 4-6 visual category bubbles + best-seller carousel. |
 | **Input Auto-Wipe** | Clearing the search bar automatically upon rendering the zero-results page. | Users who made minor typos must retype complex queries from scratch. | Retain query string in the input with focus/cursor ready for inline refinement. |
 | **Deceptive Recommendation Grids** | Rendering random fallback products without an explicit "Best Sellers" label. | Users perceive the site search as broken because returned items fail to match query. | Add clear, prominent section header: *"No exact matches. Here are today's top sellers:"* |
 | **The Infinite Search Loop** | Providing a "Search Again" button that reloads the exact same empty result page. | Creates extreme user frustration and immediate site exit. | Ensure "Search Again" button submits a modified input, and offer category fallback links. |
@@ -190,16 +190,16 @@ When automated recommendations do not fit, capture the user's high-intent signal
 
 1. **Zero-Results Exit Rate:**
    - *Formula:* `(Exits from Zero-Results Pages / Total Zero-Results Pageviews) * 100`
-   - *Target:* **25%–40% relative reduction** (e.g., dropping from 70% to under 45%).
+   - *Target:* A reduction from the pre-launch baseline, confirmed in the A/B test.
 2. **Search Session Conversion Rate (SSCR):**
    - *Formula:* `(Converting Sessions that Hit a Zero-Results Page / Total Sessions with Zero-Results Hits) * 100`
-   - *Target:* **15%–30% relative lift** in downstream purchases.
+   - *Target:* A lift over the legacy zero-results screen in the A/B test.
 3. **Search Refinement Rate:**
    - *Formula:* `(Sessions with a 2nd Search after Zero Results / Total Zero-Results Sessions) * 100`
-   - *Target:* **>50% of users** performing an inline search refinement instead of exiting.
+   - *Target:* A higher refinement rate than baseline, with the refined searches returning results.
 4. **Recovery Lead / Request Volume:**
    - *Formula:* Total qualified email submissions or restock requests generated via zero-results micro-forms.
-   - *Target:* **5%–12% conversion rate** on "Request a SKU" micro-forms for B2B/specialized catalogs.
+   - *Target:* Tracked from launch; review the requested items monthly as catalog-gap input.
 
 ### Verification Checklist
 

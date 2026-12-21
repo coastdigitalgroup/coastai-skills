@@ -26,6 +26,7 @@ Designing an effective dropdown menu system requires balancing spatial layout, v
 - **Form Selection Inputs (Comboboxes & Select Inputs):** For form inputs where users pick one or multiple values to populate a field (e.g., selecting a country or product category), use `custom-select-and-combobox-system`.
 - **High-Density Navigation Panels:** For multi-column global site navigation containing structured categories, landing pages, and marketing promos, use `mega-menu-navigation-system`.
 - **Large Modal & Task Workspaces:** For complex sub-tasks, multi-field edits, or multi-step wizard forms requiring preserved focus, use `overlay-and-dialog-system` or `bottom-sheet-design-system`.
+- **Navigation Link Lists:** For a "..." or account dropdown that only contains links to other pages, use a disclosure button (`aria-expanded`) that shows a plain list of links, not `role="menu"`; menu semantics change screen reader and keyboard behavior and are meant for application commands.
 - **Contextual Help & Tooltips:** For non-interactive, hover/focus text descriptions explaining an element's function, use `tooltip-and-hint-system`.
 
 ## Inputs
@@ -68,7 +69,8 @@ Configure layout rules so the menu renders cleanly adjacent to its trigger witho
 - **Viewport Collision & Flip Rules:**
   - Maintain a minimum **12px margin** from screen edges (`viewport-margin: 12px`).
   - Set a maximum height constraint (`max-height: calc(100vh - 32px)`) with internal vertical scroll (`overflow-y: auto`) for long menus.
-- **Elevation Tokens:** Apply top-layer stacking (`z-index: var(--z-popover)`) and drop-shadows (`box-shadow: var(--shadow-popover)`) to separate the floating menu visually from background table rows or cards.
+- **Top Layer and Anchoring:** Render the menu with the `popover` attribute so it sits in the top layer and cannot be clipped by `overflow: hidden` ancestors (light dismiss on outside click and `Escape` comes free with `popover="auto"`). Position it against the trigger with CSS anchor positioning (`position-anchor`, `position-try-fallbacks: flip-block`) where supported, with a JS positioning fallback elsewhere.
+- **Elevation Tokens:** If the top layer is not available, apply stacking (`z-index: var(--z-popover)`) and drop-shadows (`box-shadow: var(--shadow-popover)`) to separate the floating menu visually from background table rows or cards.
 
 ### 3. Configure Interaction & Submenu Dynamics
 - **Trigger States:** Ensure trigger buttons indicate active open state using `aria-expanded="true"` and a subtle pressed visual state (`background-color: var(--bg-hover)`).
@@ -129,7 +131,7 @@ Desktop floating dropdown popovers (e.g., 220px floating boxes) perform poorly o
   - **SC 1.4.3 Contrast (Minimum):** Item text, icons, and keyboard hints must maintain at least **4.5:1** contrast ratio against the menu background.
   - **SC 2.1.1 Keyboard:** Every item and action inside the menu must be completely accessible and triggerable via keyboard.
   - **SC 2.4.7 Focus Visible:** Focused menu items must feature distinct visual focus states (e.g., background color shift + contrast-compliant highlight indicator).
-  - **SC 2.5.8 Target Size:** Desktop menu items must maintain at least **32px** height; mobile action sheet items must satisfy at least **44x44px** touch targets.
+  - **SC 2.5.8 Target Size:** WCAG sets a 24x24px floor; this system's targets are at least **32px** item height on desktop and **44x44px** touch targets in mobile action sheets.
 - **Viewport Boundary Constraints:** Open menus must never extend off-screen or create horizontal page scrollbars. Use collision flipping and internal vertical scrolling (`max-height`).
 - **Spatial Padding & Density:** Maintain consistent internal horizontal padding (e.g., `padding: 0.5rem 0.75rem`) and vertical container padding (`padding: 0.25rem 0`).
 

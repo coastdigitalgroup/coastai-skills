@@ -43,7 +43,7 @@ Use this structural blueprint to rewrite your FAQs. Complete one table for each 
 
 ## Part 3: FAQPage JSON-LD Schema Boilerplate
 
-To trigger Google's rich snippets, populate this boilerplate with your final FAQ copy and inject it into the `<head>` of your HTML document.
+Populate this boilerplate with your final, visible FAQ copy and add it to the page (in `<head>` or `<body>`). Since August 2023 Google shows FAQ rich results only for well-known, authoritative government and health sites, so most commercial sites should not expect an expandable snippet from this markup.
 
 ```html
 <script type="application/ld+json">

@@ -12,10 +12,12 @@ This reference guide documents browser specifications, execution behaviors, perf
 
 | Transport | Latency | Scope | Serialization | Storage Impact | Primary Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`BroadcastChannel`** | Sub-millisecond (~0.5ms - 2ms) | Same-Origin | Structured Clone Algorithm | None (in-memory IPC) | Primary messaging transport for modern browsers. |
-| **`StorageEvent` (`localStorage`)** | Low-Medium (~5ms - 25ms) | Same-Origin | JSON string (Strings only) | Synchronous disk write (quota limit 5MB) | Automatic fallback for legacy environments. |
-| **`Web Locks API` (`navigator.locks`)** | Low (~1ms - 5ms) | Same-Origin | Lock names / string identifiers | None | Single-tab Leader election & resource locking. |
-| **`SharedWorker`** | Low (~1ms - 3ms) | Same-Origin | Structured Clone Algorithm | None | Complex shared state processing (limited iOS Safari support). |
+| **`BroadcastChannel`** | Fast (in-memory IPC, no perceptible delay) | Same-Origin | Structured Clone Algorithm | None (in-memory IPC) | Primary messaging transport for modern browsers. |
+| **`StorageEvent` (`localStorage`)** | Fast, but each write is a synchronous storage operation | Same-Origin | JSON string (Strings only) | Synchronous storage write (quota around 5MB per origin) | Automatic fallback for legacy environments. |
+| **`Web Locks API` (`navigator.locks`)** | Lock granted as soon as the previous holder releases it | Same-Origin | Lock names / string identifiers | None | Single-tab Leader election & resource locking. |
+| **`SharedWorker`** | Fast (in-memory IPC) | Same-Origin | Structured Clone Algorithm | None | One owner for shared state or high-frequency data serving every tab (not available in Chrome for Android). |
+
+Measure latency in your own target browsers if it matters; it varies with device load and background-tab throttling.
 
 ---
 
@@ -31,14 +33,15 @@ This reference guide documents browser specifications, execution behaviors, perf
 ### Serialization & Structured Clone
 Messages sent via `postMessage()` are copied using the **Structured Clone Algorithm**.
 
-- **Supported Types:** Primitives, Arrays, Plain Objects, `Date`, `RegExp`, `Blob`, `File`, `ArrayBuffer`, `Map`, `Set`.
-- **Unsupported Types:** Functions, DOM elements, Error objects (in older specs), class instances with methods (methods are stripped), Symbol keys.
+- **Supported Types:** Primitives, Arrays, Plain Objects, `Date`, `RegExp`, `Blob`, `File`, `ArrayBuffer`, `Map`, `Set`, and cyclic references.
+- **Throws `DataCloneError`:** Functions, DOM nodes, and Symbol values. (Symbol-keyed properties are silently skipped.)
+- **Silently Changed:** Class instances arrive as plain objects without their prototype or methods. Send plain data (DTOs) and rehydrate on receipt.
 - **Error Handling:** Attempting to post non-cloneable objects throws a DOMException `DataCloneError`.
 
-### Life Cycle & Garbge Collection
+### Life Cycle & Garbage Collection
 - Opening a channel binds an IPC port.
-- Failing to call `channel.close()` when components unmount or windows unload can cause memory leaks in single-page applications (SPAs).
-- `BroadcastChannel` instances automatically close when their owning `window` document is unloaded.
+- Failing to call `channel.close()` when components unmount can cause memory leaks in single-page applications (SPAs).
+- Close the channel on `pagehide` and re-open it on `pageshow` when `event.persisted` is true, so a page restored from the back/forward cache reconnects. Re-read state from the source of truth on restore, since messages sent while the page was cached were missed. Do not use `unload`/`beforeunload` for cleanup.
 
 ---
 
@@ -61,7 +64,7 @@ The Web Locks API (`navigator.locks`) allows code running in one tab or worker t
 
 ### How Leader Election Works
 To elect a single primary tab:
-1. Every tab requests an exclusive lock with a well-known name (e.g., `app_primary_leader_lock`).
+1. Every tab requests an exclusive lock with a well-known name (e.g., `app_primary_leader_lock`), without `ifAvailable`, so non-leaders wait in the queue as followers.
 2. The browser grants the lock to the **first tab** that requested it.
 3. The leader tab returns an unresolved `Promise` within the lock request callback, keeping the lock active for the entire duration of the tab's lifetime.
 4. If the leader tab closes, crashes, or navigates away, the browser automatically releases the lock.
@@ -80,6 +83,8 @@ navigator.locks.request('app_primary_leader_lock', async (lock) => {
 
   notifyLeaderState(false);
 });
+// If the page is restored from the back/forward cache (pageshow with
+// event.persisted), request the lock again.
 ```
 
 ---

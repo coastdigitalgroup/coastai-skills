@@ -9,7 +9,7 @@ description:
 
 ## Purpose
 
-The Focus Trap Implementation skill provides a technical protocol and reusable pattern for building a robust, accessible keyboard focus trap. Any interactive overlay (custom modals, side drawers, sliding menus, cookies consent dialogs, onboarding tours) must confine keyboard focus traversal to the active container. Without focus trapping, keyboard navigators (using `Tab` or `Shift+Tab`) will bleed focus back into hidden page contents underneath, rendering the application unusable, confusing, and non-compliant with Web Content Accessibility Guidelines (WCAG) 2.1 Criterion 2.1.2 (No Keyboard Trap).
+The Focus Trap Implementation skill provides a technical protocol and reusable pattern for building a robust, accessible keyboard focus trap. Any interactive overlay (custom modals, side drawers, sliding menus, cookies consent dialogs, onboarding tours) must confine keyboard focus traversal to the active container. Without focus trapping, keyboard navigators (using `Tab` or `Shift+Tab`) will bleed focus back into hidden page contents underneath, breaking the expected modal interaction pattern and WCAG 2.2 SC 2.4.3 (Focus Order). A trap must still always offer an exit (Escape or a close button), or it fails SC 2.1.2 (No Keyboard Trap).
 
 ## Use Cases
 
@@ -58,8 +58,11 @@ const FOCUSABLE_SELECTOR = [
   'iframe',
   'object',
   'embed',
+  'audio[controls]',
+  'video[controls]',
+  'details > summary:first-of-type',
   '[tabindex]:not([tabindex^="-"]):not([disabled])',
-  '[contenteditable]'
+  '[contenteditable]:not([contenteditable="false"])'
 ].join(',');
 ```
 
@@ -67,13 +70,13 @@ const FOCUSABLE_SELECTOR = [
 
 Not all matching elements are actually keyboard navigable. Filter the selected elements to ensure they are visible on-screen and not hidden in parent containers:
 
-- Elements with `display: none` or `visibility: hidden` must be excluded.
+- Elements with `display: none` or `visibility: hidden` must be excluded. `el.checkVisibility({ visibilityProperty: true })` covers both in current browsers; fall back to `getComputedStyle` checks where it is missing.
 - Elements with dimensions of zero height or width (such as hidden utility buttons) should be excluded unless they are positioned off-screen intentionally for accessibility.
 - Elements inside parents with `aria-hidden="true"` or `inert` are ineligible.
 
 ### 3. Implement the Navigation Loop (The Trap Engine)
 
-Intercept the `keydown` event on the active container. Check if the pressed key is `Tab` (KeyCode 9).
+Intercept the `keydown` event on the active container. Check `event.key === 'Tab'` (do not use the deprecated `keyCode`), and read `event.shiftKey` for direction.
 
 - **Determine First and Last Elements:** Query focusable elements dynamically (to support lazy-loaded content or dynamic UI forms inside the trap) or cache them upon activation.
 - **Shift + Tab (Backwards Navigation):** If the currently focused element is the **first** element in the container, intercept the default action and programmatically focus the **last** element.
@@ -87,7 +90,7 @@ Intercept the `keydown` event on the active container. Check if the pressed key 
 
 ### 5. Prevent Background Interaction
 
-- Add `aria-hidden="true"` or the `inert` attribute to all background sibling containers of the overlay container while active. This prevents assistive technologies from scrolling or reading out background contents.
+- Set the `inert` attribute on every background sibling of the overlay container while active, and remove it on deactivation. `inert` blocks focus, pointer input, and the accessibility tree in one step. `aria-hidden="true"` alone hides content from assistive technology but leaves it focusable and clickable, so do not use it as a substitute.
 
 ---
 
@@ -107,7 +110,7 @@ Intercept the `keydown` event on the active container. Check if the pressed key 
 
 - **Dynamic DOM Changes:** If elements inside the trap are disabled, enabled, added, or removed dynamically (such as asynchronous content loaders or validation messages), the list of focusable elements must be recalculated on the fly.
 - **No Infinite Loops:** Ensure event listeners do not bubble recursively or cause memory leaks. Always unbind event listeners when the trap is deactivated.
-- **Z-Index and Stacking Contexts:** Ensure the overlay is placed at the bottom of the DOM (usually direct child of `<body>`) to avoid parent container Clipping or `z-index` wars.
+- **Z-Index and Stacking Contexts:** Ensure the overlay is placed at the bottom of the DOM (usually direct child of `<body>`) to avoid parent container clipping or `z-index` wars, so that `inert` can be applied to its siblings without also disabling the overlay.
 
 ---
 
@@ -133,6 +136,6 @@ Intercept the `keydown` event on the active container. Check if the pressed key 
 
 - [ ] **Tab Order Test:** Tab forwards and backwards repeatedly within the active overlay. Confirm focus wraps seamlessly from the last element to the first, and first element to the last, without ever leaking to the parent page.
 - [ ] **Escape Key Test:** Press `Escape` inside the container. Confirm the overlay closes and immediately returns focus to the button/link that triggered it.
-- [ ] **Background Isolation Check:** Inspect the parent document in the browser DevTools while the overlay is open. Confirm sibling page containers have `aria-hidden="true"` or `inert` applied.
+- [ ] **Background Isolation Check:** Inspect the parent document in the browser DevTools while the overlay is open. Confirm sibling page containers have `inert` applied, and that it is removed after close.
 - [ ] **Dynamic Elements Test:** If a section of the overlay is conditionally rendered (e.g., dynamic error state buttons), open/enable that section and confirm the new elements are correctly included in the Tab focus ring.
 - [ ] **Clean Lifecycle Check:** Deactivate the overlay and inspect memory/listeners. Verify all keydown event listeners bound to the document/container are fully garbage-collected.

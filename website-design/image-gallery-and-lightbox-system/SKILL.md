@@ -61,7 +61,7 @@ The lightbox backdrop must separate the viewer from the rest of the page:
 ### 3. Establish Navigation Controls and Caption Overlay
 
 Position and style overlay elements to optimize ergonomics across desktop and mobile:
-- **Close Target:** Position the Close button in the top-right corner. It must have a clear visual boundary, meet a minimum touch target size of 48x48px (or 44x44px per WCAG), and maintain a clear keyboard focus ring.
+- **Close Target:** Position the Close button in the top-right corner. It must have a clear visual boundary, meet a minimum touch target size of 44x44px (48x48px preferred; WCAG 2.2 SC 2.5.8 sets only a 24x24px floor), and maintain a clear keyboard focus ring.
 - **Previous & Next Arrows:** Center navigation arrows vertically on the left and right margins. On mobile devices, hide these arrows or inset them slightly to keep the focus entirely on touch-swipe actions.
 - **Captions & Index Indicator:** Place semantic captions and indices (e.g., "Image 3 of 12") at the bottom of the container. Use an `aria-live` container to notify screen readers of change events when the index updates.
 - **Thumbnail Strip:** Underneath the main image, display a scrollable row of small thumbnails. Highlight the active item with a thick, high-contrast border and a distinct `:focus` outline.
@@ -70,7 +70,7 @@ Position and style overlay elements to optimize ergonomics across desktop and mo
 
 The lightbox must handle desktop peripheral and mobile gesture interaction with equal elegance:
 - **Keyboard Mappings:** Ensure immediate support for key controls: `Escape` closes the lightbox, `ArrowRight`/`ArrowDown` triggers "Next", and `ArrowLeft`/`ArrowUp` triggers "Previous".
-- **Focus Trapping:** When the lightbox opens, trap keyboard focus within it. Users must not be able to tab back to the background page. The first focused element should be the main dialog container or the Close button.
+- **Focus Containment:** Build the lightbox on `<dialog>` opened with `showModal()`: the browser makes the background page inert, keeps `Tab` inside the dialog, and closes it on `Escape`. The first focused element should be the Close button (use `autofocus`).
 - **Focus Restoration:** When the lightbox closes, immediately restore focus to the specific thumbnail button that triggered it.
 - **Swipe-to-Navigate:** Support smooth swipe-left and swipe-right touch-screen gestures.
 - **Swipe-to-Dismiss:** Allow dragging or swiping vertically (up or down) to quickly dismiss the lightbox, replicating native mobile operating system patterns.
@@ -78,8 +78,8 @@ The lightbox must handle desktop peripheral and mobile gesture interaction with 
 ### 5. Finalize Accessibility and Document Outlines
 
 Apply advanced ARIA declarations to guarantee a WCAG AA-compliant screen reader experience:
-- **Roles & Labels:** Mark the lightbox wrapper with `role="dialog"`, `aria-modal="true"`, and label it using `aria-label` or `aria-labelledby` referencing the title/caption.
-- **Background Occlusion:** When the lightbox is active, apply `aria-hidden="true"` to the main page wrapper (`<main>` or `#app-root`) to keep screen reader sweeps isolated within the overlay.
+- **Roles & Labels:** Use a `<dialog>` element (or, for a custom build, `role="dialog"` with `aria-modal="true"`) and label it using `aria-label` or `aria-labelledby` referencing the title/caption.
+- **Background Occlusion:** `showModal()` makes everything outside the dialog inert automatically. For a custom build, set the `inert` attribute on the page wrapper (`<main>` or `#app-root`), which removes it from both the tab order and the accessibility tree; `aria-hidden="true"` alone still leaves background links focusable.
 - **Live Updates:** Ensure the image title/caption changes are announced by placing them inside or referencing them via an `aria-live="polite"` zone.
 
 ## Decision Rules
@@ -108,7 +108,7 @@ Apply advanced ARIA declarations to guarantee a WCAG AA-compliant screen reader 
 - **The "Image Overrun":** Tall portrait images expanding past the top or bottom of the mobile viewport, making navigation arrows or close buttons completely unreachable.
 - **Focal Point Loss:** Thumbnails in the static gallery cropping out the core subject (e.g., a person's head) due to absolute centered cropping. Solve using `object-position` or custom responsive cropping.
 - **The "Dead Escape":** Forgetting to wire the `Escape` key, leaving keyboard-only users stranded inside the modal overlay with no intuitive way to close it.
-- **Layout Shift on Open:** The browser scrollbar disappearing when the lightbox opens, causing the entire background page layout to jitter or shift sideways. Solve by adding a matching gutter or scroll-lock padding.
+- **Layout Shift on Open:** The browser scrollbar disappearing when the lightbox opens, causing the entire background page layout to jitter or shift sideways. Solve with `scrollbar-gutter: stable` on the root element (or matching scroll-lock padding where that is unsupported).
 - **No Focus Restoration:** Closing the lightbox resets focus back to the top of the sitemap or the body, forcing keyboard-users to tab through the entire header navigation again to return to where they were.
 
 ## Validation Criteria
@@ -119,5 +119,5 @@ Apply advanced ARIA declarations to guarantee a WCAG AA-compliant screen reader 
 - [ ] Keyboard navigation is active: `Escape` closes, `ArrowRight` advances, `ArrowLeft` reverses.
 - [ ] Focus is trapped inside the lightbox when open, and restores perfectly to the originating gallery element on close.
 - [ ] Touch gestures are enabled: swipe-left/right to navigate, swipe-up/down to dismiss on mobile viewports.
-- [ ] Main page wrapper is marked `aria-hidden="true"` when the lightbox modal is active.
+- [ ] Background page is inert while the lightbox is open (`showModal()` or the `inert` attribute).
 - [ ] Loading state spinner is visible and marked `aria-busy="true"` when high-res assets are loading.

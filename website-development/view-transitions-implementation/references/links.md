@@ -11,10 +11,11 @@
 
 ## Browser Support
 
-As of late 2024:
-- **Chrome / Edge / Opera:** Full support for same-document and cross-document (v111+).
-- **Safari:** Support for same-document transitions (v18+).
-- **Firefox:** Development in progress; currently behind a flag in some versions.
+Verify current support before shipping; at the time of writing:
+
+- **Chrome / Edge / Opera:** Same-document transitions from v111; cross-document transitions from v126.
+- **Safari:** Same-document transitions from v18; cross-document transitions from v18.2.
+- **Firefox:** Same-document transitions from v144; cross-document transitions not yet shipped.
 
 *Always use feature detection and provide fallbacks for production environments.*
 

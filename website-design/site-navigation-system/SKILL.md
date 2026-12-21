@@ -116,7 +116,9 @@ Determine how the navigation collapses:
 ## Decision Rules
 
 - **The 7-Link Rule:** Try to limit the primary navigation to 7 items or fewer
-  to reduce cognitive load (Miller’s Law).
+  so the bar fits at common desktop widths without wrapping and each label
+  stays scannable. (This is a layout and scanning heuristic, not a
+  working-memory limit; users scan menus rather than memorize them.)
 - **Predictability Over Innovation:** Use standard icons (hamburger for menu,
   magnifying glass for search) to ensure immediate recognition.
 - **Visual Hierarchy:** The most important action (e.g., "Get Started") should
@@ -139,7 +141,9 @@ Determine how the navigation collapses:
 - **Overstuffed Header:** Trying to fit too many utility links, leading to
   clutter and misclicks.
 - **Inaccessible Drawers:** Creating mobile menus that cannot be closed by
-  keyboard or don't trap focus when open.
+  keyboard, or full-screen drawers that let focus escape to the hidden page
+  behind them (open them as a modal `<dialog>` with `showModal()`, or set
+  `inert` on the rest of the page).
 - **Lack of Feedback:** No visual change when a user is on the current page or
   hovering over a link.
 

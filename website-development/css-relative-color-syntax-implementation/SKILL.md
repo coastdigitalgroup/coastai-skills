@@ -13,7 +13,7 @@ Before Relative Color Syntax (W3C CSS Color Module Level 5), creating interactiv
 1. Fragmenting single color tokens into raw component variables (e.g., `--brand-r`, `--brand-g`, `--brand-b`) to inject alpha channels with `rgba()`.
 2. Declaring dozens of static derived hex/RGB variables in design tokens (e.g., `--brand-hover`, `--brand-active`, `--brand-focus-ring`, `--brand-subtle-bg`).
 3. Relying on preprocessor functions (SASS/PostCSS `lighten()`, `darken()`, `mix()`) which compile at build time and cannot react to dynamic runtime CSS custom property changes (e.g., user-selected accent themes).
-4. Using CSS filters (`filter: brightness(0.9)`), which introduce unexpected stacking contexts, composite layers, and layout performance side effects.
+4. Using CSS filters (`filter: brightness(0.9)`), which create stacking contexts and alter the element's text and children along with its background.
 
 CSS Relative Color Syntax solves this by allowing developers to take ANY existing color (keyword, hex, `hsl()`, `rgb()`, `oklch()`, or `var(--custom-property)`) and modify its individual color channels using math expressions (`calc()`) natively inside browser rendering engines:
 
@@ -59,7 +59,7 @@ This skill equips developers to build maintainable, dynamic color systems, reduc
 1. **Origin Base Color:** A valid CSS color value or CSS variable reference (`var(--brand)`, `#3b82f6`, `rgb(59 130 246)`, `oklch(0.6 0.2 250)`).
 2. **Target Color Space:** Choice of destination color function (`oklch()`, `oklab()`, `hsl()`, `hwb()`, `rgb()`, `lab()`, `lch()`).
 3. **Channel Modification Rules:** Specific channel adjustments using channel identifiers (`l`, `c`, `h`, `r`, `g`, `b`, `s`, `alpha`) and math calculations (`calc()`).
-4. **Browser Compatibility Requirements:** Target browser matrix determining fallback strategies (e.g., Chrome 119+, Safari 16.4+, Firefox 128+ baseline support).
+4. **Browser Compatibility Requirements:** Target browser matrix determining fallback strategies (e.g., Chrome 119+, Safari 18+, Firefox 128+ for current-spec behavior).
 
 ---
 
@@ -114,18 +114,23 @@ Derive states using math expressions with channel keywords:
 ```
 
 ### Step 4: Add Progressive Enhancement Fallbacks
-Provide legacy cascade fallbacks before RCS rules or inside `@supports`:
+Gate RCS declarations behind `@supports`. A plain cascade fallback does not work when the RCS value contains `var()`: an older browser accepts any declaration containing `var()` at parse time, then finds it invalid at computed-value time and falls back to the property's initial value (for `background-color`, `transparent`), discarding the earlier fallback.
 ```css
+/* Static fallback values for every browser */
 .btn-primary {
-  /* Legacy fallback */
   background-color: #2563eb;
-  /* RCS modern implementation */
-  background-color: oklch(from var(--color-primary) l c h);
+}
+.btn-primary:hover {
+  background-color: #1d4ed8;
 }
 
-@supports not (color: oklch(from red l c h)) {
+/* RCS derivations only where supported */
+@supports (color: oklch(from red l c h)) {
+  .btn-primary {
+    background-color: var(--color-primary);
+  }
   .btn-primary:hover {
-    background-color: #1d4ed8;
+    background-color: oklch(from var(--color-primary) calc(l - 0.08) c h);
   }
 }
 ```
@@ -151,11 +156,12 @@ Check contrast ratio using browser developer tools or WCAG contrast calculators 
 
 ## Constraints
 
-- **Browser Support:** CSS Relative Color Syntax was released across all major browser engines in 2023-2024 (Chrome 119+, Safari 16.4+, Firefox 128+). Projects supporting legacy Chrome (<119) or Safari (<16.4) MUST supply cascade fallbacks or PostCSS build tools.
+- **Browser Support:** CSS Relative Color Syntax shipped in Chrome 119, Firefox 128, and Safari (an early implementation in 16.4; Safari 18 matches the current spec, where channel keywords resolve to plain numbers). Projects supporting older browsers MUST supply `@supports`-gated fallbacks or a PostCSS build step.
 - **Channel Unit Syntax Rules:**
-  - `oklch()` channels: `l` (0..1 or 0%..100%), `c` (0..0.37+), `h` (angle in deg/rad/turn or number). Do NOT append `%` to `l` if using raw 0..1 scale in `calc()`.
-  - `hsl()` channels: `h` (angle/number), `s` (percentage `%`), `l` (percentage `%`). `calc(l - 10%)` MUST include `%` sign.
-  - `rgb()` channels: `r`, `g`, `b` (0..255 or percentage `%`).
+  - Channel keywords always resolve to unitless `<number>` values, so `calc()` math on them must use plain numbers.
+  - `oklch()` channels: `l` (number 0..1), `c` (number 0..~0.37), `h` (number of degrees). Write `calc(l - 0.08)`, not `calc(l - 8%)`.
+  - `hsl()` channels: `h` (number of degrees), `s` and `l` (numbers 0..100). Write `calc(l - 10)`; `calc(l - 10%)` mixes a number with a percentage and is invalid in current engines.
+  - `rgb()` channels: `r`, `g`, `b` (numbers 0..255).
 - **Gamut Mapping:** Colors created in `oklch()` with high chroma (`c > 0.25`) may fall outside standard sRGB space. Browsers perform automatic Gamut Mapping (CSS Color 4), but slight visual clipping may occur on standard sRGB monitors.
 - **WCAG Contrast:** Automatically changing lightness by a fixed constant (e.g. `l - 0.1`) does NOT guarantee equal contrast ratio across all hues. Always test derived text/background pairs against WCAG AA standards (4.5:1).
 
@@ -172,8 +178,8 @@ Check contrast ratio using browser developer tools or WCAG contrast calculators 
 ## Common Failure Patterns
 
 1. **Mismatched Unit Types in `calc()`:**
-   - *Wrong:* `hsl(from var(--color) h s calc(l - 10))` (Missing `%` for HSL lightness).
-   - *Fix:* `hsl(from var(--color) h s calc(l - 10%))` or use `oklch(from var(--color) calc(l - 0.1) c h)`.
+   - *Wrong:* `hsl(from var(--color) h s calc(l - 10%))` (channel keywords resolve to numbers, so adding a percentage is invalid; only Safari's pre-18 implementation accepted it).
+   - *Fix:* `hsl(from var(--color) h s calc(l - 10))` or use `oklch(from var(--color) calc(l - 0.1) c h)`.
 2. **Channel Keyword Spelling Errors:**
    - *Wrong:* `oklch(from var(--color) l s h)` (`oklch` uses `c` for chroma, not `s` for saturation).
    - *Fix:* `oklch(from var(--color) l c h)`.
@@ -182,7 +188,7 @@ Check contrast ratio using browser developer tools or WCAG contrast calculators 
    - *Fix:* Keep chroma within `0.01 - 0.28` for standard web UI components.
 4. **Omitting Cascade Fallbacks for Older Browsers:**
    - *Wrong:* Using ONLY `background-color: oklch(from var(--brand) calc(l - 0.1) c h);` without fallback, resulting in invisible or transparent backgrounds in older browsers.
-   - *Fix:* Declare a standard static fallback value directly preceding the RCS declaration.
+   - *Fix:* Put the static value in the base rule and the RCS declaration inside `@supports (color: oklch(from red l c h))`. A fallback declared directly before an RCS value that uses `var()` is discarded and does not help.
 5. **Alpha Slash Syntax Errors:**
    - *Wrong:* `oklch(from var(--brand) l c h, 0.5)` (Using comma instead of slash).
    - *Fix:* `oklch(from var(--brand) l c h / 0.5)`.
@@ -191,7 +197,7 @@ Check contrast ratio using browser developer tools or WCAG contrast calculators 
 
 ## Validation Criteria
 
-1. **Feature Support Check:** Test in Chrome 119+, Safari 16.4+, and Firefox 128+ to verify native parsing without syntax errors.
+1. **Feature Support Check:** Test in current Chrome, Safari 18+, and Firefox 128+ to verify native parsing and identical derived colors.
 2. **Fallback Verification:** Disable RCS support or test in older browser engine to ensure legacy cascade fallbacks render cleanly without broken UI.
 3. **Contrast Ratio Verification:** Run Lighthouse or Accessibility DevTools contrast inspector on derived hover, active, and text states to ensure WCAG 2.1 AA compliance (4.5:1 ratio).
 4. **Theme Switch Test:** Change base CSS variable at runtime (e.g. `document.documentElement.style.setProperty('--brand', '#e11d48')`) and verify all derived RCS component states update instantly across the application.

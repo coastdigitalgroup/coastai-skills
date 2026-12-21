@@ -65,6 +65,6 @@ Use this audit checklist to evaluate, debug, and verify CSS Containment (`contai
   - Measure INP during high-frequency user interactions (e.g., clicking refresh buttons or toggling list filters inside dashboard cards).
   - Confirm INP remains within the "Good" threshold (<= 200ms).
 
-- [ ] **60fps/120fps Scrolling Frame Rate:**
-  - Enable Rendering -> "FPS Meter" in Chrome DevTools.
-  - Scroll through contained lists/dashboard grids and verify zero frame drops or long frame tasks (>50ms).
+- [ ] **Scrolling Smoothness:**
+  - Enable Rendering -> "Frame Rendering Stats" in Chrome DevTools and apply 4x CPU throttling.
+  - Scroll through contained lists/dashboard grids and verify no dropped frames or long tasks (>50ms) during scrolling.

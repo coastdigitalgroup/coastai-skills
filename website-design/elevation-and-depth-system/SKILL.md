@@ -87,8 +87,9 @@ Depth isn't just about shadows; it's also about light reflection:
   maintain pure white while the base is off-white.
 - **Dark Mode:** Higher elevation elements MUST become lighter (using semi-
   transparent white overlays) to simulate being closer to the light source.
-- **Implementation:** Use `color-mix(in oklch, var(--surface-base) 100%, white
-  X%)` (or an equivalent OKLCH-based token function) to generate each
+- **Implementation:** Use `color-mix(in oklch, var(--surface-base), white X%)`
+  (e.g., `4%`, `7%`, `10%` for successive tiers; or an equivalent OKLCH-based
+  token function) to generate each
   elevation tier's surface color programmatically, rather than hand-picking a
   new hex value per tier. OKLCH keeps perceived lightness steps uniform across
   hues, which flat hex adjustments do not guarantee.
@@ -109,6 +110,13 @@ Prevent "Z-Index Wars" by using a 10-step or 100-step scale:
 - `500`: Backdrops
 - `600`: Modals/Drawers
 - `1000`: Tooltips/Toasts
+
+Modals opened with `<dialog>.showModal()` and elements using the `popover`
+attribute render in the browser's top layer, above every `z-index`, and need
+no tier from this scale. Reserve the scale for in-flow layers (sticky headers,
+FABs, non-modal drawers), and remember that `z-index` only compares elements
+within the same stacking context (`transform`, `opacity < 1`, `filter`, and
+`isolation: isolate` all create new ones).
 
 ## Decision Rules
 
@@ -131,8 +139,9 @@ Prevent "Z-Index Wars" by using a 10-step or 100-step scale:
   identifiable without the shadow. Elevated overlays (modals, dropdowns) must
   never render on top of a focus indicator in a way that clips or hides it
   (WCAG 2.2 SC 2.4.11).
-- **Performance:** Avoid `box-shadow` on elements that animate frequently or
-  sit inside high-frequency scroll containers.
+- **Performance:** Do not transition `box-shadow` directly on elements that
+  animate frequently; put the hover shadow on a `::after` pseudo-element and
+  transition its `opacity`, which the compositor can animate without repaint.
 - **Responsiveness:** Large shadows can "bleed" off the screen on mobile;
   reduce shadow spread or switch to borders on small viewports.
 

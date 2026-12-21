@@ -11,7 +11,7 @@ description:
 
 The Objection Handling Optimization skill provides a systematic framework for
 identifying and neutralizing the psychological barriers that prevent a user from
-converting. Most users leave a site not because they aren't interested, but
+converting. Many interested users leave a site
 because they have unanswered "Fears, Uncertainties, and Doubts" (FUDs). By
 proactively addressing these concerns at the moment they arise, this skill
 reduces friction, builds trust, and directly increases conversion rates.
@@ -84,11 +84,14 @@ Prioritize based on **Frequency** and **Impact on Conversion**.
 ### 3. Draft the "Neutralizers"
 
 Create copy that addresses the objection without sounding defensive.
-- **The Proof Neutralizer:** "Is it secure? Yes, we are SOC2 Type II compliant."
+- **The Proof Neutralizer:** "Is it secure? Yes, we have a current SOC 2
+  Type II report, available on request." (Only claim attestations you hold.)
 - **The Risk Reversal Neutralizer:** "Try it for 14 days. If you don't love it,
   you don't pay."
-- **The Social Proof Neutralizer:** "Worried about setup? 90% of our users are
-  up and running in under 30 minutes."
+- **The Social Proof Neutralizer:** "Worried about setup? Most of our users are
+  up and running in under 30 minutes." (Only publish a figure like this when it
+  comes from your own measured onboarding data; replace "most" with the real
+  percentage.)
 
 ### 4. Strategic Placement (Proximity Rule)
 

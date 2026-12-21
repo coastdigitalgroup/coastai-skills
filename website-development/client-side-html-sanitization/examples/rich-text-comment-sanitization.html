@@ -149,8 +149,10 @@
       overflow-y: auto;
     }
   </style>
-  <!-- DOMPurify polyfill/fallback library for standard baseline -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+  <!-- DOMPurify fallback library. Older 3.0.x releases have known sanitizer
+       bypasses, so stay on the current 3.x line. In production, self-host or
+       pin an exact version with a Subresource Integrity (integrity="...") hash. -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -197,9 +199,20 @@
       log('Executing UNSAFE render using direct innerHTML...');
       const target = document.getElementById('unsafe-output');
 
-      // VULNERABLE: Direct string assignment to innerHTML
-      // Executes script tags (in parsed sub-nodes) and image onerror handlers
+      // VULNERABLE: Direct string assignment to innerHTML.
+      // <script> elements inserted via innerHTML do not run, but the image
+      // onerror handler fires immediately and the javascript: link runs on click.
       target.innerHTML = payload;
+    }
+
+    // Ensure target="_blank" links receive rel="noopener noreferrer".
+    // Register the DOMPurify hook once, not on every render (hooks accumulate).
+    if (window.DOMPurify) {
+      DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+        if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
+          node.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
     }
 
     // SAFE IMPLEMENTATION (Sanitized using progressive enhancement)
@@ -211,7 +224,13 @@
       if (typeof Element !== 'undefined' && typeof Element.prototype.setHTML === 'function') {
         log('Using Native Browser Element.prototype.setHTML()...');
         try {
+          // setHTML() always removes script-executing markup (scripts, on*
+          // handlers, javascript: URLs), even with a permissive config.
           target.setHTML(payload);
+          // The native API does not add rel to new-tab links; do it here
+          target.querySelectorAll('a[target="_blank"]').forEach((a) => {
+            a.setAttribute('rel', 'noopener noreferrer');
+          });
           log('Successfully rendered via native Sanitizer API.');
           return;
         } catch (e) {
@@ -221,13 +240,12 @@
 
       // Progressive Fallback using DOMPurify
       log('Using DOMPurify progressive enhancement fallback...');
-
-      // Ensure target="_blank" links receive rel="noopener noreferrer"
-      DOMPurify.addHook('afterSanitizeAttributes', function (node) {
-        if (node.tagName === 'A' && node.getAttribute('target') === '_blank') {
-          node.setAttribute('rel', 'noopener noreferrer');
-        }
-      });
+      if (!window.DOMPurify) {
+        // Never fall back to innerHTML: show the payload as inert text instead
+        target.textContent = payload;
+        log('DOMPurify unavailable. Rendered as plain text.');
+        return;
+      }
 
       // Sanitize input returning a clean DOM DocumentFragment (No innerHTML string re-parsing)
       const cleanFragment = DOMPurify.sanitize(payload, {

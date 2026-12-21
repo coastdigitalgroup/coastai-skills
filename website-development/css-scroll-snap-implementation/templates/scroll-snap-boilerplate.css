@@ -34,7 +34,6 @@
   overscroll-behavior-x: contain;
 
   /* iOS momentum scrolling */
-  -webkit-overflow-scrolling: touch;
 
   /* Layout spacing */
   padding: var(--snap-padding-block) var(--snap-padding-inline);
@@ -97,7 +96,6 @@
   scroll-padding-top: var(--header-offset-height);
   scroll-behavior: smooth;
   overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
 }
 
 .scroll-snap-vertical > .scroll-snap-slide {

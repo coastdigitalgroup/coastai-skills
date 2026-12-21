@@ -23,10 +23,10 @@ Use this checklist to audit and optimize individual pages that have high impress
 
 ## 4. Rich Snippet Opportunities (The "Real Estate")
 - [ ] **Product Schema:** (If e-commerce) Does it show Price, Stock, and Rating?
-- [ ] **FAQ Schema:** (If informational) Can we add 2-3 helpful questions to occupy more space?
+- [ ] **FAQ Schema:** Skip for SERP purposes unless the site is a well-known government or health site; Google limits FAQ rich results to those.
 - [ ] **Review Schema:** Does the page have aggregate ratings that can be marked up?
 - [ ] **Article/Recipe:** Is the most specific schema type being used?
-- [ ] **Site Search:** Does the homepage have the `Sitelink Searchbox` markup?
+- [ ] **Breadcrumb:** Does the page use `BreadcrumbList` markup so the result shows a readable path? (Google retired the sitelinks search box in 2024, so that markup is no longer needed.)
 
 ## 5. Visual & Psychological Check
 - [ ] **Stand Out:** Does the snippet look different from the results immediately above and below it?

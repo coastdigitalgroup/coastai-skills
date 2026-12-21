@@ -17,13 +17,13 @@ Use this audit checklist when implementing or troubleshooting FLIP (First, Last,
 - [ ] **Invert Delta Calculation:** Are layout deltas calculated correctly ($\Delta X = First.left - Last.left$, $\Delta Y = First.top - Last.top$)?
 - [ ] **Scale Ratio Calculation:** Is scale computed as $scaleX = First.width / Last.width$ and $scaleY = First.height / Last.height$?
 - [ ] **Child Counter-Scaling:** If the container changes dimensions during expansion, is an inverse scale (`1 / scaleX`, `1 / scaleY`) applied to child text/image content to prevent aspect ratio distortion?
-- [ ] **Hardware Acceleration:** Are position translations using 3D transforms (`translate3d(x, y, 0)`) to ensure compositor thread layer promotion?
+- [ ] **Transform-Only Keyframes:** Do keyframes animate only `transform` (plain `translate()`/`scale()` is fine; `translate3d` is not required for compositing)?
 
 ---
 
 ## 3. WAAPI & Layer Lifecycle
-- [ ] **Animation Cleanup:** Are WAAPI player handles cleaned up using `anim.cancel()` or `.onfinish` listeners to prevent player object accumulation?
-- [ ] **Temporary Layer Promotion:** Is `will-change: transform` omitted from static CSS and applied only during active FLIP playback?
+- [ ] **No Filled Animations:** Do FLIP animations omit `fill: 'forwards'` / `'both'` (or call `commitStyles()` then `cancel()`), so finished animations do not pile up or override later `transform` changes?
+- [ ] **No Permanent Layer Promotion:** Is `will-change: transform` omitted from static CSS on large lists? (WAAPI transform animations are promoted for their duration automatically.)
 - [ ] **Clean End State:** After animation completes, is the element left in its natural CSS grid/flex position without persisting inline transform overrides?
 
 ---
@@ -37,5 +37,6 @@ Use this audit checklist when implementing or troubleshooting FLIP (First, Last,
 
 ## 5. Performance Verification
 - [ ] **Single Layout Pass in DevTools:** Does the Chrome DevTools Performance trace show **exactly one** layout pass following the DOM mutation?
-- [ ] **Frame Rate Stability:** Is frame execution maintained at 60 FPS / 120 FPS during active reordering or expansion?
-- [ ] **Composite-Only Playback:** Are playback frames restricted to green composite tasks on the main thread?
+- [ ] **Frame Stability Under Throttling:** With CPU throttling (4x slowdown), does the Performance trace show no dropped or partially presented frames during reordering or expansion?
+- [ ] **Composite-Only Playback:** During playback, does the trace show no Layout or Paint work per frame for the animating elements?
+- [ ] **View Transitions Considered:** Was `document.startViewTransition()` evaluated first for this reorder/morph (Chromium 111+, Safari 18+, Firefox 144+), with hand-written FLIP kept for older browsers or interruptible animations?

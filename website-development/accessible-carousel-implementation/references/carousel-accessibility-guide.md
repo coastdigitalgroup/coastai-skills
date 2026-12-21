@@ -2,8 +2,9 @@
 
 ## The ARIA Pattern
 
-According to the WAI-ARIA Authoring Practices (APG), a carousel should be
-identified as a landmark region.
+Following the WAI-ARIA Authoring Practices (APG) Carousel pattern, the carousel
+container is a labelled region (a `<section>` with `aria-label`, or
+`role="region"`), which also exposes it as a landmark.
 
 ### Essential Roles
 
@@ -26,30 +27,39 @@ order. This means a keyboard user might have to press `Tab` 10 times to get
 through a 3-item carousel if each slide has multiple links, even if the slides
 aren't visible.
 
-**The Solution:** Use `IntersectionObserver` to detect when a slide is fully (or
-mostly) visible.
+**The Solution (button-driven carousels, one slide shown at a time):** Use
+`IntersectionObserver` (threshold around `0.5`) to detect when a slide is
+mostly visible, and toggle the `inert` attribute.
 
-- **Visible:** Set `aria-hidden="false"` and remove `tabindex="-1"` from
-  internal links.
-- **Hidden:** Set `aria-hidden="true"` and add `tabindex="-1"` to internal
-  links.
+- **Visible:** Remove `inert` from the slide.
+- **Hidden:** Set `inert` on the slide. `inert` removes the slide and all of
+  its descendants from the tab order and the accessibility tree.
+
+Avoid the older pattern of `aria-hidden="true"` plus `tabindex="-1"` on each
+link: `aria-hidden` alone leaves children tabbable, and per-link `tabindex`
+misses any focusable element you did not enumerate.
+
+**Free-scrolling scroll-snap carousels:** Leave slides reachable. Tabbing to a
+link in an off-screen slide scrolls it into view natively; making it inert
+would hide content that touch and screen reader users can scroll to.
 
 ## Performance: Scroll Snap vs. JS Animation
 
 ### Why CSS Scroll Snap?
 
-1. **Main Thread Freedom:** Scroll snap is handled by the browser's compositor
-   thread, making it buttery smooth even if the main thread is busy.
+1. **Main Thread Freedom:** Scrolling (including snapping) is generally handled
+   off the main thread by the browser, so it stays smooth even when the main
+   thread is busy.
 2. **Touch Native:** It respects the user's native touch physics (momentum,
    friction).
-3. **No Junk:** It prevents the "stutter" often seen in JS-driven animations on
+3. **No Jank:** It prevents the "stutter" often seen in JS-driven animations on
    low-powered devices.
 
 ### Lazy Loading
 
 Only the first visible slide(s) should have high-priority images.
 
-- Slide 1: `<img src="..." fetchpriority="high">`
+- Slide 1: `<img src="..." fetchpriority="high">` (only if it is the page's LCP image)
 - Slide 2+: `<img src="..." loading="lazy">`
 
 ## Accessibility of Pagination Dots

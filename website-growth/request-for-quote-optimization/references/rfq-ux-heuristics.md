@@ -31,7 +31,7 @@ Procurement officers and project estimators operate under tight bid deadlines. W
 
 - **Explicit Timelines:** Vague phrases like "We will get back to you soon" increase anxiety. Replace them with specific, time-bound SLA promises (e.g., "Get your quote within 2 business hours").
 - **Real-Time Indicators:** Displaying active signals (e.g., "Estimating office: OPEN. Current average response time: 38 minutes") leverages social proof and immediate gratification, boosting submission rates.
-- **The First-Responder Advantage:** Studies in B2B sales velocity show that **35-50% of sales go to the vendor who responds first**. High-converting websites treat speed as a core marketing feature.
+- **The First-Responder Advantage:** Buyers collecting several quotes often move ahead with the first credible response, so response speed is a competitive advantage. (A widely repeated claim that 35-50% of sales go to the first responder has no traceable primary source; do not quote it.) High-converting websites treat speed as a core marketing feature.
 
 ---
 

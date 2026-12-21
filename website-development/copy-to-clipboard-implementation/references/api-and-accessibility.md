@@ -5,9 +5,10 @@
 The [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) provides the ability to respond to clipboard commands (cut, copy, and paste) as well as to asynchronously read from and write to the system clipboard.
 
 ### Security Requirements
-1. **Secure Context:** The API is only available in secure contexts (HTTPS).
-2. **User Activation:** Writing to the clipboard requires a transient user activation (e.g., a click or keypress).
-3. **Permissions:** While writing to the clipboard usually doesn't prompt the user (if triggered by a gesture), reading from it *always* requires explicit permission.
+1. **Secure Context:** `navigator.clipboard` exists only in secure contexts (HTTPS or `localhost`); on plain HTTP it is `undefined`.
+2. **User Activation:** Writing to the clipboard requires a transient user activation (e.g., a click or keypress). Call `writeText()` synchronously inside the handler: in Safari, an `await fetch()` before the write can use up the activation and the write is rejected. If the text must be fetched first, pass a promise instead: `navigator.clipboard.write([new ClipboardItem({ 'text/plain': fetch(url).then((r) => r.blob()) })])`.
+3. **Cross-Origin Iframes:** Inside a cross-origin `<iframe>`, the embedding page must grant `allow="clipboard-write"`.
+4. **Permissions:** While writing to the clipboard usually doesn't prompt the user (if triggered by a gesture), reading from it *always* requires explicit permission.
 
 ### Example: Writing Text
 ```javascript

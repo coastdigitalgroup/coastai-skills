@@ -11,9 +11,9 @@ description:
 
 ## Purpose
 
-The Add-To-Cart (ATC) button is the single highest-value conversion threshold on any e-commerce website—it represents the pivotal boundary between browser and buyer intent. However, millions of dollars in online GMV are lost due to poor micro-interaction feedback: silent API delays, unconfirmed button taps, subtle header cart counter increments that users miss, accidental double-clicks, unhandled variant selection errors, and sluggish cart drawer launches.
+The Add-To-Cart (ATC) button is the boundary between browsing and buying intent on an e-commerce site. Poor micro-interaction feedback loses carts at that boundary: silent API delays, unconfirmed button taps, subtle header cart counter increments that users miss, accidental double-clicks, unhandled variant selection errors, and sluggish cart drawer launches.
 
-This skill provides a systematic methodology for auditing, engineering, and optimizing ATC micro-interactions, button state management, optimistic cart updates, aria-live feedback, and seamless post-click transitions. By replacing static or delayed button responses with immediate visual, tactile, and spatial feedback loops, this skill increases Add-To-Cart Rate, reduces cart abandonments caused by uncertainty, and boosts overall Purchase Conversion Rates.
+This skill provides a systematic methodology for auditing, engineering, and optimizing ATC micro-interactions, button state management, optimistic cart updates, aria-live feedback, and seamless post-click transitions. By replacing static or delayed button responses with immediate visual and announced feedback, this skill targets a higher Add-To-Cart Rate and fewer abandonments caused by uncertainty about whether the item was added.
 
 ---
 
@@ -92,7 +92,7 @@ Construct a deterministic state machine to govern the ATC control across all use
 ```
 
 - **Idle / Ready:** High-contrast CTA ("Add to Cart" or "Add - $89"). Clear focus outline for keyboard navigation.
-- **Optimistic Loading:** Immediate transition on `pointerdown`/`click`. Button text updates to "Adding..." with a non-layout-shifting loader spinner. Button enters `aria-busy="true"` and `disabled` state to block double-taps.
+- **Optimistic Loading:** Immediate transition on `pointerdown`/`click`. Button text updates to "Adding..." with a non-layout-shifting loader spinner. Block double-taps with an in-flight flag in the click handler plus `aria-disabled="true"` on the button. Avoid the native `disabled` attribute during the pending state: it drops keyboard focus to `<body>` and screen reader users lose their place.
 - **Confirmed Success:** Checkmark icon appears with positive microcopy ("Added to Bag!"). Header cart count badge bumps (+1) with a subtle scale animation.
 - **Error / Retry:** If validation fails (missing variant option) or network drops, trigger a subtle horizontal shake animation (300ms) and display inline error text (e.g., "Please select a size") directly above/below the CTA.
 
@@ -114,7 +114,7 @@ Ensure seamless multi-scroll interaction on mobile viewports:
 
 ### 5. Validate Accessibility & Test Performance
 
-- **Screen Reader Announcements:** Implement an `aria-live="polite"` status element to announce "Item added to cart" or "Please select a size" for assistive technologies.
+- **Screen Reader Announcements:** Render an empty `role="status"` (implicitly `aria-live="polite"`) element in the initial HTML, then set its text to "Item added to cart" or "Please select a size". Live regions injected at the same moment as their text are often not announced.
 - **Reduced Motion Support:** Respect `prefers-reduced-motion: reduce` by replacing scale/shake animations with simple color or text opacity cross-fades.
 
 ---
@@ -122,9 +122,9 @@ Ensure seamless multi-scroll interaction on mobile viewports:
 ## Decision Rules
 
 - **The 100ms Feedback Rule:** The ATC button MUST provide visual confirmation (color shift, loader, microcopy change) within **100ms** of a click/tap. Delayed feedback forces re-clicks and user anxiety.
-- **The Drawer vs. Toast Rule:** On desktop, auto-opening a sliding cart drawer or shifting focus to a rich notification bar yields higher conversion than passive header badge increments. On mobile, auto-sliding the cart drawer or launching an overlay menu is mandatory to confirm item addition without forced scrolling.
-- **The Double-Tap Guard Rule:** ATC buttons MUST automatically disable further click events during pending API requests (`pointer-events: none` or `disabled` attribute) to prevent duplicate item additions and race conditions.
-- **The Inline Variant Error Rule:** If a user clicks ATC without selecting required product options (e.g., size or shade), DO NOT disable the button passively. Allow the click, trigger a gentle shake animation, scroll smoothly to the unselected option, and display inline red text (e.g., "Select a Size to continue").
+- **The Drawer vs. Toast Rule:** Never rely on a passive header badge increment as the only confirmation. On desktop, choose between an auto-opening cart drawer and an inline notification by A/B test (drawers can interrupt multi-item shoppers). On mobile, where the header badge is often off-screen, show a visible confirmation (drawer, bottom sheet, or inline button state plus toast) without forcing a scroll. If a drawer opens, move focus into it (a modal `<dialog>` opened with `showModal()` handles focus and `inert` background natively) and return focus to the ATC button on close.
+- **The Double-Tap Guard Rule:** ATC buttons MUST ignore further activations while a cart mutation is pending. Guard in the handler (an in-flight flag checked on `click`, which covers mouse, touch, Enter, and Space) rather than with `pointer-events: none`, which does not block keyboard activation. Add a request timeout (for example 8-10s) that drops the button into the Error / Retry state so it never stays pending.
+- **The Inline Variant Error Rule:** If a user clicks ATC without selecting required product options (e.g., size or shade), DO NOT disable the button passively. Allow the click, trigger a gentle shake animation, scroll to and focus the unselected option group, and display inline error text (e.g., "Select a Size to continue") tied to the group with `aria-describedby`. Do not rely on red color alone; pair it with an icon or the text itself.
 - **Optimistic Rollback Guard:** Always validate server responses before completing multi-item bulk actions. If stock is depleted during optimistic update, immediately roll back cart counts and explain the exact issue via toast alert.
 
 ---
@@ -157,7 +157,7 @@ Ensure seamless multi-scroll interaction on mobile viewports:
 
 ## Validation Criteria
 
-- [ ] **Add-To-Cart Rate (ATC%):** Measure (Sessions with at least 1 ATC event) / Total Sessions. Target: **+8% to +18% relative increase**.
-- [ ] **ATC-to-Checkout Conversion Rate:** Track percentage of users who complete ATC and proceed into the checkout funnel. Target: **+5% to +12% increase** due to reduced confusion and faster progression.
-- [ ] **Duplicate Click / Rapid Tap Rate:** Measure percentage of ATC clicks followed by another click within 1500ms. Target: **< 1% duplicate tap rate**.
-- [ ] **Mobile Cart Drawer Open Rate:** Measure percentage of mobile ATC clicks that successfully trigger cart visibility. Target: **> 98% successful drawer auto-open**.
+- [ ] **Add-To-Cart Rate (ATC%):** Measure (Sessions with at least 1 ATC event) / Total Sessions. Target: a statistically significant relative increase versus the pre-change baseline, measured in an A/B test.
+- [ ] **ATC-to-Checkout Conversion Rate:** Track percentage of users who complete ATC and proceed into the checkout funnel. Target: no decrease, and ideally an increase, versus baseline (more confident adds should not dilute checkout progression).
+- [ ] **Duplicate Click / Rapid Tap Rate:** Measure percentage of ATC clicks followed by another click within 1500ms. Target: a clear drop from baseline, with duplicate line items from double-taps at zero.
+- [ ] **Mobile Cart Drawer Open Rate:** Measure percentage of mobile ATC clicks that successfully trigger cart visibility. Target: every successful ATC produces a visible confirmation; investigate any session where the API succeeded but no confirmation rendered.

@@ -8,6 +8,11 @@
  * 1. Copy these variables into your :root or a theme file.
  * 2. Use them throughout your project: `font-size: var(--text-2xl);`
  * 3. Adjust the ranges in the mathematical comments if your breakpoints differ.
+ *
+ * Accessibility: min, max, and intercept are in rem so they follow the user's
+ * default font size. Keep each text token's max at no more than about 2.5x its
+ * min so 200% browser zoom still produces roughly 200% text (zoom shrinks the
+ * viewport in CSS px, which shrinks the vw part).
  */
 
  :root {
@@ -54,8 +59,10 @@
     --space-xxl: clamp(3rem, 1.5rem + 7.5vw, 7.5rem);
 
     /* --- FLUID CONTAINERS (Optional) --- */
-    /* Scales content padding from 1rem to 4rem */
-    --container-gutter: clamp(1rem, 0.5rem + 5vw, 4rem);
+    /* Scales content padding from 1rem (16px) to 4rem (64px) between 320px and 1280px.
+       Intercept is 0 here (16 - 0.05 * 320 = 0), so the preferred value is just 5vw.
+       Spacing may use a wider max/min ratio than text; keep text within about 2.5x. */
+    --container-gutter: clamp(1rem, 0rem + 5vw, 4rem);
 }
 
 /* EXAMPLE COMPONENT USAGE */

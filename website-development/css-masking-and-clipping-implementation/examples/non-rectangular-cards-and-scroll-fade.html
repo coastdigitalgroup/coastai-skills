@@ -187,7 +187,9 @@
       padding: 0.5rem 1rem;
       scrollbar-width: thin;
 
-      /* Cross-browser CSS Mask Gradient Fade */
+      /* CSS Mask Gradient Fade. The -webkit- line is a legacy fallback for
+         Chromium before 120 / Safari before 15.4 only; unprefixed mask-image
+         works in all current engines. */
       -webkit-mask-image: linear-gradient(
         to right,
         transparent 0%,

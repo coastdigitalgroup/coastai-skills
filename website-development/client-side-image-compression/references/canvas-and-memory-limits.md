@@ -8,22 +8,25 @@ Drawing, resizing, and compressing images on the client side using HTML5 Canvas 
 
 All modern browser engines place absolute limits on the maximum width, height, and overall pixel area of an HTML5 `<canvas>` element. These limitations exist to prevent malicious scripts from exhausting system RAM.
 
-### Maximum Canvas Dimension Thresholds
+### Approximate Canvas Size Thresholds
 
-| Browser / Operating System | Maximum Width or Height | Maximum Total Area (Width x Height) |
+These limits are not standardized, change between releases, and can be lower on memory-constrained devices. Treat them as orders of magnitude and test on your target devices (feature-detecting libraries such as `canvas-size` can probe the real limit at runtime).
+
+| Browser / Operating System | Maximum Width or Height (approx.) | Maximum Total Area (approx.) |
 | :--- | :--- | :--- |
-| **Desktop Chrome / Edge** | 65,535 px | 16,384 x 16,384 px (268,435,456 px) |
-| **Desktop Firefox** | 32,767 px | 11,180 x 11,180 px (125,000,000 px) |
-| **iOS Safari (Devices with < 3GB RAM)** | 4,096 px | 4,096 x 4,096 px (16,777,216 px) |
-| **iOS Safari (Devices with >= 3GB RAM)** | 8,192 px | 8,192 x 8,192 px (67,108,864 px) |
+| **Desktop Chrome / Edge** | 32,767 px | 268,435,456 px (16,384 x 16,384) |
+| **Desktop Firefox** | 32,767 px | Several hundred million px; lower in older versions |
+| **iOS / iPadOS Safari** | Large per side, but limited by area | 16,777,216 px (4,096 x 4,096) |
+
+iOS Safari also caps the total memory used by all live canvases on a page, so intermediate canvases that are never released (set `width` and `height` to `0`) count against the budget.
 
 ### The iOS Safari Canvas Silent Crash
 
-iOS Safari’s memory allocator is notoriously aggressive. If your script attempts to create a canvas that exceeds the total area limit, the browser does not throw a catchable JavaScript exception. Instead:
-- The canvas context is created, but any attempt to draw to it yields a **blank transparent image**.
+iOS Safari's memory limits are strict. If your script creates a canvas that exceeds the total area limit, the browser typically does not throw a catchable exception. Instead:
+- `getContext('2d')` may return `null`, or drawing silently yields a **blank transparent image** (always check the context and the output blob).
 - On older or memory-constrained devices, the entire tab may immediately refresh with the error: *"This webpage was reloaded because it was using too much memory."*
 
-**Mitigation Rule:** Never initialize a canvas with dimensions larger than `4096px` width or height when building mobile-responsive upload forms. Clamp coordinates down to a safe resolution before creating the canvas.
+**Mitigation Rule:** Never initialize a canvas (including intermediate step-down canvases) larger than `4096px` in width or height when building mobile-responsive upload forms. Clamp dimensions down to a safe resolution before creating the canvas, and release intermediate canvases as soon as they are drawn.
 
 ---
 
@@ -35,7 +38,7 @@ For years, image orientation on the web was a major headache. Cameras on mobile 
 
 When drawing a JPEG to a canvas:
 - **Historically (Pre-2020):** Browsers ignored EXIF metadata during canvas rendering. An image captured vertically on an iPhone would be drawn sideways (rotated 90 degrees) on the canvas because the raw pixel buffer is stored in landscape orientation.
-- **Modern Behavior (Safari 13.4+, Chrome 81+, Firefox 77+):** Modern layout engines respect EXIF metadata automatically. Drawing the image directly to the canvas renders it with the correct orientation.
+- **Modern Behavior (Safari 13.4+, Chrome 81+, Firefox 77+):** Modern engines respect EXIF orientation automatically (CSS `image-orientation: from-image` is the default), and `createImageBitmap` applies it by default. Drawing the decoded image to the canvas renders it with the correct orientation. Canvas export does not copy EXIF metadata, so the output is upright with no orientation tag (and no location data).
 
 ### Programmatic Support Check
 
@@ -61,31 +64,48 @@ To keep the UI responsive, modern web standards provide two powerful APIs:
 const worker = new Worker('compress-worker.js');
 const fileInput = document.querySelector('input[type="file"]');
 
-fileInput.addEventListener('change', async (e) => {
+fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
+  if (!file) return;
 
-  // Convert File into a transferrable ImageBitmap
-  const imageBitmap = await createImageBitmap(file);
-
-  // Send ImageBitmap to Worker without copying memory bytes
-  worker.postMessage({ imageBitmap }, [imageBitmap]);
+  // A File is structured-cloned by reference (no byte copy), so posting it is cheap.
+  // Decoding then happens in the worker, off the main thread.
+  // (If you already hold an ImageBitmap, transfer it instead: postMessage(bitmap, [bitmap]).)
+  worker.postMessage({ file, maxSize: 800 });
 });
+
+worker.onmessage = (e) => {
+  const { blob } = e.data; // Ready to append to FormData
+};
 
 // compress-worker.js (Worker Thread)
 self.onmessage = async (e) => {
-  const { imageBitmap } = e.data;
+  const { file, maxSize } = e.data;
 
-  const offscreen = new OffscreenCanvas(800, 800);
+  const imageBitmap = await createImageBitmap(file);
+  // Preserve aspect ratio; never upscale
+  const scale = Math.min(1, maxSize / imageBitmap.width, maxSize / imageBitmap.height);
+  const width = Math.round(imageBitmap.width * scale);
+  const height = Math.round(imageBitmap.height * scale);
+
+  const offscreen = new OffscreenCanvas(width, height);
   const ctx = offscreen.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
 
-  ctx.drawImage(imageBitmap, 0, 0, 800, 800);
+  // For ratios of 2x or more, step down by halves first (see SKILL.md)
+  ctx.drawImage(imageBitmap, 0, 0, width, height);
   imageBitmap.close();
 
-  const blob = await offscreen.convertToBlob({ type: 'image/webp', quality: 0.8 });
+  let blob = await offscreen.convertToBlob({ type: 'image/webp', quality: 0.8 });
+  if (blob.type !== 'image/webp') {
+    // Encoder unsupported: the browser returned PNG, so re-export as JPEG
+    // (flatten transparent sources onto white first; JPEG has no alpha)
+    blob = await offscreen.convertToBlob({ type: 'image/jpeg', quality: 0.8 });
+  }
   self.postMessage({ blob });
 };
 ```
 
 ### 2. createImageBitmap
 
-Using `createImageBitmap()` to parse image files is highly optimized because decoding is performed on helper threads asynchronously, whereas creating a standard `new Image()` and setting its `src` to a DataURL forces decoding to occur on the main thread, blocking the event loop. Always prefer `createImageBitmap` when passing image buffers to workers.
+`createImageBitmap()` decodes asynchronously (off the main thread in most engines) and is available inside workers. A `new Image()` loaded from a DataURL first base64-encodes the whole file into a string, and drawing it may decode synchronously on the main thread. Prefer `createImageBitmap(file)`; if you must use an `<img>`, load it from `URL.createObjectURL(file)` and `await img.decode()` before drawing.

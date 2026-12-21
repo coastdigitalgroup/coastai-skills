@@ -98,7 +98,7 @@ perceivable by assistive technologies and comply with timing requirements.
 
 ## Decision Rules
 
-- **Polite vs. Assertive:** Use `role="status"` (polite) for 95% of cases. Use
+- **Polite vs. Assertive:** Use `role="status"` (polite) for almost all cases. Use
   `role="alert"` (assertive) only for critical status changes that require
   immediate awareness but not an immediate stop of work.
 - **Auto-dismiss vs. Manual:** Auto-dismiss is for purely informational
@@ -109,8 +109,17 @@ perceivable by assistive technologies and comply with timing requirements.
 
 ## Constraints
 
-- **Screen Reader Conflict:** Avoid making the entire toast container
-  `aria-live`. Only the *content* being added should trigger the announcement.
+- **Screen Reader Conflict:** The live region must already exist in the DOM
+  (empty) before a message is inserted; a region created together with its
+  content is often not announced. Do not put `aria-live` on each dynamically
+  created toast element; insert toasts into the persistent region instead.
+- **Status Messages (WCAG SC 4.1.3):** Success, progress, and error toasts are
+  status messages and must be programmatically announced without receiving
+  focus, which the live region provides.
+- **Modal Dialogs:** While a `<dialog>` opened with `showModal()` is open,
+  everything outside it is inert. Toasts triggered from inside a modal must
+  render inside that dialog (or the action must close the dialog first), or
+  their actions cannot be reached.
 - **Animation:** Use high-performance CSS transitions (transform/opacity).
   Animations must respect `prefers-reduced-motion`.
 - **Z-Index:** Toasts must sit above all other UI elements except perhaps

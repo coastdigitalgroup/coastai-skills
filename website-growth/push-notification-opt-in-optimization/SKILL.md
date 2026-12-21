@@ -14,8 +14,9 @@ description:
 The Push Notification Opt-In Optimization skill provides a systematic framework
 for turning web push notifications into a high-converting, user-permissioned
 re-engagement channel. Requesting native browser push permission immediately upon
-page load results in overwhelming denial rates (often 85-95%) and triggers permanent
-"Block" states in Chrome, Safari, and Edge. Once blocked at the browser level,
+page load is denied or dismissed by most visitors, can leave a persistent
+"Block" state in the browser, and low acceptance rates lead Chrome to show the
+site's future requests in its quieter, collapsed permission UI. Once blocked at the browser level,
 re-engaging the user requires complex manual browser settings adjustments.
 
 By implementing two-step "soft-prompt" modal wrappers, event-triggered timing
@@ -65,7 +66,7 @@ permission lockouts, and builds a qualified web push subscriber base.
 
 ### 1. Audit Current Opt-In Health & Permission Block Rate
 - **Check Prompt Timing:** Verify whether the native `Notification.requestPermission()` prompt fires on page load or after user interaction.
-- **Analyze Browser Block Rate:** Measure the percentage of visitors with `Notification.permission === 'denied'`. A rate >30% indicates aggressive, unprompted permission requests.
+- **Analyze Browser Block Rate:** Measure the percentage of visitors with `Notification.permission === 'denied'`. A high or rising denied share, compared with your soft-prompt accept rate, indicates aggressive or unprompted permission requests.
 - **Inspect Value Framing:** Evaluate if the prompt clearly explains *what* content will be sent and *how often*.
 
 ### 2. Implement Two-Step Soft-Prompt Architecture
@@ -96,7 +97,7 @@ permission lockouts, and builds a qualified web push subscriber base.
 
 - **The "Never Direct" Rule:** Never call native `Notification.requestPermission()` directly on page load. Always wrap the native call in a soft-prompt agreement or explicit button click.
 - **The "Two-No Cooldown" Rule:** If a user clicks "Not Now" on a soft prompt, do not show another soft prompt for at least 14 to 30 days, or until they perform an explicit opt-in action.
-- **The "High Intent First" Rule:** Prioritize action-triggered prompts (e.g., post-purchase or bookmarking) over time-based site-wide prompts. Action-triggered prompts achieve 3x-5x higher opt-in conversion.
+- **The "High Intent First" Rule:** Prioritize action-triggered prompts (e.g., post-purchase or bookmarking) over time-based site-wide prompts. Action-triggered prompts usually opt in at a much higher rate; confirm with your own trigger-level data.
 - **Contextual Placement Rule:**
   - *E-commerce:* Slide-in drawer or sticky top bar after wishlist/cart actions.
   - *SaaS:* In-app notification center bell icon with an inline toggle switch.
@@ -104,19 +105,20 @@ permission lockouts, and builds a qualified web push subscriber base.
 
 ## Constraints
 
-- **Browser Security Policies:** Browsers enforce strict user gesture requirements for `Notification.requestPermission()`. In Safari and Chrome, native prompts must originate from an explicit user gesture (e.g., click event).
-- **Service Worker Requirement:** Web push notifications require HTTPS and a registered Service Worker (`sw.js`). Sites on HTTP or unsupported environments must use HTTPS wrappers or subdomains.
+- **Browser Security Policies:** Safari and Firefox only show the native prompt when `Notification.requestPermission()` is called from a user gesture (e.g., a click handler); Chrome does not strictly require one but downgrades sites with poor acceptance to a quieter prompt. Call it from a click handler in every browser.
+- **iOS and iPadOS:** Web push on iPhone and iPad (iOS/iPadOS 16.4 and later) only works for sites the user has added to the Home Screen as a web app with a manifest; in a regular Safari tab the prompt is unavailable. Show iOS users an "Add to Home Screen" path or an email/SMS alternative instead of a push soft prompt.
+- **Service Worker Requirement:** Web push requires a secure context (HTTPS) and a registered Service Worker. Sites still on HTTP must move to HTTPS; the old workaround of collecting subscriptions on a third-party HTTPS subdomain is no longer supported by major providers.
 - **Browser Settings Unblocking:** Web applications cannot programmatically clear a native "Denied" permission state. Recovery must rely on user-initiated manual changes in browser settings.
 
 ## Non-Goals
 
-- Does not cover transactional email/SMS system setup — see `lead-capture-form-optimization` or dedicated email delivery skills.
+- Does not cover transactional email/SMS system setup or delivery.
 - Does not cover mobile app APNs/FCM SDK integrations for iOS/Android native applications.
 - Does not design the backend push notification payload scheduling or CRM automation logic.
 
 ## Common Failure Patterns
 
-- **Page-Load Native Blast:** Triggering the browser prompt within 0.5 seconds of land. Result: ~90% instant denial and permanent browser lock.
+- **Page-Load Native Blast:** Triggering the browser prompt within 0.5 seconds of land. Result: most visitors deny or dismiss it, and denials persist at the browser level.
 - **Vague "Allow Notifications" Copy:** Using default text without stating the value, frequency, or topics. Result: Low trust and high decline rates.
 - **No Secondary "Not Now" Button:** Forcing users to accept or close via 'X'. Users instinctively click 'Block' on browser popups if frustrated.
 - **Ignoring Blocked Users:** Attempting to trigger prompts for users who already blocked notifications, leading to silent console errors and broken UI states.
@@ -124,8 +126,10 @@ permission lockouts, and builds a qualified web push subscriber base.
 
 ## Validation Criteria
 
-- [ ] **Soft Prompt Acceptance Rate:** (% of users who click "Allow/Enable" on soft prompt) Target: >35%.
-- [ ] **Native Prompt Conversion Rate:** (% of soft-prompt accepters who accept native prompt) Target: >85%.
-- [ ] **Browser Permission Block Rate:** (% of total visitors in 'denied' state) Target: <10%.
-- [ ] **Push Click-Through Rate (CTR):** (% of delivered notifications clicked) Target: >4-8% (industry benchmark).
-- [ ] **Opt-Out / Unsubscribe Rate:** (% of subscribers unsubscribing per campaign) Target: <0.5%.
+Record a baseline for each metric before changing the flow, set targets from it, and compare against your push provider's published benchmarks rather than fixed figures.
+
+- [ ] **Soft Prompt Acceptance Rate:** (% of users who click "Allow/Enable" on the soft prompt), tracked per trigger.
+- [ ] **Native Prompt Conversion Rate:** (% of soft-prompt accepters who accept the native prompt). It should be high; a low rate means the soft prompt over-promised or the native call is not tied to the click.
+- [ ] **Browser Permission Block Rate:** (% of visitors in the 'denied' state). Should fall after the soft prompt ships.
+- [ ] **Push Click-Through Rate (CTR):** (% of delivered notifications clicked), per notification category.
+- [ ] **Opt-Out / Unsubscribe Rate:** (% of subscribers unsubscribing per campaign). A spike after a campaign flags over-messaging.

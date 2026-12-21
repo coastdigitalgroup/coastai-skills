@@ -60,7 +60,7 @@ Run codebase searches (`grep` or AST static analysis) for assignments to dangero
 
 - [ ] **Browser Support Coverage:**
   - [ ] Test application in Chromium browsers (Chrome/Edge) with native Trusted Types enabled.
-  - [ ] Test application in Firefox & Safari with `trusted-types` polyfill wrapper loaded.
+  - [ ] Test application in current Firefox and Safari (native support) and in an older browser without Trusted Types, using the feature-detected fallback or polyfill.
   - [ ] Confirm no uncaught `TypeError` exceptions occur on page load in non-supporting browsers.
 
 ---

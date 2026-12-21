@@ -39,11 +39,11 @@
       border: 1px solid var(--color-border);
     }
 
-    /* Native :inert visual feedback styling */
-    header:inert,
-    main:inert,
-    footer:inert,
-    .wizard-step:inert {
+    /* [inert] visual feedback styling (there is no :inert pseudo-class) */
+    header[inert],
+    main[inert],
+    footer[inert],
+    .wizard-step[inert] {
       opacity: 0.4;
       pointer-events: none;
       user-select: none;

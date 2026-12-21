@@ -116,10 +116,14 @@ Search on mobile is a dedicated mode, not a widget:
 
 ## Decision Rules
 
-- **The Visibility Rule:** If search is used by >30% of your audience, it must
-  be a persistent, full-width bar on desktop.
-- **The "Three-Word" Minimum:** Don't start showing auto-suggestions until the
-  user has typed at least 3 characters (to prevent visual jitter).
+- **The Visibility Rule:** If site analytics show search is a primary
+  navigation path (a large share of sessions start a search, or the catalog
+  is too large to browse), make it a persistent, visible input on desktop
+  rather than an icon. Set the threshold from your own data.
+- **The "Three-Character" Minimum:** Don't start showing remote auto-suggestions
+  until the user has typed at least 2-3 characters, and debounce requests
+  (about 150-300ms) to prevent visual jitter and wasted calls. Small local
+  datasets can suggest from the first character.
 - **The Result Limit:** Limit autocomplete suggestions to 5-8 items. If more
   exist, provide a "View all results for '...'" link.
 - **Scent of Information:** Bold the matching terms in the search results
@@ -127,7 +131,9 @@ Search on mobile is a dedicated mode, not a widget:
 
 ## Constraints
 
-- **Accessibility:** The search input must have a visible label (or `aria-label`).
+- **Accessibility:** Wrap the search form in the `<search>` element (or
+  `role="search"`), use `<input type="search" enterkeyhint="search">`, and
+  give the input a visible label (or `aria-label`).
   Keyboard users must be able to navigate the autocomplete list using arrow
   keys, select with `Enter`, and dismiss with `Escape` without losing their
   typed query. All interactive targets (clear button, suggestion rows) must
@@ -150,7 +156,8 @@ Search on mobile is a dedicated mode, not a widget:
 
 ## Validation Criteria
 
-- [ ] Search entry point is visible within 2 seconds of page scan.
+- [ ] Search entry point (input or labelled icon button) is visible in the
+      header at every breakpoint, not hidden inside a menu.
 - [ ] Autocomplete dropdown includes rich metadata (images/labels) where
       appropriate.
 - [ ] Keyboard navigation (Arrows, Enter, Escape) is fully defined for search,
@@ -158,4 +165,5 @@ Search on mobile is a dedicated mode, not a widget:
 - [ ] Mobile search opens a full-screen mode with immediate keyboard focus.
 - [ ] Search results page echoes the query and highlights matching terms.
 - [ ] Skeleton states are used for results loading.
-- [ ] All interactive elements meet the 44x44px touch target minimum.
+- [ ] All interactive elements meet the WCAG 2.2 24x24px minimum (44x44px
+      for mobile Clear/Cancel controls).

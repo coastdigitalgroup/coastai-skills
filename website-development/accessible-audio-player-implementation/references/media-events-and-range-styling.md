@@ -10,11 +10,11 @@ Always bind custom UI updates to these native events on the `<audio>` element ra
 
 | Event Name | Trigger Context | Custom UI Response Action |
 | :--- | :--- | :--- |
-| **`play`** | Playback starts (called via `.play()` or system action). | Toggle button graphic to "Pause", set `aria-pressed="true"`, update label to "Pause". |
-| **`pause`** | Playback stops (called via `.pause()`, track finishes, or system pause). | Toggle button graphic to "Play", set `aria-pressed="false"`, update label to "Play". |
-| **`timeupdate`** | Continuous updates during active playback (fired ~4-250ms). | If not currently seeking, update timeline `.value` and `current-time` text label. |
+| **`play`** | Playback starts (called via `.play()` or system action). | Toggle button graphic to "Pause" and update `aria-label` to "Pause". Do not also set `aria-pressed`: "Pause, pressed" is contradictory. |
+| **`pause`** | Playback stops (called via `.pause()`, track finishes, or system pause). | Toggle button graphic to "Play" and update `aria-label` to "Play". |
+| **`timeupdate`** | Periodic updates during active playback (browsers fire it roughly every 15-250ms). | If the user is not scrubbing, update timeline `.value`, its `aria-valuetext`, and the `current-time` text label. |
 | **`durationchange`** | Metadata headers parsed and the total length is calculated. | Replace placeholder (`0:00`) with actual duration, update timeline `max` attribute. |
-| **`volumechange`** | Volume adjusts or muted property toggles. | Sync mute button `aria-pressed` state, switch mute/unmute SVG icons, align volume slider `.value`. |
+| **`volumechange`** | Volume adjusts or muted property toggles. | Sync the mute button's `aria-pressed` state (its label stays "Mute"), switch mute/unmute SVG icons, align volume slider `.value`. |
 | **`seeking`** | User begins scrubbing (dragging timeline slider). | Set state flag `isSeeking = true` to prevent `timeupdate` from fighting user drag positions. |
 | **`seeked`** | User finishes scrubbing (releases timeline slider). | Set state flag `isSeeking = false` to resume automatic `timeupdate` visual ticking. |
 | **`ended`** | Audio reaches the end of the track. | Reset timeline value to `0`, call pause callback, update icons, clear active states. |
@@ -41,9 +41,9 @@ Never group browser-specific pseudo-selectors into a single comma-separated rule
 
 ## 3. High Contrast and Forced Colors Mode Compliance
 
-When users activate "Forced Colors" (High Contrast) mode on Windows, standard CSS background-colors and borders are stripped away. To ensure custom players remain fully usable in high contrast setups:
+When users activate "Forced Colors" (High Contrast) mode on Windows, author background colors are replaced, borders and text are forced to system colors, and `box-shadow` is removed. To ensure custom players remain fully usable in high contrast setups:
 
-- Use **`box-shadow`** or native **`outline`** for focus indicators, as backgrounds disappear.
+- Use native **`outline`** (or a border) for focus indicators; `box-shadow` focus rings and background-only states disappear.
 - Leverage **`currentColor`** for SVG icon fills so they inherit the active high-contrast text color natively.
 - Provide a clear high-contrast fallback for active/playing states:
 

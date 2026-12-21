@@ -37,7 +37,7 @@ The Store Locator System provides a methodology for designing physical location 
 1. **Spatial Layout Blueprint:** Responsive spatial layout specs (Desktop split-pane proportions vs. Mobile stacked tabbed panels).
 2. **Anatomy Specification:** Detailed design of the Location Card, Search/Filter Header, and Map Markers.
 3. **Interaction & State Map:** Defined behavior for marker click synchronization, hover states, list loading indicators, and card/marker correlation.
-4. **Accessibility Landmark & Keyboard Map:** Defined focus-trap mechanisms for detail views, screen reader aria-live announcements, and non-visual map navigation paths.
+4. **Accessibility Landmark & Keyboard Map:** Defined focus movement into and out of detail views, screen reader aria-live announcements, and non-visual map navigation paths.
 
 ## Workflow
 
@@ -98,7 +98,7 @@ Map markers and list cards must behave as a unified system. Establish clear inte
 
 Manage interactions on mobile devices to prevent frustrations:
 
-- **Scroll Hijacking Avoidance:** Disable gesture-based zooming on mobile maps by default (require two-finger drag to pan or zoom). This prevents users from getting "stuck" in the map while trying to scroll down the page.
+- **Scroll Hijacking Avoidance:** When the map is embedded in a scrolling page, require two fingers to pan or zoom on touch and Ctrl/Cmd + wheel to zoom on desktop (Google Maps `gestureHandling: "cooperative"`; Mapbox GL JS / MapLibre `cooperativeGestures: true`). In a dedicated full-screen Map View tab, allow normal one-finger gestures.
 - **Floating Controls:** Place floating zoom (+ / -) controls and a geolocation button in the bottom right corner of the map, styled with a high-contrast shadow and minimum touch targets of 44x44px.
 - **Card Carousel Overlay:** On the Mobile Map View, provide a swipeable horizontal card carousel at the bottom of the viewport showing the single active or closest location, keeping map exploration and details unified.
 
@@ -113,7 +113,7 @@ Manage interactions on mobile devices to prevent frustrations:
   - Provide a "View All Locations" link.
 - **Popup vs. Details Panel Rule:**
   - If the location has minimal metadata (just address & hours), show all information inside the Map Marker's Info Window popup.
-  - If the location has extensive metadata (inventory, team list, photos), clicking "View Details" must slide out an full-depth detail panel within the sidebar, trapping keyboard focus there and offering a clear "Back to List" button.
+  - If the location has extensive metadata (inventory, team list, photos), clicking "View Details" must slide out a full-depth detail panel within the sidebar, move focus to the panel's heading (`tabindex="-1"`), and offer a clear "Back to List" button that returns focus to the originating card. The panel is non-modal, so do not trap focus; if it covers the list, set `inert` on the hidden list.
 
 ## Constraints
 

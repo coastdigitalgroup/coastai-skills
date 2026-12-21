@@ -70,9 +70,10 @@ Determine the absolute path from the Home/Root to the current page.
 Establish the styling for each component:
 - **The Links:** Standard link style (from `interactive-state-system`).
 - **The Separators:** A non-interactive symbol (e.g., `/`, `>`, or `→`) that
-  visually distinguishes levels.
+  visually distinguishes levels. Render it with CSS (`li + li::before`) or an
+  `aria-hidden="true"` element so screen readers do not announce it.
 - **The Current Page:** A non-clickable, plain-text label that confirms the user's
-  location.
+  location, marked with `aria-current="page"`.
 
 ### 3. Establish Spatial Rhythm
 
@@ -87,6 +88,8 @@ Apply the `fluid-spacing-system`:
 For deep paths (4+ levels) or long titles:
 - **Middle Truncation:** Collapse intermediate levels into an ellipsis (`...`)
   if the total width exceeds the container (e.g., `Home > ... > Section > Page`).
+  Make the ellipsis a `<button aria-expanded="false">` labelled "Show full path"
+  so the hidden levels stay reachable.
 - **Label Truncation:** Use `max-width` and `text-overflow: ellipsis` for
   individual long labels to prevent wrapping.
 
@@ -114,8 +117,11 @@ Map the mobile experience:
 
 - **Accessibility:** Must be wrapped in a `<nav>` element with
   `aria-label="Breadcrumb"`, containing an ordered list (`<ol>`) of items so
-  screen readers announce position and total count.
-- **Contrast:** Links and separators must meet WCAG AA (4.5:1) requirements.
+  screen readers announce position and total count. The current item carries
+  `aria-current="page"`.
+- **Contrast:** Link text must meet WCAG AA (4.5:1). Decorative separators are
+  hidden from assistive technology and may be lower contrast, but keep them at
+  least 3:1 if they are the only visual cue between levels.
 - **Touch Targets:** Breadcrumb links must meet the WCAG 2.2 SC 2.5.8 minimum
   of 24x24px, even though the visible text may be smaller.
 - **Length:** Breadcrumb labels should match the page titles exactly (or use a
@@ -137,7 +143,8 @@ Map the mobile experience:
 ## Validation Criteria
 
 - [ ] The trail starts with the Home/Root node.
-- [ ] The current page is the last item and is NOT clickable.
+- [ ] The current page is the last item, is NOT clickable, and has
+      `aria-current="page"`.
 - [ ] The breadcrumbs are wrapped in a `<nav aria-label="Breadcrumb">` landmark
       containing an `<ol>` list.
 - [ ] Visual separators are used and have a lower contrast than the links.

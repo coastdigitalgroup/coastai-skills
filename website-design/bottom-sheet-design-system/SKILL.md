@@ -60,7 +60,7 @@ Construct the sheet using five distinct anatomical layers:
 - **Sheet Container:** Fixed panel anchored to bottom screen edge (`position: fixed; bottom: 0; left: 0; right: 0; border-radius: 16px 16px 0 0; background: var(--surface-bg); z-index: 1001;`).
 - **Drag Handle Bar (Affordance):** Top-centered visual pill (`width: 36px; height: 5px; border-radius: 999px; background: var(--border-neutral); margin: 8px auto; cursor: grab;`).
 - **Header Layer:** Contains sheet title (`h2`), optional subtitle, and explicit close button (`<button aria-label="Close sheet">✕</button>`).
-- **Scrollable Body Layer:** Internal content container configured with `overflow-y: auto; -webkit-overflow-scrolling: touch;`.
+- **Scrollable Body Layer:** Internal content container configured with `overflow-y: auto; overscroll-behavior: contain;` so scroll chaining does not leak to the page behind the sheet.
 - **Fixed Footer CTA Layer:** Bottom-anchored action bar with primary/secondary buttons and safe area inset padding (`padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px))`).
 
 ### 3. Establish Gestures, Snapping, and Dismissal Mechanics
@@ -80,11 +80,12 @@ Ensure full visual integration with mobile hardware display cutouts and light/da
 
 ### 5. Configure Accessibility and Keyboard Navigation
 Ensure full compliance with WCAG 2.1 / 2.2 AA standards:
-- **ARIA Roles:** Container must use `role="dialog"` or `role="region"` (for non-modal peeking sheets), `aria-modal="true"`, and `aria-labelledby="sheet-title-id"`.
+- **Native Element First:** Build modal sheets on `<dialog>` opened with `showModal()`. The browser then makes the rest of the page inert, contains `Tab`/`Shift+Tab` within the sheet, closes on `Escape` (fires `cancel`), renders `::backdrop` as the scrim, and returns focus to the previously focused element on close. Add `aria-labelledby="sheet-title-id"` pointing at the sheet title.
+- **Non-Modal Peeking Sheets:** A persistent peek sheet that leaves the page usable (e.g., a map detail card) is not modal: use `<dialog>` opened with `show()` or a labelled `role="region"`, without `aria-modal` and without a focus trap.
 - **Focus Management:**
-  - Upon opening, programmatically shift focus to the first focusable element inside the sheet or the close button.
-  - Implement a **focus trap** preventing `Tab` or `Shift+Tab` from escaping the sheet into the inert background.
-  - Upon closing, restore focus to the trigger element that opened the sheet.
+  - Upon opening, focus lands on the first focusable element (use `autofocus` on the close button or primary field to choose it).
+  - If a custom (non-`<dialog>`) modal is unavoidable, set `role="dialog"` and `aria-modal="true"`, apply `inert` to sibling page content, and handle `Escape` and focus return manually.
+  - Upon closing, confirm focus returns to the trigger element that opened the sheet.
 - **Keyboard Controls:** Pressing `Escape` must immediately close the sheet.
 - **Screen Reader Announcements:** Dynamic content changes inside the sheet must use `aria-live="polite"` regions.
 
@@ -117,11 +118,11 @@ Bottom sheets look unpolished when stretched full-width across desktop monitors 
 ## Constraints
 
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
-  - Must provide explicit focus trapping when `aria-modal="true"` is active.
-  - Touch targets for all internal items and close buttons must measure at least **44x44px** (WCAG 2.5.8 / 2.5.5).
-  - Background content behind modal bottom sheets must be marked `inert` or hidden from assistive technology.
+  - Modal sheets must keep focus inside the sheet (native `showModal()` or `inert` on background content for custom builds).
+  - Touch targets for all internal items and close buttons must measure at least **44x44px** (this system's target; WCAG 2.5.8 sets a 24x24px AA floor and 2.5.5 a 44x44px AAA target).
+  - Background content behind modal bottom sheets must be `inert` (automatic with `showModal()`).
 - **Touch & Gesture Sizing:**
-  - Drag handle hit target must be enlarged with invisible padding (`min-height: 24px`, `min-width: 60px`) even if the visual handle is 36x5px.
+  - Drag handle hit target must be enlarged with invisible padding (`min-height: 44px`, `min-width: 60px`) even if the visual handle is 36x5px. Dragging must never be the only way to resize or dismiss: provide a close button and, for multi-detent sheets, a button that toggles height (WCAG 2.2 SC 2.5.7 Dragging Movements).
 - **Viewport Dynamic Units:**
   - Use `dvh` (dynamic viewport height) where supported (`height: 90dvh`), falling back to `vh` to accommodate dynamic mobile address bar expansions and collapses.
 
@@ -142,7 +143,8 @@ Bottom sheets look unpolished when stretched full-width across desktop monitors 
 - [ ] Sheet layout includes explicit visual drag affordance, header with title, scrollable body, and sticky footer.
 - [ ] Safe area inset (`padding-bottom: env(safe-area-inset-bottom)`) is implemented on sticky footer and sheet container.
 - [ ] Drag handle hit zone meets minimum 44px height for touch accessibility.
-- [ ] Sheet uses `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and traps focus while active.
+- [ ] Modal sheet is a `<dialog>` opened with `showModal()` (or a custom `role="dialog"` + `aria-modal="true"` with `inert` background), labelled with `aria-labelledby`, and keeps focus inside while open.
+- [ ] Every drag action (dismiss, change detent) has a single-pointer button alternative.
 - [ ] Pressing `Escape` or tapping backdrop closes the modal sheet and restores focus to the trigger button.
 - [ ] Background body scrolling is locked (`overflow: hidden`) when modal sheet is open.
 - [ ] Viewports ≥1024px cleanly transform bottom sheet into a centered modal dialog, popover, or side drawer.

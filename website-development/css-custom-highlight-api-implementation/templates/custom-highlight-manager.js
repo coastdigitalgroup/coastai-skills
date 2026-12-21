@@ -183,34 +183,41 @@ export class CustomHighlightManager {
    * @param {string} name - The highlight set name.
    * @param {number} index - Match index to focus.
    * @param {string} [activeHighlightName='search-active'] - CSS highlight name for active item.
+   * @param {Object} [options]
+   * @param {boolean} [options.scroll=true] - Scroll the match into view.
+   * @param {boolean} [options.announce=true] - Announce the active match.
    * @returns {Range|null}
    */
-  setActiveMatch(name, index, activeHighlightName = 'search-active') {
+  setActiveMatch(name, index, activeHighlightName = 'search-active', { scroll = true, announce = true } = {}) {
     const entry = this.highlightsMap.get(name);
     if (!entry || entry.ranges.length === 0) return null;
 
     const total = entry.ranges.length;
     const clampedIndex = ((index % total) + total) % total;
     entry.activeIndex = clampedIndex;
+    entry.activeHighlightName = activeHighlightName;
 
     const activeRange = entry.ranges[clampedIndex];
 
     if (this.isSupported) {
       const activeHighlight = new Highlight(activeRange);
+      // Paint above the overlapping match highlight regardless of registration order
+      activeHighlight.priority = 1;
       CSS.highlights.set(activeHighlightName, activeHighlight);
     }
 
-    // Smooth scroll active match into view
+    // Scroll active match into view (instantly when reduced motion is requested)
     const parentEl = activeRange.startContainer.parentElement;
-    if (parentEl && typeof parentEl.scrollIntoView === 'function') {
+    if (scroll && parentEl && typeof parentEl.scrollIntoView === 'function') {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       parentEl.scrollIntoView({
-        behavior: 'smooth',
+        behavior: reduceMotion ? 'auto' : 'smooth',
         block: 'center',
         inline: 'nearest'
       });
     }
 
-    if (this.liveRegionEl) {
+    if (announce && this.liveRegionEl) {
       this.liveRegionEl.textContent = `Match ${clampedIndex + 1} of ${total} focused`;
     }
 
@@ -234,6 +241,10 @@ export class CustomHighlightManager {
         console.warn('Fallback surroundContents skipped for complex range:', e);
       }
     });
+
+    // Discard the records our own <mark> insertions produced, otherwise the
+    // MutationObserver would call recomputeAll() again in an endless loop
+    this.observer?.takeRecords();
   }
 
   /**
@@ -253,6 +264,8 @@ export class CustomHighlightManager {
       parent.removeChild(mark);
       parent.normalize(); // Rejoin adjacent text nodes
     });
+
+    this.observer?.takeRecords(); // Ignore our own unwrapping mutations
   }
 
   /**
@@ -262,7 +275,8 @@ export class CustomHighlightManager {
   clear(name) {
     if (this.isSupported) {
       CSS.highlights.delete(name);
-      CSS.highlights.delete(`${name}-active`);
+      const activeName = this.highlightsMap.get(name)?.activeHighlightName;
+      if (activeName) CSS.highlights.delete(activeName);
     } else {
       this.clearFallback(name);
     }
@@ -293,7 +307,12 @@ export class CustomHighlightManager {
         announce: false
       });
       if (entry.activeIndex !== -1) {
-        this.setActiveMatch(name, entry.activeIndex);
+        // Re-apply the active match silently: DOM edits must not steal the
+        // scroll position or flood the live region
+        this.setActiveMatch(name, entry.activeIndex, entry.activeHighlightName, {
+          scroll: false,
+          announce: false
+        });
       }
     }
   }

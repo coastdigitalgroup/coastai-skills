@@ -4,7 +4,14 @@
  * semantic, accessible, viewport-collision-aware custom context menus.
  *
  * Compliant with WAI-ARIA Menu and Menuitem specs, keyboard navigation (roving tabindex),
- * focus restoration, and touch long-press gestures.
+ * type-ahead, focus restoration, and touch long-press gestures.
+ *
+ * The menu element must carry popover="manual" so it opens in the top layer
+ * (escaping parent overflow: hidden and z-index stacking) and stays hidden,
+ * and unfocusable, while closed.
+ *
+ * Trigger elements should carry the .prevent-select class (see the CSS) so a
+ * long-press does not start native text selection or the iOS callout.
  *
  * @example
  * import { AccessibleContextMenu } from './context-menu-boilerplate.js';
@@ -21,7 +28,7 @@
 export class AccessibleContextMenu {
   /**
    * @param {Object} options
-   * @param {HTMLElement} options.menuElement - The container element with role="menu"
+   * @param {HTMLElement} options.menuElement - The container element with role="menu" and popover="manual"
    * @param {string} options.triggerSelector - Selector for triggering elements
    * @param {Function} [options.onAction] - Callback function called on item activation
    * @param {number} [options.longPressDuration=500] - Duration in ms for touch hold
@@ -59,9 +66,12 @@ export class AccessibleContextMenu {
       return;
     }
 
-    // Set initial ARIA accessibility parameters
+    // Set initial semantics. popover="manual" keeps the menu hidden until
+    // showPopover() and promotes it to the top layer when open.
     this.menu.setAttribute('role', 'menu');
-    this.menu.setAttribute('aria-hidden', 'true');
+    if (!this.menu.hasAttribute('popover')) {
+      this.menu.setAttribute('popover', 'manual');
+    }
     this.menu.setAttribute('tabindex', '-1');
 
     this.items.forEach(item => {
@@ -73,8 +83,8 @@ export class AccessibleContextMenu {
     document.addEventListener('keydown', this.handleKeyDown);
     document.addEventListener('click', this.handleDocumentClick);
 
-    // Touch setup for mobile devices
-    document.addEventListener('touchstart', this.handleTouchStart, { passive: false });
+    // Touch setup for mobile devices (iOS Safari does not fire contextmenu on long-press)
+    document.addEventListener('touchstart', this.handleTouchStart, { passive: true });
     document.addEventListener('touchmove', this.handleTouchMove, { passive: true });
     document.addEventListener('touchend', this.handleTouchEnd);
     document.addEventListener('touchcancel', this.handleTouchEnd);
@@ -115,62 +125,66 @@ export class AccessibleContextMenu {
   }
 
   /**
-   * Shift+F10 standard keyboard shortcut interceptor
+   * Shift+F10 keyboard shortcut fallback. Most browsers already fire
+   * contextmenu for Shift+F10 and the Menu key (handled above); this covers
+   * environments that do not, and preventDefault stops a duplicate event.
    */
   handleKeyDown(e) {
     if (e.shiftKey && e.key === 'F10') {
-      const trigger = document.activeElement.closest(this.triggerSelector);
+      const trigger = document.activeElement && document.activeElement.closest(this.triggerSelector);
       if (trigger) {
         e.preventDefault();
         const rect = trigger.getBoundingClientRect();
-        this.open(rect.left + 16, rect.bottom - 8, trigger);
+        this.open(rect.left, rect.bottom, trigger);
       }
     }
   }
 
+  isOpen() {
+    return this.menu.matches(':popover-open');
+  }
+
   /**
-   * Calculate collision-free coordinates relative to viewport boundary limits
+   * Calculate collision-free coordinates. Call after showPopover() so the menu
+   * has layout. The popover is position: fixed, so coordinates are
+   * viewport-relative (clientX/clientY); do not add scroll offsets.
    */
   calculatePosition(x, y) {
-    // Reveal display state to read sizes
-    this.menu.style.display = 'block';
-
     const menuWidth = this.menu.offsetWidth;
     const menuHeight = this.menu.offsetHeight;
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
 
-    const scrollX = window.scrollX || window.pageXOffset;
-    const scrollY = window.scrollY || window.pageYOffset;
+    let finalX = x;
+    let finalY = y;
 
-    let finalX = x + scrollX;
-    let finalY = y + scrollY;
-
-    // Boundary Overflow check: Right-side collision
+    // Boundary Overflow check: Right-side collision (flip left, clamp to edge)
     if (x + menuWidth > viewportWidth) {
-      finalX = (x - menuWidth) + scrollX;
-      if (finalX < 0) finalX = scrollX;
+      finalX = Math.max(0, x - menuWidth);
     }
 
-    // Boundary Overflow check: Bottom-side collision
+    // Boundary Overflow check: Bottom-side collision (flip up, clamp to edge)
     if (y + menuHeight > viewportHeight) {
-      finalY = (y - menuHeight) + scrollY;
-      if (finalY < 0) finalY = scrollY;
+      finalY = Math.max(0, y - menuHeight);
     }
 
     return { x: finalX, y: finalY };
   }
 
   open(clientX, clientY, triggerElement) {
+    // Guard against double opening (e.g. Android fires contextmenu on long-press too)
+    if (this.isOpen()) {
+      if (this.activeTrigger === triggerElement) return;
+      this.menu.hidePopover();
+    }
+
     this.activeTrigger = triggerElement;
 
-    // Calculate boundary alignment
+    // Show first so the menu can be measured, then place it
+    this.menu.showPopover();
     const coords = this.calculatePosition(clientX, clientY);
     this.menu.style.left = `${coords.x}px`;
     this.menu.style.top = `${coords.y}px`;
-
-    // Accessibility reveal
-    this.menu.setAttribute('aria-hidden', 'false');
 
     // Roving Index focus initialization
     this.currentIndex = 0;
@@ -178,29 +192,26 @@ export class AccessibleContextMenu {
       item.setAttribute('tabindex', idx === 0 ? '0' : '-1');
     });
 
-    // Enforce immediate focus onto first item (WAI-ARIA Menu requirement)
-    setTimeout(() => {
-      if (this.items.length > 0) {
-        this.items[0].focus();
-      }
-    }, 50);
+    // Move focus onto the first item (WAI-ARIA Menu requirement)
+    if (this.items.length > 0) {
+      this.items[0].focus();
+    }
   }
 
-  close() {
-    if (this.menu.getAttribute('aria-hidden') === 'false') {
-      this.menu.style.display = 'none';
-      this.menu.setAttribute('aria-hidden', 'true');
+  close({ restoreFocus = true } = {}) {
+    if (!this.isOpen()) return;
 
-      this.items.forEach(item => {
-        item.setAttribute('tabindex', '-1');
-      });
+    this.menu.hidePopover();
 
-      // Restore Focus back to Trigger Element
-      if (this.activeTrigger) {
-        this.activeTrigger.focus();
-        this.activeTrigger = null;
-      }
+    this.items.forEach(item => {
+      item.setAttribute('tabindex', '-1');
+    });
+
+    // Restore Focus back to Trigger Element
+    if (this.activeTrigger && restoreFocus) {
+      this.activeTrigger.focus();
     }
+    this.activeTrigger = null;
   }
 
   /**
@@ -231,9 +242,29 @@ export class AccessibleContextMenu {
         this.close();
         break;
       case 'Tab':
-        // Tab key is explicitly locked down inside context overlays
+        // Menus are not modal (WAI-ARIA APG): Tab closes the menu and focus returns to the trigger
         e.preventDefault();
+        this.close();
         break;
+      default:
+        // Type-ahead: jump to the next item whose label starts with the typed character
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          this.focusByChar(e.key);
+        }
+    }
+  }
+
+  focusByChar(char) {
+    const lower = char.toLowerCase();
+    for (let i = 1; i <= this.items.length; i++) {
+      const index = (this.currentIndex + i) % this.items.length;
+      const label = this.items[index].querySelector('.menuitem-label') || this.items[index];
+      if (label.textContent.trim().toLowerCase().startsWith(lower)) {
+        this.items[this.currentIndex].setAttribute('tabindex', '-1');
+        this.currentIndex = index;
+        this.focusCurrentItem();
+        return;
+      }
     }
   }
 
@@ -270,8 +301,9 @@ export class AccessibleContextMenu {
    * Dismiss context menu on out-clicks
    */
   handleDocumentClick(e) {
-    if (!this.menu.contains(e.target)) {
-      this.close();
+    if (this.isOpen() && !this.menu.contains(e.target)) {
+      // Do not pull focus back from whatever the user just clicked
+      this.close({ restoreFocus: false });
     }
   }
 
@@ -284,10 +316,12 @@ export class AccessibleContextMenu {
     const touch = e.touches[0];
     this.touchStartCoords = { x: touch.clientX, y: touch.clientY };
 
-    // Setup Timer to open menu after delay
+    // Setup Timer to open menu after delay. Calling preventDefault() here would
+    // have no effect (the touchstart event has already been dispatched); the
+    // .prevent-select CSS class suppresses native selection and the iOS callout.
     this.touchTimer = setTimeout(() => {
-      e.preventDefault(); // Suppresses text selection, hover highlight, page magnifier
-      this.open(touch.clientX, touch.clientY, trigger);
+      this.touchTimer = null;
+      this.open(touch.clientX, touch.clientY, trigger); // open() skips if Android already opened it
     }, this.longPressDuration);
   }
 
@@ -332,6 +366,7 @@ export class AccessibleContextMenu {
     this.menu.removeEventListener('keydown', this.handleMenuKeyDown);
     this.menu.removeEventListener('click', this.handleMenuClick);
 
+    this.close({ restoreFocus: false });
     this.cancelTouchTimer();
     this.items = [];
     this.activeTrigger = null;

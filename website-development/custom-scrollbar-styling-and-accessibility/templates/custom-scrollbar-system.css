@@ -4,6 +4,13 @@
  * Provides WCAG AA compliant custom scrollbar styling utilizing W3C standard
  * properties (`scrollbar-width`, `scrollbar-color`), legacy WebKit pseudo-elements,
  * dark/light mode CSS custom properties, and Windows Forced Colors Mode overrides.
+ *
+ * Precedence note: Chromium 121+ ignores every ::-webkit-scrollbar rule on an
+ * element where scrollbar-width or scrollbar-color is set, so in current Chrome
+ * and Edge the standard properties below win and the pseudo-element rules only
+ * apply in Safari and older Chromium. If you need pixel widths or radii in
+ * Chromium, scope the standard properties with
+ * @supports not selector(::-webkit-scrollbar) instead.
  */
 
 :root {
@@ -37,7 +44,7 @@
   scrollbar-color: var(--sb-thumb) var(--sb-track);
 }
 
-/* Legacy WebKit / Blink Engine Fallback Rules */
+/* Legacy WebKit Fallback Rules (Safari, Chromium < 121) */
 .accessible-scroll-region::-webkit-scrollbar {
   width: var(--sb-size);
   height: var(--sb-size);
@@ -92,7 +99,8 @@
 /* Windows Forced Colors Mode (High Contrast Mode) Preservation */
 @media (forced-colors: active) {
   .accessible-scroll-region {
-    scrollbar-color: ButtonText Canvas;
+    /* Ignored in forced colors mode (reset to auto); kept for clarity */
+    scrollbar-color: auto;
   }
 
   .accessible-scroll-region::-webkit-scrollbar-thumb {

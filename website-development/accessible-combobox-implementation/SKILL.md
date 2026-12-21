@@ -12,7 +12,7 @@ description:
 
 The Accessible Combobox Implementation skill provides a technical framework for
 building custom select menus, typeaheads, and autocomplete inputs. Because
-native `<select>` elements are difficult to style, developers often build custom
+native `<select>` elements have historically been difficult to style, developers often build custom
 alternatives that are frequently inaccessible. This skill ensures these widgets
 follow the ARIA 1.2 Combobox pattern, making them usable for everyone.
 
@@ -61,7 +61,10 @@ follow the ARIA 1.2 Combobox pattern, making them usable for everyone.
 
 ### 1. Establish the ARIA 1.2 Structure
 
-- The wrapper or the input itself should have `role="combobox"`.
+- Put `role="combobox"` on the `<input>` itself (ARIA 1.2). The ARIA 1.1
+  pattern that put the role on a wrapper element is deprecated and poorly
+  supported; for a select-only combobox, put the role on the focusable
+  element that displays the value.
 - The input must have `aria-autocomplete="list"` (if it filters) or
   `aria-autocomplete="none"`.
 - The input must have `aria-expanded="false"` initially.
@@ -98,6 +101,12 @@ follow the ARIA 1.2 Combobox pattern, making them usable for everyone.
 
 ## Decision Rules
 
+- **Customizable `<select>` First:** For a select-only widget whose only
+  problem is styling, try `select, ::picker(select) { appearance:
+  base-select; }` as a progressive enhancement. Browsers without support
+  render the ordinary native `<select>`, which stays accessible. Build a
+  custom combobox only when you need filtering, async options, or behavior a
+  `<select>` cannot provide.
 - **Focus Trap?** Unlike modals, comboboxes should **not** trap focus. Tabbing
   should move the user out of the widget.
 - **Click vs. Hover:** Options should be selectable by click. Hovering should

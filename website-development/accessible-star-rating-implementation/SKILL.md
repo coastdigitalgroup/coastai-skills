@@ -89,9 +89,20 @@ Hovering should also use `:has()` to highlight stars in the same "fill up to" pa
 
 ### 4. Provide Screen Reader Context
 
-Ensure each radio button's label clearly describes the value (e.g., "3 Stars"). Use an `aria-live` region to announce the current selection (e.g., "Selected 4 out of 5 stars").
+Ensure each radio button's label clearly describes the value (e.g., "3 stars"). Screen readers already announce the selected radio with its position ("3 stars, radio button, checked, 3 of 5"), so do not add an `aria-live` announcement on change; it double-speaks the selection.
 
-### 5. Handle Keyboard Interactions
+### 5. Hide the Radios and Show Focus
+
+Visually hide each radio with a clip pattern (`position: absolute; opacity: 0; width: 1px; height: 1px;` or a `.sr-only` utility), never `display: none`, which removes it from keyboard and screen reader access. Because the label precedes its input, draw the focus ring on the label with `:has()`:
+
+```css
+.stars label:has(+ input:focus-visible) {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+```
+
+### 6. Handle Keyboard Interactions
 
 Standard radio button behavior handles `Tab` to reach the group and `ArrowKeys` to change selection. Ensure focus states are clearly visible on the labels.
 
@@ -103,8 +114,8 @@ Standard radio button behavior handles `Tab` to reach the group and `ArrowKeys` 
 
 ## Constraints
 
-- **Touch Targets:** Each star (label) must be at least 44x44px for reliable tapping on mobile devices (WCAG 2.2, 2.5.8).
-- **Contrast:** Empty star outlines must meet 3:1 contrast; filled states must meet 4.5:1 against the background if they convey meaning without accompanying text.
+- **Touch Targets:** Each star (label) must be at least 24x24 CSS px (WCAG 2.2 SC 2.5.8, AA); target 44x44px for reliable tapping on mobile devices.
+- **Contrast:** Empty star outlines and filled stars must each meet 3:1 against the background (SC 1.4.11 Non-text Contrast), and filled vs. empty must differ by more than color alone (for example, outline-only vs. solid fill).
 - **Natural Order:** Do not use `flex-direction: row-reverse` as it inverts keyboard arrow key behavior.
 
 ## Non-Goals
@@ -124,5 +135,6 @@ Standard radio button behavior handles `Tab` to reach the group and `ArrowKeys` 
 
 - [ ] **Keyboard Test:** Verify `Right Arrow` moves focus and selection to the next star (higher value).
 - [ ] **Screen Reader Test:** Verify that each star is announced with its value and the total count (e.g., "3 of 5").
-- [ ] **Contrast Check:** Verify that the filled star color has at least 3:1 (for graphics) or 4.5:1 (for high visibility) contrast.
+- [ ] **Contrast Check:** Verify that filled and empty star graphics each have at least 3:1 contrast against the background.
+- [ ] **Focus Check:** Tab into the group and confirm a visible focus ring appears on the star whose radio is focused.
 - [ ] **No-JS Test:** Verify the visual "trail" still works with pure CSS.

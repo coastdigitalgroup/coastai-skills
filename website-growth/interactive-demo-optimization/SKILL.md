@@ -14,9 +14,9 @@ description:
 The Interactive Demo Optimization skill provides a systematic framework for
 designing and refining self-guided product tours (e.g., Navattic, Walnut,
 Arcade). It aims to maximize "Demo-to-Lead" conversion by transforming passive
-product tours into active, value-driven experiences. By applying psychological
-triggers like the Endowment Effect and the Zeigarnik Effect, this skill helps
-prospects feel the value of the product before they even sign up.
+product tours into active, value-driven experiences. By applying ownership framing, visible progress (the goal-gradient effect),
+and a clear story, this skill helps prospects feel the value of the product
+before they sign up.
 
 ## Use Cases
 
@@ -82,13 +82,13 @@ Avoid the "feature dump." Instead, follow a "Story-First" approach:
   adventure" at step 2.
 
 ### 3. Psychological Layering
-- **Endowment Effect:** Use "Your" and "You" in the copy to make the user feel
-  ownership of the data they are seeing.
+- **Ownership Framing:** Use "Your" and "You" in the copy so the prospect
+  pictures the data as their own.
 - **Labor Illusion:** Briefly explain what the product is doing in the
   background (e.g., "Analyzing 10,000 data points...") to increase perceived
-  value.
-- **Progress Indicators:** Use a visible progress bar to leverage the
-  Zeigarnik Effect (the drive to finish an incomplete task).
+  value, only when it describes what the real product does.
+- **Progress Indicators:** Use a visible "Step X of Y" progress bar; people
+  speed up as they near a visible goal (the goal-gradient effect).
 
 ### 4. Lead Capture Optimization
 - **The "Value Exchange" Gate:** Never gate the *start* of a demo. Gate it
@@ -115,6 +115,7 @@ Verify the proposed demo against the growth heuristics below.
 - **Platform Limitations:** Tour logic must be achievable within the constraints of the chosen interactive demo platform (e.g., Navattic, Arcade, Walnut).
 - **Data Privacy:** Any data shown in the demo must be synthetic or anonymized; never use real customer data in an interactive tour.
 - **Browser Compatibility:** Demos must be tested for smooth performance across Chrome, Safari, and Firefox.
+- **Accessible Embed:** Give the demo `<iframe>` a descriptive `title`, confirm every hotspot is reachable and operable by keyboard with a visible focus indicator, and provide a text or video alternative if the platform cannot meet that.
 
 ## Non-Goals
 
@@ -138,9 +139,11 @@ Verify the proposed demo against the growth heuristics below.
 ## Validation Criteria
 
 - **Demo-to-Lead Conversion Rate:** (Leads Generated from Demo / Total Demo
-  Starts). Target: >5% for ungated, >15% for mid-gated.
+  Starts). Target: an increase over baseline, tracked separately for
+  ungated and mid-gated tours (gated tours convert more of a smaller audience).
 - **Completion Rate:** (Users who reach the last screen / Total Demo Starts).
-  Target: >60%.
+  Target: an increase over baseline; find the step with the largest drop-off
+  and shorten or rewrite it.
 - **Time-to-Lead:** Measuring the duration of the demo session before a lead
   form is submitted.
 - **Qualitative "Aha!" Feedback:** User testing where participants are

@@ -17,7 +17,7 @@ This system establishes rules for switch geometry, track and thumb proportions, 
 ## Use Cases
 
 - **Application Settings & Preferences:** Toggling instant system preferences (e.g., "Push Notifications," "Dark Theme," "Auto-save Drafts," or "Two-Factor Authentication").
-- **Subscription & Billing Period Selection:** Switching pricing card tiers between Monthly and Annual billing cycles with inline discount badges.
+- **Subscription & Billing Period Selection:** An "Annual billing" on/off switch with an inline discount badge. (When both options "Monthly" and "Annual" need to stay labelled, use `segmented-control-system` instead.)
 - **Data Table Row Control:** Enabling or disabling individual user access, API integrations, webhooks, or automated rules directly within data table rows.
 - **Feature Flag & System Mode Toggles:** Toggling operational states in developer dashboards (e.g., "Maintenance Mode," "Debug Logging," or "Beta Features").
 - **Privacy & Cookie Consent Panels:** Managing granular tracking permissions (e.g., "Analytics Cookies," "Marketing Cookies") inside slide-out drawers or modal dialogs.
@@ -87,7 +87,7 @@ To satisfy WCAG 2.1 / 2.2 AA non-text contrast requirements (SC 1.4.11 - 3:1 min
 
 - **Inactive / Off State:**
   - Track Background: Neutral gray surface (`#E2E8F0` / dark mode: `#334155`).
-  - Track Border: 1px border (`#CBD5E1` / dark mode: `#475569`) to guarantee 3:1 contrast against light background surfaces.
+  - Track Border: 1px border dark enough to reach 3:1 against the surrounding surface, e.g., `#64748B` (about 4.7:1 on white) / dark mode: `#94A3B8`. Pale borders such as `#CBD5E1` (about 1.5:1 on white) do not meet SC 1.4.11. Verify every pairing with a contrast checker.
   - Thumb Color: Solid white or light surface (`#FFFFFF` / dark mode: `#F8FAFC`).
   - Optional Icon inside Thumb: Moon/Sun or Cross/Check icon (`12px`) for dual visual feedback.
 - **Active / On State:**
@@ -110,7 +110,7 @@ Switches should always be accompanied by clear text labels. Never present an iso
 - **Form Inline Layout:**
   - Place switch on the left and label text on the right (`gap: 12px`), recommended when switches are integrated inside dense form fields.
 - **Pricing Tier Toggle Layout:**
-  - Center the switch horizontally between two explicit label options (e.g., "Monthly" — [ Switch ] — "Annual (Save 20%)"). Clicking either text label or the switch toggles the active state.
+  - Avoid flanking a switch with two option labels ("Monthly" — [ Switch ] — "Annual"): a switch announces only on/off, so screen reader users hear "switch, on" without knowing which option that means. Use a two-option segmented control or radio group (`segmented-control-system`), or a single labelled switch ("Annual billing (save 20%)", on/off).
 
 ### 5. Handle Async Side-Effects & Loading States
 When a switch triggers an asynchronous API call (e.g., changing a cloud resource setting or enabling an integration):
@@ -163,7 +163,7 @@ Ensure native keyboard navigation and screen reader support across all browser e
 | :--- | :--- | :--- | :--- |
 | **Settings Preference List** | Right-aligned | Left-aligned | `justify-content: space-between` across row container. |
 | **Inline Form Field** | Left-aligned | Right-aligned | `display: inline-flex; align-items: center; gap: 12px`. |
-| **Hero Pricing Toggle** | Center-anchored | Flanking Left & Right | Flanked by "Monthly" and "Annual" text options. |
+| **Hero Pricing Toggle** | Prefer a segmented control | — | If a switch is used, give it one label ("Annual billing") rather than flanking Monthly/Annual labels. |
 
 ---
 
@@ -174,7 +174,7 @@ Ensure native keyboard navigation and screen reader support across all browser e
   - Minimum 4.5:1 text contrast ratio for all associated labels and description helper text.
   - Focus ring must provide at least 3:1 contrast against surrounding background and measure at least 2px thick.
 - **Touch Targets:**
-  - Interactive touch area must measure at least **44x44px** on touch devices (WCAG 2.5.5 / 2.5.8).
+  - Interactive touch area must measure at least **24x24px** (SC 2.5.8, AA); this system requires **44x44px** on touch devices (matches SC 2.5.5, AAA).
 - **Color Independence:**
   - Color must NOT be the sole indicator of state. The thumb's physical spatial position (left = off, right = on) and semantic `aria-checked` value must communicate state independently of color.
 

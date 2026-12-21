@@ -25,7 +25,7 @@
       role="region"
       aria-labelledby="accordion-button-1"
       class="accordion-panel"
-      hidden
+      hidden="until-found"
     >
       <div class="accordion-content">
         <!-- Panel content goes here -->
@@ -39,30 +39,37 @@
   /**
    * Minimal logic for toggling accordion state.
    * Handles ARIA attributes and the 'hidden' attribute for accessibility.
+   * hidden="until-found" keeps collapsed content out of the tab order while
+   * letting find-in-page match it (browsers without support treat it as plain
+   * hidden).
    */
   document.querySelectorAll('.accordion-trigger').forEach((button) => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'))
+
     button.addEventListener('click', () => {
       const isExpanded = button.getAttribute('aria-expanded') === 'true'
-      const panel = document.getElementById(
-        button.getAttribute('aria-controls')
-      )
 
-      button.setAttribute('aria-expanded', !isExpanded)
+      button.setAttribute('aria-expanded', String(!isExpanded))
 
       if (isExpanded) {
-        panel.setAttribute('hidden', '')
+        panel.setAttribute('hidden', 'until-found')
       } else {
         panel.removeAttribute('hidden')
       }
+    })
+
+    // Find-in-page matched collapsed content: the browser removes `hidden`
+    // and fires beforematch; keep the trigger state in sync
+    panel.addEventListener('beforematch', () => {
+      button.setAttribute('aria-expanded', 'true')
     })
   })
 </script>
 
 <style>
-  /* Base styles for functionality */
-  .accordion-panel[hidden] {
-    display: none;
-  }
+  /* Base styles for functionality.
+     Do not force display: none on [hidden] panels: hidden="until-found"
+     relies on content-visibility so find-in-page can still match. */
 
   .accordion-trigger {
     /* Ensure the trigger is clearly focusable */

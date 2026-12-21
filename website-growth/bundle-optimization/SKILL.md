@@ -12,7 +12,7 @@ The Product Bundle Optimization skill provides a systematic framework for auditi
 
 Bundling multiple complementary or consumable products into a single SKU or discounted group is one of the highest-leverage growth mechanics for driving Average Order Value (AOV). However, unoptimized bundle strategies frequently fail due to choice overload, unconvincing discount framing, excessive decision friction in custom bundle builders, or margin-eroding discount structures.
 
-This skill addresses these failure modes by applying behavioral economics, step-reduction UI patterns, and margin-safe pricing formulas. It establishes optimal bundle composition rules, clear value framing, and frictionless cart/PDP interfaces that turn single-item browsers into multi-item buyers. It directly improves Average Order Value (AOV), Bundle Take Rate, Revenue Per Visitor (RPV), and Gross Profit Contribution per order.
+This skill addresses these failure modes by applying behavioral economics, step-reduction UI patterns, and margin-safe pricing formulas. It establishes optimal bundle composition rules, clear value framing, and frictionless cart/PDP interfaces that turn single-item browsers into multi-item buyers. It targets Average Order Value (AOV), Bundle Take Rate, Revenue Per Visitor (RPV), and Gross Profit Contribution per order.
 
 ## Use Cases
 
@@ -63,11 +63,11 @@ Never guess which items to bundle. Utilize transaction data to identify genuine 
 
 Calculate bundle pricing to maximize gross profit dollars, not just top-line revenue.
 
-- **The Goldilocks Discount Range:** Bundle discounts should typically fall between **10% and 20%** off total standalone retail prices. Discounts below 10% fail to motivate action; discounts above 25% erode profit margins and devalue the brand.
+- **Starting Discount Range:** Start testing bundle discounts around **10% to 20%** off total standalone retail prices, then adjust from test results and the margin formula below. Very small discounts often fail to register as a deal; deep discounts erode margin and train customers to wait for bundles.
 - **Calculate Incremental Contribution Margin:**
   - *Formula:* $\text{Incremental Margin} = (\text{Bundle Price} - \text{Total Bundle COGS} - \text{Incremental Pick/Pack}) - (\text{Anchor Standalone Price} - \text{Anchor COGS})$
-  - *Rule:* The Incremental Margin dollars from the bundle *must* exceed the standalone Anchor margin dollars. If a bundle increases top-line sales by $20 but yields fewer net profit dollars, the bundle structure is flawed.
-- **Framing Savings as Absolute Dollar Amounts:** Display savings as both percentage and exact currency values (e.g., *"Save $24 (20% OFF)"*). Psychological research shows absolute dollar savings (e.g., "$25 OFF") outperform percentage savings on higher-ticket items ($100+), while percentage savings outperform on lower-ticket items (<$50).
+  - *Rule:* Incremental Margin must be greater than zero, i.e., the bundle's margin dollars must exceed what the anchor alone would have earned. If a bundle increases top-line sales by $20 but yields fewer net profit dollars, the bundle structure is flawed.
+- **Framing Savings as Absolute Dollar Amounts:** Display savings as both percentage and exact currency values (e.g., *"Save $24 (20% OFF)"*). A common heuristic (the "Rule of 100") is that the dollar figure looks larger on items above about $100 and the percentage looks larger below it; show whichever number is bigger, and A/B test if unsure.
 
 ### 3. High-Conversion On-Site Merchandising & UI Design
 
@@ -76,14 +76,14 @@ Reduce decision friction and make the bundle value visually undeniable.
 - **PDP "Frequently Bought Together" Widget:**
   - Place directly below the primary Buy Box on the anchor product's PDP.
   - Visual layout: Thumbnail images connected by `+` icons, culminating in an `=` sign next to the bundle total.
-  - Pre-checked checkbox state: Allow users to uncheck individual items, but highlight the "Bundle & Save" total savings when all items remain selected.
+  - Checkbox state: Items may start selected inside the widget only when the CTA label and total update live to show exactly what will be added (e.g., "Add 3 items — $96"), and users can uncheck each one. Never carry pre-selected extras into the cart or checkout without that explicit click; in the EU, pre-ticked boxes for additional payments are not valid consent under the Consumer Rights Directive. Confirm current rules for each market.
   - Single "Add Bundle to Cart" CTA button.
 - **Quantity Tier UI (The "Best Value" Badge):**
   - Present 3 tier cards horizontally on desktop or stacked vertically on mobile:
     - Tier 1: 1 Pack (Standard Price)
     - Tier 2: 2 Pack (Save 15% — tagged as "Most Popular")
     - Tier 3: 3 Pack (Save 25% — tagged as "Best Value")
-  - Pre-select Tier 2 ("Most Popular") by default to anchor buyer expectations upward.
+  - Pre-selecting Tier 2 ("Most Popular") can anchor expectations upward; only label it "Most Popular" if sales data supports it, and keep the selected tier's total price visible on the CTA.
 - **Build Your Own Bundle (BYOB) Flow Step-Reduction:**
   - Limit choices to **3 to 5 options per step** to prevent decision paralysis.
   - Real-time progress bar: Dynamic sticky footer or header showing *"Add 1 more item to unlock 20% OFF!"*
@@ -114,7 +114,7 @@ Protect stock and prevent refund exploitation.
 
 - **The 3-Tier Limit Rule:** Never offer more than 3 quantity or tier options in a single bundle widget. Offering 4+ options increases cognitive load and decreases total conversion.
 - **The "Anchor Dominance" Rule:** The core anchor product must account for at least 50% of the total bundle value. If secondary attach items outweigh the core item, customers perceive the offer as unnecessary filler.
-- **Pre-Selection Default Rule:** Always pre-select the middle tier ("Most Popular") or the complete bundle package by default on PDP load. Unselected blank states reduce bundle adoption by up to 35%.
+- **Pre-Selection Default Rule:** Pre-select a tier (usually the middle "Most Popular" tier) rather than leaving the selector blank, since a blank state adds a decision before Add to Cart; A/B test the default against Tier 1. The CTA must always show the price of the tier that will be added.
 - **Mobile Stack Order Rule:** On mobile screens, place bundle selectors immediately above the main CTA button. Never force mobile users to scroll through long product descriptions to find variant/bundle selectors.
 
 ---
@@ -123,7 +123,7 @@ Protect stock and prevent refund exploitation.
 
 - **Platform Cart Capability:** Complex BYOB flows and multi-item discounts require support for automatic line-item discount scripts or custom cart APIs (e.g., Shopify Functions, Rebuy, CartTransform).
 - **Physical Fulfillment Limits:** Ensure warehouse pickers can handle bundle kit assemblies efficiently without incurring excessive fulfillment surcharges.
-- **Regulatory Disclosure:** Advertised original prices (strikethroughs) must reflect actual, historical standalone selling prices to comply with FTC and regional advertising standards.
+- **Regulatory Disclosure:** Advertised original prices (strikethroughs) must reflect genuine standalone selling prices. Reference-price rules differ by market (e.g., FTC pricing guides in the US; in the EU the Price Indication Directive requires the prior price in a price-reduction claim to be the lowest price in the previous 30 days); confirm current rules for each market.
 
 ## Non-Goals
 
@@ -145,8 +145,8 @@ Protect stock and prevent refund exploitation.
 
 ## Validation Criteria
 
-- [ ] **Average Order Value (AOV) Lift:** (Total Revenue / Total Orders). Target: **12% to 25%** relative lift post-implementation.
-- [ ] **Bundle Take Rate:** (Orders containing a bundle / Total orders) * 100. Target: **>15%** for general catalog sites; **>35%** for consumable/tiered sites.
+- [ ] **Average Order Value (AOV) Lift:** (Total Revenue / Total Orders). Target: a statistically significant lift versus control, with net profit per order (below) also up.
+- [ ] **Bundle Take Rate:** (Orders containing a bundle / Total orders) * 100. Target: set from the first test's baseline; expect consumable/tiered catalogs to reach higher take rates than general catalogs.
 - [ ] **Net Profit Contribution per Order:** Verify that gross profit dollars per transaction increase after accounting for bundle discounts and pick/pack costs.
-- [ ] **BYOB Completion Rate:** (Users who start BYOB flow and complete checkout / Users who view BYOB entry point) * 100. Target: **>40%**.
+- [ ] **BYOB Completion Rate:** (Users who start BYOB flow and complete checkout / Users who view BYOB entry point) * 100. Target: improve against baseline; diagnose the step with the largest drop-off first.
 - [ ] **Return / Refund Rate Stability:** Ensure bundle return rates do not spike above baseline single-item return rates.

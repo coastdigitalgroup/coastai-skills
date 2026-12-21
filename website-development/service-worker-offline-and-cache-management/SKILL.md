@@ -27,7 +27,7 @@ Implementing a service worker correctly reduces web application server load, gua
 - **Non-HTTPS Environments:** Service Workers are fundamentally restricted to secure contexts (`https://`) to prevent man-in-the-middle request interception (except for `localhost` during development). Do not attempt to use them on standard HTTP production domains.
 - **Highly Dynamic, High-Consistency Data:** Financial balances, inventory levels, real-time ticket availability, or stock tickers must never be served using stale cached states without rigorous, complex synchronization. Keep these routed strictly over live network connections.
 - **Simple Static Sites with High Cache-Busting Churn:** Small sites where asset filenames change constantly without a deterministic build-hash naming system, as managing the pre-cache manifests manually becomes highly error-prone.
-- **Websockets or Server-Sent Events (SSE):** These persistent, bidirectional streaming channels cannot be routed or intercepted by Service Worker fetch listeners.
+- **WebSockets and Long-Lived Streams:** WebSocket connections never pass through the Service Worker `fetch` event, and streaming responses such as Server-Sent Events must be passed straight to the network, never cached. Exclude their URLs from your routing rules.
 
 ## Inputs
 
@@ -124,7 +124,7 @@ if ('serviceWorker' in navigator) {
 ### 2. Implement the `install` Event (Pre-caching and Resilience)
 The Service Worker installs once registered. This is where we declare critical assets to pre-cache.
 - **Fail-Safe Pre-caching:** If any asset in the `cache.addAll()` array fails to download (e.g., returns a `404` or `500`), the entire installation aborts, and the service worker is discarded. Keep the pre-cache list minimal, clean, and tested.
-- **Force Activation Control:** Use `self.skipWaiting()` *only* if you want immediate, seamless takeover without waiting for open tabs to close, but be aware this can cause version mismatches in active UI sessions (known as cache-splitting).
+- **Force Activation Control:** Do not call `self.skipWaiting()` unconditionally in `install`. Let the new worker wait, show the "Update available" prompt, and call `skipWaiting()` from a `message` handler when the user accepts; the page then reloads on `controllerchange`. Unconditional takeover causes version mismatches in open tabs (cache-splitting).
 
 ```javascript
 // Inside sw.js
@@ -145,8 +145,13 @@ self.addEventListener('install', (event) => {
         console.log('[Service Worker] Pre-caching critical assets');
         return cache.addAll(PRECACHE_ASSETS);
       })
-      .then(() => self.skipWaiting()) // Force the waiting service worker to become active
   );
+});
+
+// Take over only when the page asks, after the user accepts the update prompt:
+// registration.waiting.postMessage({ action: 'skipWaiting' })
+self.addEventListener('message', (event) => {
+  if (event.data?.action === 'skipWaiting') self.skipWaiting();
 });
 ```
 
@@ -211,11 +216,36 @@ self.addEventListener('fetch', (event) => {
 
   // Strategy 3: Stale-While-Revalidate for images and content pieces
   if (url.origin === self.location.origin && url.pathname.includes('/images/')) {
-    event.respondWith(staleWhileRevalidateStrategy(event.request));
+    event.respondWith(staleWhileRevalidateStrategy(event, 'images-v1'));
     return;
   }
 });
+
+async function cacheFirstStrategy(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) {
+    const cache = await caches.open(CACHE_NAME);
+    cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function staleWhileRevalidateStrategy(event, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(event.request);
+  const network = fetch(event.request).then((response) => {
+    if (response.ok) cache.put(event.request, response.clone());
+    return response;
+  });
+  // Keep the worker alive until the background refresh finishes
+  event.waitUntil(network.catch(() => {}));
+  return cached || network;
+}
 ```
+
+The full versions, with cache size caps, are in `templates/sw-boilerplate.js`.
 
 ---
 
@@ -250,8 +280,8 @@ Choosing the correct caching strategy is critical to avoiding serving stale, bro
 ## Constraints
 
 - **Scope Limits:** A Service Worker located at `/js/sw.js` can only control pages inside `/js/` or deeper. Always place `sw.js` at the **root** of your directory structure (e.g., `/sw.js`) to ensure it can intercept requests for the entire domain.
-- **Cache Size Quotas:** Web browsers impose origin storage limits (often 10%–50% of free disk space). Implement active garbage collection in your service worker (e.g., capping dynamic image caches to 50 items) to avoid hitting quota blocks.
-- **Opaque Responses:** Cross-origin resources (from CDNs, third-party APIs) fetched without CORS enabled return "opaque" responses (status code `0`). To the browser's security model, opaque responses carry a massive padded file size (often 7MB+ regardless of actual size). **Never cache opaque responses without extreme caution**, as they can quickly exceed the browser's storage quota.
+- **Cache Size Quotas:** Web browsers impose per-origin storage limits that differ by engine and device; read the current figure with `navigator.storage.estimate()`. Implement active garbage collection in your service worker (e.g., capping dynamic image caches to 50 items) to avoid hitting quota blocks.
+- **Opaque Responses:** Cross-origin resources (from CDNs, third-party APIs) fetched without CORS enabled return "opaque" responses (status code `0`). Chromium counts each opaque response against quota with a large padded size (several megabytes) regardless of its real size. **Never cache opaque responses without extreme caution**, as they can quickly exceed the browser's storage quota.
 - **No Global State Persistence:** Service Workers are aggressively terminated by the browser when idle to preserve device battery. Never store session state, active variables, or triggers inside global service worker variables. Persist critical data inside the **Cache Storage API** or **IndexedDB**.
 
 ---
@@ -267,7 +297,7 @@ Choosing the correct caching strategy is critical to avoiding serving stale, bro
 
 ## Common Failure Patterns
 
-- **Caching the Service Worker Script Itself:** If your web server serves `sw.js` with standard long-term browser cache headers (e.g., `Cache-Control: max-age=31536000`), the browser will refuse to check for updates on your server. You will be completely locked out from deploying updates to your users. **Always set `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` on the web server for `sw.js`.**
+- **Caching the Service Worker Script Itself:** Current browsers bypass the HTTP cache for the main `sw.js` update check by default (`updateViaCache: 'imports'`), but scripts loaded with `importScripts()` and registrations using `updateViaCache: 'all'` still honor long `max-age` headers, so updates can be delayed for days. **Serve `sw.js` and its imported scripts with `Cache-Control: no-cache`** and never register with `updateViaCache: 'all'`.
 - **The Single Pre-Cache Typo Fail:** Placing a typo in your pre-cache array (e.g., `/css/styles-typo.css`). During installation, the browser receives a `404` for this resource, causing `cache.addAll()` to fail, which aborts the installation. The service worker will never activate, leaving your site completely vulnerable to offline failures.
 - **Active Tab Cache Mismatch (Cache Splitting):** Calling `skipWaiting()` immediately without reloading active pages. Active tabs running older JavaScript versions may try to fetch old hashed assets that the new service worker just deleted from the cache, causing the UI to break.
 - **Forgetting CORS on CDN Assets:** Trying to cache cross-origin stylesheets or fonts without the `crossorigin` attribute on the HTML link. This results in opaque responses, which are either rejected by the Service Worker or exhaust the client's cache storage quota instantly.

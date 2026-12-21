@@ -196,10 +196,15 @@ body {
 .clear-is { clear: inline-start; }
 .clear-ie { clear: inline-end; }
 
-.overflow-i-auto { overflow-inline: auto; }
-.overflow-b-auto { overflow-block: auto; }
+/* overflow-inline/overflow-block have limited engine support (Firefox only at
+   the time of writing), so the physical properties come first as the working
+   baseline (correct for horizontal writing modes) */
+.overflow-i-auto { overflow-x: auto; overflow-inline: auto; }
+.overflow-b-auto { overflow-y: auto; overflow-block: auto; }
 
-/* Directional Icon Flip Utility for RTL contexts */
-[dir="rtl"] .icon-flip-rtl {
+/* Directional Icon Flip Utility for RTL contexts. :dir() follows the resolved
+   direction, including nested dir="ltr" islands. Apply only to directional
+   icons (arrows, chevrons), never to checkmarks, clocks, or play buttons. */
+.icon-flip-rtl:dir(rtl) {
   transform: scaleX(-1);
 }

@@ -27,7 +27,7 @@ This skill teaches how to keep DOM node counts constant by rendering only the vi
 
 ## When NOT to Use
 
-- **Small Lists (< 150 items):** The overhead of coordinate calculations and scroll-event listener attachment exceeds the performance benefits of rendering 100 extra flat DOM nodes.
+- **Small or Moderate Lists:** For a few hundred simple items, the complexity and accessibility cost of virtualization outweighs the gain. Measure first; for moderate lists, `content-visibility: auto` with `contain-intrinsic-size: auto <estimate>` on each item skips off-screen rendering while keeping every item in the DOM, so find-in-page, printing, and screen readers keep working.
 - **Varying Layout Elements:** If the list contains complex, completely unpatterned layouts with massive, unpredictable DOM branches (e.g., standard blog articles, long-form nested documentation trees), virtualization is too complex and may cause rendering flickering. Use traditional pagination or lazy loading instead.
 - **Native Document Search Reliance:** Native browser "Find on Page" (Ctrl+F) will fail to discover unrendered virtualized items. If a user needs to search the entire document's text natively, virtualization is inappropriate. Use custom, virtual-aware local search overlays instead.
 - **Print Pages:** Virtualized elements cannot print cleanly because off-screen items don't exist in the DOM. Turn off virtualization or swap to a flat layout during `@media print`.
@@ -76,7 +76,7 @@ This skill teaches how to keep DOM node counts constant by rendering only the vi
 ```
 
 Implement three distinct nested elements:
-- **Viewport:** The scrollable outer frame. Needs `overflow-y: auto`, `position: relative`, and `-webkit-overflow-scrolling: touch`.
+- **Viewport:** The scrollable outer frame. Needs `overflow-y: auto` and `position: relative`. If it contains no focusable items, give it `tabindex="0"` and an accessible name so keyboard users can scroll it.
 - **Spacer (Runway):** An empty, non-interactive element inside the viewport. Its sole role is to enforce the full simulated height of all items (e.g., `10,000 items * 50px = 500,000px`) so the browser's scrollbar behaves naturally.
 - **Content Container:** Holds the active items. Often set to `position: absolute; top: 0; left: 0; width: 100%;`.
 
@@ -107,23 +107,24 @@ When heights are not fixed:
      1. Update the height cache: `height[index] = rectHeight`.
      2. Recalculate the cumulative offsets from that index forward.
      3. Adjust the Spacer's height to prevent scrollbar jumping.
-     4. Adjust the scrollbar's `scrollTop` dynamically if items above the current visible viewport changed size (Scroll Anchoring).
+     4. Adjust the scrollbar's `scrollTop` dynamically if items above the current visible viewport changed size (Scroll Anchoring). Set `overflow-anchor: none` on the viewport when you correct `scrollTop` manually, so the browser's native scroll anchoring does not apply a second, conflicting correction.
+   - Batch measurements: read every rendered item's size first, then write all cache and spacer updates, so one render pass triggers one layout.
 
 ### 4. Manage Keyboard Focus and Screen Reader Navigation
 
 Virtualization deletes off-screen elements, which breaks standard keyboard `Tab` sequences and confuses screen readers. Implement these remediation strategies:
 
 - **Coordinate Accessible Roles:**
-  - Mark the Viewport Container with `role="list"`, `aria-label="Virtualized list"`.
-  - Mark each virtual item with `role="listitem"`.
+  - Mark the Viewport Container with `role="list"` and a label that describes the content (e.g., `aria-label="Search results"`), never an implementation detail like "Virtualized list".
+  - Mark each virtual item with `role="listitem"`. For tabular data use `role="grid"`/`role="table"` with `aria-rowcount` on the container and `aria-rowindex` on each row instead.
 - **Set Positional Metadata:** Screen readers announce position relative to total size. Inject `aria-setsize="N"` on every item and `aria-posinset="index + 1"`.
-- **Trap Focus Safely:**
-  - If a keyboard-focused item is about to scroll out of view and be unmounted, intercept the scroll/unmount hook and programmatically move focus to a sibling item or back to the viewport wrapper.
-  - Support `ArrowUp` and `ArrowDown` keys to move focus programmatically by changing the selected index and scrolling the target item into view: `item.scrollIntoView({ block: 'nearest' })`.
+- **Keep Focus Alive:**
+  - Never unmount the item that currently holds focus. Keep it rendered (outside the visible slice, at its correct offset) until focus leaves it; removing a focused node drops focus to `<body>`.
+  - Use a roving `tabindex` so the list is a single Tab stop (see `roving-tabindex-implementation`). Support `ArrowUp`/`ArrowDown` (plus `Home`/`End` and `PageUp`/`PageDown`) by updating the active index, rendering that item if needed, then focusing it and calling `item.scrollIntoView({ block: 'nearest' })`.
 
 ### 5. Attach Performance-Safe Event Listeners
 
-- Register scroll handlers as passive to avoid blocking the main thread during compositing:
+- Register scroll handlers as passive (scroll events cannot be cancelled, so this documents intent; it matters for `wheel`/`touch` listeners):
   ```javascript
   viewport.addEventListener('scroll', handleScroll, { passive: true });
   ```
@@ -169,10 +170,11 @@ Virtualization deletes off-screen elements, which breaks standard keyboard `Tab`
 
 ## Constraints
 
-- **Hardware Acceleration:** Ensure virtual items are elevated to their own compositor layers using `will-change: transform` to bypass repaint cycles.
+- **Layer Budget:** Do not put `will-change: transform` on every item; each becomes its own compositor layer and memory grows with the buffer. Promote only the single content container that you translate, if profiling shows a benefit.
 - **Windows Forced Colors:** Ensure absolute elements or custom visual focuses do not lose outline markers under Windows High Contrast Mode by using `outline: 2px solid CanvasText` or standard systemic colors.
-- **Memory Cap:** Avoid caching DOM elements. Recycle DOM nodes or completely recreate them. Keeping more than 50 elements active at once in a list defeats the performance objective.
-- **Touch Inertia:** iOS Safari requires `-webkit-overflow-scrolling: touch` to allow natural scroll momentum in local overflow-div elements.
+- **Node Budget:** Keep the rendered count proportional to the viewport (visible rows plus buffer), not to the dataset. Recycle or recreate nodes, but do not keep detached nodes in a cache that grows with scroll distance.
+- **Maximum Element Height:** Browsers cap element heights (on the order of tens of millions of pixels, lower in Firefox than Chromium). For very large datasets, a spacer of `N * h` can exceed the cap; scale scroll positions or paginate the dataset instead.
+- **Momentum Scrolling:** `-webkit-overflow-scrolling: touch` is obsolete; iOS Safari 13+ applies momentum scrolling to overflow containers by default.
 
 ---
 
@@ -199,18 +201,19 @@ Virtualization deletes off-screen elements, which breaks standard keyboard `Tab`
 ### 1. Performance Profiling
 - Open Chrome DevTools and activate the **Performance** panel.
 - Record a session while scrolling rapidly through the list.
-- **Pass Criteria:** FPS remains constant at 60fps; no long-running yellow scripting tasks (Scripting tasks should remain under 16ms); heap memory allocations do not climb linearly with scroll distance.
+- **Pass Criteria:** The Frames track shows no dropped or partially presented frames during steady scrolling; no long tasks (over 50ms) appear in the Main track, and per-frame scripting stays well inside the frame budget (about 16.7ms at 60Hz, less on high-refresh displays); heap memory does not climb linearly with scroll distance. Repeat with 4x CPU throttling.
 
 ### 2. DOM Node Stability check
 - Open the DevTools **Elements** panel.
 - Inspect the active items container. Scroll through the virtual list (e.g., from item 1 to item 1,000).
-- **Pass Criteria:** The total number of list-item DOM elements remains constant (e.g., always exactly 15 elements, with only their text content and style transforms updating).
+- **Pass Criteria:** The total number of list-item DOM elements stays within a small, bounded range (visible rows plus buffer, plus at most one retained focused item), regardless of scroll position.
 
 ### 3. Keyboard & Screen Reader Accessibility Audit
 - Turn on a screen reader (e.g., VoiceOver, NVDA).
 - Focus on the first element inside the list and navigate using keyboard arrows (`ArrowDown`).
 - **Pass Criteria:** Screen reader announces the correct list index (e.g., "Item 500, 500 of 10,000").
 - **Pass Criteria:** Tabbing into and out of the list preserves standard sequential tab order. Focus is never lost to the document root when elements are recycled.
+- **Pass Criteria:** Run `document.activeElement` in the console after arrowing far down the list and scrolling away with the mouse; it must still be the focused item, not `<body>`.
 
 ### 4. Layout Shift (CLS) Verification
 - In Chrome DevTools, open the **Rendering** tab and check **Layout Shift Regions**.

@@ -12,7 +12,7 @@ To solve this, we use the **Roving Focus Pattern**:
 - Only **one** interactive component within the widget is ever in the standard tab order (`tabindex="0"`). By default, this is the text entry `<input>`.
 - All closed tag buttons are excluded from the default tab order using `tabindex="-1"`.
 - When focus is on the empty `<input>`, pressing the `ArrowLeft` key programmatically transfers focus to the last tag.
-- When focus shifts to a tag, its container is temporarily assigned `tabindex="0"`, while the `<input>` retains focus internally or receives `tabindex="-1"`. We then call `.focus()` on that active tag.
+- When focus shifts to a tag, call `.focus()` on that tag's remove `<button>` (its `tabindex="-1"` still allows programmatic focus) and add a highlight class to the chip. The `<input>` keeps `tabindex="0"`, so `Tab` and `Shift+Tab` still enter and leave the widget at a single stop.
 - The arrow keys then let the user traverse the tags. When they arrow past the rightmost tag, focus is programmatically returned to the `<input>`.
 
 ### Keyboard Key Event Mapping
@@ -45,7 +45,7 @@ To ensure assistive technologies (like screen readers) correctly interpret the r
 |  |  +-------------------------------------------------+  |  |
 |  |  | Chip Item (role="listitem", id="chip-1")        |  |  |
 |  |  | "JavaScript"                                    |  |  |
-|  |  | [Remove Button] (aria-describedby="chip-1")     |  |  |
+|  |  | [Remove Button] (aria-label="Remove JavaScript")|  |  |
 |  |  +-------------------------------------------------+  |  |
 |  +-------------------------------------------------------+  |
 |                                                             |
@@ -59,7 +59,7 @@ To ensure assistive technologies (like screen readers) correctly interpret the r
 
 1. **`role="list"` on the list container:** Tells screen readers that the selected chips form a group. This provides count statistics (e.g. *"Selected items, list, 3 items"*).
 2. **`role="listitem"` on each chip:** Maps individual items inside the parent list structure.
-3. **`aria-describedby` on the close button:** Connects the close button to the text of the chip. (e.g., `<button aria-describedby="chip-react">` ensures that the screen reader announces "Remove, React, button" instead of just "Remove, button").
+3. **Accessible name on the close button:** Give each remove button a self-contained `aria-label` that includes the tag name (e.g., `aria-label="Remove React"`), so the screen reader announces "Remove React, button" instead of "times, button". Avoid pointing `aria-describedby` at the chip that contains the button, which only repeats the name.
 4. **`aria-live="polite"` on the status container:** Ensures that additions and deletions are immediately announced out loud, without disrupting the user's active screen-reader reading focus.
 
 ---

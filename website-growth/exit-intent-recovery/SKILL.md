@@ -99,8 +99,13 @@ The copy must acknowledge the exit and provide immediate value.
 
 Define the technical rules for showing the intervention:
 
-- **Desktop:** Trigger on "Mouse-out" (moving cursor toward the browser bar).
-- **Mobile:** Trigger on "Fast Scroll Up" or "Back Button" press.
+- **Desktop:** Trigger on "Mouse-out" toward the browser bar: listen for
+  `mouseout` on `document` where `event.relatedTarget === null` and
+  `event.clientY <= 0`, after a minimum time on page (e.g., 10-15 seconds).
+- **Mobile:** Trigger on "Fast Scroll Up" or tab-hide (`visibilitychange` to
+  `hidden`, then show on return). Never intercept the Back button by pushing
+  fake history entries; it traps users, breaks navigation, and is treated as
+  a deceptive pattern.
 - **Inactivity:** Trigger after X seconds of no movement on a high-intent page.
 
 ### 5. Define "Persistence" and "Annoyance" Rules
@@ -120,8 +125,13 @@ Ensure the intervention doesn't degrade the user experience.
   "Sign up for updates").
 - **Relevance over Revenue:** On informational pages, prioritize lead capture
   (newsletter/guide) over direct sales (discounts).
-- **Mobile-Specific Design:** For mobile exit-intent, use full-screen overlays
-  with large tap targets, as "mouse-out" detection is unavailable.
+- **Mobile-Specific Design:** For mobile, use a bottom sheet that leaves page
+  content visible, with large tap targets (at least 44x44 CSS px). Avoid
+  full-screen overlays: they read as intrusive interstitials to users and to
+  Google Search guidance.
+- **Accessible Overlay:** Build blocking overlays as a native `<dialog>`
+  opened with `showModal()` so focus moves in, the background is inert, and
+  Escape closes it; return focus to the previously focused element on close.
 - **The "No-Pressure" Exit:** Always provide a clear "No thanks" or "I'm not
   interested" link that closes the intervention immediately.
 
@@ -129,7 +139,7 @@ Ensure the intervention doesn't degrade the user experience.
 
 - **Honest Offers:** Discounts and incentives must be genuine — fake exit offers erode brand trust and may violate advertising standards.
 - **Mobile Limitation:** Exit-intent detection is unreliable on mobile (no mouseout event); mobile strategies require alternative triggers such as scroll velocity or inactivity.
-- **Consent Compliance:** Email capture through exit overlays must comply with GDPR/CCPA opt-in requirements.
+- **Consent Compliance:** Email capture through exit overlays must follow the marketing-consent rules of each market (e.g., opt-in under GDPR/PECR in the EU and UK, CASL in Canada); state what the user will receive and link the privacy notice. Confirm current rules for each market.
 
 ## Non-Goals
 

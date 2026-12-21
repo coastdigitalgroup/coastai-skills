@@ -15,7 +15,8 @@ Use this audit checklist when implementing, reviewing, or refactoring CSS Subgri
 ## 2. Subgrid Child Container Configuration
 
 - [ ] **Grid Display Declaration:** The subgrid container explicitly sets `display: grid` or `display: inline-grid`.
-- [ ] **Explicit Track Span:** The subgrid container explicitly declares its track range along the subgrid axis (e.g., `grid-row: span 4` or `grid-column: 1 / -1`).
+- [ ] **Explicit Track Span:** The subgrid container explicitly declares its track range along the subgrid axis (e.g., `grid-row: span 4` or `grid-column: 1 / -1`), and the span equals its number of rows/columns of content. A subgrid cannot create implicit tracks, so extra children land in the last track and overlap.
+- [ ] **Consistent Span Across Cards:** Every card that should align uses the same span (fixed at the maximum, with empty tracks for optional sections), so all cards share the same parent tracks.
 - [ ] **Subgrid Value Keyword:** The subgrid container specifies `grid-template-rows: subgrid` or `grid-template-columns: subgrid` (or both for dual-axis subgrids).
 - [ ] **Gap Management:** Gap inheritance is verified. If the subgrid needs custom row or column spacing different from the parent, `row-gap` or `column-gap` is explicitly set on the subgrid container.
 
@@ -25,7 +26,7 @@ Use this audit checklist when implementing, reviewing, or refactoring CSS Subgri
 
 - [ ] **Explicit Track Binding:** Direct child elements within the subgrid container are assigned to explicit track positions (`grid-row: 1`, `grid-row: 2`, etc.) or flow sequentially without line collision.
 - [ ] **Content Height Resilience:** Subgrid layout handles extreme content variations (e.g., a 10-line card headline vs. a 1-line headline) gracefully without overlapping text or hiding adjacent content.
-- [ ] **Padding & Border Containment:** Container padding (`padding: 1rem`) on the subgrid element is accounted for in visual track alignment (`box-sizing: border-box`).
+- [ ] **Padding & Border Consistency:** The browser adds a subgrid element's padding/border to its first and last tracks (independent of `box-sizing`), so every card sharing those tracks uses the same padding and border; otherwise their first and last rows misalign.
 
 ---
 

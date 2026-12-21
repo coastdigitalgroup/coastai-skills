@@ -10,7 +10,7 @@ description:
 
 The CSS Anchor Positioning Implementation skill provides a technical protocol, CSS architecture, fallback mechanism, and auditing process for dynamically tethering floating UI elements (such as tooltips, popovers, dropdown menus, context menus, and hovercards) to visual anchor elements directly in CSS.
 
-Historically, tethering floating elements required JavaScript position calculations (`getBoundingClientRect()`), active event listeners on scroll and resize, or heavy third-party positioning libraries (e.g., Floating UI or Popper.js). These JavaScript approaches cause main-thread layout thrashing, scroll lag, and synchronization delay during fast viewport scrolling. CSS Anchor Positioning delegates layout, clipping, and overflow-driven position fallbacks directly to the browser rendering engine, operating on the compositor thread for zero-latency positioning.
+Historically, tethering floating elements required JavaScript position calculations (`getBoundingClientRect()`), active event listeners on scroll and resize, or heavy third-party positioning libraries (e.g., Floating UI or Popper.js). These JavaScript approaches cause main-thread layout thrashing, scroll lag, and synchronization delay during fast viewport scrolling. CSS Anchor Positioning delegates layout, clipping, and overflow-driven position fallbacks to the browser's own layout engine, so the floating element stays attached during scroll and resize without any script running on the main thread.
 
 ---
 
@@ -26,10 +26,10 @@ Historically, tethering floating elements required JavaScript position calculati
 
 ## When NOT to Use
 
-- **Global Viewport-Centered Modals:** Standard modal dialogs that are visually fixed to the center of the viewport (e.g., `<dialog modal>`) should use fixed positioning (`position: fixed; inset: 0; margin: auto;`), not element-relative anchoring.
+- **Global Viewport-Centered Modals:** Standard modal dialogs that are visually fixed to the center of the viewport (e.g., a `<dialog>` opened with `showModal()`) should use fixed positioning (`position: fixed; inset: 0; margin: auto;`), not element-relative anchoring.
 - **Off-Canvas Drawers & Bottom Sheets:** Sliding side drawers or mobile bottom sheets (see `accessible-bottom-sheet-implementation`) anchor to viewport edges, not target inline nodes.
 - **Simple Flow-Based Tooltips (Static Hover):** Simple text tooltips that can be positioned with standard CSS flex/grid or static flex containers without risk of clipping or viewport overflow.
-- **Legacy Browser Requirements Without Polyfill Strategy:** If a project strictly requires native support in legacy browsers (e.g., Safari < 17.4, Firefox < 129, Chrome < 125) and prohibits client-side JavaScript polyfills, fallback to standard CSS positioning or JS positioning engines.
+- **Legacy Browser Requirements Without Polyfill Strategy:** If a project must support browsers without native anchor positioning (Chromium before 125, Safari before 26, and Firefox releases that predate its implementation; check current Baseline data) and prohibits client-side JavaScript polyfills, fallback to standard CSS positioning or JS positioning engines.
 - For the native Popover API for non-modal overlays, use `popover-api-implementation`.
 
 ---
@@ -98,6 +98,10 @@ Bind the anchor element using `anchor-name` with a dashed custom-ident (e.g., `-
   /* Places element directly below anchor, aligned to the left edge */
   position-area: bottom span-right;
 
+  /* Clear the popover UA centering (inset: 0; margin: auto) */
+  inset: auto;
+  margin: 0;
+
   /* Add margin gap between anchor and floating element */
   margin-top: 8px;
 }
@@ -152,7 +156,7 @@ Prevent floating elements from rendering off-screen when scrolled near viewport 
 }
 
 .anchored-popover {
-  anchor-name: --trigger-anchor;
+  /* anchor-name belongs on the trigger (step 2), never on the floating element */
   position: fixed;
   position-anchor: --trigger-anchor;
 
@@ -169,7 +173,7 @@ Prevent floating elements from rendering off-screen when scrolled near viewport 
 
 ### 5. Add Implicit Anchoring with Popover API
 
-When using HTML native Popover API (`popovertarget`), modern engines support **implicit anchoring** where the target automatically infers its anchor trigger without explicit CSS `anchor-name` declarations.
+When using HTML native Popover API (`popovertarget`), newer engine versions establish an **implicit anchor**: the invoking button becomes the popover's default anchor without explicit CSS `anchor-name` declarations. Implicit popover anchoring shipped later than anchor positioning itself (for example Chromium 133 versus 125), so in production also declare an explicit `anchor-name`/`position-anchor` pair unless your support matrix is known to have it.
 
 ```html
 <button id="nav-btn" popovertarget="nav-menu">Menu</button>
@@ -233,7 +237,7 @@ Ensure robust cross-browser degradation using CSS `@supports` queries and option
 | Standard 9-region placement (Top, Bottom, Left, Right, Corners) | `position-area: <region>` | Cleanest syntax, zero manual calculation, automatic grid mapping. |
 | Dynamic width/height matching trigger element | `width: anchor-size(width)` | Seamless search dropdowns & custom combobox matching trigger width. |
 | Custom positioning math (e.g., offset by 15px or centered math) | `top: calc(anchor(bottom) + 12px)` | Full mathematical flexibility with CSS `calc()`. |
-| Automatic vertical/horizontal flipping on scroll | `position-try-fallbacks: flip-block, flip-inline` | Declarative viewport boundary protection handled on compositor thread. |
+| Automatic vertical/horizontal flipping on scroll | `position-try-fallbacks: flip-block, flip-inline` | Declarative viewport boundary protection with no scroll listeners. |
 | Scoped dynamic list items (e.g., multi-row table hovercards) | `anchor-name: --item-anchor` + Inline CSS variable ID | Scopes anchor names dynamically across dynamic DOM lists. |
 
 ---
@@ -259,6 +263,7 @@ Ensure robust cross-browser degradation using CSS `@supports` queries and option
 ## Common Failure Patterns
 
 - **Clipping Parent (`overflow: hidden`):** Placing an anchored element with `position: absolute` inside a parent container with `overflow: hidden`. The floating element gets clipped. *Fix:* Use `position: fixed` and/or top-layer Popover API (`popover`).
+- **Popover UA Styles Fighting the Anchor:** Popovers get UA styles `inset: 0; margin: auto`, which can center the popover inside its `position-area` or ignore your offset. Reset `inset: auto; margin: 0;` on anchored popovers, then add the gap with a single margin (e.g., `margin-top: 8px`).
 - **Missing Double Dash Ident:** Declaring `anchor-name: my-anchor;` without `--`. The browser rejects the property as invalid syntax.
 - **Incorrect Spec Property Name (`inset-area` vs `position-area`):** Using deprecated `inset-area` without `position-area` support, leading to failed rules in modern browsers.
 - **Implicit Anchor Breakdown:** Relying on implicit popover anchoring when `<button>` and `popover` are in detached DOM subtrees or lack standard `popovertarget` linkage.

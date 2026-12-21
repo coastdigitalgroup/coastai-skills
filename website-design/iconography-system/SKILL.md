@@ -103,9 +103,16 @@ Link icons to the `interactive-state-system`:
 - **SVG vs. Icon Font:** Prefer SVGs for better performance, accessibility, and
   rendering quality.
 - **Aria Roles:**
-  - If decorative: Use `aria-hidden="true"`.
-  - If functional (e.g., an icon-only button): Use `role="img"` and a clear
-    `aria-label`.
+  - If decorative, or if visible text next to it already names the action:
+    put `aria-hidden="true"` (and `focusable="false"` for inline SVG) on the
+    `<svg>`.
+  - If it is the only content of a control (an icon-only button or link): put
+    the accessible name on the control itself
+    (`<button aria-label="Close">` or visually hidden text inside it) and
+    keep the `<svg>` `aria-hidden="true"`.
+  - If it is a standalone meaningful image outside any control (e.g., a
+    status icon with no text): give the `<svg>` `role="img"` and an
+    `aria-label` (or a `<title>` referenced by `aria-labelledby`).
 
 ## Decision Rules
 
@@ -149,8 +156,8 @@ Link icons to the `interactive-state-system`:
 
 - [ ] All icons belong to a single, cohesive visual style.
 - [ ] Icons have a defined sizing scale (e.g., 16, 24, 32, 48).
-- [ ] Standalone icons (if any) have `aria-label` or equivalent text
-      alternatives.
+- [ ] Icon-only buttons and links carry their accessible name on the
+      control; standalone meaningful SVGs use `role="img"` with a label.
 - [ ] Decorative icons are marked with `aria-hidden="true"`.
 - [ ] Icons maintain a 3:1 contrast ratio against their background.
 - [ ] Icon-only interactive elements meet the WCAG 2.2 24x24px touch target

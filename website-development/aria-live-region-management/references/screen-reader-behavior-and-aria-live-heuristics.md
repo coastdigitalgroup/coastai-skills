@@ -31,12 +31,12 @@ Controls which DOM mutations trigger announcements:
 ## 2. Screen Reader Engine Quirks & Gotchas
 
 ### VoiceOver (macOS & iOS)
-- **Dynamic Container Ignorance:** VoiceOver attaches accessibility observers to live regions when the DOM tree is parsed. If an element with `aria-live="polite"` is created via JavaScript and given text in the same event tick, VoiceOver completely ignores it. The container MUST exist in the static DOM or be inserted at least one frame prior to content insertion.
+- **Dynamic Container Ignorance:** If an element with `aria-live="polite"` is created via JavaScript and given text in the same event tick, VoiceOver (like many other screen reader and browser pairs) usually does not announce it, because the region was not yet known when its content changed. The container MUST exist in the static DOM, or be inserted well before (not in the same tick as) content insertion.
 - **`display: none` Tree Stripping:** If a live region has `display: none` or `visibility: hidden`, VoiceOver detaches it from the accessibility tree. Toggling to `display: block` and populating text simultaneously will cause the announcement to be missed.
 
 ### NVDA (Windows)
-- **Identical String Suppression:** NVDA compares incoming text node updates with its internal speech history buffer. If the text string matches the previous string exactly (e.g., clicking "Copy" twice -> "Copied to clipboard"), NVDA ignores the 2nd mutation. Micro-clearing the text node (`textContent = ''`) followed by a 50ms delay forces NVDA to treat it as a fresh event.
-- **Focus Speech Overrides Polite Live Regions:** If an `aria-live="polite"` message fires at the exact moment the user presses `Tab` to focus a button, NVDA prioritizes the focused element speech and silently discards the polite message.
+- **Identical String Suppression:** If the new text matches the previous announcement exactly (e.g., clicking "Copy" twice -> "Copied to clipboard"), NVDA and other screen readers may not announce the second update. Micro-clearing the text node (`textContent = ''`) and writing the message after a short delay (about 50 to 100ms) makes it register as a fresh change.
+- **Focus Speech Overrides Polite Live Regions:** If an `aria-live="polite"` message fires at the same moment focus moves (for example, the user presses `Tab`), the focus announcement can interrupt or replace the polite message. Avoid announcing at the same time as a focus move, and do one or the other, not both.
 
 ### JAWS (Windows)
 - **Speech Interrupts on Un-debounced Inputs:** Typing rapidly in an input field attached to an un-debounced `aria-live` region causes JAWS to interrupt itself mid-syllable, resulting in stuttering audio (e.g., "S... Se... Sear...").

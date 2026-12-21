@@ -12,7 +12,7 @@ The `syntax` descriptor defines the data type of the custom property. Valid synt
 | :--- | :--- | :--- | :--- |
 | `"<color>"` | Named colors, hex, rgb, rgba, hsl, hsla, oklch, light-dark() | `#3b82f6`, `rgb(0 0 0 / 0.5)`, `transparent` | `10px`, `bold`, `100%` |
 | `"<angle>"` | Angular dimensions | `0deg`, `180deg`, `1.57rad`, `0.5turn`, `200grad` | `0` (unitless), `10px`, `red` |
-| `"<length>"` | Spatial distance dimensions | `0px`, `1.5rem`, `10vw`, `100vh`, `calc(100% - 20px)` | `0` (unitless zero in strict mode), `red` |
+| `"<length>"` | Spatial distance dimensions | `0`, `0px`, `1.5rem`, `10vw`, `calc(1rem + 4px)` | `10` (non-zero unitless), `50%`, `calc(100% - 20px)` (contains a percentage; use `"<length-percentage>"`), `red` |
 | `"<percentage>"` | Percentages | `0%`, `50.5%`, `100%` | `0`, `10px`, `#fff` |
 | `"<number>"` | Floating-point real numbers | `0`, `1`, `3.14159`, `-0.5` | `10px`, `50%` |
 | `"<integer>"` | Whole integer numbers | `0`, `42`, `-10` | `3.14`, `10px` |
@@ -21,6 +21,8 @@ The `syntax` descriptor defines the data type of the custom property. Valid synt
 | `"<resolution>"` | Screen resolution units | `96dpi`, `3dppx`, `300dpcm` | `100%`, `10px` |
 | `"<custom-ident>"` | Unquoted author identifier keywords | `small`, `primary`, `active-tab` | `"quoted-string"` |
 | `"*"` | Universal syntax (untyped token stream) | Any valid CSS token stream | None (accepts all valid tokens) |
+
+Note that the "valid values" above are values the property accepts. The `initial-value` descriptor is stricter: it must also be computationally independent, so font-relative units such as `1em`/`1.5rem` and `var()` references are not allowed there (use absolute values such as `16px`).
 
 ---
 
@@ -81,7 +83,8 @@ if ('registerProperty' in CSS) {
     });
   } catch (error) {
     if (error.name === 'InvalidModificationError') {
-      // Property was already registered with different properties
+      // registerProperty() was already called for this name (even with
+      // identical descriptors); JS registrations cannot be repeated or undone
       console.warn('--accent-angle re-registration attempted');
     }
   }
@@ -93,4 +96,12 @@ if ('registerProperty' in CSS) {
 - `name`: Must begin with two dashes `--`.
 - `syntax`: Must match valid W3C syntax string. Defaults to `"*"` if omitted in JS descriptor.
 - `inherits`: Boolean (`true` or `false`). Mandatory parameter in JS registration.
-- `initialValue`: Mandatory string matching `syntax` if `inherits` is set or if `syntax` is not `*`. Note camelCase naming in JavaScript object (`initialValue` vs CSS `initial-value`).
+- `initialValue`: Mandatory whenever `syntax` is not `"*"`; it must parse as the declared syntax and be computationally independent (no `em` or `var()`). Note camelCase naming in JavaScript object (`initialValue` vs CSS `initial-value`).
+
+### Precedence Between JS and CSS Registrations
+- Calling `CSS.registerProperty()` twice for the same name throws `InvalidModificationError`.
+- A `CSS.registerProperty()` registration takes precedence over any `@property` rule for the same name (no error is thrown).
+- Among multiple `@property` rules for one name, the last valid one in document order wins.
+
+### Performance Note
+Custom property animations run on the main thread and, when they drive paint-heavy values (gradients, `clip-path`), repaint every frame. They are not compositor-accelerated like `transform` and `opacity`.

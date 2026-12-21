@@ -23,7 +23,7 @@ This reference outlines the behavioral psychology principles, conversion heurist
 ### C. Default Effect & Choice Architecture
 - **Psychological Principle:** The Default Effect shows that individuals overwhelmingly stick with pre-set options because changing them requires cognitive effort and decision energy.
 - **Application in Subscribe & Save:**
-  - Pre-selecting Subscribe & Save on high-intent pages increases subscription selection by up to 35%.
+  - Pre-selecting Subscribe & Save on high-intent pages usually increases subscription selection; measure the size of the effect, and its effect on refunds and cancellations, in an A/B test.
   - However, pre-selecting subscriptions without explicit risk-reversal microcopy on cold ad traffic increases post-purchase refund requests and support tickets.
   - *Heuristic Rule:* Default to Subscribe & Save only when (1) the savings badge is prominent, (2) the cancellation terms are explicitly stated near the CTA button, and (3) the audience has baseline brand familiarity.
 

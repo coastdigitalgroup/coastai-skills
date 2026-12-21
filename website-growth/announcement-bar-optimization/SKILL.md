@@ -69,9 +69,9 @@ The bar must be distinct from the header without clashing with the brand:
 
 ### 4. Optimize for Mobile & Persistence
 
-- **Mobile Wrapping:** Ensure the bar doesn't take up more than 10-15% of the mobile viewport height. Use horizontal scrolling or "sliding" text if necessary for longer messages.
+- **Mobile Wrapping:** Ensure the bar doesn't take up more than 10-15% of the mobile viewport height. Shorten the copy rather than using marquee or sliding text. Any auto-rotating or scrolling message that runs longer than 5 seconds needs a visible pause control (WCAG 2.2.2 Pause, Stop, Hide), must pause on hover and focus, and must not rotate under `prefers-reduced-motion: reduce`.
 - **Sticky Behavior:** Decide if the bar should stay fixed at the top (to maintain urgency) or scroll with the page (to reduce distraction).
-- **Dismissal Logic:** Provide an 'X' to close the bar. Use `localStorage` to ensure that if a user dismisses it, it stays hidden for a defined period (e.g., 24 hours).
+- **Dismissal Logic:** Provide a `<button type="button" aria-label="Dismiss announcement">` close control (at least 24x24 CSS px, WCAG 2.5.8). Store the dismissal in `localStorage` keyed by a message ID, so a dismissed message stays hidden for a defined period (e.g., 24 hours) while a new message still shows. Render the hidden state server-side or before first paint to avoid the bar flashing and shifting layout.
 
 ### 5. Contextual Filtering (Advanced)
 
@@ -83,8 +83,8 @@ Don't show the same bar to everyone:
 
 - **Clever vs. Clear:** Always prioritize clarity. "Free Shipping" beats "No-Cost Delivery" or "Shipping is on us."
 - **The "One Message" Rule:** Never have more than one announcement bar active at a time. If you have multiple messages, rotate them within a single bar.
-- **CTA vs. Text:** A linkable announcement bar is 5x more effective than a static one. The entire bar should be a clickable link to the relevant destination.
-- **Accessibility:** Use `role="status"` or `aria-label="Announcement"` to ensure screen readers identify the region.
+- **CTA vs. Text:** Every promotional message should link to the relevant destination; a static bar gives the user nothing to act on. Make the message text the link, and keep the dismiss button outside the link (never nest a button inside an `<a>`).
+- **Accessibility:** Mark the bar up as a labeled landmark placed before the site header (e.g., `<aside aria-label="Announcement">` or `<section aria-label="Announcement">`). Do not use `role="status"` or `aria-live` on a static or rotating promo bar; it makes screen readers announce every rotation and interrupts the user. Text and background must meet 4.5:1 contrast (WCAG 1.4.3).
 
 ## Constraints
 
@@ -102,7 +102,7 @@ Don't show the same bar to everyone:
 
 - **Banner Blindness:** Using a color that is too similar to the site's primary theme, causing users to ignore it.
 - **The "Unreachable Header":** On mobile, a tall announcement bar can push the hamburger menu or logo off the screen or into a "dead zone."
-- **False Urgency:** Having an "Ending Soon" bar that remains on the site for weeks.
+- **False Urgency:** Having an "Ending Soon" bar or resetting countdown that remains on the site for weeks. Beyond eroding trust, fake deadlines are treated as a misleading practice by consumer-protection regulators in many markets; confirm current rules for each market and tie every countdown to a real end date.
 - **Broken Link:** Promoting an offer but linking to a generic homepage or a broken URL.
 - **Distraction from Cart:** Showing a promotional bar in the checkout flow that tempts users to leave the funnel to find "better" deals.
 

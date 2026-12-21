@@ -1,6 +1,6 @@
 # HTML `inert` Mechanics & Accessibility Reference
 
-This reference details the browser specification mechanics, DOM subtree behavior, CSS `:inert` styling rules, and accessibility comparisons for the HTML `inert` boolean attribute.
+This reference details the browser specification mechanics, DOM subtree behavior, CSS `[inert]` styling rules, and accessibility comparisons for the HTML `inert` boolean attribute.
 
 ---
 
@@ -35,22 +35,21 @@ Developers frequently confuse `inert` with existing HTML attributes or CSS prope
 
 ---
 
-## 3. CSS `:inert` Pseudo-Class
+## 3. CSS `[inert]` Attribute Selector
 
-Modern browsers support matching inert elements in CSS using the `:inert` pseudo-class (or selector `[inert]`):
+There is no shipped `:inert` pseudo-class. Match inert elements with the `[inert]` attribute selector. Do not mix `:inert` into a selector list: an unknown pseudo-class invalidates the entire rule in every browser.
+
+`inert` already blocks pointer events and text selection, so these rules are purely visual:
 
 ```css
 /* Style elements that are currently marked inert */
-.page-region:inert {
+.page-region[inert] {
   opacity: 0.4;
   filter: grayscale(60%);
-  user-select: none;
-  pointer-events: none;
   transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Specific descendant styling when parent is inert */
-:inert button,
 [inert] button {
   cursor: not-allowed;
 }
@@ -71,7 +70,7 @@ Modern browsers support matching inert elements in CSS using the `:inert` pseudo
 Native HTML `inert` is supported across all modern evergreen browsers:
 - **Chrome / Edge:** Version 102+ (May 2022)
 - **Safari:** Version 15.5+ (May 2022)
-- **Firefox:** Version 105+ (September 2022)
+- **Firefox:** Version 112+ (April 2023)
 
 ### Legacy Polyfill Fallback
 For legacy browser support (IE11, older Safari versions), load the official WICG `inert` polyfill:

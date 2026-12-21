@@ -15,7 +15,7 @@ The Dark Theme Design System skill provides a methodology for translating light-
 This system establishes the visual and spatial rules of low-light design:
 - **Elevation Reversal:** Conveying depth in dark mode by *lightening* elevated surface backgrounds rather than using dark shadows.
 - **Color Desaturation:** Adapting vibrant brand and semantic accent colors to low-contrast levels to prevent visual "vibration" and eye strain.
-- **Contrast & Halation Prevention:** Avoiding pure white-on-black combinations which cause extreme glow (halation) for astigmatic or dyslexic readers, opting instead for off-whites and off-blacks.
+- **Contrast & Halation Prevention:** Avoiding pure white-on-black combinations which cause glow (halation) for many readers, particularly those with astigmatism, opting instead for off-whites and off-blacks.
 - **Typographic Weight Calibration:** Countering "irradiation" (the optical illusion where light text on dark backgrounds appears thicker and bolder than dark text on light backgrounds).
 - **Media Dimming:** Adapting images, videos, and vector diagrams so they don't visually "blind" the user in low-light conditions.
 
@@ -62,8 +62,9 @@ This system establishes the visual and spatial rules of low-light design:
 
 ### 1. Set the Foundation: Select Off-Black and Off-White
 Avoid absolute `#000000` (pure black) for backgrounds and absolute `#FFFFFF` (pure white) for body text.
-- **The Base Background:** Establish a dark, tinted neutral (e.g., deep slate, charcoal, or dark navy-gray between `#121212` and `#1A1A1A`). This reduces eye strain, prevents screen flickering, and retains some visual depth.
+- **The Base Background:** Establish a dark, tinted neutral (e.g., deep slate, charcoal, or dark navy-gray between `#121212` and `#1A1A1A`). This reduces glare and leaves room below the canvas for darker shadows and lighter elevated surfaces above it.
 - **The Text Base:** Choose an off-white or light gray (e.g., `#E2E8F0` or `#EAEAEA` with an opacity of `85%` to `90%`). This ensures comfortable contrast without causing halation (light scattering in the reader's eye).
+- **Wire the Theme Switch:** Declare `color-scheme: light dark` on `:root` so native form controls, scrollbars, and system colors follow the theme, and define each semantic token once with `light-dark(<light>, <dark>)` or with `[data-theme="dark"]` overrides when a manual toggle must win over `prefers-color-scheme`.
 
 ### 2. Translate Depth via Elevation Lightening
 In a light theme, we indicate that an element is elevated by casting a darker shadow. In a dark theme, a dark shadow is invisible against a dark background.
@@ -113,6 +114,7 @@ Whenever establishing a visual container's background, consult the elevation lev
 | **Level 3 (Modal/Dialog)** | `#FFFFFF` with heavy shadow | `#2D2D2D` (Surface 3) | Floating 12-24dp |
 
 ### The Saturation Cap
+These ranges are starting points to tune by eye and verify with contrast checks, not fixed standards.
 - Accents used as backgrounds for interactive states (e.g., a secondary chip container) should have a saturation of **10% to 15%** in dark mode.
 - Accents used as foreground text or icons should have a saturation of **40% to 60%** to ensure they stand out without vibrating against the dark surface.
 
@@ -123,7 +125,7 @@ Because screen glare and low-quality screens degrade dark-mode visibility more s
 
 ## Constraints
 
-- **Accessibility (WCAG AA):** Text elements must achieve at least 4.5:1 contrast (3:1 for large text). UI borders, focus rings, and functional icons must achieve at least 3:1 contrast. Focus indicators must remain highly visible and not be drowned out by dark background glows (WCAG 2.2 SC 2.4.11).
+- **Accessibility (WCAG AA):** Text elements must achieve at least 4.5:1 contrast (3:1 for large text). UI borders, focus rings, and functional icons must achieve at least 3:1 contrast. Focus indicators must remain visible (SC 2.4.7) with at least 3:1 contrast against the dark surface (SC 1.4.11), and must not be hidden behind sticky layers (SC 2.4.11).
 - **Responsive Glare Adaptation:** Text colors must be resilient to high ambient glare (such as mobile screens used outdoors), meaning absolute minimal contrast levels must be avoided.
 - **No Color-Only Hierarchy:** Do not rely purely on a desaturated color's hue to convey status (e.g., warning vs. error in charts). Integrate distinct patterns, text labels, or iconography.
 

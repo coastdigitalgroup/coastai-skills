@@ -72,8 +72,8 @@ establishing rules for **chart selection**, **optical normalization**,
 Before choosing a chart, define what the data should "say":
 - **Trend over Time:** Use a **Line Chart** or **Area Chart**.
 - **Comparison of Categories:** Use a **Bar Chart** (Vertical or Horizontal).
-- **Part-to-Whole Relationship:** Use a **Donut Chart** or **Treemap** (Avoid
-  standard Pie charts for >3 categories).
+- **Part-to-Whole Relationship:** Use a **Donut Chart**, **Stacked Bar**, or
+  **Treemap** (see the "No Pie" rule below for category limits).
 - **Correlation/Distribution:** Use a **Scatter Plot** or **Histogram**.
 
 ### 2. Select and Normalize the Chart Type
@@ -137,9 +137,11 @@ Ensure the data is perceivable by everyone:
 
 ## Constraints
 
-- **Accessibility:** Charts must have an accompanying data table or a
-  descriptive `aria-label` summarizing the key insight. Use `role="graphics-document"`
-  or `role="img"` with an `aria-label`. Ensure all interactive elements
+- **Accessibility:** Charts must have a text summary of the key insight and
+  access to the underlying values (an adjacent or toggleable data table). For
+  a static SVG chart, use `role="img"` with `aria-labelledby` pointing at the
+  visible title and summary. Reserve `role="graphics-document"` for charts
+  whose individual marks are exposed to assistive technology. Ensure all interactive elements
   (markers) meet the 24x24px minimum target size.
 - **Responsiveness:** Charts must never have a fixed pixel width; they must
   be fluid. For complex SVG charts, use `viewBox` for scaling.

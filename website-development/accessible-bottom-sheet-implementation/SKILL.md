@@ -36,17 +36,17 @@ However, implementing a high-fidelity bottom sheet is notoriously difficult. Dev
 
 1. **Trigger Element:** The button or element that opens the bottom sheet.
 2. **Sheet Content:** The interactive HTML markup inside the sheet, which may include form fields, scrollable text lists, or action buttons.
-3. **Gesture Physics Configuration:** Drag thresholds for dismissal (e.g., swipe down past 50% height or exceed a velocity of 0.5px/ms).
+3. **Gesture Physics Configuration:** Drag thresholds for dismissal (default: swipe down past 30% of the panel height or release faster than 0.5px/ms).
 4. **Desktop Presentation Strategy:** Whether to transform the sheet into a centered modal, a slide-out sidebar, or keep it as a narrow bottom sheet on wider screens.
 
 ---
 
 ## Outputs
 
-1. **Semantic HTML Structure:** An ARIA-compliant DOM tree utilizing `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby` elements.
-2. **Hardware-Accelerated CSS:** CSS utilizing GPU-bound transitions (`transform: translateY()`, `will-change: transform`) and preventing visual scrolling leaks (`touch-action: none` on drag bars).
-3. **Vanilla JS Pointer Controller:** A JavaScript class or module implementing Pointer Events (`pointerdown`, `pointermove`, `pointerup`) to support touch, mouse, and stylus input seamlessly with active pointer capture.
-4. **Accessible Focus and Scroll Management:** Integration with focus trapping (confining `Tab` navigation to the sheet) and active background scroll locking (preventing iOS background scroll leak).
+1. **Semantic HTML Structure:** A native `<dialog>` opened with `showModal()`, labelled with `aria-labelledby` and `aria-describedby`.
+2. **Compositor-Friendly CSS:** Transitions limited to `transform` and `opacity`, entry/exit animation via `@starting-style` and `allow-discrete`, and `touch-action: none` on the drag handle.
+3. **Vanilla JS Pointer Controller:** A JavaScript class or module implementing Pointer Events (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`) to support touch, mouse, and stylus input with pointer capture.
+4. **Accessible Focus and Scroll Management:** Native modal focus containment and Escape handling, focus restoration to the trigger, and background scroll locking.
 
 ---
 
@@ -54,43 +54,39 @@ However, implementing a high-fidelity bottom sheet is notoriously difficult. Dev
 
 ### 1. Structure the HTML Semantically
 
-A bottom sheet must behave as a modal dialog. Avoid generic `div` selectors without ARIA semantics.
+A bottom sheet is a modal dialog positioned at the bottom edge. Build it on the native `<dialog>` element opened with `showModal()`, which supplies the top layer, `::backdrop`, an inert background, and Escape handling (see `accessible-modal-dialog`). Use a custom `role="dialog"` container only if the support matrix forces it, and then reproduce all of those behaviors by hand.
 
 ```html
-<button id="open-sheet-btn" aria-haspopup="dialog" aria-controls="bottom-sheet">
+<button type="button" id="open-sheet-btn" aria-haspopup="dialog">
   Filter Products
 </button>
 
-<!-- Bottom Sheet Container (Overlay Backdrop) -->
-<div id="bottom-sheet-overlay" class="sheet-overlay" aria-hidden="true">
-  <!-- The Sheet Panel itself -->
-  <div id="bottom-sheet"
-       class="sheet-panel"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="sheet-title"
-       aria-describedby="sheet-desc"
-       tabindex="-1">
+<dialog id="bottom-sheet"
+        class="sheet-panel"
+        aria-labelledby="sheet-title"
+        aria-describedby="sheet-desc">
 
-    <!-- Drag Handle Bar for Touch Gestures -->
-    <div class="sheet-drag-handle" aria-hidden="true">
-      <span class="sheet-drag-bar"></span>
-    </div>
-
-    <!-- Header Section -->
-    <header class="sheet-header">
-      <h2 id="sheet-title" class="sheet-title">Filter Options</h2>
-      <p id="sheet-desc" class="sr-only">Use the controls below to filter the product listings.</p>
-      <button type="button" class="sheet-close-btn" aria-label="Close sheet">&times;</button>
-    </header>
-
-    <!-- Scrollable Content Section -->
-    <div class="sheet-content">
-      <!-- Form elements, scrollable list, etc. -->
-    </div>
+  <!-- Drag handle: pointer-only affordance, hidden from assistive tech -->
+  <div class="sheet-drag-handle" aria-hidden="true">
+    <span class="sheet-drag-bar"></span>
   </div>
-</div>
+
+  <header class="sheet-header">
+    <h2 id="sheet-title" class="sheet-title">Filter Options</h2>
+    <p id="sheet-desc" class="sr-only">Use the controls below to filter the product listings.</p>
+    <!-- The visible close button is the keyboard and screen reader equivalent of swipe-to-dismiss -->
+    <form method="dialog">
+      <button class="sheet-close-btn" aria-label="Close filters">&times;</button>
+    </form>
+  </header>
+
+  <div class="sheet-content">
+    <!-- Form elements, scrollable list, etc. -->
+  </div>
+</dialog>
 ```
+
+Never put `aria-hidden="true"` on an element that contains the sheet; it hides the dialog itself from screen readers.
 
 ---
 
@@ -103,44 +99,54 @@ The sheet must slide in smoothly from the bottom, sit absolute at the base, and 
 - **Touch-Action Optimization:** Disable default browser pan-scrolling gestures on the drag handle using `touch-action: none` to prevent conflicts with custom JavaScript dragging handlers.
 
 ```css
-.sheet-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.sheet-overlay.is-active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 .sheet-panel {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 90vh;
-  min-height: 200px;
+  /* Reset the UA dialog centering and pin to the bottom edge */
+  margin: auto 0 0;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 90dvh;
+  min-block-size: 200px;
+  padding: 0;
+  border: 0;
   background-color: #ffffff;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  z-index: 1001;
-  transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  display: flex;
+  border-start-start-radius: 16px;
+  border-start-end-radius: 16px;
+  transform: translateY(var(--sheet-translate-y, 0px));
   flex-direction: column;
-  will-change: transform;
 }
 
-.sheet-overlay.is-active .sheet-panel {
-  transform: translateY(0%);
+.sheet-panel[open] {
+  display: flex;
+}
+
+.sheet-panel::backdrop {
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-panel {
+    transition:
+      transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  /* Entry animation: start off-screen when the dialog opens */
+  @starting-style {
+    .sheet-panel[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  /* Exit animation: slide down before leaving the top layer */
+  .sheet-panel:not([open]) {
+    transform: translateY(100%);
+  }
+}
+
+/* While dragging, JS adds .is-dragging so the panel tracks the finger 1:1 */
+.sheet-panel.is-dragging {
+  transition: none;
 }
 
 /* Drag Handle Styling */
@@ -166,7 +172,7 @@ The sheet must slide in smoothly from the bottom, sit absolute at the base, and 
 .sheet-content {
   flex-grow: 1;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 16px;
 }
 ```
@@ -181,26 +187,27 @@ To make the sheet feel natural and responsive, track touch, mouse, and stylus in
 - Listen to `pointerdown` on the drag handle or header. Record the initial Y pointer position.
 - Call `element.setPointerCapture(pointerId)` on the drag handle so touch movements are captured even if the user slides their finger slightly outside the handle.
 - Listen to `pointermove`. Calculate the vertical difference (`deltaY = currentY - startY`).
-- If `deltaY > 0` (dragging downwards), dynamically update the panel's transition styling to match the gesture: `transform: translateY(${deltaY}px)`. Keep transition speed to `0s` during drag for real-time responsiveness.
-- Listen to `pointerup`. Release pointer capture. If `deltaY` exceeds the dismissal threshold (e.g., dragging more than 30% of the sheet height or dragging with high velocity), trigger the close sequence. Otherwise, spring back to `translateY(0%)` using CSS easing.
+- If `deltaY > 0` (dragging downwards), add `.is-dragging` to the panel (disabling the transition) and set `--sheet-translate-y` to `${deltaY}px` inside a `requestAnimationFrame` callback. Ignore upward drags or apply heavy resistance.
+- Listen to `pointerup` and `pointercancel`. Release pointer capture and remove `.is-dragging`. Dismiss if `deltaY` exceeds 30% of the panel height or the release velocity exceeds 0.5px/ms; call `dialog.close()` so the exit transition runs. Otherwise reset `--sheet-translate-y` to `0px` so the panel springs back with the CSS easing.
 
 ---
 
-### 4. Manage Accessible Focus (Focus Trapping)
+### 4. Manage Accessible Focus
 
-When the sheet opens, it behaves as a modal dialog:
-- **Save Focus:** Store the element that had focus before opening (`activeElement = document.activeElement`).
-- **Transfer Focus:** Programmatically move focus to the bottom sheet container or the first interactive child.
-- **Trap Focus:** Listen to keydowns for the `Tab` key. Intercept when tabbing out of the last focusable item and wrap focus back to the first. Similarly, wrap focus from first to last on `Shift + Tab`.
-- **Restore Focus:** When closed, programmatically return focus back to the original trigger button (`activeElement.focus()`).
+With `showModal()`, the browser handles the modal mechanics:
+- **Transfer Focus:** `showModal()` focuses the element with `autofocus`, otherwise the first focusable element. Put `autofocus` on the first form control or on the close button.
+- **Contain Focus:** The rest of the document becomes inert, so `Tab` cannot reach background content. No manual Tab-wrapping script is needed.
+- **Escape:** The dialog fires `cancel` and closes. Only call `event.preventDefault()` on `cancel` when the sheet holds unsaved input, and then ask for confirmation.
+- **Restore Focus:** Browsers return focus to the previously focused element on close. In the `close` handler, focus the trigger explicitly if `document.activeElement` is `document.body` (the trigger was removed or re-rendered).
+- **Backdrop Tap:** Use `closedby="any"` where supported; otherwise close when a click's `event.target` is the `<dialog>` itself.
 
 ---
 
 ### 5. Control Body Scrolling and iOS Overlays
 
-When a bottom sheet is active, users scrolling the sheet itself must not leak scrolls to the background page.
-- On **Desktop/Android**, add `overflow: hidden` and `scrollbar-gutter: stable` to the `body` tag.
-- On **iOS Safari**, intercept touchmove events or use the `position: fixed` body lock approach to completely prevent underlying document scrolling (see `body-scroll-lock-implementation`).
+`showModal()` does not stop the page behind from scrolling. When a bottom sheet is active, users scrolling the sheet itself must not leak scrolls to the background page.
+- Add `html:has(dialog.sheet-panel[open]) { overflow: hidden; scrollbar-gutter: stable; }`.
+- If testing on iOS Safari still shows background movement, use the `position: fixed` body lock approach (see `body-scroll-lock-implementation`).
 - Style the scrollable content inside the sheet with `overscroll-behavior: contain` to prevent the scroll boundary from chaining up to the parent page.
 
 ---
@@ -220,7 +227,7 @@ When a bottom sheet is active, users scrolling the sheet itself must not leak sc
 ## Constraints
 
 - **Dynamic Visual Viewport:** Mobile keyboards (virtual keyboards) resize the viewport when inputting text inside a bottom sheet. Always size the panel using `max-height: 90dvh` (Dynamic Viewport Height) or listen to `window.visualViewport` changes to prevent input fields from being hidden behind the keyboard.
-- **Touch Targets:** The drag handle must have an invisible, clickable touch padding making its overall interactive height at least **44px** to conform to WCAG mobile tap targets.
+- **Touch Targets:** Give the drag handle padding so its interactive height is at least **44px**. Because dragging is a path-based gesture, WCAG 2.2 SC 2.5.7 (Dragging Movements) also requires a single-pointer alternative: the visible close button.
 - **Pointer Events Fallbacks:** Use modern Pointer Events (`pointerdown`, `pointermove`, etc.) rather than split mouse/touch listener trees. Ensure the CSS property `-webkit-tap-highlight-color: transparent` is declared to prevent blue click flashes on iOS Safari during drags.
 - **Performance:** Avoid tracking and changing layout properties (`height`, `top`, `bottom`, `margin-top`) inside drag loops. Always animate using GPU-accelerated CSS `transform: translateY()` properties.
 
@@ -238,7 +245,8 @@ When a bottom sheet is active, users scrolling the sheet itself must not leak sc
 
 - **The iOS Scroll Leak:** Standard `overflow: hidden` is placed on the body, but iOS touch drags on the sheet backdrop still scroll the background website behind it.
 - **Layout Thrashing inside Drag Loop:** Modifying the `.style.height` of the drawer dynamically in the `pointermove` handler. This forces the browser to recalculate layouts 60 times a second, creating massive visual lag/jank. Always use `transform: translateY()`.
-- **Keyboard Trap / Screen Reader Isolation:** Failing to trap keyboard focus, allowing keyboard-only users to "tab through" hidden background links underneath the active sheet overlay.
+- **Keyboard Trap / Screen Reader Isolation:** Building the sheet from a `div` or opening a `<dialog>` with `show()` instead of `showModal()`, allowing keyboard-only users to "tab through" background links underneath the active sheet.
+- **Hidden Dialog:** Leaving `aria-hidden="true"` on an overlay wrapper that contains the sheet, so screen readers hear nothing when it opens.
 - **Virtual Keyboard Collision:** When clicking an input inside a bottom sheet, the mobile keyboard pops up and covers the input field completely because the sheet was sized using static `vh` instead of dynamic `dvh` or lacks a dynamic Visual Viewport height handler.
 - **Missing Pointer Capture:** Forgetting to run `setPointerCapture` on the drag element. If a touch swipe is fast or deviates horizontally, the browser loses track of the pointer and the sheet gets "stuck" mid-drag.
 - **Double Scroll Contention:** Having the drag handle inside the scrollable content container, causing the browser to fight between dragging the sheet down and scrolling the container's contents.
@@ -248,11 +256,11 @@ When a bottom sheet is active, users scrolling the sheet itself must not leak sc
 ## Validation Criteria
 
 - [ ] **Pointer Drag Test:** On a mobile touch screen (or Chrome Device Emulator), press and drag the drag handle down. Confirm the sheet tracks your finger in real time with absolute fluid responsiveness.
-- [ ] **Dismissal Threshold Check:** Drag the sheet down past 40% height and release. Confirm that it closes completely and fires any registered closing callbacks. Drag it down only 10% and release. Confirm that it springs back to full height gracefully.
+- [ ] **Dismissal Threshold Check:** Drag the sheet down past 30% height and release. Confirm that it closes completely and fires any registered closing callbacks. Drag it down only 10% and release. Confirm that it springs back to full height gracefully.
 - [ ] **Keyboard Interaction & Focus Trap Test:** Tab to the trigger and hit `Space`/`Enter` to open.
   - Verify that focus moves immediately inside the sheet (e.g., to the close button or first input).
   - Press `Tab` repeatedly. Confirm that focus never leaves the sheet boundaries.
   - Press `Escape`. Confirm that the sheet closes immediately and focus is restored precisely to the original trigger button.
-- [ ] **Screen Reader Walkthrough:** Turn on a screen reader (e.g., VoiceOver, TalkBack). Ensure that background elements are not focusable (are hidden via `aria-hidden="true"` or dynamic DOM isolation) and that the sheet container announces itself as a "Dialog" or "Modal window".
+- [ ] **Screen Reader Walkthrough:** Turn on a screen reader (e.g., VoiceOver, TalkBack). Ensure that background elements cannot be reached in browse mode (the `showModal()` inert background) and that the sheet container announces itself as a "Dialog" or "Modal window".
 - [ ] **iOS Safari Scroll Test:** Open the sheet on an actual iOS device. Swipe the backdrop or drag-handle. Verify that the underlying body text is completely stationary and does not bounce at scroll limits.
 - [ ] **Virtual Keyboard Audit:** Tap a text input inside the bottom sheet on mobile. Confirm that the sheet moves up or scales cleanly so the active input remains clearly visible above the virtual keyboard.

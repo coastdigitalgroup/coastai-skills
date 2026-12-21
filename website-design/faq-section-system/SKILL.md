@@ -90,7 +90,7 @@ When the question count exceeds 8 items, implement progressive filtering to prev
 
 - **Category Filter Chips / Tabs:**
   - Render category pills ("All", "Pricing", "Features", "Security", "Account") horizontally above the accordion stack.
-  - Active chip uses primary fill color (`background-color: var(--color-primary); color: #ffffff`) with `aria-pressed="true"` or `aria-selected="true"`.
+  - Active chip uses primary fill color (`background-color: var(--color-primary); color: #ffffff`) on a `<button>` with `aria-pressed="true"` (inactive chips carry `aria-pressed="false"`; reserve `aria-selected` for a real `tablist`).
   - Inactive chips use subtle outline styling with minimum 3:1 boundary contrast and 4.5:1 text contrast.
 - **Search Filter Input:**
   - Provide an search input with a clear search icon (`aria-label="Search frequently asked questions"`).
@@ -123,7 +123,7 @@ Even comprehensive FAQs cannot answer every user edge case. Always provide a cle
   - Style with subtle surface contrast or brand accent tint to draw visual attention without competing with primary page CTAs.
 
 ### 5. Program WCAG AA Accessibility & Keyboard Navigation
-Ensure seamless accessibility across all input devices and assistive technology:
+Make every control work with keyboard, touch, and assistive technology:
 
 - **Native `<details>` and `<summary>` Implementation (Recommended):**
   ```html
@@ -181,7 +181,7 @@ Ensure seamless accessibility across all input devices and assistive technology:
 
 ### Accordion State Logic (Single vs Multi-Expand)
 - **Multi-Expand (Default & Recommended for FAQs):** Allow multiple question panels to remain open simultaneously. This allows users to compare answers across related questions without losing context.
-- **Single-Expand (Accordion Exclusive):** Auto-collapse previously opened items when a new question is clicked. Use ONLY when vertical viewport space is strictly constrained (e.g., mobile checkout drawers).
+- **Single-Expand (Accordion Exclusive):** Auto-collapse previously opened items when a new question is clicked. Use ONLY when vertical viewport space is strictly constrained (e.g., mobile checkout drawers). With native `<details>`, give the items a shared `name` attribute to get this without script.
 
 ---
 
@@ -190,8 +190,8 @@ Ensure seamless accessibility across all input devices and assistive technology:
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
   - **SC 1.4.3 Contrast (Minimum):** Question headers, answer text, filter chips, and links must satisfy at least **4.5:1** contrast ratio against panel surfaces.
   - **SC 2.1.1 Keyboard:** All summary triggers, filter pills, search fields, and answer links must be completely operable via keyboard.
-  - **SC 2.4.7 Focus Visible:** Interactive focus states must feature unclipped focus indicators with ≥3:1 contrast against surrounding surfaces.
-  - **SC 2.5.8 Target Size:** Question summary row triggers must measure at least **48px** in vertical touch height.
+  - **SC 2.4.7 Focus Visible / SC 1.4.11 Non-text Contrast:** Interactive focus states must feature unclipped focus indicators with ≥3:1 contrast against surrounding surfaces.
+  - **Target Size:** Question summary row triggers must measure at least **48px** in vertical touch height (this system's target; WCAG 2.2 SC 2.5.8 sets a 24x24px floor).
 - **Responsiveness & Stacking:**
   - On mobile viewports (`< 768px`), split 2-column sidebar layouts MUST collapse into a single stacked column with category filter chips converting into a horizontally scrollable pill track.
 - **Max Content Measure:**
@@ -205,7 +205,7 @@ Ensure seamless accessibility across all input devices and assistive technology:
 - **Unreachable Touch Targets:** Setting question row heights to 28px or restricting click targets strictly to the icon instead of the full row width.
 - **Missing Contact Fallback:** Presenting an FAQ section without a clear "Contact Support" secondary CTA when questions fail to solve the user's problem.
 - **Tiny Low-Contrast Answer Text:** Styling answer text in 12px light gray text (`#94A3B8` on white), violating WCAG AA contrast rules and causing eye strain.
-- **Broken Search State:** Filtering questions via search but failing to expand matching items or announce filtered counts to screen reader users.
+- **Broken Search State:** Filtering questions via search but failing to expand matching items or announce filtered counts to screen reader users. Custom panels hidden with `hidden` or `display: none` are also invisible to the browser's find-in-page; native `<details>` (or `hidden="until-found"` panels) let find-in-page reveal matches in supporting browsers.
 - **Center-Aligned Long Answer Paragraphs:** Centering multi-line answer paragraphs, breaking left-aligned reading scanning patterns.
 
 ---

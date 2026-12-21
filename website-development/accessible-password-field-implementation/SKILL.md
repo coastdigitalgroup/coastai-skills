@@ -69,9 +69,9 @@ A robust password field requires a carefully structured HTML container that prog
     <button type="button"
             id="password-toggle"
             class="password-toggle"
-            aria-label="Show password as plain text"
+            aria-label="Show password"
             aria-pressed="false">
-      <!-- Icon or text fallback -->
+      <!-- Visible text changes; the accessible name stays fixed and aria-pressed carries the state -->
       <span class="toggle-text" aria-hidden="true">Show</span>
     </button>
   </div>
@@ -141,6 +141,12 @@ class AccessiblePasswordField {
   init() {
     this.toggleBtn.addEventListener('click', () => this.toggleVisibility());
     this.input.addEventListener('input', () => this.handleInput());
+    // Revert to type="password" before submit so password managers offer to save it
+    this.input.form?.addEventListener('submit', () => {
+      this.input.type = 'password';
+      this.toggleBtn.setAttribute('aria-pressed', 'false');
+      this.toggleText.textContent = 'Show';
+    });
   }
 
   toggleVisibility() {
@@ -152,8 +158,9 @@ class AccessiblePasswordField {
     // 2. Toggle type and ARIA state
     const isShowing = this.input.type === 'text';
     this.input.type = isShowing ? 'password' : 'text';
-    this.toggleBtn.setAttribute('aria-pressed', !isShowing);
-    this.toggleBtn.setAttribute('aria-label', isShowing ? 'Show password as plain text' : 'Hide password');
+    // Keep aria-label="Show password" constant: a toggle button changes
+    // aria-pressed OR its name, never both ("Hide password, pressed" is contradictory).
+    this.toggleBtn.setAttribute('aria-pressed', String(!isShowing));
     this.toggleText.textContent = isShowing ? 'Show' : 'Hide';
 
     // 3. Restore cursor and focus state
@@ -335,7 +342,13 @@ meter {
 ### Visual Feedback Choices: `<meter>` vs. Custom `<divs>`
 
 - **Use `<meter>` (Best Practice):** When you want clean, native, and semantically sound representations of a value within a known range. Visual presentation can be customized using `-webkit-meter-bar` pseudo-selectors.
-- **Use custom `<div>` structures (Highly Styled):** Only when the layout requires non-standard horizontal bars or multi-segment colored circles that `<meter>` cannot easily render. If you use `<div>`, you MUST add `role="img"` or `role="progressbar"`, along with `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` to the wrapper.
+- **Use custom `<div>` structures (Highly Styled):** Only when the layout requires non-standard horizontal bars or multi-segment colored circles that `<meter>` cannot easily render. If you use `<div>`, add `role="meter"` (not `progressbar`, which means task completion) with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and an `aria-valuetext` such as "Fair", plus an accessible name.
+
+### Choosing the Password Rules
+
+- Current NIST SP 800-63B guidance favors length and a blocklist of common or breached passwords over composition rules (uppercase, digit, symbol). Confirm the current revision and your own policy before copying the four-rule example above; where policy allows, use a minimum length plus a blocklist check and drop composition rules.
+- A strength label computed only from how many rules are met misleads users ("Password1!" scores Strong). If you show strength, base it on an entropy estimator such as zxcvbn, loaded lazily.
+- Never set a low `maxlength` on the field; allow at least 64 characters so password-manager output and passphrases fit.
 
 ---
 
@@ -365,7 +378,7 @@ meter {
 
 ## Validation Criteria
 
-- [ ] **Keyboard Interaction Test:** Tab into the password field. Type a value. Tab to the "Show" toggle. Press `Space` or `Enter` to reveal. Verify focus remains active on the toggle button and the label shifts from "Show" to "Hide".
+- [ ] **Keyboard Interaction Test:** Tab into the password field. Type a value. Tab to the "Show" toggle. Press `Space` or `Enter` to reveal. Verify focus remains active on the toggle button, the visible text shifts from "Show" to "Hide", and a screen reader announces "Show password, toggle button, pressed".
 - [ ] **Caret Retention Test:** Click on the password field, type `abcdef`, move your text cursor to sit between `c` and `d`, and hit the Show/Hide toggle. Verify that the visual caret remains positioned exactly between `c` and `d` instead of jumping to the end of the text.
 - [ ] **Autofill Compatibility Test:** Right-click the field or look for browser suggestions. Verify that Chrome or Safari successfully prompts to autofill or generate a new secure password.
 - [ ] **Screen Reader Speech Check:** Open VoiceOver, NVDA, or JAWS. Type a password. Confirm that character typing is voiced correctly, and that strength updates are voiced politely only after typing stops, rather than yelling strength status over every individual character keystroke.

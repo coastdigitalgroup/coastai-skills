@@ -121,6 +121,7 @@ Verify the proposed loop against the viral growth heuristics.
 - **Business Approval:** Incentive type, value, and budget must be explicitly approved by the business before implementation.
 - **Fraud Prevention:** High-value incentives attract abuse; unique code or link tracking and basic fraud checks are required as a prerequisite.
 - **Terms Clarity:** Referral terms (eligibility, reward expiry, per-account limits) must be clearly communicated to prevent disputes.
+- **Incentive and Messaging Rules:** When referrers are rewarded, regulators can treat their public posts as endorsements that must disclose the reward (in the US, under the FTC Endorsement Guides), and the business can be responsible for incentivized "invite a friend" emails under anti-spam laws such as CAN-SPAM, CASL, and the EU/UK ePrivacy rules. Pre-fill a disclosure in shareable copy, let the referrer send invites from their own email or messaging app where possible, and confirm current rules for each market.
 
 ## Non-Goals
 

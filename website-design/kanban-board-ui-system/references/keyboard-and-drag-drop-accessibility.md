@@ -13,7 +13,7 @@ To enable efficient assistive technology navigation, a Kanban board must be stru
 | **Main Board Workspace** | `<main>` / `role="region"` | `aria-label="Project Task Board"` | Defines top-level landmark for board navigation. |
 | **Column Container** | `<section>` / `role="region"` | `aria-labelledby="[header-id]"` | Groups cards into named status stages (e.g., "In Progress"). |
 | **Card List Container** | `<ul>` / `role="list"` | `aria-labelledby="[header-id]"` | Identifies the column list as a structured collection of items. |
-| **Task Card Item** | `<li>` / `role="listitem"` | `tabindex="0"`, `aria-grabbed="true/false"` | Represents an individual task card focusable via keyboard. |
+| **Task Card Item** | `<li>` / `role="listitem"` | `tabindex="0"`; Move Mode state lives on the move button (`aria-pressed`), not `aria-grabbed` (deprecated) | Represents an individual task card focusable via keyboard. |
 | **Drag Handle Button** | `<button>` | `aria-label="Reorder card [Key]"`, `aria-pressed="true/false"` | Dedicated keyboard activation trigger for entering "Move Mode". |
 | **Live Announcer** | `<div>` | `id="kanban-announcer"`, `aria-live="polite"`, `aria-atomic="true"`, `class="sr-only"` | Hidden region used to announce card grab, movement, drop, and cancellation events. |
 
@@ -42,7 +42,7 @@ Standard drag-and-drop actions rely heavily on pointer devices. To satisfy **WCA
    - `Shift + Tab`: Navigates backward.
 2. **Activating "Move Mode":**
    - Pressing `Space` or `Enter` on a focused task card or its drag handle button initiates Move Mode.
-   - **DOM State Update:** Set `aria-grabbed="true"` on the card. Add visual halo (`outline: 3px solid #2563eb`).
+   - **DOM State Update:** Set `aria-pressed="true"` on the card's move/drag-handle button. Add visual halo (`outline: 3px solid #2563eb`).
    - **Live Announcement:** Screen reader announces:
      > *"Card PROJ-1042 grabbed. Currently in column 'In Progress', position 2 of 4. Use Arrow keys to move, Space to drop, Escape to cancel."*
 3. **Reordering & Moving Card:**
@@ -52,7 +52,7 @@ Standard drag-and-drop actions rely heavily on pointer devices. To satisfy **WCA
      > *"Card PROJ-1042 moved to column 'Code Review', position 1 of 3."*
 4. **Dropping / Confirming Move:**
    - Pressing `Space` or `Enter` drops the card into its current position.
-   - **DOM State Update:** Set `aria-grabbed="false"`. Remove grab styling. Keep keyboard focus on the dropped card.
+   - **DOM State Update:** Set `aria-pressed="false"` on the move button. Remove grab styling. Keep keyboard focus on the dropped card.
    - **Live Announcement:**
      > *"Card PROJ-1042 dropped into column 'Code Review', position 1 of 3."*
 5. **Canceling Move:**

@@ -17,12 +17,13 @@ export function resetFocus(element) {
     element.setAttribute('tabindex', '-1');
   }
 
-  // 2. Focus the element
-  element.focus();
+  // 2. Focus the element without jumping the scroll position
+  //    (the caller scrolls to top explicitly)
+  element.focus({ preventScroll: true });
 
-  // 3. Optional: Remove focus ring for mouse users if desired,
-  // but keep it for keyboard users if the element is interactive.
-  // element.style.outline = 'none';
+  // 3. Hide the focus ring on non-interactive targets in CSS
+  //    (e.g. `h1[tabindex="-1"]:focus { outline: none; }`), never on
+  //    interactive elements.
 }
 
 /**
@@ -39,31 +40,38 @@ export function handlePageMetadata(title, siteName = '', announcerId = 'route-an
   // 2. Update live region
   const announcer = document.getElementById(announcerId);
   if (announcer) {
-    // Adding a slight delay or changing the text content ensures
-    // the screen reader notices the update.
+    // Clear first, then set after a short delay, so a repeated title is
+    // still announced. If focusing the heading already announces the page
+    // reliably in your tested screen readers, skip this step to avoid a
+    // duplicate announcement.
     announcer.textContent = '';
     setTimeout(() => {
       announcer.textContent = `Navigated to ${title}`;
-    }, 50);
+    }, 100);
   }
 }
 
 /**
- * A comprehensive navigation handler to be called on route changes.
+ * A comprehensive navigation handler. Call it once per route change, after
+ * the new view has rendered (e.g. from your router's "after render" hook).
  * @param {Object} options
  * @param {string} options.title - The new page title.
- * @param {HTMLElement} options.focusTarget - The element to focus.
- * @param {boolean} options.shouldScroll - Whether to scroll to top.
+ * @param {string} [options.siteName] - Suffix for the document title.
+ * @param {HTMLElement} [options.focusTarget] - The element to focus
+ *   (defaults to the new view's `main h1`, then `main`).
+ * @param {boolean} [options.shouldScroll=true] - Whether to scroll to top.
  */
-export function onNavigate({ title, focusTarget, shouldScroll = true }) {
+export function onNavigate({ title, siteName = '', focusTarget, shouldScroll = true }) {
+  handlePageMetadata(title, siteName);
+
   if (shouldScroll) {
     window.scrollTo(0, 0);
   }
 
-  handlePageMetadata(title);
-
-  // Use requestAnimationFrame to ensure the new content is in the DOM
-  requestAnimationFrame(() => {
-    resetFocus(focusTarget);
-  });
+  // Fall back to <main> so focus never drops to <body>
+  const target =
+    focusTarget ||
+    document.querySelector('main h1') ||
+    document.querySelector('main');
+  resetFocus(target);
 }

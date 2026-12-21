@@ -56,7 +56,6 @@
 @media (max-width: 480px) {
   .breadcrumb {
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     white-space: nowrap;
     padding-bottom: 0.5rem; /* Space for scrollbar if visible */
   }

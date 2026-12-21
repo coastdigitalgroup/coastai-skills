@@ -8,7 +8,7 @@ Implementing toasts requires balancing the need for immediate feedback with the 
 | :--- | :--- | :--- |
 | `role="status"` | `polite` announcement. Wait until the user is idle. | **Standard Toast.** Success, info, and non-critical warnings. |
 | `role="alert"` | `assertive` announcement. Interrupts current speech. | **Urgent Warning.** Low battery, loss of connection, or high-risk errors. |
-| `aria-atomic="true"`| Announces the entire contents of the region. | Use this to ensure the context of the message is always read. |
+| `aria-atomic` | `true` announces the entire region on any change; `false` announces only the changed nodes. `role="status"` and `role="alert"` imply `true`. | On a container that holds several toasts, set `aria-atomic="false"` so adding a toast does not re-read the older ones. |
 
 ## WCAG 2.2 Success Criteria for Toasts
 
@@ -19,7 +19,7 @@ If a toast auto-dismisses, it must meet one of the following:
 - **Extend:** The user is warned before time expires and allowed at least 20 seconds to extend the time limit with a simple action (for example, "press the spacebar").
 
 **Practical Implementation for Toasts:**
-Because toasts are typically small and non-blocking, providing a way to **pause the timer on hover and focus** is a common and accepted way to allow users enough time to read the content.
+**Pausing the timer on hover and focus** helps, but on its own it does not meet any of the three options above (keyboard and screen reader users may never hover or focus the toast). Combine it with one of: a generous default (5 to 10 seconds), a user setting that turns auto-dismiss off or lengthens it, toasts that persist until dismissed when they carry an action, or repeating the information somewhere persistent (for example, the updated page state or a notification history).
 
 ### 1.4.13 Content on Hover or Focus (Level AA)
 If a toast appears (or stays visible) due to hover or focus:
@@ -37,7 +37,12 @@ To ensure smooth performance (avoiding main-thread jank), always animate using `
 .toast-enter {
   transform: translateY(20px);
   opacity: 0;
-  transition: transform 0.3s, opacity 0.3s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast-enter {
+    transition: transform 0.3s, opacity 0.3s;
+  }
 }
 
 /* Avoid (Triggers Layout/Paint) */

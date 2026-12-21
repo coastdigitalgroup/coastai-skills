@@ -10,11 +10,10 @@ This reference guide provides technical accessibility patterns, ARIA mapping rul
 | :--- | :--- | :--- | :--- |
 | `aria-expanded` | Trigger `<button>` | `"true"` \| `"false"` | Communicates to assistive technology whether the mega menu panel is open or closed. Must update synchronously on hover/click/key toggle. |
 | `aria-controls` | Trigger `<button>` | Matching ID string (e.g. `"mega-panel-1"`) | Points directly to the ID of the collapsible mega menu panel container element. |
-| `aria-haspopup` | Trigger `<button>` | `"true"` or `"menu"` / `"dialog"` / `"grid"` | Informs screen readers that activating this control opens an overlay panel. `"true"` or `"menu"` is standard for navigation lists. |
+| `aria-haspopup` | Not used | — | Omit it. `"true"` means `"menu"` and tells screen readers to expect application-menu arrow-key behavior that a panel of links does not provide (APG disclosure navigation pattern). |
 | `aria-labelledby` | Mega Menu Panel / Column List | Matching ID string | Associates the dropdown panel or column list container with its parent trigger button or heading tag for landmark context. |
-| `role="menubar"` | Primary `<nav> <ul>` | Static role | Identifies the top-level list as a horizontal menu bar. |
-| `role="menuitem"` | Trigger `<button>` / Header Link `<a>` | Static role | Identifies items belonging to the parent `menubar`. |
-| `role="region"` | Mega Panel `<div>` | Static role | Wraps the multi-column panel as a landmark region when containing rich content (promo cards, search, links). |
+| `<nav aria-label>` + plain `<ul>` | Primary navigation list | Native semantics | Site navigation uses a `<nav>` landmark with ordinary list and link semantics. Do not use `role="menubar"` / `role="menuitem"`: those roles are for application menus and suppress the list, heading, and link structure screen reader users rely on. |
+| Panel `<div>` | Mega Panel | No role, or headings inside | The panel is shown/hidden by its trigger's `aria-expanded`. Use `<h2>`/`<h3>` column headings and nested `<ul>` link lists; avoid `role="region"` on every panel, which adds landmark noise. |
 
 ---
 
@@ -69,7 +68,7 @@ Mega menus must support logical keyboard traversal for users who do not use a mo
 | `Tab` | Inside Open Mega Panel | Moves focus sequentially through all links in Column 1, Column 2, Column 3, and Column 4 Promo CTA. |
 | `Shift + Tab` | On First Link inside Open Mega Panel | Moves focus back to the parent Header Trigger Button. |
 | `Escape` (`Esc`) | Focus anywhere inside Open Mega Panel or Trigger | Instantly closes the open panel (`aria-expanded="false"`) and returns focus to parent Header Trigger Button. |
-| `Left / Right Arrow` | Focus on Top-level Header Items | Moves focus to the previous or next top-level item in the primary navigation bar. |
+| `Left / Right Arrow` | Focus on Top-level Header Items | Optional enhancement: moves focus to the previous or next top-level item. `Tab` must still work for every item. |
 
 ---
 

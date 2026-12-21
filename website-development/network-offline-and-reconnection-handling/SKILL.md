@@ -153,26 +153,30 @@ async function fetchWithBackoff(url, options = {}, retryConfig = {}) {
     retryableStatuses = [408, 429, 502, 503, 504],
   } = retryConfig;
 
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  for (let attempt = 0; ; attempt++) {
+    let response;
     try {
-      const response = await fetch(url, options);
-
-      if (response.ok || (!retryableStatuses.includes(response.status) && attempt === maxRetries)) {
-        return response;
-      }
-
-      if (!retryableStatuses.includes(response.status)) {
-        throw new Error(`HTTP Error ${response.status}`);
-      }
+      response = await fetch(url, options);
     } catch (err) {
-      if (attempt === maxRetries) throw err;
+      // Network failure (or abort): rethrow aborts and the final attempt
+      if (err.name === 'AbortError' || attempt >= maxRetries) throw err;
     }
 
-    // Calculate Exponential Backoff with Full Jitter
-    const exponentialDelay = Math.min(maxDelay, baseDelay * Math.pow(2, attempt));
-    const jitteredDelay = Math.floor(Math.random() * exponentialDelay);
+    if (response) {
+      // Success or a non-retryable status: hand it back to the caller as-is
+      if (response.ok || !retryableStatuses.includes(response.status)) return response;
+      // Retryable status, but out of attempts: return the last response
+      if (attempt >= maxRetries) return response;
+    }
 
-    await new Promise((resolve) => setTimeout(resolve, jitteredDelay));
+    // Honor Retry-After (seconds) on 429/503 when the server sends it
+    const retryAfter = Number(response?.headers.get('Retry-After'));
+    const exponentialDelay = Math.min(maxDelay, baseDelay * 2 ** attempt);
+    const delay = Number.isFinite(retryAfter) && retryAfter > 0
+      ? retryAfter * 1000
+      : Math.floor(Math.random() * exponentialDelay); // Full Jitter
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }
 ```
@@ -313,7 +317,7 @@ function updateNetworkBanner(isOnline, pendingCount = 0) {
 
 - **Storage Limits for Queues:** `localStorage` is synchronously limited to ~5MB per origin. For large payloads (e.g., file uploads, rich media), store offline queue items in **IndexedDB**.
 - **CORS Requirements for Ping Endpoints:** Ping probe requests (`fetch('/api/ping')`) must return clean CORS headers (`Access-Control-Allow-Origin`) if hosted on a separate domain/CDN.
-- **Background Sync Limitations:** Pure frontend JavaScript queueing runs only while the web page is open. For background processing after browser tab closure, register a Service Worker `sync` event (`registration.sync.register('sync-mutations')`) where supported.
+- **Background Sync Limitations:** Pure frontend JavaScript queueing runs only while the web page is open. For background processing after browser tab closure, register a Service Worker `sync` event (`registration.sync.register('sync-mutations')`); the Background Sync API is Chromium-only, so always keep the in-page flush on the `online` event as the baseline.
 - **Idempotency Requirements:** Queued mutations replayed upon reconnection MUST be idempotent or include unique request IDs (`X-Request-ID` or `client_mutation_id`) on the backend to avoid duplicate record creation if a previous attempt partially succeeded.
 
 ---

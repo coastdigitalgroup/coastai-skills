@@ -12,12 +12,9 @@ Handling client-side navigation requires understanding how different screen read
 
 ## 2. The "Point of Click" Problem
 
-When a user clicks a link that is then removed from the DOM (common in SPAs), the browser's focus becomes "homeless."
-- **Chrome/Edge:** Usually resets focus to the `<body>` element.
-- **Safari:** Can lose focus entirely, requiring the user to navigate from the start of the document.
-- **Firefox:** Tries to find the nearest parent, which might be the main navigation, causing the user to repeat the navigation process.
+When a user clicks a link that is then removed from the DOM (common in SPAs), focus falls back to `<body>`. Depending on the browser, the next `Tab` then starts from the top of the document or from wherever the removed link used to be, so the user lands somewhere unpredictable, often having to tab through the navigation again.
 
-**Solution:** Always move focus programmatically to a known, stable element in the new view (the `<h1>`).
+**Solution:** Always move focus programmatically to a known, stable element in the new view: the `<h1>` (with `tabindex="-1"` and `focus({ preventScroll: true })`), falling back to `<main>`.
 
 ## 3. Why `tabindex="-1"`?
 
@@ -35,4 +32,4 @@ In many SPAs, "Skip to Content" links break after the first use. If the skip lin
 
 If you update the `aria-live` region and move focus to an element containing the *same text* (e.g., the page title), some screen readers may only announce it once, while others may announce it twice.
 
-**Recommendation:** The `aria-live` announcement should include a verb like "Navigated to..." or "Loading..." to provide distinct context from the heading itself.
+**Recommendation:** The `aria-live` announcement should include a verb like "Navigated to..." to provide distinct context from the heading itself. Clear the region, then set the new text after a short delay (about 100ms) so a repeated title is still announced. If focusing the heading already announces the page reliably in your tested screen readers, drop the live-region step to avoid the duplicate.

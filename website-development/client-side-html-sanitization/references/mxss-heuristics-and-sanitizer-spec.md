@@ -11,19 +11,19 @@ Unlike traditional XSS (where an unescaped `<script>` tag is rendered directly),
 
 ---
 
-## The Danger of `element.innerHTML = DOMPurify.sanitize(str)`
+## The Risk in String Round-Trips (`element.innerHTML = DOMPurify.sanitize(str)`)
 
-A widespread anti-pattern in web development is sanitizing an HTML string and then assigning the result back via string re-parsing:
+Sanitizing to a string and assigning the result to `innerHTML` makes the browser parse the markup a second time:
 
 ```javascript
-// DANGEROUS ANTI-PATTERN (Exposes application to mXSS)
+// ACCEPTABLE ONLY IF UNMODIFIED AND IN THE SAME CONTEXT
 const cleanHTMLString = DOMPurify.sanitize(untrustedInput); // Returns clean string
-container.innerHTML = cleanHTMLString; // Browser re-parses string, mutating DOM state!
+container.innerHTML = cleanHTMLString; // Browser re-parses the string
 ```
 
-### Why This Fails:
+### Where It Goes Wrong:
 
-When `innerHTML` receives a string, the browser's HTML parser runs again. If the initial string contained complex or nested elements (`<math>`, `<svg>`, `<noscript>`, `<template>`, or custom elements), the HTML parser's state machine may re-interpret attribute values or text nodes as HTML tags during the second pass.
+When `innerHTML` receives a string, the browser's HTML parser runs again. DOMPurify is designed so that its unmodified output, inserted into an ordinary HTML container, re-parses to the same safe tree; that is why this exact line is the one acceptable string path. It breaks when the string is changed (concatenated, regex-edited, decoded) after sanitizing, or inserted into a different parsing context (`<svg>`, `<math>`, `<textarea>`, `<noscript>`, `<template>`): the parser's state machine may then re-interpret attribute values or text nodes as HTML tags during the second pass. Each such re-parse is a chance for mutation.
 
 ### Safe Alternative: DOM Node / Fragment Insertion
 
@@ -46,9 +46,9 @@ HTML5 allows embedding MathML (`<math>`) and SVG (`<svg>`) inside HTML documents
 <math><template><a id="</div><script>alert(1)</script>"></a></template></math>
 ```
 
-- **Pass 1 (Sanitizer String Parse):** The sanitizer sees `id` attribute inside `<template>` inside MathML. It considers the string safe because `<script>` is inside an attribute string value.
-- **Pass 2 (`innerHTML` Re-serialization):** The browser serializes the DOM. It closes the `<template>` prematurely and emits raw `</div><script>alert(1)</script>`.
-- **Pass 3 (Re-parsing):** The browser parses the emitted string as standard HTML. The `<script>` tag escapes the attribute context and executes!
+- **Pass 1 (Sanitizer String Parse):** The sanitizer sees an `id` attribute inside `<template>` inside MathML. It considers the string safe because `<script>` is inside an attribute string value.
+- **Pass 2 (Re-serialization):** Serializing the namespace-switched tree can produce output in which the attribute value is no longer protected (for example, a prematurely closed element followed by raw `</div><script>...`).
+- **Pass 3 (Re-parsing):** When that string is parsed again as standard HTML, markup that was inert text becomes live elements and attributes, for example an event-handler attribute that runs. (Scripts inserted with `innerHTML` do not execute, but event handlers and `javascript:` URLs do.) Current sanitizers include defenses for known variants of this pattern, which is why staying on a current version matters.
 
 ---
 
@@ -73,7 +73,7 @@ If a custom sanitizer validates tags assuming strict `<p>` hierarchy, the browse
 
 ### 3. Backtick and Unquoted Attribute Context Shift
 
-In legacy layout engines or quirks mode, backticks (`` ` ``) or unquoted attribute values inside `data-*` attributes can shift context from attribute value to tag name:
+In legacy engines (notably old Internet Explorer), backticks (`` ` ``) were treated as attribute quotes, so markup like the following could shift context from attribute value to new attribute. Modern parsers do not do this, but sanitizer test suites still include it:
 
 ```html
 <img src=`x`onerror=alert(1)>
@@ -83,32 +83,37 @@ In legacy layout engines or quirks mode, backticks (`` ` ``) or unquoted attribu
 
 ## Native W3C Sanitizer API Heuristics
 
-The W3C Sanitizer API (`Element.prototype.setHTML()` / `Sanitizer`) eliminates mXSS by design because it operates directly on DOM nodes within the browser's C++ rendering pipeline, bypassing JavaScript string serialization entirely.
+The Sanitizer API (`Element.prototype.setHTML()` / `Sanitizer`, specified by the WICG and integrated into the HTML standard) largely removes the mXSS risk by design: the browser parses the string once, for the target element's context, sanitizes the resulting nodes, and inserts them, so no sanitized string is ever re-parsed. `setHTML()` always removes script-executing markup, even with a permissive config; `setHTMLUnsafe()` does not and is not a sanitizer. Support is still partial across engines, so feature-detect it.
 
 ### Key API Signatures:
 
 ```javascript
-// 1. Element.prototype.setHTML()
-element.setHTML(untrustedString, { sanitizer: customSanitizer });
+// 1. Element.prototype.setHTML() with an inline config (or a Sanitizer instance)
+element.setHTML(untrustedString, { sanitizer: { elements: ['p', 'b', 'i', 'a'] } });
 
-// 2. Sanitizer Constructor Configuration
+// 2. Sanitizer constructor configuration (current spec shape)
 const sanitizer = new Sanitizer({
-  allowElements: ['p', 'b', 'i', 'a'],
-  blockElements: ['script', 'style'],
-  dropElements: ['iframe'],
-  allowAttributes: { 'href': ['a'], 'class': ['*'] },
-  dropAttributes: { 'onerror': ['*'], 'onload': ['*'] }
+  elements: ['p', 'b', 'i', 'a'],              // allowlist
+  replaceWithChildrenElements: ['span'],       // unwrap, keep text
+  removeElements: ['iframe'],                  // (use instead of an allowlist)
+  attributes: ['href', 'class'],               // global attribute allowlist
+  removeAttributes: ['style']
 });
+element.setHTML(untrustedString, { sanitizer });
+
+// Note: the early Chrome 105 shape (allowElements, blockElements,
+// dropElements, allowAttributes, dropAttributes) was removed. Its keys are
+// ignored by the current API, which silently drops your intended allowlist.
 ```
 
 ### Operational Differences:
 
 | Feature | Legacy `innerHTML` | Native `setHTML()` | DOMPurify Fragment |
 | :--- | :--- | :--- | :--- |
-| **Parsing Mechanism** | JS String -> HTML Parser | Native C++ DOM Pipeline | JS DOMParser -> Fragment |
-| **mXSS Risk** | High | Zero | Low (When returning Fragment) |
-| **Performance** | Triggers full layout reflow | Optimized C++ pass | Fast JS DOM construction |
-| **Script Execution** | Executes inline handlers | Guaranteed script-free | Guaranteed script-free |
+| **Parsing Mechanism** | String -> HTML parser, no filtering | Single in-context parse, then sanitize nodes natively | Parse in an inert document, sanitize nodes in JavaScript |
+| **mXSS Risk** | Not applicable (no sanitization at all) | Very low (no re-parse) | Low when returning a fragment; low for an unmodified string in the same context |
+| **Performance** | Fastest, but unsafe | Native speed | Fast; measure on low-end devices for large inputs |
+| **Script Execution** | Runs inline event handlers and `javascript:` URLs | Script-executing markup always removed | Script-free with a correct config and a current DOMPurify version |
 
 ---
 

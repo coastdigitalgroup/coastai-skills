@@ -15,7 +15,7 @@ The BOPIS & Curbside Pickup Optimization skill provides a systematic framework f
 
 As shipping costs, transit delays, and delivery uncertainty increase, local store fulfillment becomes a critical driver of conversion for brick-and-mortar and hybrid retailers. However, shoppers frequently abandon pickup orders due to hidden store stock availability, confusing store selection modals, friction-heavy checkout fulfillment toggles, unclear pickup window estimates, or missing post-checkout instructions (such as designated pickup spot instructions or proxy pickup rules).
 
-This skill guides the optimization of local fulfillment UX from PDP store availability widgets down to post-purchase SMS readiness notices, driving higher PDP-to-Cart conversions, lowering cart abandonment caused by shipping thresholds, accelerating order readiness expectations, and unlocking incremental in-store attachment sales.
+This skill guides the optimization of local fulfillment UX from PDP store availability widgets down to post-purchase SMS readiness notices, targeting higher PDP-to-Cart conversion, less cart abandonment caused by shipping thresholds, clearer readiness expectations, and incremental in-store attachment sales.
 
 ## Use Cases
 
@@ -66,12 +66,12 @@ Evaluate the existing end-to-end customer journey for physical store pickup acro
 ### 2. Optimize PDP Store Inventory & Readiness Messaging
 
 Transform passive store availability text into high-converting local fulfillment triggers:
-- **Automatic Geo-Location Detection:** Request browser permission or resolve IP location to display the customer's nearest store automatically (e.g., *"Available at Downtown Store (1.8 miles away)"*).
+- **Store Detection:** Use coarse IP location (or a saved "My Store") to show the nearest store by default (e.g., *"Available at Downtown Store (1.8 miles away)"*). Call `navigator.geolocation` only after the user taps "Use my location" in the store selector; a permission prompt on page load is usually denied and cannot easily be re-asked.
 - **Exact Pickup Readiness SLA:** Avoid vague phrases like "In Stock". Use specific, time-bound readiness promises (e.g., *"Order now, pick up today by 4:00 PM in 2 hours"*).
 - **Dual CTA Hierarchy:** Present side-by-side or stacked conversion buttons on PDPs:
   - Primary CTA 1: **"Add to Cart — Free Delivery"**
   - Primary CTA 2: **"Pick Up In Store — Free (Ready in 2 Hrs)"**
-- **Low Stock Urgency Badging:** If store inventory is under 3 units, display transparent low-stock warnings (e.g., *"Only 2 left at your selected store — Reserve now"*).
+- **Low Stock Badging:** Base low-stock messages on sellable quantity after the Rule 3 safety buffer, not raw store count, and show them only when the count is real (e.g., *"Limited availability at your selected store"*). Never show low-stock urgency the feed cannot back up.
 
 ### 3. Streamline Cart Drawer & Checkout Fulfillment Choice
 
@@ -99,7 +99,7 @@ Reduce customer wait times and store associate confusion during order retrieval:
 ### 5. Drive In-Store Cross-Selling & Measure Results
 
 Turn pickup orders into secondary revenue opportunities:
-- **Bounceback Bounce Offer:** Include an in-store voucher on the digital pickup receipt (e.g., *"Enjoy $10 off any additional in-store purchase when you collect your order today"*).
+- **Bounceback Offer:** Include an in-store voucher on the digital pickup receipt (e.g., *"Enjoy $10 off any additional in-store purchase when you collect your order today"*).
 - **Track Core Metrics:** Measure PDP local engagement, BOPIS checkout share, pickup completion rate, and average in-store attachment order value.
 
 ---
@@ -128,7 +128,7 @@ Turn pickup orders into secondary revenue opportunities:
 
 - **POS / ERP Inventory Sync Latency:** If store inventory feeds update slower than every 15 minutes, strict safety stock buffers (minimum 2 units) MUST be enforced to prevent cancelled orders.
 - **Store Operating Hours & Cutoffs:** Same-day pickup SLA promises (e.g., "Ready in 2 Hours") must dynamically deactivate 2 hours prior to store closing. Orders placed after cutoff must display: *"Ready tomorrow morning by 10:00 AM"*.
-- **Strict SMS Opt-In Compliance:** Mobile phone numbers collected for pickup alerts must explicitly state: *"Used solely for order pickup SMS status notifications."*
+- **SMS Consent:** State next to the phone field what the number will be used for (e.g., *"Used only for pickup status texts about this order."*) and keep transactional pickup texts separate from marketing consent; never add the number to marketing SMS without its own opt-in. SMS consent rules differ by market (e.g., TCPA in the US); confirm current requirements for each market.
 
 ## Non-Goals
 
@@ -144,14 +144,14 @@ Turn pickup orders into secondary revenue opportunities:
 - **Forcing Full Shipping Address Forms for Pickup:** Forcing BOPIS buyers to fill out billing and shipping street addresses during checkout, eliminating the speed advantage of local pickup.
 - **Hidden Store Selection:** Hiding store stock selection deep inside an accordion or footer, forcing users to reach the final checkout step before discovering if an item is locally available.
 - **Unclear Pickup Counter Instructions:** Leaving customers wandering around large retail stores because post-purchase communications failed to specify where pickup orders are retrieved.
-- **High Pick Decline Rate:** Failure to enforce inventory safety buffers, resulting in store associates cancelling 10%+ of BOPIS orders due to phantom inventory or shelf loss.
+- **High Pick Decline Rate:** Failure to enforce inventory safety buffers, resulting in store associates cancelling a significant share of BOPIS orders due to phantom inventory or shelf loss.
 
 ---
 
 ## Validation Criteria
 
-- [ ] **BOPIS Checkout Share:** Percentage of total online orders fulfilled via BOPIS/Curbside Pickup. Target: +20% to +45% relative increase in local fulfillment share.
-- [ ] **PDP-to-Cart Conversion Rate (Local Traffic):** Conversion rate of PDP visitors within 15 miles of a store location. Target: +15% to +30% relative lift.
-- [ ] **Pick Decline / Cancellation Rate:** Percentage of BOPIS orders cancelled by store staff due to stockouts. Target: <2.5% total pick decline rate.
-- [ ] **Store Pickup Time SLA Adherence:** Percentage of orders ready within promised SLA (e.g., 2 hours). Target: >95% on-time readiness.
-- [ ] **In-Store Attachment Sales Value:** Percentage of BOPIS customers who purchase additional items upon arrival. Target: >15% attachment rate with +$12+ average add-on spend.
+- [ ] **BOPIS Checkout Share:** Percentage of total online orders fulfilled via BOPIS/Curbside Pickup. Target: an increase over the pre-change baseline in stores with pickup enabled.
+- [ ] **PDP-to-Cart Conversion Rate (Local Traffic):** Conversion rate of PDP visitors within 15 miles of a store location. Target: a statistically significant lift versus a control group or matched pre-period.
+- [ ] **Pick Decline / Cancellation Rate:** Percentage of BOPIS orders cancelled by store staff due to stockouts. Target: a falling rate after buffers are applied; set the acceptable ceiling with store operations.
+- [ ] **Store Pickup Time SLA Adherence:** Percentage of orders ready within promised SLA (e.g., 2 hours). Target: on-time readiness high enough that the promised window is credible; if adherence is low, lengthen the promised SLA rather than keep missing it.
+- [ ] **In-Store Attachment Sales Value:** Percentage of BOPIS customers who purchase additional items upon arrival. Target: attachment rate and average add-on spend above the pre-launch baseline.

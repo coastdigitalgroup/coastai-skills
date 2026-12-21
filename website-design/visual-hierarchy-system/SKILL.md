@@ -15,7 +15,7 @@ The Visual Hierarchy System provides a methodology for organizing and
 prioritizing content so that users can process information efficiently and take
 action intuitively. It moves beyond "making things look good" to a structured
 application of visual levers (Size, Color, Contrast, Proximity, and White Space)
-that guide the eye through a page in a predictable, high-conversion sequence.
+that guide the eye through a page in a predictable sequence toward the page's goal.
 
 ## Use Cases
 
@@ -112,8 +112,8 @@ smoothly between breakpoints instead of jumping at fixed media-query steps.
   use high contrast or color to maintain its priority.
 - **Proximity equals Relationship:** Keep related items (e.g., Headline and its
   Subhead) closer together than unrelated items.
-- **Scanning over Reading:** Users don't read; they scan. Hierarchy must be
-  clear enough that a user can understand the page value without reading the
+- **Scanning over Reading:** Most users scan a page before deciding what to
+  read. Hierarchy must be clear enough that a user can understand the page value without reading the
   body text.
 
 ## Constraints

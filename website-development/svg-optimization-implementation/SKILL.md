@@ -56,11 +56,13 @@ interacted with programmatically.
 
 ### 1. Optimize the Source
 
-Raw SVG exports often contain 50-80% "junk" data (metadata, editor comments,
-unused groups).
+Raw SVG exports often carry a large share of non-rendering data (metadata,
+editor comments, unused groups, excess coordinate precision).
 - **Tooling:** Use SVGO (SVG Optimizer) via CLI or web interface.
-- **Key Plugins:** `removeViewBox: false` (keep for scaling), `removeUselessDefs`,
-  `cleanupIds`, `convertColors`.
+- **Key Plugins:** keep `viewBox` (SVGO 4 no longer removes it by default; in
+  SVGO 3 disable `removeViewBox`), plus `removeUselessDefs`, `cleanupIds`
+  (with a per-file prefix so inlined icons do not collide), and
+  `convertColors`.
 - **Manual Cleanup:** Ensure `fill` and `stroke` attributes are removed or
   replaced with `currentColor` if the SVG needs to be styled.
 
@@ -68,8 +70,9 @@ unused groups).
 
 - **Inline SVG:** Best for unique, highly interactive, or theme-dependent
   graphics. Allows full CSS/JS control. *Caution: Increases HTML size.*
-- **SVG Symbols (Sprite):** Best for repeated icons. Uses `<use xlink:href="#id">`.
-  Can be inline in the HTML or loaded from an external file.
+- **SVG Symbols (Sprite):** Best for repeated icons. Uses `<use href="#id">`
+  (plain `href`; `xlink:href` is deprecated). Can be inline in the HTML or
+  loaded from an external same-origin file (`<use href="/icons.svg#search">`).
 - **External `<img>` / `background-image`:** Best for purely decorative graphics
   that don't need CSS customization. Browsers cache these efficiently.
 
@@ -82,9 +85,14 @@ unused groups).
 
 ### 4. Apply Accessibility Patterns
 
-- **Decorative:** Add `aria-hidden="true"` and `focusable="false"` (for IE).
-- **Functional:** Add `role="img"`, a `<title>` as the first child, and link it
-  using `aria-labelledby="unique-id"`.
+- **Decorative:** Add `aria-hidden="true"`. (`focusable="false"` was only
+  needed for Internet Explorer and legacy Edge.)
+- **Icon inside a control:** Keep the SVG `aria-hidden="true"` and name the
+  control itself: `<button aria-label="Search">` or visually hidden text
+  inside the button.
+- **Standalone informative graphic:** Add `role="img"`, a `<title>` as the
+  first child, and link it using `aria-labelledby="unique-id"`. For an
+  `<img src="chart.svg">`, use the `alt` attribute instead.
 - **Complex:** Use `<desc>` for longer descriptions of illustrations.
 
 ### 5. Performance Orchestration
@@ -109,8 +117,9 @@ unused groups).
 - **Shadow DOM Limits:** When using `<use>` with external sprites, you cannot
   style *internal* parts of the SVG from the main page CSS (except for
   inherited properties like `fill`).
-- **IE Support:** If legacy support is required, avoid advanced features like
-  CSS variables inside SVGs or complex filter effects.
+- **Same-Origin `<use>`:** Browsers block `<use href>` references to sprite
+  files on another origin (including a CDN domain). Serve the sprite from
+  the page's origin or inline it.
 - **DOM Size:** Excessive inline SVGs can drastically increase the DOM node
   count, impacting lighthouse scores and interaction latency.
 
@@ -135,8 +144,8 @@ unused groups).
 
 ## Validation Criteria
 
-- [ ] **Optimization Check:** Compare raw vs. optimized file size (aim for >50%
-      reduction).
+- [ ] **Optimization Check:** Compare raw vs. optimized file size and confirm
+      the optimized file renders identically (diff the two in a browser).
 - [ ] **Responsiveness Test:** Verify the SVG scales correctly when its
       container changes size.
 - [ ] **Styling Test:** Toggle CSS `color` or `fill` and verify the SVG updates.

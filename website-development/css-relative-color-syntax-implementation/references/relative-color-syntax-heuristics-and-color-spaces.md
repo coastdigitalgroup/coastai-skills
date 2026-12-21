@@ -20,13 +20,13 @@ CSS Relative Color Syntax allows origin colors to be transformed into any destin
 
 ## 2. Channel Identifier & Unit Reference Table
 
-When an origin color is passed to `from <color>`, the browser exposes channel keywords specific to that destination color function:
+When an origin color is passed to `from <color>`, the browser exposes channel keywords specific to that destination color function. Channel keywords always resolve to unitless `<number>` values, so `calc()` math on them must use plain numbers:
 
 | Function | Channel Keywords | Origin Data Type / Range | `calc()` Math Rule & Example |
 | :--- | :--- | :--- | :--- |
-| **`oklch()`** | `l` (Lightness)<br>`c` (Chroma)<br>`h` (Hue)<br>`alpha` | `l`: 0 to 1 (or 0%..100%)<br>`c`: 0 to ~0.37<br>`h`: 0 to 360 (angle)<br>`alpha`: 0 to 1 | `calc(l - 0.08)` (Subtract raw float)<br>`calc(c * 0.5)` (Scale chroma)<br>`calc(h + 180)` (Rotate hue angle) |
-| **`hsl()`** | `h` (Hue)<br>`s` (Saturation)<br>`l` (Lightness)<br>`alpha` | `h`: 0 to 360 (angle)<br>`s`: 0% to 100%<br>`l`: 0% to 100%<br>`alpha`: 0 to 1 | `calc(h + 45)`<br>`calc(s - 15%)` (**Must include `%`**)<br>`calc(l - 10%)` (**Must include `%`**) |
-| **`rgb()`** | `r` (Red)<br>`g` (Green)<br>`b` (Blue)<br>`alpha` | `r`, `g`, `b`: 0 to 255 (or 0%..100%)<br>`alpha`: 0 to 1 | `calc(r + 25)` (Integer math)<br>`r g b / 0.2` (Direct opacity override) |
+| **`oklch()`** | `l` (Lightness)<br>`c` (Chroma)<br>`h` (Hue)<br>`alpha` | `l`: number 0 to 1<br>`c`: number 0 to ~0.37<br>`h`: number of degrees 0 to 360<br>`alpha`: 0 to 1 | `calc(l - 0.08)` (not `calc(l - 8%)`)<br>`calc(c * 0.5)` (Scale chroma)<br>`calc(h + 180)` (Rotate hue) |
+| **`hsl()`** | `h` (Hue)<br>`s` (Saturation)<br>`l` (Lightness)<br>`alpha` | `h`: number of degrees 0 to 360<br>`s`: number 0 to 100<br>`l`: number 0 to 100<br>`alpha`: 0 to 1 | `calc(h + 45)`<br>`calc(s - 15)` (**no `%`**)<br>`calc(l - 10)` (**no `%`**; `calc(l - 10%)` mixes a number with a percentage and is invalid in current engines) |
+| **`rgb()`** | `r` (Red)<br>`g` (Green)<br>`b` (Blue)<br>`alpha` | `r`, `g`, `b`: numbers 0 to 255<br>`alpha`: 0 to 1 | `calc(r + 25)`<br>`r g b / 0.2` (Direct opacity override) |
 | **`color()`** | `r`, `g`, `b`<br>`alpha` | `r`, `g`, `b`: 0 to 1 (float)<br>`alpha`: 0 to 1 | `color(from var(--brand) display-p3 calc(r * 1.1) g b)` |
 
 ---
@@ -70,19 +70,18 @@ When deriving colors in OKLCH, setting high chroma values (`c > 0.28`) or shifti
 
 - **Native Support Matrix:**
   - Chrome / Edge: 119+ (Nov 2023)
-  - Safari: 16.4+ (Mar 2023)
+  - Safari: early implementation in 16.4 (Mar 2023); Safari 18 matches the current spec, where channel keywords resolve to plain numbers
   - Firefox: 128+ (Jul 2024)
-- **Cascade Fallback Protocol:**
-  Always declare a static fallback preceding the RCS property:
+- **`@supports`-Gated Fallback Protocol:**
+  A static value on the line before an RCS value does **not** work when the RCS value contains `var()`: older browsers accept the `var()` declaration at parse time, find it invalid at computed-value time, and fall back to the property's initial value (for `background-color`, `transparent`), discarding the static line. Put static values in the base rule and gate every RCS declaration:
   ```css
   .element {
-    background-color: #2563eb; /* Fallback for older browsers */
-    background-color: oklch(from var(--brand) l c h); /* RCS Modern */
+    background-color: #2563eb; /* Static value for every browser */
   }
-  ```
-- **Feature Query Testing:**
-  ```css
+
   @supports (color: oklch(from red l c h)) {
-    /* RCS-specific dynamic stylesheet rules */
+    .element {
+      background-color: oklch(from var(--brand) calc(l - 0.08) c h);
+    }
   }
   ```

@@ -9,9 +9,9 @@ description: Audit, structure, frame, and optimize customer loyalty and rewards 
 
 The Loyalty and Rewards Program Optimization skill provides a systematic framework for auditing, structuring, framing, and merchandising customer loyalty programs, rewards currencies, and VIP tiers across e-commerce, SaaS, and subscription platforms.
 
-Loyalty programs are essential growth engines designed to increase Customer Lifetime Value (LTV), accelerate repeat purchase velocity, and improve customer retention. However, poorly implemented loyalty programs often suffer from severe user friction, confusing point valuations, invisible balance displays, and complex redemption mechanics. Common failures—such as requiring customers to manually generate discount codes on a separate landing page, hiding point balances behind account login walls, or setting unreachable tier thresholds—lead to dormant point liability, low redemption rates (<15%), and negligible impacts on repeat purchase frequency.
+Loyalty programs are essential growth engines designed to increase Customer Lifetime Value (LTV), accelerate repeat purchase velocity, and improve customer retention. However, poorly implemented loyalty programs often suffer from severe user friction, confusing point valuations, invisible balance displays, and complex redemption mechanics. Common failures—such as requiring customers to manually generate discount codes on a separate landing page, hiding point balances behind account login walls, or setting unreachable tier thresholds—lead to dormant point liability, low redemption rates, and little measurable effect on repeat purchase frequency.
 
-This skill eliminates loyalty program friction by applying behavioral psychology principles (such as the Endowed Progress Effect and the Goal Gradient Hypothesis), transparent point-to-dollar currency framing, and seamless 1-click in-cart/checkout point redemption. It transforms passive reward schemes into high-velocity retention engines that drive measurable lift in repeat conversion and 90-day LTV without eroding gross margins.
+This skill eliminates loyalty program friction by applying behavioral psychology principles (such as the Endowed Progress Effect and the Goal Gradient Hypothesis), transparent point-to-dollar currency framing, and seamless 1-click in-cart/checkout point redemption. The goal is a program whose effect on repeat conversion and 90-day LTV can be measured against a holdout, within a giveback budget that protects gross margin.
 
 ## Use Cases
 
@@ -32,7 +32,7 @@ This skill eliminates loyalty program friction by applying behavioral psychology
 1. **Loyalty Program Financial & Usage Metrics:** Current active member count, enrollment rate, point issuance rate, point redemption rate, average point balance per user, point expiration policies, and baseline 90-day repeat purchase rate.
 2. **Margin & Economics Profile:** Gross margin percentage per product category, maximum allowable discount rate, Cost of Goods Sold (COGS), and budgeted loyalty giveback percentage (typically 3–7% of order value).
 3. **Cart & Checkout UX Screenshots/Code:** Current visual layouts for cart drawer, slide-out cart, checkout page, user account dashboard, and loyalty landing page.
-4. **Loyalty Platform Capabilities:** Technical capabilities of the loyalty backend (e.g., Yotpo Loyalty/Swell, Smile.io, Klaviyo/LoyaltyLion, Stamped.io, Rivo) regarding dynamic cart sliders, 1-click checkout redemptions, and automated email trigger webhooks.
+4. **Loyalty Platform Capabilities:** Technical capabilities of the loyalty backend (e.g., Yotpo Loyalty/Swell, Smile.io, LoyaltyLion, Stamped.io, Rivo) regarding dynamic cart sliders, 1-click checkout redemptions, and automated email trigger webhooks.
 
 ## Outputs
 
@@ -86,7 +86,7 @@ Audit the financial sustainability and psychological clarity of the points curre
   - *Example:* 100 points earned per $20 spent ($1 spent = 5 points). 500 points = $5 discount. Giveback = `$5 / $100 = 5%`.
 - **Enforce Intuitive Currency Math:** Avoid abstract math that forces cognitive load (e.g., 1,357 points = $3.82). Use clean round ratios:
   - *Recommended Standard:* **100 Points = $1.00 USD** (or local currency equivalent).
-- **Evaluate Point Redemption Health:** Benchmark the percentage of issued points that are actually redeemed by members. Healthy programs achieve **>35% point redemption rate**. Rates below 15% indicate severe UI friction or lack of monetary clarity.
+- **Evaluate Point Redemption Health:** Measure the percentage of issued points that members actually redeem, by cohort and over a full expiry cycle. There is no universal healthy number; compare against your own history and your loyalty platform's peer benchmarks. A rate that is low and falling, combined with high balances per member, points to redemption friction or unclear monetary value.
 
 ### 2. Frictionless Onboarding & Auto-Enrollment
 
@@ -132,14 +132,14 @@ Verify program improvements through controlled A/B testing and cohort retention 
 
 ### 1. Point Currency & Ratio Selection
 - **Rule:** Set point earning and redemption math to **100 Points = $1.00** (or 10 Points = $1.00 for smaller catalog prices). Never use non-decimal conversions (e.g., 35 points = $1.00) or fractional cents per point.
-- **Rationale:** Non-standard point math creates cognitive friction. When customers cannot easily calculate monetary value, perceived reward value drops to zero.
+- **Rationale:** Non-standard point math creates cognitive friction. When customers cannot easily calculate monetary value, they discount or ignore the reward.
 
 ### 2. Default Redemption UI in Cart
 - **Rule:** Present pre-set dollar tiers (e.g., $5, $10, $15) in a 1-click select dropdown if cart drawer space is tight; use a continuous range slider if average point balances vary widely.
 - **Rationale:** Dropdowns require minimal vertical screen space on mobile screens while making the redemption action explicit and error-free.
 
 ### 3. Expiration Policy Framing
-- **Rule:** Never implement hard point expirations shorter than 6 months. Set rolling 12-month inactivity expirations and send automated email/SMS loss-aversion warnings 30 days and 7 days prior to point forfeiture.
+- **Rule:** Never implement hard point expirations shorter than 6 months. Set rolling 12-month inactivity expirations and send automated email/SMS warnings 30 days and 7 days prior to point forfeiture. Disclose the expiry terms in the program terms and at the point balance, and confirm with counsel whether any market treats points (especially purchased or gifted points) under gift card or unclaimed-property rules that restrict expiry.
 - **Rationale:** Unexpected point expirations destroy customer trust and turn loyal advocates into detractor churn risks. Loss-aversion warnings act as powerful re-engagement triggers.
 
 ### 4. Combining Points with Other Promo Codes
@@ -150,7 +150,7 @@ Verify program improvements through controlled A/B testing and cohort retention 
 
 ## Constraints
 
-- **Platform Technical Limits:** Native Shopify checkout (without Checkout Extensibility) or restrictive legacy platforms may limit 1-click checkout redemption widgets, requiring cart-drawer level implementations.
+- **Platform Technical Limits:** On Shopify, checkout can only be customized through Checkout UI extensions and discount Functions (the legacy `checkout.liquid` path is retired), and some extension targets are plan-limited; other hosted or legacy checkouts may expose no extension points at all. Where checkout cannot host the redemption widget, implement it in the cart drawer.
 - **Financial Discount Caps:** Total combined discounts (loyalty points + promo codes + subscription discounts) must be capped in the cart engine to prevent negative margin orders.
 - **Data Synchronization:** Real-time point balance syncing requires reliable webhook integration between the loyalty platform, store backend, and customer portal.
 
@@ -168,7 +168,7 @@ Verify program improvements through controlled A/B testing and cohort retention 
 
 | Failure Pattern | Mechanism | Impact | Correction |
 | :--- | :--- | :--- | :--- |
-| **"Code Copy-Paste" Maze** | Forcing members to visit a separate `/pages/rewards` page, claim a reward, copy an alphanumeric code, and paste it into checkout. | Up to 80% point drop-off; extreme mobile friction and cart abandonment. | Embed 1-click point redemption dropdowns directly inside the slide-out cart drawer and checkout page. |
+| **"Code Copy-Paste" Maze** | Forcing members to visit a separate `/pages/rewards` page, claim a reward, copy an alphanumeric code, and paste it into checkout. | Most earned rewards are never claimed; heavy mobile friction and cart abandonment. | Embed 1-click point redemption dropdowns directly inside the slide-out cart drawer and checkout page. |
 | **Invisible Point Balances** | Hiding point balances inside deep account sub-menus without displaying them in header, cart, or checkout. | Members forget points exist; points become inactive dormant liabilities. | Display dynamic point balances in the site header bar, cart drawer header, and account dropdown. |
 | **Unreachable Minimum Thresholds** | Setting minimum redemption thresholds too high (e.g., must earn 2,000 points / spend $400 before redeeming $5). | First-time buyers feel rewards are impossible to attain and ignore the program. | Set low initial redemption thresholds ($2.00 or $5.00 / 200–500 pts) and provide an instant welcome bonus. |
 | **Opaque Currency Value** | Using abstract point values (e.g., 4,820 points) without showing the equivalent dollar balance (`$24.10`). | High cognitive load causes shoppers to undervalue their rewards. | Always append the monetary value in parentheses next to point totals (`450 Points ($4.50 Value)`). |
@@ -182,16 +182,16 @@ Verify program improvements through controlled A/B testing and cohort retention 
 
 1. **Point Redemption Rate:**
    - *Formula:* `(Total Points Redeemed / Total Points Issued) * 100`
-   - *Target:* **30% to 50%** (indicates healthy program engagement and frictionless redemption UI).
+   - *Target:* Set from your own baseline and your loyalty platform's peer data; a sustained rise after the in-cart redemption change is the signal to look for.
 2. **Repeat Purchase Rate (90-Day Cohort):**
    - *Formula:* `(Customers with 2+ Purchases within 90 Days / Total First-Time Customers) * 100`
-   - *Target:* **+15% to +30% relative lift** over non-loyalty baseline cohorts.
+   - *Target:* A statistically significant lift against a randomized holdout (members not shown the program changes). Comparing members with non-members overstates the effect, because already-loyal customers self-select into the program.
 3. **Cart Conversion Rate for Point Holders:**
    - *Formula:* `(Completed Orders from Carts where Points were Redeemed / Total Carts with Available Points) * 100`
-   - *Target:* **+10% to +20% lift** compared to carts with unredeemed points.
+   - *Target:* Higher completion for point holders shown in-cart redemption than for the control group in an A/B test; set the minimum detectable effect before the test starts.
 4. **90-Day Customer Lifetime Value (LTV):**
    - *Formula:* Cumulative net revenue per acquired member over 90 days.
-   - *Target:* **+20% to +40% higher LTV** for active loyalty members vs. non-members.
+   - *Target:* Higher 90-day net revenue per member in the treatment group than in the holdout, after subtracting the cost of redeemed rewards.
 
 ### Verification Checklist
 

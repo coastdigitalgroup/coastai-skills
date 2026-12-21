@@ -73,8 +73,9 @@ Determine the single action or set of actions that correlates most strongly
 with long-term retention.
 
 - Ask: "What is the minimum the user needs to do to see the value?"
-- Example: For Slack, it's sending 2,000 messages. For Dropbox, it's putting
-  one file in one folder.
+- Widely cited examples: Slack found that teams which had exchanged about
+  2,000 messages tended to stay; for Dropbox it was putting one file in one
+  folder. Derive your own from retention cohorts rather than borrowing these.
 
 ### 2. Map the "Current Path to Value"
 

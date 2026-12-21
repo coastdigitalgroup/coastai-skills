@@ -63,6 +63,28 @@ class HTMLSanitizerManager {
   }
 
   /**
+   * Apply the same link and URI rules the DOMPurify hook applies, for the
+   * native path (setHTML does not add rel or enforce a custom scheme list).
+   * @private
+   */
+  _postProcessNative(container) {
+    container.querySelectorAll('[href], [src]').forEach((node) => {
+      ['href', 'src'].forEach((attr) => {
+        const value = node.getAttribute(attr);
+        if (value !== null && !this.allowedUriScheme.test(value.trim())) {
+          if (this.onSanitizeViolation) {
+            this.onSanitizeViolation({ type: 'DISALLOWED_URI_PROTOCOL', tag: node.tagName, attr, value });
+          }
+          node.removeAttribute(attr);
+        }
+      });
+    });
+    container.querySelectorAll('a[target="_blank"]').forEach((a) => {
+      a.setAttribute('rel', 'noopener noreferrer');
+    });
+  }
+
+  /**
    * Check whether native setHTML is available
    * @returns {boolean}
    */
@@ -89,15 +111,18 @@ class HTMLSanitizerManager {
     // Method 1: Native W3C setHTML API
     if (this._hasNativeSetHTML) {
       try {
-        if (typeof Sanitizer !== 'undefined') {
-          const sanitizer = new Sanitizer({
-            allowElements: this.allowedTags,
-            allowAttributes: this.allowedAttributes
-          });
-          containerTarget.setHTML(untrustedHTML, { sanitizer });
-        } else {
-          containerTarget.setHTML(untrustedHTML);
-        }
+        // Current Sanitizer API config shape: `elements` / `attributes`
+        // allowlists. (The early Chrome 105 shape with allowElements /
+        // allowAttributes was removed; unknown keys are silently ignored, which
+        // would drop your allowlist.) setHTML() always strips script-executing
+        // markup regardless of the config.
+        containerTarget.setHTML(untrustedHTML, {
+          sanitizer: {
+            elements: this.allowedTags,
+            attributes: this.allowedAttributes
+          }
+        });
+        this._postProcessNative(containerTarget);
         return true;
       } catch (err) {
         console.warn('HTMLSanitizerManager: Native setHTML execution failed, dropping to fallback.', err);
@@ -144,10 +169,12 @@ class HTMLSanitizerManager {
       });
     }
 
-    // Fallback using DOMParser if DOMPurify is not available
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(untrustedHTML, 'text/html');
-    return doc.body.textContent || '';
+    // Fallback if DOMPurify is not available: return the input as escaped
+    // text. Never return decoded textContent here: a caller that assigns the
+    // result to innerHTML would turn "&lt;script&gt;" back into live markup.
+    const escaper = document.createElement('div');
+    escaper.textContent = untrustedHTML;
+    return escaper.innerHTML;
   }
 }
 

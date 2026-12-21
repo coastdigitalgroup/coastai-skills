@@ -55,7 +55,13 @@ safe areas.
 ### 1. Configure the Viewport Meta Tag
 
 - Ensure the `<meta name="viewport">` includes `viewport-fit=cover` to allow the
-  layout to expand into the safe areas (under the notch).
+  layout to expand into the safe areas (under the notch):
+  `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
+- Never add `maximum-scale=1` or `user-scalable=no`; blocking pinch-zoom fails
+  WCAG 1.4.4 Resize Text.
+- If the on-screen keyboard should shrink the layout (chat inputs, bottom
+  forms), add `interactive-widget=resizes-content` (see
+  `visual-viewport-api-management`).
 
 ### 2. Choose the Correct Viewport Unit
 
@@ -75,8 +81,10 @@ safe areas.
   - `env(safe-area-inset-bottom)`
   - `env(safe-area-inset-left)`
   - `env(safe-area-inset-right)`
-- Provide a fallback value for browsers that don't support `env()` (e.g.,
-  `padding-bottom: 20px; padding-bottom: env(safe-area-inset-bottom);`).
+- Pass a fallback as the second `env()` argument so devices without insets get
+  zero, not an arbitrary gap: `padding-bottom: env(safe-area-inset-bottom, 0px);`.
+- For heights, declare a `vh` fallback first so older browsers still get a
+  value: `min-height: 100vh; min-height: 100svh;`.
 
 ### 4. Implement Cumulative Safe Areas
 
@@ -97,8 +105,9 @@ safe areas.
 - **Padding vs Margin:** Use padding for safe area insets on containers with
   backgrounds to ensure the background extends to the screen edge while content
   remains safe.
-- **Fallback Strategy:** Always provide a static fallback for `env()` variables
-  to support older browsers or desktop environments.
+- **Fallback Strategy:** Use the `env()` fallback argument (`0px`) and a
+  preceding `vh` declaration for viewport units; do not hard-code a non-zero
+  inset such as `20px`, which adds a gap on every device without a notch.
 
 ## Constraints
 
@@ -131,8 +140,10 @@ safe areas.
 
 - [ ] **Physical Device/Simulator Test:** Test on a device with a notch (iPhone
       X or later) in both portrait and landscape.
-- [ ] **Chrome Resize Test:** Use "Device Mode" in Chrome DevTools and toggle
-      the device toolbar to simulate address bar appearance.
+- [ ] **Dynamic Toolbar Test:** DevTools Device Mode does not simulate the
+      collapsing address bar. Test on a real iOS Safari and Android Chrome
+      device (or via remote debugging), scrolling so the toolbar collapses and
+      expands, and confirm `svh`/`dvh` elements behave as intended.
 - [ ] **Horizontal Scroll Check:** Ensure `viewport-fit=cover` doesn't introduce
       unwanted horizontal scrolling.
 - [ ] **Accessibility Check:** Verify that interactive elements in the safe area

@@ -1,6 +1,21 @@
 /**
  * AccessibleDragAndDrop: A portable, lightweight vanilla JS class for
- * implementing keyboard, mouse, and touch reordering on standard lists.
+ * implementing keyboard, mouse, touch, and single-pointer (move button)
+ * reordering on standard lists.
+ *
+ * Expected markup per item:
+ *
+ *   <li class="dnd-item" id="item-1">
+ *     <button type="button" class="dnd-handle" aria-pressed="false"
+ *             aria-label="Reorder Task A" aria-describedby="dnd-instructions">...</button>
+ *     <span class="dnd-content">Task A</span>
+ *     <button type="button" data-move="up" aria-label="Move Task A up">...</button>
+ *     <button type="button" data-move="down" aria-label="Move Task A down">...</button>
+ *   </li>
+ *
+ * The Move up / Move down buttons are the single-pointer alternative to
+ * dragging required by WCAG 2.2 SC 2.5.7 (Dragging Movements). Keyboard
+ * reordering alone does not satisfy it.
  */
 class AccessibleDragAndDrop {
   /**
@@ -42,6 +57,7 @@ class AccessibleDragAndDrop {
     this.activeItem = null;
     this.grabbedIndex = -1;
     this.originalOrder = [];
+    this.isMovingNode = false; // Guards focusout while the DOM is being rearranged
 
     // Drag-over styling classes
     this.grabbedClass = 'is-grabbed';
@@ -49,7 +65,9 @@ class AccessibleDragAndDrop {
     this.dragOverBottomClass = 'drag-over-bottom';
 
     this.initKeyboard();
-    this.initPointerDrag();
+    this.initMoveButtons();
+    this.initNativeDrag();
+    this.initTouchDrag();
   }
 
   /**
@@ -64,8 +82,12 @@ class AccessibleDragAndDrop {
     }, 50);
   }
 
+  getItems() {
+    return Array.from(this.list.querySelectorAll(`:scope > ${this.itemSelector}`));
+  }
+
   getItemName(item) {
-    // Attempt to read label, then aria-label, fallback to inner text content
+    // Attempt to read the handle's aria-label, fallback to inner text content
     const handle = item.querySelector(this.handleSelector);
     if (handle && handle.getAttribute('aria-label')) {
       return handle.getAttribute('aria-label').replace(/^Reorder\s*/i, '');
@@ -74,7 +96,28 @@ class AccessibleDragAndDrop {
   }
 
   getCurrentIndex(item) {
-    return Array.from(this.list.children).indexOf(item);
+    return this.getItems().indexOf(item);
+  }
+
+  /**
+   * Move a node to a new index while keeping keyboard focus on `focusTarget`.
+   * DOM moves can blur the moved element, so focus is restored explicitly.
+   */
+  moveNode(item, toIndex, focusTarget) {
+    const items = this.getItems();
+    const fromIndex = items.indexOf(item);
+    if (toIndex < 0 || toIndex >= items.length || toIndex === fromIndex) return false;
+
+    const target = items[toIndex];
+    this.isMovingNode = true;
+    if (toIndex > fromIndex) {
+      this.list.insertBefore(item, target.nextSibling);
+    } else {
+      this.list.insertBefore(item, target);
+    }
+    if (focusTarget) focusTarget.focus();
+    this.isMovingNode = false;
+    return true;
   }
 
   // --- KEYBOARD ORCHESTRATION ---
@@ -84,29 +127,33 @@ class AccessibleDragAndDrop {
       if (!handle) return;
 
       const item = handle.closest(this.itemSelector);
-      const items = Array.from(this.list.children);
+      const items = this.getItems();
       const currentIndex = items.indexOf(item);
 
       switch (e.key) {
         case ' ': // Spacebar
         case 'Enter':
           e.preventDefault();
-          this.toggleKeyboardGrab(item, handle, currentIndex);
+          this.toggleKeyboardGrab(item, handle);
           break;
 
         case 'ArrowDown':
         case 'ArrowRight':
+          e.preventDefault();
           if (this.activeItem) {
-            e.preventDefault();
-            this.moveKeyboardItem(currentIndex, currentIndex + 1);
+            this.moveKeyboardItem(currentIndex + 1);
+          } else {
+            this.focusHandleAt(currentIndex + 1);
           }
           break;
 
         case 'ArrowUp':
         case 'ArrowLeft':
+          e.preventDefault();
           if (this.activeItem) {
-            e.preventDefault();
-            this.moveKeyboardItem(currentIndex, currentIndex - 1);
+            this.moveKeyboardItem(currentIndex - 1);
+          } else {
+            this.focusHandleAt(currentIndex - 1);
           }
           break;
 
@@ -116,31 +163,42 @@ class AccessibleDragAndDrop {
             this.cancelKeyboardReorder();
           }
           break;
+      }
+    });
 
-        case 'Tab':
-          // Auto-commit active grabs on tab away or losing focus
-          if (this.activeItem) {
-            this.toggleKeyboardGrab(this.activeItem, this.activeItem.querySelector(this.handleSelector), currentIndex);
-          }
-          break;
+    // Tab away, click elsewhere, or any other blur drops the item where it is,
+    // so nothing is left in a grabbed state
+    this.list.addEventListener('focusout', (e) => {
+      if (!this.activeItem || this.isMovingNode) return;
+      const handle = this.activeItem.querySelector(this.handleSelector);
+      if (e.target === handle && e.relatedTarget !== handle) {
+        this.toggleKeyboardGrab(this.activeItem, handle);
       }
     });
   }
 
-  toggleKeyboardGrab(item, handle, index) {
+  focusHandleAt(index) {
+    const items = this.getItems();
+    if (index < 0 || index >= items.length) return;
+    const handle = items[index].querySelector(this.handleSelector);
+    if (handle) handle.focus();
+  }
+
+  toggleKeyboardGrab(item, handle) {
     const isGrabbed = handle.getAttribute('aria-pressed') === 'true';
+    const index = this.getCurrentIndex(item);
 
     if (!isGrabbed) {
       // Begin reorder mode
       this.activeItem = item;
       this.grabbedIndex = index;
-      this.originalOrder = Array.from(this.list.children);
+      this.originalOrder = this.getItems();
 
       item.classList.add(this.grabbedClass);
       handle.setAttribute('aria-pressed', 'true');
 
       this.announce(
-        `Grabbed item "${this.getItemName(item)}". Position ${index + 1} of ${this.originalOrder.length}. Use Arrow Up and Arrow Down keys to reorder, Spacebar to drop, Escape to cancel.`
+        `Grabbed ${this.getItemName(item)}. Position ${index + 1} of ${this.originalOrder.length}. Use Up and Down arrows to move, Space to drop, Escape to cancel.`
       );
     } else {
       // Drop item
@@ -149,85 +207,87 @@ class AccessibleDragAndDrop {
       handle.setAttribute('aria-pressed', 'false');
 
       this.announce(
-        `Dropped "${this.getItemName(item)}" at position ${index + 1} of ${this.list.children.length}. List reordered.`
+        `Dropped ${this.getItemName(item)}. New position: ${index + 1} of ${this.getItems().length}.`
       );
       this.emitReorder();
     }
   }
 
-  moveKeyboardItem(fromIndex, toIndex) {
-    const items = Array.from(this.list.children);
-    if (toIndex < 0 || toIndex >= items.length) return;
-
-    const currentItem = items[fromIndex];
-    const targetItem = items[toIndex];
-
-    if (toIndex > fromIndex) {
-      this.list.insertBefore(currentItem, targetItem.nextSibling);
-    } else {
-      this.list.insertBefore(currentItem, targetItem);
+  moveKeyboardItem(toIndex) {
+    const item = this.activeItem;
+    const handle = item.querySelector(this.handleSelector);
+    if (this.moveNode(item, toIndex, handle)) {
+      this.announce(`Moved ${this.getItemName(item)} to position ${toIndex + 1} of ${this.getItems().length}.`);
     }
-
-    // Crucial: Restore focus immediately onto the button handle.
-    // DOM reordering drops browser focus states by default.
-    const handle = currentItem.querySelector(this.handleSelector);
-    if (handle) {
-      handle.focus();
-    }
-
-    this.announce(`Moved "${this.getItemName(currentItem)}" to position ${toIndex + 1} of ${items.length}.`);
   }
 
   cancelKeyboardReorder() {
     if (!this.activeItem) return;
 
-    this.list.innerHTML = '';
+    const item = this.activeItem;
+    const handle = item.querySelector(this.handleSelector);
+
+    // Restore the original order without destroying nodes
+    this.isMovingNode = true;
     this.originalOrder.forEach(node => this.list.appendChild(node));
+    if (handle) handle.focus();
+    this.isMovingNode = false;
 
-    const originalItem = this.originalOrder[this.grabbedIndex];
-    const handle = originalItem.querySelector(this.handleSelector);
+    item.classList.remove(this.grabbedClass);
+    if (handle) handle.setAttribute('aria-pressed', 'false');
 
-    originalItem.classList.remove(this.grabbedClass);
-    if (handle) {
-      handle.setAttribute('aria-pressed', 'false');
-      handle.focus();
-    }
-
-    this.announce(`Reordering canceled. "${this.getItemName(originalItem)}" restored to position ${this.grabbedIndex + 1}.`);
+    this.announce(`Reordering canceled. ${this.getItemName(item)} returned to position ${this.grabbedIndex + 1} of ${this.originalOrder.length}.`);
 
     this.activeItem = null;
     this.originalOrder = [];
   }
 
-  // --- MOUSE & POINTER DRAG ---
-  initPointerDrag() {
+  // --- SINGLE-POINTER ALTERNATIVE (WCAG 2.2 SC 2.5.7) ---
+  initMoveButtons() {
+    this.list.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-move]');
+      if (!button) return;
+
+      const item = button.closest(this.itemSelector);
+      const index = this.getCurrentIndex(item);
+      const toIndex = button.dataset.move === 'up' ? index - 1 : index + 1;
+
+      if (this.moveNode(item, toIndex, button)) {
+        this.announce(`Moved ${this.getItemName(item)} to position ${toIndex + 1} of ${this.getItems().length}.`);
+        this.emitReorder();
+      }
+    });
+  }
+
+  // --- MOUSE: NATIVE HTML5 DRAG AND DROP ---
+  initNativeDrag() {
     let draggedItem = null;
     let dragOverItem = null;
 
-    const items = this.list.querySelectorAll(this.itemSelector);
-    items.forEach(item => {
-      item.setAttribute('draggable', 'true');
+    // Make the handle the draggable node, so drags can only start from it
+    // (dragstart's target is the draggable element, never a descendant)
+    this.list.querySelectorAll(this.handleSelector).forEach(handle => {
+      handle.setAttribute('draggable', 'true');
     });
 
     this.list.addEventListener('dragstart', (e) => {
-      // Restrict dragging to the handle element only
       const handle = e.target.closest(this.handleSelector);
-      if (!handle) {
-        e.preventDefault();
-        return;
-      }
+      if (!handle) return;
 
-      draggedItem = e.target.closest(this.itemSelector);
+      draggedItem = handle.closest(this.itemSelector);
       if (!draggedItem) return;
 
       draggedItem.classList.add(this.grabbedClass);
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', draggedItem.id || '');
+      // Show the whole row as the drag image, not just the handle
+      e.dataTransfer.setDragImage(draggedItem, 16, 16);
 
-      this.announce(`Started dragging item "${this.getItemName(draggedItem)}".`);
+      this.announce(`Started dragging ${this.getItemName(draggedItem)}.`);
     });
 
     this.list.addEventListener('dragover', (e) => {
+      if (!draggedItem) return;
       e.preventDefault(); // Allows drop to register
       const currentOverItem = e.target.closest(this.itemSelector);
       if (!currentOverItem || currentOverItem === draggedItem) return;
@@ -238,22 +298,17 @@ class AccessibleDragAndDrop {
 
       dragOverItem = currentOverItem;
 
+      // One rect read per dragover target is acceptable; avoid reading every item
       const rect = dragOverItem.getBoundingClientRect();
-      const relativeY = e.clientY - rect.top;
-      const midY = rect.height / 2;
+      const isTopHalf = e.clientY - rect.top < rect.height / 2;
 
-      if (relativeY < midY) {
-        dragOverItem.classList.add(this.dragOverTopClass);
-        dragOverItem.classList.remove(this.dragOverBottomClass);
-      } else {
-        dragOverItem.classList.add(this.dragOverBottomClass);
-        dragOverItem.classList.remove(this.dragOverTopClass);
-      }
+      dragOverItem.classList.toggle(this.dragOverTopClass, isTopHalf);
+      dragOverItem.classList.toggle(this.dragOverBottomClass, !isTopHalf);
     });
 
     this.list.addEventListener('dragleave', (e) => {
       const item = e.target.closest(this.itemSelector);
-      if (item) {
+      if (item && !item.contains(e.relatedTarget)) {
         item.classList.remove(this.dragOverTopClass, this.dragOverBottomClass);
       }
     });
@@ -271,16 +326,16 @@ class AccessibleDragAndDrop {
       }
 
       const finalIndex = this.getCurrentIndex(draggedItem);
-      this.announce(`Dropped "${this.getItemName(draggedItem)}" at position ${finalIndex + 1} of ${this.list.children.length}.`);
+      this.announce(`Dropped ${this.getItemName(draggedItem)}. New position: ${finalIndex + 1} of ${this.getItems().length}.`);
       this.emitReorder();
     });
 
+    // Always clean up, even if the drag was canceled or dropped outside
     this.list.addEventListener('dragend', () => {
       if (draggedItem) {
         draggedItem.classList.remove(this.grabbedClass);
       }
-      const allItems = this.list.querySelectorAll(this.itemSelector);
-      allItems.forEach(item => {
+      this.getItems().forEach(item => {
         item.classList.remove(this.dragOverTopClass, this.dragOverBottomClass);
       });
       draggedItem = null;
@@ -288,8 +343,53 @@ class AccessibleDragAndDrop {
     });
   }
 
+  // --- TOUCH: POINTER EVENTS ---
+  // Native DnD on touch screens is inconsistent, so touch drags use Pointer
+  // Events. The handle needs `touch-action: none` in CSS.
+  initTouchDrag() {
+    let touchItem = null;
+    let startIndex = -1;
+
+    this.list.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      const handle = e.target.closest(this.handleSelector);
+      if (!handle) return;
+
+      touchItem = handle.closest(this.itemSelector);
+      startIndex = this.getCurrentIndex(touchItem);
+      handle.setPointerCapture(e.pointerId);
+      touchItem.classList.add(this.grabbedClass);
+    });
+
+    this.list.addEventListener('pointermove', (e) => {
+      if (!touchItem || e.pointerType !== 'touch') return;
+
+      // Find the sibling under the finger and move the dragged item past it
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const overItem = under && under.closest(this.itemSelector);
+      if (!overItem || overItem === touchItem || overItem.parentElement !== this.list) return;
+
+      this.moveNode(touchItem, this.getCurrentIndex(overItem), null);
+    });
+
+    const endTouch = (e) => {
+      if (!touchItem || e.pointerType !== 'touch') return;
+      touchItem.classList.remove(this.grabbedClass);
+
+      const finalIndex = this.getCurrentIndex(touchItem);
+      if (finalIndex !== startIndex) {
+        this.announce(`Dropped ${this.getItemName(touchItem)}. New position: ${finalIndex + 1} of ${this.getItems().length}.`);
+        this.emitReorder();
+      }
+      touchItem = null;
+    };
+
+    this.list.addEventListener('pointerup', endTouch);
+    this.list.addEventListener('pointercancel', endTouch);
+  }
+
   emitReorder() {
-    const finalItemsArray = Array.from(this.list.querySelectorAll(this.itemSelector));
+    const finalItemsArray = this.getItems();
     const indexMap = finalItemsArray.map((item, index) => ({
       id: item.id || null,
       index,
@@ -297,4 +397,8 @@ class AccessibleDragAndDrop {
     }));
     this.onReorder(finalItemsArray, indexMap);
   }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = AccessibleDragAndDrop;
 }

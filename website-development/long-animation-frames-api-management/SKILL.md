@@ -9,7 +9,7 @@ description: Capture, parse, attribute, and report main-thread blocking frames (
 
 The Long Animation Frames (LoAF) API Management skill provides a production-grade framework, JavaScript observer controller, and diagnostic protocol for capturing, parsing, and attributing main-thread rendering delays (>50ms) using the W3C Long Animation Frames API (`PerformanceLongAnimationFrameTiming`).
 
-While the legacy Long Tasks API only identified *that* a task exceeded 50ms without context, the LoAF API (supported in Chrome/Edge 123+) exposes full frame pipeline breakdown metrics—including main-thread delay, style/layout recalcs, render presentation time, and fine-grained `PerformanceScriptTiming` attributions. This includes exact script source URLs, function names, character positions, invoker types (`user-callback`, `event-listener`, `promise-resolve`), and forced synchronous reflow indicators.
+While the legacy Long Tasks API only identified *that* a task exceeded 50ms without context, the LoAF API (Chromium 123+) exposes frame breakdown metrics—including render start, style/layout start, the first queued UI event, and fine-grained `PerformanceScriptTiming` attributions. This includes exact script source URLs, function names, character positions, invoker types (`event-listener`, `user-callback`, `resolve-promise`, `reject-promise`, `classic-script`, `module-script`), and forced synchronous reflow indicators.
 
 This skill enables frontend engineers to diagnose real-user Interaction to Next Paint (INP) regressions in production, isolate 1st-party vs 3rd-party script culpability, and stream structured diagnostic telemetry without introducing main-thread overhead.
 
@@ -30,7 +30,7 @@ This skill enables frontend engineers to diagnose real-user Interaction to Next 
 - **Core Web Vitals Aggregation Only:** If you only need macro-level INP scores (e.g., "INP was 240ms on click") without detailed script-level attribution, use standard `web-vitals` library tracking instead of full LoAF parsing.
 - **Off-Main-Thread Calculations:** Computational tasks already running inside Web Workers do not block the main-thread animation loop and will not produce LoAF entries.
 - **Network Request Latency Debugging:** LoAF measures main-thread execution and rendering presentation delay, not HTTP network transfer time or TTFB delays.
-- **Unsupported Browsers Without Polyfill Fallbacks:** Browsers without LoAF support (e.g., Safari/Firefox as of early 2025) will not generate `long-animation-frame` entries. Fallback logic must degrade gracefully to Long Tasks or standard event listener timing.
+- **Non-Chromium-Only Diagnostics:** LoAF has shipped only in Chromium so far, and there is no polyfill. Browsers without it produce no `long-animation-frame` entries; feature-detect and fall back to Event Timing (`type: 'event'`) data, and confirm current support before relying on it for Safari or Firefox users.
 
 ---
 
@@ -78,13 +78,16 @@ Parse the primary timing properties from `PerformanceLongAnimationFrameTiming`:
 function processLoAFEntry(entry) {
   const frameDuration = entry.duration; // Total frame time (>50ms)
   const blockingDuration = entry.blockingDuration; // Time spent over 50ms threshold
-  const mainThreadDelay = entry.desiredExecutionStart
-    ? Math.max(0, entry.startTime - entry.desiredExecutionStart)
+  const frameEnd = entry.startTime + entry.duration;
+  // Input queueing: how long the first UI event in this frame waited
+  const inputQueueDelay = entry.firstUIEventTimestamp
+    ? Math.max(0, entry.startTime - entry.firstUIEventTimestamp)
     : 0;
 
-  // Calculate style and layout duration
-  const styleAndLayoutDuration = (entry.styleAndLayoutStart && entry.renderStart)
-    ? entry.duration - (entry.styleAndLayoutStart - entry.startTime)
+  // Rendering phases: renderStart (rAF, observers) precedes styleAndLayoutStart
+  const renderDuration = entry.renderStart ? frameEnd - entry.renderStart : 0;
+  const styleAndLayoutDuration = entry.styleAndLayoutStart
+    ? frameEnd - entry.styleAndLayoutStart
     : 0;
 
   console.log(`[LoAF Detected] Duration: ${frameDuration.toFixed(1)}ms | Blocking: ${blockingDuration.toFixed(1)}ms`);
@@ -97,12 +100,13 @@ Iterate through the `entry.scripts` array (`PerformanceScriptTiming`) to identif
 ```javascript
 const scriptAttributions = entry.scripts.map(script => {
   return {
-    invoker: script.invoker, // e.g., 'BUTTON.onclick' or 'a.href'
-    invokerType: script.invokerType, // 'user-callback', 'event-listener', 'promise-resolve', etc.
+    invoker: script.invoker, // e.g., 'BUTTON#save.onclick' or 'TimerHandler:setTimeout'
+    invokerType: script.invokerType, // 'event-listener', 'user-callback', 'resolve-promise', 'classic-script', ...
     sourceURL: script.sourceURL, // URL of script file
     functionName: script.sourceFunctionName || '(anonymous)',
     charPosition: script.sourceCharPosition,
-    executionDuration: script.executionStart ? entry.duration - (script.executionStart - entry.startTime) : script.duration,
+    totalDuration: script.duration, // includes compilation
+    executionDuration: script.startTime + script.duration - script.executionStart,
     forcedReflowDuration: script.forcedStyleAndLayoutDuration || 0,
     pauseDuration: script.pauseDuration || 0 // Time spent in alert/prompt/sync-XHR
   };
@@ -147,7 +151,7 @@ function isInteractionRelated(loafEntry, interaction) {
 ```
 
 ### 6. Flush Telemetry via `sendBeacon`
-Package the structured LoAF report and transmit it safely when the page unloads or during idle frames:
+Batch LoAF reports in memory and transmit them when `document.visibilityState` becomes `'hidden'` (do not rely on `unload`, which is deprecated and unreliable on mobile):
 
 ```javascript
 function transmitLoAFReport(report) {
@@ -168,9 +172,9 @@ function transmitLoAFReport(report) {
 | :--- | :--- | :--- |
 | **Fixing High INP Processing Time** | `script.invokerType === 'event-listener'` and `script.sourceFunctionName` | Yield main thread using `scheduler.yield()` or chunk loops into `requestAnimationFrame`. |
 | **Fixing Forced Synchronous Layout** | `script.forcedStyleAndLayoutDuration > 0` | Separate DOM geometric reads (`offsetHeight`) from DOM writes (`style.width`). |
-| **Addressing Heavy Re-renders / Hydration** | `script.invokerType === 'user-callback'` / `promise-resolve` with long `duration` | Memoize component renders, defer non-critical state updates, or split bundles. |
+| **Addressing Heavy Re-renders / Hydration** | `script.invokerType === 'resolve-promise'` / `user-callback` with long `duration` | Memoize component renders, defer non-critical state updates, or split bundles. |
 | **Identifying Unresponsive Third-Party SDKs** | `script.sourceURL` matching external domains | Defer loading script with `async`/`defer`, load via Web Worker (Partytown), or remove. |
-| **Fixing Presentation Delay** | `entry.renderStart` vs `entry.styleAndLayoutStart` (high layout/paint time) | Simplify CSS selectors, reduce DOM node count, use `content-visibility: auto`. |
+| **Fixing Presentation Delay** | Long `frameEnd - entry.renderStart`, split at `entry.styleAndLayoutStart` (rAF/observer work vs style, layout, paint) | Simplify CSS selectors, reduce DOM node count, use `content-visibility: auto`. |
 
 ---
 

@@ -89,11 +89,12 @@ window.navigation.addEventListener('navigate', (event) => {
   const destinationUrl = new URL(event.destination.url);
   if (destinationUrl.origin !== window.location.origin) return;
 
-  // 3. Ignore download links or specific target attributes
-  if (event.download !== null || event.formData && event.formData.get('no-intercept')) return;
+  // 3. Ignore download links and fragment-only jumps
+  if (event.downloadRequest !== null || event.hashChange) return;
 
-  // 4. Check navigation guards (e.g., unsaved changes)
-  if (hasUnsavedChanges() && !confirm('You have unsaved changes. Leave page?')) {
+  // 4. Check navigation guards (e.g., unsaved changes).
+  // Some navigations (e.g., certain back/forward traversals) are not cancelable.
+  if (event.cancelable && hasUnsavedChanges() && !confirm('You have unsaved changes. Leave page?')) {
     event.preventDefault(); // Cancel navigation
     return;
   }
@@ -103,7 +104,8 @@ window.navigation.addEventListener('navigate', (event) => {
     async handler() {
       await handleRouteTransition(destinationUrl, event);
     },
-    focusReset: 'after-transition',
+    // Focus is placed on the new <h1> in Step 4, so opt out of the default reset
+    focusReset: 'manual',
     scroll: 'after-transition'
   });
 });
@@ -125,7 +127,7 @@ async function handleRouteTransition(url, navigateEvent) {
   showLoadingBar(true);
 
   try {
-    const pageData = await route.fetchData(url.params);
+    const pageData = await route.fetchData(url, { signal: navigateEvent.signal });
 
     // Optional: Wrap DOM update in View Transitions if supported
     if (document.startViewTransition) {
@@ -206,16 +208,16 @@ async function navigateToProductDetails(productId) {
 | **Unsaved Changes Present** | Pre-Interception Guard (`event.preventDefault()`) | Prompt user via `confirm()` or modal. Call `e.preventDefault()` if canceled to stop URL change. |
 | **Back / Forward Browser Button (`traverse`)** | `e.intercept()` with State Restoration | Check `event.navigationType === 'traverse'`, inspect `navigation.currentEntry.getState()`, restore view cached state. |
 | **Cross-Origin or External URL** | Allow Native Browser Navigation | Ignore event (`canIntercept === false`). Let browser execute standard HTTP request. |
-| **Unsupported Browser (Safari/Firefox)** | History API Fallback Layer | Fall back to click delegation (`a[href]`) + `history.pushState()` + `popstate` listener. |
+| **Browser Without `window.navigation`** | History API Fallback Layer | Fall back to click delegation (`a[href]`) + `history.pushState()` + `popstate` listener. |
 
 ---
 
 ## Constraints
 
-- **Browser Support & Polyfill Availability:** Supported natively in Chromium 102+ (Chrome, Edge, Opera, Brave). For Firefox and Safari, fallback mechanisms using HTML5 History API or progressive enhancement must be provided.
+- **Browser Support:** Shipped in Chromium 102+; Safari and Firefox added it in later releases, so older versions of those browsers still lack it. Always feature-detect `'navigation' in window` and keep a History API fallback until analytics show it is unused. Confirm current support before removing the fallback.
 - **Secure Contexts & Cross-Origin Boundaries:** Interception is restricted to same-origin navigations (`event.canIntercept === true`). Attempts to intercept cross-origin destinations will throw errors or be ignored by the browser.
-- **Synchronous Execution of Guard Logic:** Pre-interception checks (such as calling `event.preventDefault()`) must be executed synchronously within the `navigate` event listener before returning control to the browser event loop.
-- **Focus & Accessibility Reset:** Always set `focusReset: 'after-transition'` or explicitly manage focus after DOM updates to prevent focus trapping or loss of screen reader position.
+- **Synchronous Execution of Guard Logic:** Pre-interception checks (such as calling `event.preventDefault()`) must be executed synchronously within the `navigate` event listener before returning control to the browser event loop, and only when `event.cancelable` is true. Navigations that leave the document (closing the tab, typing a new URL) still need a `beforeunload` handler for unsaved-changes prompts.
+- **Focus & Accessibility Reset:** Either keep the default `focusReset: 'after-transition'` (focus moves to the `<body>` or first `autofocus` element) or set `focusReset: 'manual'` and move focus to the new heading yourself. Do not do both, or the browser reset fights your own focus call.
 
 ---
 
@@ -229,11 +231,11 @@ async function navigateToProductDetails(productId) {
 
 ## Common Failure Patterns
 
-- **Over-Intercepting External Links or Downloads:** Intercepting all `navigate` events without checking `event.canIntercept`, `destination.origin`, or `event.download`, causing broken external links and file download failures.
+- **Over-Intercepting External Links or Downloads:** Intercepting all `navigate` events without checking `event.canIntercept`, `destination.origin`, or `event.downloadRequest`, causing broken external links and file download failures.
 - **Blocking Asynchronous Execution without `e.intercept()`:** Performing asynchronous data fetching (`await fetch(...)`) inside the `navigate` listener without calling `e.intercept({ handler })`, resulting in the browser navigating away before the fetch completes.
 - **Focus Loss After Client-Side Route Change:** Updating DOM content asynchronously without setting focus to the new page heading or main container, leaving keyboard and screen reader users trapped in a detached body context.
 - **Ignoring Navigation Aborts:** Not handling promise rejections in `navigateerror` or nested `intercept()` handlers when users rapidly click links, causing stale data overwrites or orphaned loading states.
-- **Neglecting Legacy History API Fallbacks:** Writing `navigation.addEventListener('navigate', ...)` without checking `'navigation' in window`, breaking site navigation completely on Safari and Firefox.
+- **Neglecting Legacy History API Fallbacks:** Writing `navigation.addEventListener('navigate', ...)` without checking `'navigation' in window`, breaking site navigation completely in browsers that have not shipped the API.
 
 ---
 

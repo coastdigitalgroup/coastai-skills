@@ -88,6 +88,7 @@ Prevent UI breakage, z-index wars, and screen reader traps.
 - **Z-Index Layering:** Assign clear z-index tiers (e.g., Content: 1–10, Sticky CTA: 100, Header Nav: 200, Modals/Overlays: 1000).
 - **Floating Widget Auto-Shift:** Dynamically shift floating chat widgets upwards (e.g., `bottom: 80px`) when the sticky CTA becomes active so buttons do not overlap.
 - **Keyboard & Screen Reader Access:** Ensure the sticky bar is properly situated in DOM tab order or accessible via ARIA landmark (`role="region" aria-label="Quick Purchase"`). Provide an easy collapse/dismiss option if the bar covers content.
+- **Focus Not Obscured:** A fixed bottom bar must not hide the element that has keyboard focus (WCAG 2.2 SC 2.4.11). Set `scroll-padding-bottom` on the scroll container (usually `html`) to the bar's height so focused elements scroll clear of it.
 
 ### 5. Review Against Decision Rules
 
@@ -98,7 +99,7 @@ Verify the design against conversion heuristics before testing.
 - **The "Hero Disappearance" Rule:** Never display a sticky CTA while the primary hero CTA is still visible in the current viewport. Double CTAs dilute attention and create visual noise.
 - **The 15% Viewport Ceiling:** A mobile sticky bar must never exceed 15% of total screen height (e.g., maximum 80px height on an iPhone viewport).
 - **The Thumb-Zone Priority:** On mobile, place primary action buttons in the bottom-right or full-width bottom zone for single-thumb ergonomics.
-- **The "No-Cover" Content Rule:** Ensure bottom padding (`padding-bottom: 80px`) is added to the page body or footer container so the fixed sticky bar never covers the final footer links, copyright text, or total price summaries at the bottom of the page.
+- **The "No-Cover" Content Rule:** Ensure bottom padding equal to the bar's height plus the safe-area inset (e.g., `padding-bottom: calc(80px + env(safe-area-inset-bottom))`) is added to the page body or footer container so the fixed sticky bar never covers the final footer links, copyright text, or total price summaries at the bottom of the page.
 - **Contextual State Sync:** The sticky CTA must instantly reflect any selection changes made on the main page (e.g., size/variant changes, plan toggle switches, price updates).
 
 ## Constraints
@@ -124,7 +125,7 @@ Verify the design against conversion heuristics before testing.
 
 ## Validation Criteria
 
-- **Sticky CTA Click-Through Rate (CTR):** (Clicks on Sticky CTA / Total Views of Sticky Bar) * 100. Target: 15–35% of all conversion clicks.
-- **Primary Conversion Rate:** Measure overall conversion lift (Add to Cart Rate, Trial Sign-Up Rate, Lead Form Completion Rate). Target: +8% to +22% lift.
+- **Sticky CTA Click-Through Rate (CTR):** (Clicks on Sticky CTA / Total Views of Sticky Bar) * 100. Track its share of all conversion clicks from launch.
+- **Primary Conversion Rate:** Measure overall conversion lift (Add to Cart Rate, Trial Sign-Up Rate, Lead Form Completion Rate). Record the baseline and confirm any lift with an A/B test (sticky bar vs. no sticky bar).
 - **Scroll-to-Conversion Depth:** Measure conversion rate among users who scroll past 50% depth. Target: Significant reduction in scroll-back bounce.
 - **Viewport Unusable Rate / Exit Rate:** Verify that bounce or exit rates do not increase due to intrusive screen blocking.

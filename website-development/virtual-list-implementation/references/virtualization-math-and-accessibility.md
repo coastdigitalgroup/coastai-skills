@@ -13,7 +13,7 @@ Rendering thousands of DOM elements degrades performance due to several critical
 ### Optimizing Compositor Layer Creation
 To ensure scrolling is handled entirely by the GPU compositor thread without forcing main-thread repaint cycles:
 1. **Translate Over Top/Left:** Never position virtual list elements using `top` or `left` properties. Mutating these values triggers a full layout and paint. Instead, use `transform: translateY(Ypx)` or `transform: translate3d(0, Ypx, 0)`.
-2. **Promote Elements using `will-change`:** Apply `will-change: transform` to the visible virtual items. This signals the browser to promote the items to their own GPU compositor layers in advance.
+2. **Use `will-change` Sparingly:** Apply `will-change: transform` only to the single content container you translate, and only if profiling shows a benefit. Promoting every item creates one compositor layer per item and increases memory use.
 3. **Assert Layout Containment:** Apply CSS layout containment to the Viewport Container:
    ```css
    .virtual-viewport {

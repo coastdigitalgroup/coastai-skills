@@ -108,12 +108,13 @@ function renderSanitizedFallback(targetElement, untrustedString, customConfig = 
 
 ### 4. Enforce Contextual Post-Processing
 
-- Force all external hyperlinks (`<a href="...">`) to include `rel="noopener noreferrer"` and `target="_blank"` to prevent reverse tabnabbing attacks.
-- Neutralize untrusted images by adding `loading="lazy"` and `decoding="async"`.
+- For user links that open in a new tab, set `rel="noopener noreferrer"` (modern browsers already imply `noopener` for `target="_blank"`, but older ones do not) and add `ugc nofollow` so search engines do not treat user links as endorsements. Use a DOMPurify `afterSanitizeAttributes` hook to apply this.
+- Add `loading="lazy"` and `decoding="async"` to untrusted images for performance. Note that remote images still reveal the viewer's IP to the image host; proxy them through your own origin if that matters.
 
-### 5. Monitor and Log Security Boundary Violations
+### 5. Enforce With Trusted Types and Monitor
 
-Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or custom inspection wrappers to report potential attacks to application monitoring endpoints.
+- Send the CSP header `require-trusted-types-for 'script'` (with a `trusted-types` policy name) so any `innerHTML` assignment that bypasses your sanitizer throws instead of injecting. Create one policy that calls DOMPurify and use it as the only path to HTML sinks.
+- Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks (`DOMPurify.removed` after each call) and report them to application monitoring endpoints.
 
 ---
 
@@ -122,7 +123,7 @@ Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or cus
 | Requirement / Scenario | Recommended Strategy | Primary Mechanism |
 | :--- | :--- | :--- |
 | **Plain text output (names, handles, titles)** | `textContent` / `innerText` | `node.textContent = rawInput` |
-| **Rich text markup in modern browsers (Chrome 105+)** | Native `Element.prototype.setHTML()` | `element.setHTML(untrustedHTML)` |
+| **Rich text markup where the browser supports the current Sanitizer API** | Native `Element.prototype.setHTML()` | `element.setHTML(untrustedHTML)` (feature-detect; support is still partial across engines, and the early Chrome 105 `Sanitizer` was a different, since-removed API shape) |
 | **Universal cross-browser support requirement** | DOMPurify + DOM Fragment Insertion | `element.replaceChildren(DOMPurify.sanitize(..., { RETURN_DOM_FRAGMENT: true }))` |
 | **Markdown / CMS output with user links** | DOMPurify with strict URI regex + Link Hook | `ALLOWED_URI_REGEXP` + `rel="noopener noreferrer"` enforcing |
 | **User-uploaded SVG logos or diagrams** | DOMPurify with `USE_PROFILES: { svg: true }` | Explicit SVG attribute allowlisting (`viewBox`, `path`) |
@@ -131,10 +132,10 @@ Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or cus
 
 ## Constraints
 
-- **Mutation XSS (mXSS) Prevention:** Never perform string operations on sanitized HTML before injecting it into the DOM. Inserting string output via `innerHTML` allows the browser HTML parser to re-parse and mutate invalid markup into executable scripts. Always parse directly into DOM Fragments or use `setHTML()`.
+- **Mutation XSS (mXSS) Prevention:** Never perform string operations on sanitized HTML before injecting it into the DOM, and never insert it into a different parsing context than it was sanitized for (for example inside `<svg>`, `<math>`, `<textarea>`, or `<noscript>`). Each re-parse is a chance for the parser to mutate markup into something executable. Prefer parsing directly into DOM fragments (`RETURN_DOM_FRAGMENT`) or `setHTML()`, which remove the re-parse step.
 - **Link Safety Requirements:** All user-controlled `<a>` tags targeting external URLs (`target="_blank"`) MUST carry `rel="noopener noreferrer"` to prevent the target page from accessing `window.opener`.
 - **CSS `style` Attribute Risks:** Do NOT allow raw `style` attributes unless strictly filtered. CSS properties like `background-image: url("javascript:...")` or CSS expression rules can trigger script execution in older layout engines and leak data via background asset fetches.
-- **Performance Threshold:** Sanitization must process rich text in < 5ms for standard paragraphs (< 100KB) to ensure high-frame-rate UI responsiveness.
+- **Performance:** Measure sanitization time on a low-end device for your largest realistic input. If a single call exceeds a frame budget (about 16ms), sanitize once and cache the result, or move Markdown parsing off the main thread; do not skip sanitization for speed.
 
 ---
 
@@ -148,7 +149,7 @@ Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or cus
 
 ## Common Failure Patterns
 
-- **The String Injection Anti-Pattern (`innerHTML = DOMPurify.sanitize(str)`):** Converting sanitized fragments back into strings and assigning them to `innerHTML`. This re-invokes the HTML parser and creates mXSS vulnerabilities. Always insert nodes using `replaceChildren(fragment)` or `setHTML()`.
+- **The Post-Sanitize Mutation Anti-Pattern:** Sanitizing a string, then concatenating, regex-editing, or decoding it before assigning it to `innerHTML`, or sanitizing once and reusing the string in a different parent context. Both re-invoke the HTML parser on markup the sanitizer never saw and open mXSS holes. Insert nodes with `replaceChildren(fragment)` or `setHTML()`, and keep `innerHTML = DOMPurify.sanitize(str)` (unmodified, same context) as the only acceptable string path.
 - **The Loose `javascript:` Protocol Leak:** Allowing custom `href` attributes without strict protocol checking. Attackers use obfuscated `javaScript:alert(1)`, `java&#x09;script:`, or `data:text/html;base64,...` to bypass simple string match filters.
 - **Unsanitized Template Literals:** Constructing HTML via template strings like `container.innerHTML = '<div>' + userComment + '</div>'` before attempting sanitization on the parent element.
 - **Overly Permissive SVG Allowlists:** Enabling SVG tags without stripping `<foreignObject>` or `xlink:href`, allowing attackers to embed executable HTML inside vector graphics.
@@ -162,4 +163,5 @@ Catch sanitized anomalies or attempted XSS payloads using DOMPurify hooks or cus
 - [ ] **mXSS Neutralization Test:** Supply broken nested markup (e.g., `<math><template><a id="</div><script>alert(1)</script>">`). Confirm the parser cleans the node structure safely without executing script tags.
 - [ ] **Protocol Filtering Verification:** Attempt links with `href="javascript:alert(1)"` and `href="data:text/html;base64,..."`. Confirm protocols are stripped or replaced with `#`.
 - [ ] **External Link Security Check:** Inspect sanitized `<a>` tags with `target="_blank"`. Confirm `rel="noopener noreferrer"` is automatically appended.
-- [ ] **Fallback Verification:** Disable native `Sanitizer` in browser flags and verify that DOMPurify fallback executes cleanly without throwing runtime errors.
+- [ ] **Trusted Types Check:** With `require-trusted-types-for 'script'` enabled, confirm a direct `el.innerHTML = '<b>x</b>'` in the console throws a Trusted Types violation.
+- [ ] **Fallback Verification:** Test in a browser without `Element.prototype.setHTML` (or delete it in a test harness) and verify that DOMPurify fallback executes cleanly without throwing runtime errors.

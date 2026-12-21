@@ -96,7 +96,24 @@ Give the parent `.sidebar` its own `z-index` high enough to beat the header.
 }
 ```
 
-### Option 3: Portals (Advanced)
+### Option 3: Render in the Top Layer (Recommended for Overlays)
+
+Make the tooltip a popover. Elements shown with the `popover` attribute (or a
+`<dialog>` opened with `showModal()`) render in the top layer, above every
+stacking context and outside any ancestor `overflow` clip, with no `z-index`.
+Tether it to the button with CSS Anchor Positioning (see
+`css-anchor-positioning-implementation`).
+
+```html
+<button class="has-tooltip" popovertarget="sidebar-tip">Show tip</button>
+<span id="sidebar-tip" popover="manual" role="tooltip">I am the tooltip</span>
+```
+
+(`popovertarget` toggles on click. For a hover/focus tooltip, call
+`showPopover()`/`hidePopover()` from `mouseenter`/`focus` and
+`mouseleave`/`blur` handlers instead.)
+
+### Option 4: Portals (Legacy Alternative)
 
 Move the tooltip in the DOM so it is a direct child of `<body>`, bypassing the
 sidebar's stacking context entirely.

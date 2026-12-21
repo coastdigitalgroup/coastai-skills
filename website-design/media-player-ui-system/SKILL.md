@@ -79,7 +79,7 @@ Organize controls into a clean 3-part flex layout anchored at the bottom of the 
   - **Right Group (Settings & Screen Modes):**
     1. *Closed Captions (CC) Toggle:* Icon button with visual active badge highlight when active (`border-bottom: 2px solid var(--brand-primary)`).
     2. *Playback Speed Menu Trigger:* Dropdown or popover button displaying active rate (e.g., `1.0x`, `1.5x`, `2.0x`).
-    3. *Picture-in-Picture (PiP) Trigger:* Icon button to launch browser PiP mode.
+    3. *Picture-in-Picture (PiP) Trigger:* Icon button calling `video.requestPictureInPicture()`; hide it when `document.pictureInPictureEnabled` is false (for example, Firefox exposes its own PiP toggle instead of this API).
     4. *Fullscreen Toggle:* Icon button to toggle full-window/fullscreen display (`aria-label="Enter fullscreen"` / `aria-label="Exit fullscreen"`).
 
 ### 4. Construct Accessible Timeline Scrubber & Volume Slider
@@ -102,7 +102,7 @@ Prevent loss of video context when users scroll down long article or product pag
 
 ### 6. Implement Keyboard Shortcuts and ARIA Accessibility
 Ensure full keyboard control without requiring mouse or pointer interactions:
-- **Global / Focused Keyboard Shortcuts:**
+- **Player-Scoped Keyboard Shortcuts:** Bind shortcuts on the player container (active only while focus is inside it), never on `document`, so they do not hijack page scrolling or typing in other fields. Single-character shortcuts (`K`, `J`, `L`, `M`, `F`, `C`, digits) satisfy WCAG SC 2.1.4 Character Key Shortcuts only if they are active solely on focus or can be turned off or remapped. Match on `event.key`, not the deprecated `keyCode`. Do not intercept `Space` or arrow keys while focus is on a native button or range input that already handles them.
   - `Space` or `K`: Toggle Play / Pause.
   - `J`: Rewind 10 seconds.
   - `L`: Fast-forward 10 seconds.
@@ -137,13 +137,13 @@ Ensure full keyboard control without requiring mouse or pointer interactions:
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA):**
-  - **SC 1.2.2 Captions (Prerecorded):** Closed caption button must be provided for synchronized video media with audio speech.
-  - **SC 1.4.3 Contrast (Minimum):** Control icons, text counters, and scrubber progress tracks must maintain at least **4.5:1** contrast against control overlay backgrounds.
+- **Accessibility (WCAG 2.2 AA):**
+  - **SC 1.2.2 Captions (Prerecorded):** Prerecorded video with speech must ship captions (`<track kind="captions">`), and the player must expose a control to turn them on.
+  - **SC 1.4.3 / 1.4.11 Contrast:** Text counters must maintain at least **4.5:1** contrast against the control overlay; control icons, focus indicators, and the scrubber's played fill and thumb need at least **3:1** (Non-text Contrast).
   - **SC 2.1.1 Keyboard:** Every player function (play, pause, seek, volume, CC, speed, fullscreen) must be completely accessible via keyboard navigation.
   - **SC 2.4.7 Focus Visible:** Focused player control buttons must display an unclipped high-contrast focus indicator (`outline: 2px solid #FFFFFF; outline-offset: 2px;`).
-  - **SC 2.5.8 Target Size:** Interactive control buttons and slider thumbs must provide a minimum tap target of **24x24px** (minimum **44x44px** for mobile/touch viewports).
-- **Layout Shift Prevention:** Aspect ratio wrapper must be declared with CSS `aspect-ratio` or padding-top hacks to prevent page layout recalculations during video loading.
+  - **SC 2.5.8 Target Size:** Interactive control buttons and slider thumbs must provide a minimum tap target of **24x24px** (SC 2.5.8); size them at **44x44px** on touch viewports (SC 2.5.5, AAA, recommended).
+- **Layout Shift Prevention:** Declare the wrapper's size with CSS `aspect-ratio` (supported in all current browsers; the old padding-top hack is no longer needed) and set `width`/`height` attributes on `<video>` to prevent layout shift during loading.
 - **Touch Gesture Ergonomics:** Double-tap on left/right video canvas zones on mobile touch devices should trigger 10-second skip backward/forward with visible ripple feedback.
 
 ---
@@ -161,9 +161,9 @@ Ensure full keyboard control without requiring mouse or pointer interactions:
 ## Validation Criteria
 
 - [ ] Video container enforces aspect ratio (`aspect-ratio: 16/9`) without Cumulative Layout Shift during load.
-- [ ] Control bar uses gradient protection layer ensuring ≥4.5:1 text/icon contrast across light and dark video scenes.
+- [ ] Control bar uses gradient protection layer ensuring ≥4.5:1 text and ≥3:1 icon contrast across light and dark video scenes.
 - [ ] Timeline scrubber is accessible via mouse pointer dragging, touch gestures, and keyboard arrow keys.
-- [ ] Center big play button and bottom control buttons satisfy minimum tap targets (24x24px desktop, 44x44px touch/mobile).
-- [ ] Keyboard shortcuts (`Space`, `K`, `J`, `L`, `M`, `F`, `C`, Arrow keys) control video playback reliably.
+- [ ] Center big play button and bottom control buttons satisfy the 24x24px minimum tap target (44x44px on touch viewports).
+- [ ] Keyboard shortcuts (`Space`, `K`, `J`, `L`, `M`, `F`, `C`, Arrow keys) control playback only while focus is inside the player, and single-key shortcuts can be turned off or are focus-scoped (SC 2.1.4).
 - [ ] State updates (Play/Pause, Mute, Seek) trigger clear announcements in an `aria-live="polite"` region.
 - [ ] Sticky Picture-in-Picture mini-player mode activates cleanly when scrolling past primary video frame on long pages.

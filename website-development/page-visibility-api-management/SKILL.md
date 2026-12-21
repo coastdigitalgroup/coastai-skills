@@ -82,6 +82,16 @@ class VisibilityLifecycleController {
     }
   }
 
+  onHidden(fn) {
+    this.hiddenListeners.add(fn);
+    return () => this.hiddenListeners.delete(fn);
+  }
+
+  onVisible(fn) {
+    this.visibleListeners.add(fn);
+    return () => this.visibleListeners.delete(fn);
+  }
+
   notifyHidden() {
     this.hiddenListeners.forEach(fn => fn());
   }
@@ -90,6 +100,8 @@ class VisibilityLifecycleController {
     this.visibleListeners.forEach(fn => fn(backgroundDuration));
   }
 }
+
+const visibilityController = new VisibilityLifecycleController();
 ```
 
 ### 2. Pause and Resume Render Loops (`requestAnimationFrame` & Canvas)
@@ -223,7 +235,7 @@ document.addEventListener('visibilitychange', () => {
 
 ## Constraints
 
-- **Browser Lifecycle Differences:** On mobile OS environments (iOS Safari, Android Chrome), background tabs may be silently frozen or terminated by the OS memory manager without firing `pagehide` or `unload`. `visibilitychange` (`document.visibilityState === 'hidden'`) is the **only** reliable event guaranteed to execute before freezing.
+- **Browser Lifecycle Differences:** On mobile OS environments (iOS Safari, Android Chrome), background tabs may be silently frozen or terminated by the OS memory manager without firing `pagehide` or `unload`. `visibilitychange` to `'hidden'` is the last event you can reliably expect before a page is frozen or discarded; treat it as the end of the session and persist everything there.
 - **Timer Throttling Limits:** Browsers clamp `setInterval` and `setTimeout` delays in background tabs to a minimum of 1,000ms (1Hz) or even 1 minute (Chrome Budget-based throttling). Never use background timers for high-precision timekeeping; calculate duration using `performance.now()` or `Date.now()` upon returning to visible state.
 - **Audio Autoplay Policies:** Resuming video or audio playback automatically when returning to `visible` state may be blocked by browser Autoplay Policies if the user has not interacted with the document in the active window frame.
 
@@ -249,7 +261,7 @@ document.addEventListener('visibilitychange', () => {
 ## Validation Criteria
 
 ### 1. DevTools Rendering & Performance Audit
-- [ ] Open Chrome DevTools **Performance** panel or **Rendering** tab ("FPS meter").
+- [ ] Open Chrome DevTools **Performance** panel or **Rendering** tab ("Frame Rendering Stats").
 - [ ] Switch to another tab or minimize window for 10 seconds, then return.
 - [ ] Confirm `requestAnimationFrame` counts drop to zero and CPU usage halts while hidden.
 

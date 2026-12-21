@@ -154,8 +154,8 @@ Never rely solely on color to convey step status. Combine background color, bord
   ```
 - **Current Step Attribute:** Always attach `aria-current="step"` to the wrapper or active step item.
 - **Clickable Completed Steps:** Completed steps should be implemented as keyboard-focusable links (`<a>`) or buttons (`<button>`) allowing users to jump back (`Tab` + `Enter`/`Space`).
-- **Future / Pending Steps:** Future non-navigable steps should remain non-interactive (`<div role="text">` or `disabled` button) until prior steps pass validation.
-- **Focus Management on Transition:** When a user clicks "Next Step", move focus smoothly to the top heading (`<h1>` / `<h2>`) or primary input of the newly activated step canvas, announcing the new step title via an `aria-live="polite"` region.
+- **Future / Pending Steps:** Future non-navigable steps should remain non-interactive (a plain `<span>`/`<div>` with no role, or a button with `aria-disabled="true"`) until prior steps pass validation. (`role="text"` is not a valid ARIA role.) Include the state in text for screen readers (e.g., visually hidden "Not started").
+- **Focus Management on Transition:** When a user clicks "Next Step", move focus to the top heading (`<h1>` / `<h2>` with `tabindex="-1"`) of the newly activated step, whose text includes the position ("Step 2 of 4: Shipping"). Moving focus announces it, so do not also send the title to an `aria-live` region; reserve live regions for changes that happen without a focus move (e.g., a step being added by branching).
 
 ---
 
@@ -186,7 +186,7 @@ Never rely solely on color to convey step status. Combine background color, bord
 
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
   - Text labels against backgrounds must achieve at least **4.5:1** contrast ratio.
-  - Active nodes, completed nodes, and connector lines must achieve at least **3:1** non-text contrast against surrounding page surfaces.
+  - Active nodes, completed nodes, and any connector segment that conveys completion must achieve at least **3:1** non-text contrast against surrounding page surfaces. Pending tracks may be lighter only if the node's number and label already convey the state.
   - Non-color state indicators (checkmarks, numbers, bold text) MUST accompany color changes.
   - Clickable step nodes and navigation buttons must satisfy at least **44x44px** touch target dimensions (`24x24px` absolute minimum with surrounding margin per WCAG 2.2 SC 2.5.8).
 - **Responsiveness:**

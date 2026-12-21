@@ -84,8 +84,10 @@ Audit the calculator for cognitive load.
 Don't hide the value behind a lead wall initially.
 - **The "Teaser" Result:** Show a live, updating calculation as the user moves
   sliders or changes inputs. This creates "Momentum."
-- **The Labor Illusion:** Use subtle loading animations (e.g., "Calculating
-  your custom ROI...") to make the result feel more personalized and earned.
+- **The Labor Illusion:** When a full result genuinely takes time (a server-side
+  model or report generation), show what is being computed (e.g., "Applying
+  your team size and hourly rate...") rather than a bare spinner. Do not add
+  artificial delays to results that can render instantly.
 
 ### 4. Optimize the "Lead Exchange"
 
@@ -97,7 +99,7 @@ Place the lead form where the user's curiosity is highest.
 
 ### 5. Design the Persuasive Results Page
 
-The results must be authoritative enough to be used in a internal business case.
+The results must be authoritative enough to be used in an internal business case.
 - **Visual Evidence:** Use charts or graphs to show the "Before vs. After" or
   "Cumulative Savings over 3 years."
 - **Assumptions Transparency:** List the benchmarks and formulas used to build
@@ -116,13 +118,17 @@ The results must be authoritative enough to be used in a internal business case.
 - **Transparency Priority:** Always include a "How we calculate this" link.
   Opaque "Black Box" calculators are rarely trusted by B2B buyers.
 - **Mobile First:** Use large tap targets for sliders and ensure charts are
-  responsive (not just shrunk-down images).
+  responsive (not just shrunk-down images). Build sliders on native
+  `<input type="range">` with a visible label, paired with a number input for
+  exact values, so keyboard and screen-reader users can set them; give each
+  chart a text summary of the key number.
 
 ## Constraints
 
 - **Defensible Outputs:** Calculator results must be based on honest assumptions and a validated formula — inflated projections create unrealistic expectations and erode post-sale trust.
 - **Business Validation:** The formula inputs, weights, and assumptions must be reviewed and approved by product, finance, or sales before publishing.
 - **Appropriate Caveats:** Results should include clear disclaimers (e.g., "estimates vary by use case") to set accurate expectations.
+- **Regulated Calculators:** Loan, investment, and tax calculators can trigger financial advertising and disclosure rules (for example, in the US, showing a payment amount or rate for consumer credit can require APR and term disclosures under Regulation Z). Have compliance review these before launch and confirm current rules for each market.
 
 ## Non-Goals
 
@@ -146,7 +152,7 @@ The results must be authoritative enough to be used in a internal business case.
 ## Validation Criteria
 
 - [ ] **Completion Rate:** (Calculations Completed / Calculators Started) * 100.
-  Target: >60%.
+  Record the baseline and track it per input step to find where users quit.
 - [ ] **Lead Conversion Rate (LCR):** Percentage of calculator users who provide
   their contact info.
 - [ ] **Sales Velocity:** Measure if leads coming from the calculator close faster

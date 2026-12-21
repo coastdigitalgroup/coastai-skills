@@ -63,6 +63,13 @@ animations.
 
 - Use the asynchronous `navigator.clipboard.writeText(text)` API.
 - Wrap the call in a `try/catch` block to handle permissions or API unavailability.
+- Call it synchronously inside the click handler. If the text must be fetched
+  first, an `await fetch()` before `writeText()` can use up the user
+  activation in Safari and the write is rejected. Instead pass a promise:
+  `navigator.clipboard.write([new ClipboardItem({ 'text/plain':
+  fetch(url).then((r) => r.blob()) })])`.
+- Inside a cross-origin `<iframe>`, the embedding page must grant
+  `allow="clipboard-write"`.
 
 ### 3. Provide Immediate Visual Feedback
 
@@ -100,8 +107,8 @@ animations.
 
 - **User Activation:** Clipboard write actions *must* be triggered by a user
   gesture (click, keydown).
-- **Secure Context:** The Clipboard API requires a secure context (HTTPS) to
-  function in most browsers.
+- **Secure Context:** `navigator.clipboard` exists only in secure contexts
+  (HTTPS or `localhost`); on plain HTTP it is `undefined`.
 - **Accessibility:** The status announcement must be triggered in a way that
   doesn't interrupt the user's flow but is clearly heard.
 

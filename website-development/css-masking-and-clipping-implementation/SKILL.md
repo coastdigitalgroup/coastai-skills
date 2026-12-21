@@ -29,7 +29,7 @@ Using native CSS clipping and masking enables responsive, resolution-independent
 
 - **Simple Rounded Corners:** Standard rounded cards, buttons, or avatar frames. Use native CSS `border-radius` which is faster to rasterize and automatically clips background fills.
 - **Basic Opacity Fades:** Uniform element fading or overall transparency toggles. Use `opacity` or `rgba()` colors which run on the compositor thread without mask layer allocation.
-- **DOM Subtree Focus / Layout Truncation:** Scenarios where non-visible content must be completely removed from screen reader trees or keyboard focus order. CSS clipping visually clips rendering, but interactive elements inside clipped bounds remain reachable unless disabled with `inert`, `display: none`, or `tabindex="-3"`.
+- **DOM Subtree Focus / Layout Truncation:** Scenarios where non-visible content must be completely removed from screen reader trees or keyboard focus order. CSS clipping visually clips rendering, but interactive elements inside clipped bounds remain reachable unless removed with `inert`, `display: none`, or `visibility: hidden`.
 - **Full Viewport Morphing Transitions:** Multi-element document or route transitions across view states. Use the native `View Transitions API` (`document.startViewTransition()`).
 
 ---
@@ -41,13 +41,13 @@ Using native CSS clipping and masking enables responsive, resolution-independent
    - For geometry: CSS shapes (`circle()`, `ellipse()`, `polygon()`, `rect()`, `inset()`) or SVG `<path>` strings.
    - For alpha/gradient masking: Gradient stops (`linear-gradient`, `radial-gradient`), SVG mask URLs, or raster alpha images.
 3. **Interactive Constraints:** Keyboard focus requirements (`:focus-visible`), pointer events, hover states, and container boundary overflows.
-4. **Browser & Contrast Targets:** Support matrix requirements (e.g., `-webkit-mask-*` vendor prefixes for iOS Safari and Chromium) and Windows High Contrast / Forced Colors Mode behavior.
+4. **Browser & Contrast Targets:** Support matrix requirements (whether browsers older than the unprefixed-mask baseline of Chrome 120 / Safari 15.4 must be supported, which decides if `-webkit-mask-*` fallbacks are needed) and Windows High Contrast / Forced Colors Mode behavior.
 
 ---
 
 ## Outputs
 
-1. **Production-Ready CSS Stylesheet:** Declarative CSS implementing `clip-path` or `mask-image` / `-webkit-mask-image` with vendor prefixes and custom property hooks.
+1. **Production-Ready CSS Stylesheet:** Declarative CSS implementing `clip-path` or `mask-image` (with `-webkit-` fallbacks only when the support matrix requires them) and custom property hooks.
 2. **Preserved Focus & Outline Rules:** Accessible focus management ensuring focus rings remain fully visible outside or alongside clipped geometry using `outline-offset` or unclipped parent wrappers.
 3. **High Contrast / Forced Colors Fallbacks:** `@media (forced-colors: active)` overrides ensuring essential element borders and boundaries remain visible when custom CSS masks are suppressed by system themes.
 
@@ -67,7 +67,7 @@ Using native CSS clipping and masking enables responsive, resolution-independent
 │ 2. Construct Vector Path or Mask Gradient               │
 │    - Polygon coordinates (percentages / calc)           │
 │    - Linear/radial gradient stops (black/transparent)  │
-│    - Cross-browser prefixes (-webkit-mask-*)            │
+│    - Legacy -webkit-mask-* fallbacks if required        │
 └──────────────────────────┬──────────────────────────────┘
                            │
                            ▼
@@ -98,7 +98,7 @@ Identify whether the requirement calls for hard vector geometry (`clip-path`) or
 
 ### Step 2: Construct Properties & Vendor Prefixes
 - Apply `clip-path` using standard functions (`polygon()`, `circle()`, `inset()`) or `path()`.
-- Apply `mask-image` and `-webkit-mask-image` simultaneously to guarantee support across WebKit and Blink engines. Define matching `-webkit-mask-size`, `-webkit-mask-repeat`, and `-webkit-mask-position` properties.
+- Apply the standard `mask-image`, `mask-size`, `mask-repeat`, and `mask-position` properties. They are supported unprefixed in Chrome/Edge 120+, Safari 15.4+, and Firefox 53+. Only if the support matrix includes older Chromium or Safari versions, declare the matching `-webkit-mask-*` properties before the standard ones.
 
 ### Step 3: Protect Focus Outlines & Keyboard Navigation
 Because `clip-path` cuts off anything outside its defined geometry—including standard CSS `outline` focus rings—move `:focus-visible` ring styling to an unclipped outer parent container or construct an inset focus ring (`box-shadow: inset ...`) inside the valid shape area.
@@ -117,7 +117,7 @@ Test on Safari iOS, Chrome Desktop, and Firefox. Ensure mouse click areas match 
 | :--- | :--- | :--- |
 | **Edge Scroll Fade** | Gradient Alpha Mask | `mask-image: linear-gradient(...)`<br>`-webkit-mask-image: linear-gradient(...)` |
 | **Slanted / Angled Section** | Geometric Polygon Clip | `clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3rem), 0 100%)` |
-| **Badge Punch-Out / Cutout** | Multi-Mask Compositing OR Inset Circle | `mask-composite: subtract`<br>`-webkit-mask-composite: destination-out` |
+| **Badge Punch-Out / Cutout** | Multi-Mask Compositing OR Inset Circle | `mask-composite: subtract`<br>(legacy engines: a verified `-webkit-mask-composite` equivalent) |
 | **Custom SVG Vector Shape** | SVG Mask Element / Path Clip | `mask-image: url(#svg-mask-id)` OR<br>`clip-path: path("M...")` |
 | **Interactive Spotlight** | Radial Gradient + Custom Property | `mask-image: radial-gradient(circle at var(--x) var(--y), ...)` |
 | **Square to Circle Avatar Transition** | Interpolated Geometry | `transition: clip-path 300ms ease;`<br>`clip-path: inset(0 round 0%)` -> `inset(0 round 50%)` |
@@ -126,12 +126,12 @@ Test on Safari iOS, Chrome Desktop, and Firefox. Ensure mouse click areas match 
 
 ## Constraints
 
-1. **Vendor Prefixes Are Mandatory for Masking:** Standard `mask-image`, `mask-size`, `mask-repeat`, and `mask-position` are NOT fully supported without `-webkit-` prefixes in WebKit (Safari/iOS) and Chromium browsers. ALWAYS declare both `-webkit-mask-*` and standard `mask-*` properties.
+1. **Vendor Prefixes Depend on the Support Matrix:** Unprefixed `mask-*` properties (including `mask-composite`) have been supported across all three engines since Chrome 120 and Safari 15.4. Add `-webkit-mask-*` declarations only when older Chromium or Safari versions are in scope, and place them before the standard declarations.
 2. **Focus Outlines Are Clipped by `clip-path`:** Native browser focus indicators (`outline`) rendered outside the boundary of `clip-path` WILL be visually cut off. Focus indicators must be drawn internally using `box-shadow: inset` or handled on an unclipped container.
 3. **`clip-path` Restricts Hit Test Region; `mask-image` Does Not:**
    - `clip-path` shrinks the interactive pointer click/hover target strictly to the visible geometry.
    - `mask-image` alters visual opacity/transparency, but transparent pixels STILL receive mouse clicks and pointer events unless `pointer-events: none` or `clip-path` is also applied.
-4. **Forced Colors Mode Strips Custom Masks:** Windows High Contrast Mode (`forced-colors: active`) often overrides or ignores custom CSS gradients and SVG masks. Always provide fallback solid borders or outline indicators in forced-colors mode.
+4. **Forced Colors Mode Replaces Author Colors:** Windows High Contrast Mode (`forced-colors: active`) swaps author colors for system colors and removes `box-shadow`, so boundaries conveyed only by masked fades, colored gradients, or inset shadows can disappear. Always provide fallback solid borders or outline indicators in forced-colors mode.
 5. **Stacking Context Trigger:** Applying `clip-path` (other than `none`) or `mask-image` (other than `none`) forces the browser to create a new stacking context on that element.
 
 ---
@@ -146,18 +146,13 @@ Test on Safari iOS, Chrome Desktop, and Firefox. Ensure mouse click areas match 
 
 ## Common Failure Patterns
 
-### 1. The Missing WebKit Prefix (Invisible Mask in Safari/Chrome)
-- **Symptom:** Mask works in Firefox, but appears totally unmasked or completely invisible in Chrome and Safari.
-- **Root Cause:** Omitting `-webkit-mask-image`, `-webkit-mask-size`, and `-webkit-mask-repeat`.
-- **Fix:** Always include `-webkit-` prefixed variants alongside standard CSS mask properties.
+### 1. The Missing WebKit Fallback (Unmasked in Older Browsers)
+- **Symptom:** Mask works in current browsers, but appears unmasked in Chromium before 120 or Safari before 15.4, which the project still supports.
+- **Root Cause:** Relying only on unprefixed `mask-*` properties while the support matrix includes engines that understood only `-webkit-mask-*`.
+- **Fix:** When those versions are in scope, declare the `-webkit-` variants first and the standard properties after them. When they are not, the unprefixed properties alone are correct.
 
 ```css
-/* WRONG */
-.element {
-  mask-image: linear-gradient(to right, black 80%, transparent 100%);
-}
-
-/* CORRECT */
+/* Needed only when pre-2024 Chromium/Safari are supported */
 .element {
   -webkit-mask-image: linear-gradient(to right, black 80%, transparent 100%);
   mask-image: linear-gradient(to right, black 80%, transparent 100%);
@@ -176,8 +171,8 @@ Test on Safari iOS, Chrome Desktop, and Firefox. Ensure mouse click areas match 
 
 ### 4. Non-Standard `mask-composite` Syntax Mismatch
 - **Symptom:** Subtracting or intersecting multiple masks fails in Safari or Chrome.
-- **Root Cause:** Standard CSS uses `mask-composite: subtract`, whereas WebKit legacy uses `-webkit-mask-composite: destination-out` (or `source-out`).
-- **Fix:** Use appropriate keyword pairs for standard and WebKit compositing properties.
+- **Root Cause:** Standard CSS uses `mask-composite: add | subtract | intersect | exclude`, whereas the legacy `-webkit-mask-composite` uses Porter-Duff keywords (`source-over`, `source-out`, `source-in`, `xor`), and the two keyword sets are not interchangeable.
+- **Fix:** Use the standard keywords on `mask-composite`. If a legacy fallback is required, map each keyword deliberately (for example `exclude` to `xor`) and verify the result visually in the legacy engine, because the subtract-style Porter-Duff keyword you need depends on the order of your mask layers.
 
 ---
 

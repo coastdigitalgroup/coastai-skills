@@ -80,8 +80,9 @@ To prevent Google search "cloaking" penalties, add this JSON-LD structured data 
     <p>We will share the key benchmarks and the exact breakdown below...</p>
   </div>
 
-  <!-- 2. Gated Premium Section (Crawlable but visually restricted) -->
-  <div class="gated-premium-section css-blur-restriction">
+  <!-- 2. Gated Premium Section (Crawlable but visually restricted).
+       `inert` keeps its links out of the tab order and hides it from screen readers. -->
+  <div class="gated-premium-section css-blur-restriction" inert>
     <h3>Key Benchmarks for 2024</h3>
     <p>This text is crawled by Googlebot because of the schema markup above, but visually blurred for users.</p>
     <p>More detailed tables and high-value takeaways go here...</p>
@@ -89,9 +90,9 @@ To prevent Google search "cloaking" penalties, add this JSON-LD structured data 
 
   <!-- 3. Inline Paywall Overlay (Fixed position over the blurred content) -->
   <div class="paywall-lock-card">
-    <div class="lock-icon">🔒</div>
+    <div class="lock-icon" aria-hidden="true">🔒</div>
     <h2>Unlock the Full Report</h2>
-    <p>Join 45,000+ industry professionals who get our research directly in their inbox.</p>
+    <p>Join [actual subscriber count]+ industry professionals who get our research directly in their inbox.</p>
     <ul>
       <li>✓ Full interactive PDF download</li>
       <li>✓ 12 developer benchmark charts</li>
@@ -99,12 +100,13 @@ To prevent Google search "cloaking" penalties, add this JSON-LD structured data 
     </ul>
 
     <form class="paywall-form">
-      <input type="email" placeholder="Enter your work email" required />
+      <label for="paywall-email">Work email</label>
+      <input id="paywall-email" type="email" autocomplete="email" placeholder="you@company.com" required />
       <button type="submit" class="cta-button">Instant Free Access</button>
     </form>
 
     <div class="paywall-footer">
-      <button class="linkedin-login-button">Or Unlock with LinkedIn</button>
+      <button type="button" class="linkedin-login-button">Or Unlock with LinkedIn</button>
       <p>Already a subscriber? <a href="/login">Log In</a></p>
     </div>
   </div>

@@ -39,7 +39,7 @@ Use this checklist during development, QA testing, and accessibility code review
 ## 3. Touch Targets & Gesture Prevention (`touch-action`)
 
 - [ ] **WCAG Target Size Compliance:**
-  - [ ] Are all touch targets on mobile/tablet viewports at least 24×24px (WCAG 2.2 AAA Target Size)?
+  - [ ] Are all touch targets on mobile/tablet viewports at least 24×24px (WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA)?
   - [ ] Are primary navigation items and call-to-action buttons sized to at least 44×44px (iOS) or 48×48px (Android)?
   - [ ] If CSS layout constraints require small visual icons (e.g., 16px), is an invisible pseudo-element (`::before`) used to expand the hit zone?
 

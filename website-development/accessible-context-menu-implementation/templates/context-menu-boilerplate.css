@@ -23,11 +23,12 @@
   --cm-danger-hover-bg: #fff1f2;
 }
 
-/* Core Context Menu Container */
+/* Core Context Menu Container (popover="manual"; hidden by the UA until showPopover()) */
 .context-menu {
-  position: absolute;
-  z-index: 1000;
-  display: none; /* Controlled programmatically via JavaScript */
+  /* Override the UA popover centering; JS sets top/left from viewport coordinates */
+  position: fixed;
+  inset: auto;
+  color: var(--cm-text-color);
   background-color: var(--cm-bg);
   border: 1px solid var(--cm-border-color);
   border-radius: var(--cm-border-radius);
@@ -126,14 +127,18 @@
   color: #ffffff;
 }
 
+/* Coarse pointers (touch): enlarge rows to tap-friendly 44px targets */
+@media (pointer: coarse) {
+  .context-menu-item {
+    min-height: 44px;
+  }
+}
+
 /* Prevent native selection overlay on elements that trigger hold menus */
 .prevent-select {
-  -webkit-touch-callout: none; /* iOS Safari */
+  -webkit-touch-callout: none; /* iOS Safari: suppress the long-press callout */
   -webkit-user-select: none;   /* Safari */
-  -khtml-user-select: none;     /* Konqueror HTML */
-  -moz-user-select: none;      /* Firefox */
-  -ms-user-select: none;       /* Internet Explorer/Edge */
-  user-select: none;           /* Non-prefixed version, supported by Chrome, Opera, Edge */
+  user-select: none;
 }
 
 /* ==========================================================================
@@ -150,8 +155,10 @@
   }
 
   .context-menu-item[tabindex="0"]:focus {
-    background-color: SelectedText;
-    color: SelectedTextText;
+    background-color: Highlight;
+    color: HighlightText;
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
   }
 
   .context-menu-separator {

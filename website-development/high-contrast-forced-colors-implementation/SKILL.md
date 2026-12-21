@@ -78,7 +78,7 @@ Understand what the browser overrides when `forced-colors: active` is enabled:
 
 Common structural breaks:
 - Components using `box-shadow` for borders or focus rings become borderless and ringless because `box-shadow` is forced to `none`.
-- Custom checkboxes using a background color fill or CSS `background-image` checkmark icon lose their checkmark and fill.
+- Custom checkboxes using a background color fill or a gradient-drawn checkmark lose both, because the fill is forced to a system color and non-`url()` background images (gradients) are removed. A `url()` checkmark image survives but may be dark-on-dark against the forced `Canvas`.
 - Tabs using `background-color: #0066cc` for the active tab look identical to inactive tabs because all tab backgrounds turn into `Canvas` or `ButtonFace`.
 
 ### Step 3: Implement Dual-Purpose Transparent Borders
@@ -184,7 +184,7 @@ When building controls where the actual color is essential semantic information 
 
 - **Use `forced-color-adjust: none` ONLY when:**
   1. The component displays a color sample (color swatch, palette picker, status heatmaps, syntax highlighting where color conveys code meaning).
-  2. You explicitly set both `background-color` and `color` to ensure a minimum contrast ratio of 4.5:1 against `Canvas`.
+  2. You explicitly set both `background-color` and `color` on the opted-out element (and any text inside it meets 4.5:1 against that background), because the system no longer pairs them for you.
   3. You provide a visible `border: 2px solid CanvasText` or `Highlight` so the element remains discernible against high-contrast system backgrounds.
 - **DO NOT use `forced-color-adjust: none`** on entire components, buttons, dialogs, or typography to bypass system contrast themes. Bypassing forced colors on general UI harms low-vision users who rely on high-contrast system themes.
 
@@ -193,7 +193,7 @@ When building controls where the actual color is essential semantic information 
 ## Constraints
 
 - **Shadows are Stripped:** CSS `box-shadow`, `text-shadow`, and `filter: drop-shadow()` are forced to `none` by browsers in forced-colors mode. Never rely exclusively on shadows for elevation, borders, focus rings, or component boundaries.
-- **Background Images are Hidden:** Background images (`background-image: url(...)`) are typically suppressed unless they contain `gradient()` values or are specifically preserved. Rely on SVGs, inline text, or borders for icons and status markers.
+- **Gradient Backgrounds are Removed:** In forced colors, `background-image` values that are not `url()` images (linear, radial, and conic gradients) are set to `none`; `url()` images are kept but are not recolored, so a dark icon can disappear against a dark `Canvas`. Rely on inline SVG using `currentColor`, inline text, or borders for icons and status markers.
 - **Color Contrast Assurance with `Highlight`:** When assigning `background-color: Highlight`, always explicitly set `color: HighlightText`. Never mix custom RGB colors with system color keywords (e.g., `background-color: Highlight; color: #ffffff`), as the user's `Highlight` theme color may be yellow or white, causing invisible white-on-white text.
 - **Border Box Layout Shift:** Adding a `1px` border inside `@media (forced-colors: active)` can cause layout jumps if `box-sizing: border-box` is not set or if layout space was not reserved. Always use `border: 1px solid transparent` in default styles or use `outline`.
 

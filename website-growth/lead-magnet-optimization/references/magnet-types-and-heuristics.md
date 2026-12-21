@@ -31,9 +31,11 @@ When you give someone something valuable first, they feel a subconscious obligat
 
 ## 3. The "Cost" of Data (Friction Heuristics)
 
-- **Email only:** ~25-50% conversion rate (on highly targeted traffic).
-- **Email + Name:** ~15-30% conversion rate.
-- **Email + Name + Company/Role:** ~5-15% conversion rate.
-- **Phone Number:** Usually causes a 40-60% drop in conversion from the baseline.
+Opt-in rates fall as the form asks for more; the size of each drop depends on traffic source, offer, and placement, so measure it on your own pages rather than relying on published ranges.
+
+- **Email only:** Highest opt-in rate; the default for checklists, templates, and cheat sheets.
+- **Email + Name:** Small drop; justified when the nurture sequence is personalized.
+- **Email + Name + Company/Role:** Larger drop; justified only when sales will route the lead.
+- **Phone Number:** Usually the largest single drop; ask only when a call is the promised next step.
 
 **Decision Rule:** Only ask for data you will *immediately* use to personalize the delivery or qualify the lead. If you aren't going to call them in the next 24 hours, don't ask for a phone number on a lead magnet.

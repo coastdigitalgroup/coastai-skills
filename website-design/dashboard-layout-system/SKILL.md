@@ -48,11 +48,11 @@ A systematic approach resolves common spatial friction points—such as "scroll-
 
 Lock the main browser viewport to prevent overall page scrolling and rubber-banding. All layout components must fit within this rigid viewport container, and scrolling must be delegated strictly to isolated content panes:
 
-- Set the parent container (e.g., `.app-shell`) to `width: 100vw` and `height: 100dvh` (dynamic viewport height) with `overflow: hidden`.
+- Set the parent container (e.g., `.app-shell`) to `width: 100%` (not `100vw`, which includes the classic scrollbar width and causes horizontal overflow on desktop) and `height: 100dvh` (dynamic viewport height) with `overflow: hidden`.
 - Partition the `.app-shell` using a 2-tier layout grid:
   - **Tier 1 (Outer Grid):** Separates the left sidebar from the right content workspace.
   - **Tier 2 (Inner Grid):** Separates the workspace top-bar/header from the scrolling content canvas.
-- For scrollable panes, apply `overflow-y: auto` and `-webkit-overflow-scrolling: touch` to ensure smooth inertia scrolling on mobile Safari.
+- For scrollable panes, apply `overflow-y: auto`, `min-height: 0` (so grid/flex children can shrink and actually scroll), and `overscroll-behavior: contain` so reaching the end of a pane does not chain scrolling to the shell.
 
 ### 2. Define Pane Visual Anchors and Borders
 

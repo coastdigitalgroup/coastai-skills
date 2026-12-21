@@ -162,7 +162,7 @@
       /* Linear gradient driven by typed variables */
       background: linear-gradient(var(--typed-angle), var(--typed-color), #8b5cf6);
 
-      /* Smooth 60fps interpolation enabled by @property typing */
+      /* Smooth interpolation enabled by @property typing (main-thread repaint each frame) */
       transition:
         --typed-angle 0.8s cubic-bezier(0.4, 0, 0.2, 1),
         --typed-color 0.8s ease;
@@ -250,7 +250,7 @@
     <!-- AFTER CARD: GRADIENT TRANSITION -->
     <div class="demo-card">
       <h2>Typed @property Variables</h2>
-      <span class="badge badge-good">After: Smooth 60fps</span>
+      <span class="badge badge-good">After: Smooth Interpolation</span>
       <div class="after-box">
         Hover Me
         <br>(Smooth Interpolation)
@@ -290,7 +290,9 @@
           initialValue: '0deg'
         });
       } catch (e) {
-        // Handle property already registered in CSS
+        // InvalidModificationError: registerProperty() already ran for this
+        // name (e.g., the script was evaluated twice). An @property rule for
+        // the same name would not throw; the JS registration takes precedence.
       }
     } else {
       statusEl.textContent = 'CSS.registerProperty is NOT supported in this browser. Untyped fallbacks will apply.';

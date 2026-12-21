@@ -75,8 +75,8 @@ This skill produces:
 For single-thumb sliders, use a standard labeled input. For dual-thumb sliders, overlap two native inputs inside a shared positioning context. Wrapping them in a container allows positioning the visual tracks and thumbs perfectly.
 
 ```html
-<!-- Dual Range Slider Semantic Structure -->
-<div class="range-slider-container">
+<!-- Dual Range Slider Semantic Structure: role="group" names the pair -->
+<div class="range-slider-container" role="group" aria-label="Price range">
   <!-- Visual background and progress tracks -->
   <div class="range-slider-track-bg"></div>
   <div class="range-slider-track-fill" id="sliderFill"></div>
@@ -137,7 +137,18 @@ The secret to dual-thumb sliders with native inputs is **overlapping**. By posit
   appearance: none;
   -webkit-appearance: none;
   margin: 0;
-  outline: none;
+  outline: none; /* The focus ring is drawn on the thumb below */
+}
+
+/* Visible focus ring on the focused thumb (never remove focus without a replacement) */
+.range-slider-container input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.range-slider-container input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
 }
 
 /* Re-enable interaction specifically on the thumb handles */
@@ -226,13 +237,14 @@ We must handle value collisions (e.g., minimum value must not exceed maximum val
 ```javascript
 const minGap = 20; // Minimum distance threshold between thumbs
 
-function syncValues() {
-  let valMin = parseInt(sliderMin.value);
-  let valMax = parseInt(sliderMax.value);
+function syncValues(event) {
+  let valMin = parseInt(sliderMin.value, 10);
+  let valMax = parseInt(sliderMax.value, 10);
 
-  // Ensure collision boundaries are respected
+  // Ensure collision boundaries are respected. Use the event target, not
+  // document.activeElement: some browsers do not focus a range input on pointer drag.
   if (valMax - valMin < minGap) {
-    if (document.activeElement === sliderMin) {
+    if (event?.target === sliderMin) {
       sliderMin.value = valMax - minGap;
     } else {
       sliderMax.value = valMin + minGap;
@@ -301,7 +313,7 @@ sliderMax.addEventListener('input', updateScreenReaderLabels);
 ## Constraints
 
 - **Touch Interaction Targets:** The actual clickable target or grabbable handle must meet WCAG 2.2 SC 2.5.8 (Target Size - Minimum 24x24px, preferably 44x44px padding around the track to prevent missed taps).
-- **Interactive Focus Ring:** Focus indicators on the thumbs must be high-contrast (minimum 3:1) and never be cut off or clipped by overflow/clip limits of the outer container (WCAG 2.2 SC 2.4.11).
+- **Interactive Focus Ring:** Focus indicators on the thumbs must be visible (WCAG SC 2.4.7), reach at least 3:1 contrast against adjacent colors (SC 1.4.11 Non-text Contrast), and never be clipped by `overflow` on the outer container.
 - **Reduced Motion:** If using smooth CSS transition effects on thumb moves or track fills, wrap transitions in `@media (prefers-reduced-motion: no-preference)` to respect user choices.
 - **Form Integrity:** Ensure the slider inputs participate naturally in forms. Submitting the parent form must pass the min/max input names and current values accurately.
 
@@ -318,7 +330,7 @@ sliderMax.addEventListener('input', updateScreenReaderLabels);
 ## Common Failure Patterns
 
 - **The Stacking Deadlock:** Placing two inputs in the DOM where the min slider is underneath the max slider. When they touch, the min slider can never be hovered or grabbed with a mouse again.
-- **Ignoring Vendor Prefixes:** Creating rules for `.range-slider-container input[type="range"]::slider-thumb` without writing independent rule sets for `-webkit-slider-thumb` and `-moz-range-thumb`. If grouped together in a single selector block, browsers discard the entire CSS block when they encounter an unrecognized vendor pseudo-selector.
+- **Ignoring Vendor Prefixes:** Creating rules for `.range-slider-container input[type="range"]::slider-thumb` without writing independent rule sets for `-webkit-slider-thumb` and `-moz-range-thumb`. If grouped together in a single selector list, a browser that does not recognize one of the vendor pseudo-elements drops that entire rule.
 - **Color Contrast Flaws:** Choosing weak yellow, light grey, or pastel colored track highlights that fall under the 3:1 ratio for non-text graphics, rendering the active progress selection invisible to low-vision users.
 - **Keyboard Neglect:** Creating custom slider handles using standard `<div>` wrappers and forgetting to attach `tabindex="0"`, `role="slider"`, keydown listeners for arrow keys, or `aria-valuenow` attributes.
 
@@ -347,5 +359,5 @@ sliderMax.addEventListener('input', updateScreenReaderLabels);
 ### Step 4: Touch and Interaction Reliability
 - [ ] Open the implementation on a mobile touch emulator or actual mobile device.
 - [ ] Attempt to drag both thumbs. Ensure dragging works smoothly without jumping, visual stutter, or vertical screen scrolling/bouncing.
-- [ ] Verify that tapping on the empty track moves the closest thumb to that click coordinate instead of jamming.
+- [ ] With `pointer-events: none` on the inputs, taps on the empty track do nothing by default. If you add a `pointerdown` handler on the container to move the nearest thumb, verify it moves the closest thumb to that coordinate, updates its value, and fires `input`.
 - [ ] Verify that when both thumbs are placed at the exact same value (touching), you are still able to select and slide them both outward again.

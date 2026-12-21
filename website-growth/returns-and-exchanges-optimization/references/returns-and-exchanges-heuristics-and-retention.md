@@ -50,4 +50,4 @@ Where:
 2. **Rule of Immediate Stock Locking:** As soon as an exchange SKU is selected in the return portal, temporarily reserve that item in the WMS/inventory system for 15 minutes to prevent out-of-stock failure during drop-off.
 3. **Rule of Transparent Fee Disclosure:** Never wait until the final submit button to show return fee deductions. Always display:
    > *"Original payment refund: $100.00 − $6.95 processing fee = $93.05 net refund."*
-4. **Rule of Printerless Mobile Drop-Off:** Over 68% of return portal sessions occur on mobile devices. Requiring a printed shipping label creates immediate friction; always offer digital carrier QR code scanning (USPS, UPS, Happy Returns).
+4. **Rule of Printerless Mobile Drop-Off:** Many return portal sessions happen on mobile devices (check your own device split). Requiring a printed shipping label creates immediate friction; always offer digital carrier QR code scanning (USPS, UPS, Happy Returns).

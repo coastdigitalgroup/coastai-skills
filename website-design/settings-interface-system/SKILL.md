@@ -67,7 +67,7 @@ Choose a clear state persistence mechanism for each settings card:
 - **Batch-Save Pattern (Dirty State):**
   - Used for high-stakes forms or highly correlated fields (updating password, billing address).
   - *Feedback:* Display a floating, fixed-position header or footer banner indicating "You have unsaved changes."
-  - *Actions:* Provide two prominent buttons: "Save Changes" (Primary CTA) and "Discard" (Secondary styled text). Disable the sidebar/tab navigation when dirty, or trigger a "Loss of unsaved changes" confirmation modal if the user attempts to click away.
+  - *Actions:* Provide two prominent buttons: "Save Changes" (Primary CTA) and "Discard" (Secondary styled text). Disable the sidebar/tab navigation when dirty, or trigger a "Loss of unsaved changes" confirmation modal if the user attempts to click away. For tab closes and full reloads, register a `beforeunload` handler (call `event.preventDefault()`) only while the form is dirty and remove it after save; never use the `unload` event, which is deprecated and unreliable.
 
 ### 4. Design High-Density Settings Matrices
 
@@ -81,7 +81,7 @@ For notification centers or granular permission tables:
 irreversible, destructive actions require a dedicated visual treatment:
 - **Visual Isolation:** Group actions (Deactivate Workspace, Delete Account) into a single card at the absolute bottom of the layout.
 - **High Contrast Danger Alerts:** Use red borders, a subtle light-red warning background, and bold warnings detailing the consequences.
-- **Double-Confirmation Modal:** Do not trigger destruction instantly. Clicking the action button must open a modal (`overlay-and-dialog-system`) requiring the user to explicitly type the name of the resource (e.g., "delete workspace-name") to confirm.
+- **Double-Confirmation Modal:** Do not trigger destruction instantly. Clicking the action button must open a native `<dialog>` via `showModal()` (`overlay-and-dialog-system`), which keeps focus inside and the page inert, requiring the user to explicitly type the name of the resource (e.g., "delete workspace-name") to confirm.
 
 ### 6. Design for Mobile Responsiveness
 
@@ -102,7 +102,7 @@ irreversible, destructive actions require a dedicated visual treatment:
   - Form controls must use programmatically associated labels (`<label for="...">`) or `aria-labelledby`.
   - Use `aria-live="polite"` on inline auto-save indicators so screen readers are notified of background saves without disrupting typing focus.
   - Active focus indicators must satisfy a contrast ratio of at least `3:1` and must not be obscured by sticky headers or the unsaved changes banner (WCAG 2.2 SC 2.4.11).
-- **Responsiveness:** Multi-column grid tables must stack into clean rows or horizontal-scroll tables on small viewports. Text elements must use `word-break: break-word` to prevent long API keys or webhook URLs from overflowing.
+- **Responsiveness:** Multi-column grid tables must stack into clean rows or horizontal-scroll tables on small viewports. Text elements must use `overflow-wrap: anywhere` (not the deprecated `word-break: break-word`) to prevent long API keys or webhook URLs from overflowing.
 - **Visual Hierarchy:** Group related settings into visually isolated "cards" with standard margin spacing (`--space-l`) to reduce cognitive load compared to a single infinite list.
 
 ## Common Failure Patterns

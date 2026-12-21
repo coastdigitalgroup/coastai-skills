@@ -49,7 +49,7 @@ Lending money online is fraught with perceived risk. Shoppers are highly protect
     3.  *Commitment:* Can I cancel or return the item?
 *   **The Reassurance Formula:** Ensure that the info popup or widget subtitle directly handles these concerns:
     *   *"Interest-free"* or *"0% APR"*
-    *   *"No impact on your credit score"* or *"Soft credit check only"*
+    *   The provider's approved wording on credit checks and reporting (never write your own "no impact on your credit score" claim; providers may run credit checks and increasingly report BNPL loans to credit bureaus)
     *   *"Easy 30-day returns remain valid"*
 
 ---

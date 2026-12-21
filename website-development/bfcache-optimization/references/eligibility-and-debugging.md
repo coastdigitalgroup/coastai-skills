@@ -18,12 +18,15 @@ handler has performed destructive cleanup.
 
 ### 2. `Cache-Control: no-store`
 The `no-store` directive tells the browser that the response should never be
-stored in any cache, including the in-memory bfcache.
+stored in any cache. It has historically excluded pages from bfcache in every
+browser. Chrome has begun admitting some `no-store` pages when no cookies
+changed, so treat the behavior as browser-specific and test it.
 
-**Solution:** Use `Cache-Control: no-cache` or `must-revalidate`. These allow
-the page to be kept in bfcache, as the browser will still perform a
-re-validation check (or handle it via the `persisted` event) when the user
-navigates back.
+**Solution:** Use `Cache-Control: no-cache` or `max-age=0, must-revalidate`
+unless `no-store` is truly required for security. These allow the page to be
+kept in bfcache. Note that a bfcache restore does **not** revalidate with the
+server: the page comes back exactly as it was, so refresh any data that may be
+stale in a `pageshow` handler when `event.persisted` is `true`.
 
 ### 3. Active "Blocking" Connections
 Some browsers will exclude a page if it has active connections that it doesn't
@@ -56,11 +59,12 @@ Chrome provides a dedicated panel for auditing bfcache eligibility.
 
 | Feature | Chrome / Edge | Firefox | Safari |
 | :--- | :--- | :--- | :--- |
-| **Bfcache Support** | Yes | Yes | Yes (First to implement) |
-| **`unload` behavior** | Blocks | Blocks | Usually Blocks |
-| **`no-store` behavior** | Blocks | Blocks | Blocks |
+| **Bfcache Support** | Yes | Yes | Yes |
+| **`unload` behavior** | Blocks on desktop (Chrome for Android may still cache the page and skip `unload`); Chrome is phasing out `unload` | Blocks | Does not block, but `unload` is not fired when the page enters bfcache |
+| **`no-store` behavior** | Historically blocks; now admits some pages when no cookies changed | Blocks | Blocks |
 | **`persisted` property** | Supported | Supported | Supported |
 
-*Note: Safari (WebKit) is often more aggressive with bfcache and may cache
-pages even with certain blockers, but following the standards in this skill
-ensures compatibility across all three engines.*
+*Note: Eligibility rules differ between engines and change over time. Because
+`unload` is unreliable everywhere (it blocks bfcache in some browsers and is
+skipped in others), replacing it with `pagehide` and `visibilitychange` is the
+right move for every engine. Verify current behavior in each target browser.*

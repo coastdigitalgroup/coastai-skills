@@ -77,7 +77,7 @@ Queries the physical dimensions (`width`, `height`, `inline-size`, `block-size`)
 
 ## 2. Boundary Fallbacks (`@position-try` & `position-try-fallbacks`)
 
-When an anchored element overflows the visual viewport boundary (e.g., when scrolling near page edges), `@position-try` rules and `position-try-fallbacks` allow automatic layout adaptation on the compositor thread.
+When an anchored element overflows the visual viewport boundary (e.g., when scrolling near page edges), `@position-try` rules and `position-try-fallbacks` allow automatic layout adaptation by the browser layout engine, with no scroll listeners.
 
 ### Built-in Flip Keywords:
 - `flip-block`: Flips vertical positioning (e.g., `bottom` converts to `top`).

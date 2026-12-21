@@ -138,7 +138,8 @@
       scrollbar-color: var(--scroll-thumb) var(--scroll-track);
     }
 
-    /* Legacy WebKit / Blink Engine Fallbacks */
+    /* Legacy WebKit Fallbacks (Safari, Chromium < 121; Chromium 121+ ignores
+       these because scrollbar-width/scrollbar-color are set above) */
     .scroll-box-after::-webkit-scrollbar {
       width: 10px;
       height: 10px;
@@ -172,7 +173,7 @@
     /* Windows Forced Colors (High Contrast Mode) Support */
     @media (forced-colors: active) {
       .scroll-box-after {
-        scrollbar-color: ButtonText Canvas;
+        scrollbar-color: auto; /* Reset to auto by forced colors anyway */
         border: 2px solid CanvasText;
       }
 
@@ -278,7 +279,7 @@
         <p>2. Focusable via keyboard Tab key with prominent <code>:focus-visible</code> outline.</p>
         <p>3. Operable with Arrow Up/Down, PageUp/PageDown, and Home/End keys.</p>
         <p>4. Annotated with <code>role="region"</code> and <code>aria-label</code> for screen readers.</p>
-        <p>5. Adapts to Windows Forced Colors Mode using system <code>ButtonText</code> and <code>Canvas</code> tokens.</p>
+        <p>5. Adapts to Windows Forced Colors Mode: standard scrollbars reset to system colors, WebKit thumbs use <code>ButtonText</code> and <code>Canvas</code>.</p>
         <p>6. End of scrollable area.</p>
       </div>
 

@@ -36,7 +36,9 @@ without hiding critical information or creating accessibility barriers.
 - **Critical Instructions:** If a user *must* read the information to proceed
   (e.g., legal warnings or "how-to" steps), do not hide it.
 - **Search-Heavy Pages:** If users need to use the browser's "Find" (Cmd/Ctrl+F)
-  frequently; hidden accordion content is often not searchable by default.
+  frequently and the implementation hides panels with `display: none`. Native
+  `<details>` and `hidden="until-found"` panels let find-in-page reveal matches
+  in supporting browsers; verify in each target browser before relying on it.
 - **Single Item Disclosure:** Use a simple "Show More" link or a single
   disclosure component if there is only one piece of content to toggle.
 - For the accordion's disclosure markup, ARIA state, and keyboard behaviour in code, use `accessible-accordion-implementation`.
@@ -90,7 +92,9 @@ Apply `visual-hierarchy-system` to ensure the accordion is recognizable:
 Choose the behavior pattern:
 
 - **Exclusive (Single-Open):** Opening one item automatically closes the
-  others. Best for focus and reducing page length.
+  others. Best for focus and reducing page length. With native `<details>`,
+  give every item in the group the same `name` attribute to get this behavior
+  without script.
 - **Multi-Open:** Multiple items can remain open. Best for when users need to
   compare information across sections.
 - **Default State:** Determine if the first item should be open by default
@@ -112,7 +116,11 @@ Apply `fluid-spacing-system` to the interior:
 
 - **Keyboard:** Users must be able to `Tab` to headers and use `Enter/Space`
   to toggle, per the ARIA APG Accordion pattern.
-- **ARIA:** Wrap each trigger in a heading element (`<h3><button
+- **Native first:** For simple disclosure, `<details>`/`<summary>` provides
+  the expanded state, keyboard toggling, and find-in-page reveal without ARIA.
+  Use the custom button pattern below when the header must be a real heading
+  in the document outline or the design cannot be built on `<summary>`.
+- **ARIA (custom pattern):** Wrap each trigger in a heading element (`<h3><button
   aria-expanded="true/false" aria-controls="panel-id">...</button></h3>`) and
   give the panel `role="region"` with `aria-labelledby` pointing back to the
   trigger when panels contain substantial content.
@@ -132,8 +140,8 @@ Apply `fluid-spacing-system` to the interior:
 
 ## Constraints
 
-- **Accessibility:** Headers must use semantic heading tags (H2-H4) containing
-  a `<button>` for keyboard access; meets WCAG 2.2 SC 2.5.8 minimum target size
+- **Accessibility:** Custom headers must use semantic heading tags (H2-H4)
+  containing a `<button>` for keyboard access (or native `<details>`/`<summary>`); meets WCAG 2.2 SC 2.5.8 minimum target size
   (24x24px).
 - **Responsiveness:** Accordion width should be fluid (100% of parent). Panel
   content must be fully responsive.
@@ -157,7 +165,8 @@ Apply `fluid-spacing-system` to the interior:
 
 - [ ] Every accordion item has a clear visual indicator (e.g., chevron).
 - [ ] Headers are keyboard-accessible (button-based) with visible focus states.
-- [ ] `aria-expanded` and `aria-controls` are correctly defined.
+- [ ] Custom triggers expose `aria-expanded` and `aria-controls`; native
+      `<details>` items expose state without added ARIA.
 - [ ] Internal spacing follows the fluid spacing system.
 - [ ] The exclusive/multi-open logic is appropriate for the content type.
 - [ ] The accordion transitions smoothly without breaking layout.

@@ -90,7 +90,7 @@ Evaluate feature content complexity and choose the optimal spatial layout patter
 - **Pattern B: Alternating 2-Column Zigzag Rows (2–4 Deep Features):**
   - Best for primary product capabilities requiring screenshot or video proof.
   - Row 1: Text Left (50%), Media Right (50%). Row 2: Media Left (50%), Text Right (50%).
-  - Maintains visual balance down the page and prevents visual monomania.
+  - Maintains visual balance down the page and avoids visual monotony.
 - **Pattern C: Interactive Tabbed Switcher (3–5 Complex Sub-Features):**
   - Best when space is constrained or features share a central visual frame (e.g., dashboard preview).
   - Top or left navigation tabs trigger active panel updates showing corresponding copy and media.
@@ -127,7 +127,7 @@ Guide the reader's eye sequentially through section context, capability title, a
   - Must include explicit hover/focus underline transitions and minimum 4.5:1 contrast ratio.
 
 ### 4. Implement Responsive Breakpoint Adaptation
-Ensure seamless transformation from multi-column desktop to single-column mobile viewports:
+Define how multi-column desktop layouts collapse to single-column mobile viewports:
 
 - **Desktop (`≥1024px`):** Full multi-column grid, alternating 2-column rows, or sticky scroll pinned panels.
 - **Tablet (`768px – 1023px`):**
@@ -187,9 +187,9 @@ Guarantee full accessibility for keyboard users and screen reader assistive tech
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
   - **SC 1.4.3 Contrast (Minimum):** All feature headings, body text, tab labels, and micro-CTA links must meet **4.5:1** contrast ratio against background surfaces.
   - **SC 2.1.1 Keyboard:** All tab switchers and micro-CTAs must be 100% operable via keyboard without mouse dependency.
-  - **SC 2.4.7 Focus Visible:** Focus indicators must be clearly visible with at least 3:1 contrast against surrounding colors.
+  - **SC 2.4.7 Focus Visible / SC 1.4.11 Non-text Contrast:** Focus indicators must be clearly visible with at least 3:1 contrast against surrounding colors.
   - **SC 2.3.1 Three Flashes or Below:** Video or animated feature previews must not contain rapidly flashing elements.
-  - **SC 2.2.2 Pause, Stop, Hide:** Autoplaying video loops or lottie feature animations must include a pause button or honor `prefers-reduced-motion`.
+  - **SC 2.2.2 Pause, Stop, Hide:** Autoplaying video loops or lottie feature animations that run longer than 5 seconds must include a visible pause control. Also do not autoplay at all when `prefers-reduced-motion: reduce` is set; honoring the media query alone does not satisfy 2.2.2.
 - **Responsive Layout Integrity:**
   - Must never produce horizontal scrollbars on mobile screens down to `320px` width.
   - Images must use `max-width: 100%; height: auto; aspect-ratio: ...` to prevent layout collapse before loading.
@@ -216,5 +216,5 @@ Guarantee full accessibility for keyboard users and screen reader assistive tech
 - [ ] Typography follows a clear hierarchy: Eyebrow tag, Section `h2`, Feature item `h3`, body text, and micro-CTA links.
 - [ ] Micro-CTA links and interactive tab buttons meet WCAG AA contrast (≥4.5:1) and visible focus requirements (≥3:1).
 - [ ] On mobile viewports (`<768px`), all alternating rows stack cleanly with text preceding media for every feature.
-- [ ] Interactive tabbed feature switchers implement standard `role="tablist"`, `aria-selected"`, and keyboard arrow navigation.
-- [ ] Autoplaying animated previews or lottie files respect `prefers-reduced-motion`.
+- [ ] Interactive tabbed feature switchers implement standard `role="tablist"`, `aria-selected`, and keyboard arrow navigation.
+- [ ] Autoplaying animated previews or lottie files have a visible pause control and do not autoplay under `prefers-reduced-motion: reduce`.

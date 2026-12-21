@@ -81,15 +81,22 @@ navigable and understandable by users of assistive technologies.
 
 ### 4. Implement Focus and Visibility Management
 
-- For "hidden" slides (those off-screen), ensure they are not focusable until
-  they are brought into view.
-- _Tip:_ Use `IntersectionObserver` to toggle `tabindex="-1"` and
-  `aria-hidden="true"` on slides as they enter/exit the viewport.
+- **Button-driven carousels (one slide shown at a time):** Make off-screen
+  slides unreachable. Use `IntersectionObserver` (threshold around `0.5`) to
+  toggle the `inert` attribute on each slide as it leaves and enters view.
+  `inert` removes the slide and all of its descendants from the tab order and
+  accessibility tree; `tabindex="-1"` on the slide does not affect its
+  focusable children, and `aria-hidden` alone leaves them tabbable.
+- **Free-scrolling scroll-snap carousels:** Leave slides reachable. Tabbing
+  to a link in an off-screen slide scrolls it into view natively; making it
+  inert would hide content that touch and screen reader users can scroll to.
 
 ### 5. Handle Auto-play (if required)
 
 - **Mandatory Pause Button:** Any auto-playing carousel must have a visible
-  "Pause" button.
+  "Pause" button (WCAG 2.2.2 Pause, Stop, Hide applies to motion that starts
+  automatically and lasts more than 5 seconds). Place it first in the
+  carousel's tab order.
 - **Hover/Focus Pause:** Auto-play must stop when the user hovers over the
   carousel or focuses any element within it.
 - **Prefers-Reduced-Motion:** Respect system settings by disabling auto-play if
@@ -99,6 +106,9 @@ navigable and understandable by users of assistive technologies.
 
 - Use an `aria-live="polite"` region to announce the current slide (e.g., "Slide
   2 of 5") when the user interacts with the controls.
+- Set that region to `aria-live="off"` while auto-play is running and back to
+  `"polite"` when it stops; otherwise every automatic rotation interrupts
+  screen reader users.
 
 ## Decision Rules
 

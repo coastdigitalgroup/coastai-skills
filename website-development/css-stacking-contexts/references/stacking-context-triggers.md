@@ -10,7 +10,7 @@ relative only to that context.
 | :----------------- | :----------------------------------------------------------------------------------------------- |
 | **Root**           | The `<html>` element always forms the base stacking context.                                     |
 | **Position**       | `absolute` or `relative` with a `z-index` value other than `auto`.                               |
-| **Fixed/Sticky**   | `position: fixed` or `position: sticky` (sticky only in some older browsers, but generally yes). |
+| **Fixed/Sticky**   | `position: fixed` or `position: sticky`, always (even with `z-index: auto`).                     |
 | **Flex/Grid**      | A child of a flex/grid container with `z-index` other than `auto`.                               |
 | **Opacity**        | `opacity` value less than `1`.                                                                   |
 | **Mix Blend Mode** | `mix-blend-mode` value other than `normal`.                                                      |
@@ -30,6 +30,14 @@ change the element:
 - `will-change` (when specifying any property that would create a context)
 - `contain` (values like `layout`, `paint`, or composites like `content` or
   `strict`)
+- `container-type: size` or `inline-size` (size container queries)
+
+## The Top Layer
+
+Elements opened with `<dialog>.showModal()` or the `popover` attribute render in
+the **top layer**, above every stacking context in the document and outside any
+ancestor `overflow` clip. They need no `z-index`, so prefer them over large
+`z-index` values for modals, popovers, tooltips, and menus.
 
 ## Critical Behaviors to Remember
 

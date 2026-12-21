@@ -27,7 +27,9 @@ export class BaseCustomElement extends HTMLElement {
     this._abortController = null;
     this._shadowRoot = null;
 
-    // Automatically attach open shadow root if template provided
+    // Automatically attach open shadow root if template provided.
+    // renderTemplate()/renderStyles() run during construction: they must not read
+    // or set host attributes or light DOM children (do that in onComponentConnect).
     const templateHTML = this.renderTemplate();
     const styleHTML = this.renderStyles();
 

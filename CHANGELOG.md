@@ -20,6 +20,41 @@ All notable changes to this project will be documented here. The format follows
 
 ### Fixed
 
+- Completed the per-skill depth audit (`AUDIT.md` content pass) across all
+  310 skills and their support files. Every `SKILL.md` was read in full and
+  corrected in place where it was wrong, outdated, or too vague to execute:
+  - **Accessibility:** wrong WCAG criterion numbers, levels, and thresholds
+    (most often 2.5.8 vs. 2.5.5 target sizes, 1.4.11 non-text contrast, and
+    the 2.4.11-2.4.13 focus criteria); outdated ARIA (`aria-grabbed`,
+    `role="menu"` for site navigation, combobox role on a wrapper,
+    `aria-label` on generic elements); manual focus traps and `aria-hidden`
+    backgrounds replaced by `<dialog>`/`showModal()`, `popover`, and `inert`.
+  - **Platform currency:** deprecated or obsolete APIs and properties
+    (`keyCode`, `navigator.platform`, `unload`, `document.execCommand` as a
+    primary path, `-webkit-overflow-scrolling`, FID instead of INP);
+    retired services (Firebase Dynamic Links, Search Console Mobile
+    Usability, FAQ/HowTo rich results, sitelinks searchbox); browser support
+    claims brought current, with unverifiable versions hedged.
+  - **Code bugs:** non-working samples fixed, including a retry helper that
+    ignored `Retry-After`, a `MutationObserver` loop guard that did not
+    stop loops, a destructuring bug in an `AbortController` example, a
+    `setTimeout(..., 1,200)` that fired after 1 ms, a reversed flick
+    direction, dialog exit transitions that never ran, two examples that
+    wrote untrusted data with `innerHTML` (XSS), and a hover-reveal pattern
+    whose `visibility: hidden` made the actions unreachable by keyboard.
+  - **Legal and regulatory claims:** corrected CCPA (notice and opt-out,
+    not opt-in), TCPA (double opt-in is carrier practice, not law), the
+    vacated FTC Click-to-Cancel rule, the FTC Mail Order Rule, SCA and
+    merchant-initiated charges, BNPL fee and credit claims, EU pre-ticked
+    add-on and prior-price rules, the 2024 FTC reviews rule, and
+    "SOC 2 certified" (an attestation); each now tells readers to confirm
+    current rules per market.
+  - **Invented statistics:** unsourced figures stated as fact ("3-5x",
+    "98%", "+40%") removed or reframed as targets to measure against the
+    site's own baseline; misquoted Baymard and other research corrected.
+  - **Shallow guidance:** generic workflow steps replaced with concrete
+    selectors, attributes, thresholds, and worked examples.
+
 - Corrected the easy-cancellation law in `churn-prevention-flow-optimization`
   and its reference and checklist: the FTC's 2024 Click-to-Cancel rule was
   vacated in July 2025, so the skill now points to ROSCA enforcement and

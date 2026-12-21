@@ -10,9 +10,9 @@ description:
 
 ## Purpose
 
-The Product Detail Layout System provides a standardized, high-performance visual and spatial framework for structuring e-commerce Product Detail Pages (PDPs). The Product Detail Page is the most critical conversion engine of any e-commerce or direct-to-consumer website. It requires balancing rich media, multi-variant configurators, dynamic pricing models, trust signaling, and primary calls-to-action (CTAs) within a cohesive, scannable, and completely accessible interface.
+The Product Detail Layout System provides a standardized, high-performance visual and spatial framework for structuring e-commerce Product Detail Pages (PDPs). The Product Detail Page is where most purchase decisions on an e-commerce or direct-to-consumer site are made. It requires balancing rich media, multi-variant configurators, dynamic pricing models, trust signaling, and primary calls-to-action (CTAs) within a cohesive, scannable, and completely accessible interface.
 
-A systematic approach resolves common design friction points—such as unaligned purchasing grids ("Buy Boxes"), disorienting media sliders, layout shifting during variant switches (CLS), hidden mobile buy triggers, and critical accessibility blocks on custom selectors. This system bridges the gap between marketing presentation and technical implementation, ensuring pages load stably and drive maximum conversion while strictly complying with WCAG AA standards.
+A systematic approach resolves common design friction points—such as unaligned purchasing grids ("Buy Boxes"), disorienting media sliders, layout shifting during variant switches (CLS), hidden mobile buy triggers, and critical accessibility blocks on custom selectors. This system bridges the gap between marketing presentation and technical implementation, ensuring pages load stably and support the purchase decision while complying with WCAG 2.2 AA.
 
 ## Use Cases
 
@@ -55,7 +55,7 @@ Structure the desktop view using a 2-column CSS Grid or Flexbox layout, split pr
 - **Grid Gutter:** Maintain a generous visual gutter (e.g., `gap: clamp(24px, 4vw, 48px)`) to keep media and controls distinct but unified.
 
 ### 2. Design the Visual Hierarchy of the Purchase Configurator (Buy Box)
-Apply the "F-Pattern" reading flow down the Buy Box column. Order elements logically:
+Order Buy Box elements in the sequence a shopper makes decisions (identify, trust, price, configure, buy):
 1. **Breadcrumbs & Category Indicator:** Small, muted text at the top (e.g., "Shop > Outdoor > Jackets") for context.
 2. **Product Header:** Primary title using `h1` styled at `font-size: clamp(1.75rem, 3.5vw, 2.5rem)` with bold weight.
 3. **Social Proof Summary:** Star-rating block displaying average rating and active text link to scroll down directly to the reviews section (e.g., "★ ★ ★ ★ ☆ (128 reviews)").
@@ -76,13 +76,13 @@ On mobile screens, standard multi-column layouts break. Apply these adaptation r
 - **Linear Vertical Flow:** Collapse the page into a single-column stack. Place the Media Gallery at the very top (full width or slightly inset), immediately followed by the Product Header, Price, Variant Configurator, CTA, and then detailed specifications.
 - **The Mobile Sticky Buy Drawer:** Because the primary CTA scrolls off the screen quickly on mobile, implement a sticky bottom checkout drawer:
   - Keep the drawer hidden when the inline CTA is visible on the screen.
-  - Once the user scrolls the inline CTA out of view (Threshold > 600px scroll), slide up a compact sticky bottom bar containing: [Product Thumbnail + Title] (optional/collapsed on small viewports), [Price], and a [Primary Add to Cart CTA] spanning the right-hand half of the bar.
+  - Observe the inline CTA with an `IntersectionObserver`; once it leaves the viewport (not after a fixed scroll distance), slide up a compact sticky bottom bar containing: [Product Thumbnail + Title] (optional/collapsed on small viewports), [Price], and a [Primary Add to Cart CTA] spanning the right-hand half of the bar.
   - Utilize `padding-bottom: env(safe-area-inset-bottom);` to respect mobile device swipe zones and prevent overlaps with system controls.
 
 ### 5. Standardize Custom Swatch & Variant Selector Interaction
 Custom selectors (such as color circles or button matrices) must look polished and interact cleanly:
 - **Visual Swatches:** Color circles must be at least `32x32px` on desktop and `40x40px` on mobile. Active swatches are indicated by an external concentric border ring (leaving a 2px gap of white space between the color circle and the border).
-- **Size Buttons:** Use rounded pill outlines for sizes (e.g., "S", "M", "L"). Cross out and dim unavailable sizes (e.g., opacity `0.4` with a diagonal line slash) but keep them focusable so screen readers can announce "Size S - Out of Stock".
+- **Size Buttons:** Use rounded pill outlines for sizes (e.g., "S", "M", "L"). Cross out and dim unavailable sizes (e.g., a diagonal line slash plus muted text) but keep them focusable so screen readers can announce "Size S - Out of Stock": do not set `disabled` on the radio (disabled radios are skipped by keyboard and some screen readers); put "Out of stock" in the label or `aria-describedby` and block add-to-cart for that selection instead.
 - **Dynamic Feedback:** Toggling a swatch must instantly update the visible price, inventory notice, and main image gallery without refreshing the entire page.
 
 ### 6. Design for Keyboard Navigation and Screen Reader Accessibility
@@ -117,9 +117,9 @@ Custom configurators are frequent sites of accessibility failure. Apply these st
 ## Constraints
 
 - **Accessibility (WCAG AA Minimum):**
-  - **SC 2.4.11 Focus Not Obscured:** Ensure that focusable variant pills or quantity buttons are never obscured by sticky headers or the mobile bottom buy drawer. Use global `scroll-margin-top` and `scroll-margin-bottom` appropriately.
-  - **SC 2.5.8 Target Size:** Every variant selector, swatch bubble, and quantity increment trigger (`+` / `-`) must provide a tap target of at least **24x24px** with clear separation, and **44x44px** on touchscreens.
-  - **Contrast AA:** Primary text, prices, and selected border states must maintain at least a **4.5:1** contrast ratio. Color swatch circles must have an accompanying text label (either adjacent or as accessible tooltip/screen-reader text) to prevent relying solely on color (SC 1.4.1 Use of Color).
+  - **SC 2.4.11 Focus Not Obscured:** Ensure that focusable variant pills or quantity buttons are never obscured by sticky headers or the mobile bottom buy drawer. Set `scroll-padding-top` and `scroll-padding-bottom` on `html` to the header and drawer heights so focused elements scroll clear of both.
+  - **SC 2.5.8 Target Size:** Every variant selector, swatch bubble, and quantity increment trigger (`+` / `-`) must provide a tap target of at least **24x24px** (or 24px spacing); size them at **44x44px** on touchscreens (SC 2.5.5, AAA, recommended).
+  - **Contrast AA:** Primary text and prices must maintain at least **4.5:1** contrast (SC 1.4.3); selected border rings, swatch outlines, and focus indicators need at least **3:1** (SC 1.4.11). Color swatch circles must have an accompanying text label (either adjacent or as accessible tooltip/screen-reader text) to prevent relying solely on color (SC 1.4.1 Use of Color).
 - **Cumulative Layout Shift (CLS) Preservation:**
   - Always reserve space for the product title, image container, and dynamic notice boxes. A skeleton state (`skeleton-state-system`) or explicit dimensions must prevent content from jumping when dynamic reviews or inventory counters load.
 - **Dynamic Viewport Heights:** The mobile sticky buy drawer must respect environment safe zones (`env(safe-area-inset-bottom)`) to ensure physical home swipe buttons do not conflict with the primary checkout CTA.
@@ -128,7 +128,7 @@ Custom configurators are frequent sites of accessibility failure. Apply these st
 
 ## Common Failure Patterns
 
-- **The "Staggered Buy Box" Shifting:** Sizing or color variant buttons that wrap wrapping lines differently depending on the product, causing the primary "Add to Cart" CTA to jump up and down dynamically.
+- **The "Staggered Buy Box" Shifting:** Sizing or color variant buttons that wrap onto a different number of lines depending on the product, causing the primary "Add to Cart" CTA to jump up and down dynamically.
 - **The Color-Only Blind Spot:** Using unlabeled colored circles as swatches. Colorblind users cannot distinguish between green and brown swatches, and screen readers will only read "Color Button" unless explicit label text is associated.
 - **The Mobile Virtual Keyboard Block:** Positioning a sticky bottom bar on mobile screens in a way that blocks or overlaps form fields when the mobile virtual keyboard expands, trapping the user.
 - **Image Aspect Ratio Jumping:** Not declaring explicit aspect ratios on the main gallery display, causing the entire layout columns to collapse and expand as the user toggles between landscape and portrait product images.

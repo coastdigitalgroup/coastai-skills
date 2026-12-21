@@ -9,7 +9,7 @@ Technical reference covering W3C CSS Scrollbars Level 1 standards, legacy WebKit
 | Capability | W3C Standard (`scrollbar-*`) | Legacy WebKit (`::-webkit-scrollbar-*`) |
 | :--- | :--- | :--- |
 | **Specification** | CSS Scrollbars Module Level 1 | Non-standard Vendor Pseudo-Elements |
-| **Browser Support** | Firefox, Chrome 121+, Safari 17.4+, Edge 121+ | Chrome <121, Safari <17.4, Edge <121, Legacy WebKit |
+| **Browser Support** | Firefox, Chrome/Edge 121+; Safari supports `scrollbar-width` from 18.2 (check current `scrollbar-color` support) | Safari, older Chromium. Chromium 121+ ignores these on any element where `scrollbar-width` or `scrollbar-color` is set |
 | **Width Control** | `scrollbar-width: auto \| thin \| none` | `::-webkit-scrollbar { width: <length>; height: <length>; }` |
 | **Color Control** | `scrollbar-color: <thumb-color> <track-color>` | `::-webkit-scrollbar-thumb`, `::-webkit-scrollbar-track` |
 | **Border Radius / Padding** | Not supported (engine defaults) | Supported via CSS `border-radius`, `border` |
@@ -25,7 +25,7 @@ Technical reference covering W3C CSS Scrollbars Level 1 standards, legacy WebKit
 
 ### SC 2.1.1 Keyboard (Level A)
 - **Requirement:** All functionality of the content must be operable through a keyboard interface without requiring specific timings for individual keystrokes.
-- **Scrollbar Rule:** Overflow scroll containers (`overflow: auto` / `scroll`) must be focusable via keyboard (`tabindex="0"`) so keyboard users can navigate and scroll through overflow content using directional arrow keys or PageUp/PageDown.
+- **Scrollbar Rule:** Overflow scroll containers (`overflow: auto` / `scroll`) must be reachable by keyboard so users can scroll them with arrow keys or PageUp/PageDown. Firefox and Chromium 130+ make scrollers without focusable children focusable automatically, but Safari does not and no engine gives the region an accessible name, so add `tabindex="0"` plus `role="region"` and a label.
 
 ### SC 2.4.7 Focus Visible (Level AA)
 - **Requirement:** Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.
@@ -52,8 +52,8 @@ Technical reference covering W3C CSS Scrollbars Level 1 standards, legacy WebKit
 
 When users activate Windows High Contrast Mode or `forced-colors: active`:
 
-1. **Color Overrides:** All custom CSS `background-color`, `color`, and `border-color` declarations on scrollbars are suppressed by the browser engine.
-2. **System Palette Tokens:** Custom scrollbars must map to system tokens to remain visible:
+1. **Color Overrides:** Browsers reset `scrollbar-color` to `auto`, so standard-property scrollbars fall back to system scrollbars automatically. `::-webkit-scrollbar` thumbs and tracks have their backgrounds forced and can render as invisible blocks unless you set system colors explicitly.
+2. **System Palette Tokens:** `::-webkit-scrollbar` rules must map to system tokens to remain visible:
    - `ButtonText`: Standard text / scroll thumb high-contrast color.
    - `Canvas`: Background high-contrast canvas color.
    - `Highlight`: Active focus or selection color.
@@ -61,7 +61,8 @@ When users activate Windows High Contrast Mode or `forced-colors: active`:
    ```css
    @media (forced-colors: active) {
      .accessible-scroll-region {
-       scrollbar-color: ButtonText Canvas;
+       /* Ignored in forced colors mode (reset to auto); kept for clarity */
+       scrollbar-color: auto;
      }
      .accessible-scroll-region::-webkit-scrollbar-thumb {
        background: ButtonText;

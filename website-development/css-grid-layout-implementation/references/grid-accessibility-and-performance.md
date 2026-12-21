@@ -7,7 +7,7 @@ One of the most powerful features of CSS Grid is the ability to move items aroun
 ### The Rule of Thumb
 **The visual order should match the tab order.**
 
-Screen readers and keyboard users navigate the page based on the DOM (Document Object Model) order. If you use `order` or explicit `grid-column` / `grid-row` placement to move a footer to the top of the page, a screen reader will still read it last, and a keyboard user will still tab to it last.
+Screen readers and keyboard users navigate the page based on the DOM (Document Object Model) order. If you use `order`, explicit `grid-column` / `grid-row` placement, `grid-template-areas`, or `grid-auto-flow: dense` to move a footer to the top of the page, a screen reader will still read it last, and a keyboard user will still tab to it last (WCAG 1.3.2 Meaningful Sequence, 2.4.3 Focus Order).
 
 ### Pitfalls to Avoid
 1. **The "Submit" Button Swap:** Placing a form's submit button at the top of the grid visually while keeping it at the bottom of the DOM.
@@ -39,7 +39,7 @@ By default, grid items have `min-width: auto` (which resolves to `min-content`).
 Before subgrid, cards in a grid could not easily align their internal headers and footers with each other unless you used fixed heights. With subgrid, the card's internal rows can "latch onto" the parent's row definitions.
 
 ### Support Note
-As of late 2023, `subgrid` is supported in all major evergreen browsers (Chrome, Firefox, Safari, Edge). For older browsers, use a "Progressive Enhancement" approach:
+`subgrid` shipped in Firefox 71, Safari 16, and Chromium 117 (September 2023), so it is supported in all major evergreen browsers. Only if you must support browsers older than those, use a "Progressive Enhancement" approach:
 1. Define a standard grid for all browsers.
 2. Wrap the `subgrid` properties in an `@supports (grid-template-columns: subgrid)` block.
 

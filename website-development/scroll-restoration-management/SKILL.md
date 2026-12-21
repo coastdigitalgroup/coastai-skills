@@ -14,7 +14,7 @@ The Scroll Restoration Management skill provides a robust, framework-agnostic pr
 
 In modern Single Page Applications (SPAs) and dynamic web interfaces, relying on default browser scroll behavior (`history.scrollRestoration = 'auto'`) frequently leads to severe UX defects:
 1. **The Scroll Clamping Bug:** When users navigate back to a list view, the browser fires `popstate` immediately and attempts to restore a scroll position (e.g., `Y = 1800px`). However, because the list items are fetched asynchronously or re-rendered dynamically, the document height at that millisecond is only `400px`. The browser clamps the scroll position to `400px` and discards the requested `1800px` target. When data finishes loading 200ms later, the page stays stuck near the top instead of returning the user to their previous position.
-2. **Lost Sub-Container Positions:** Browser history mechanisms only record the main window scroll position. Scrollable sub-containers—such as filter sidebars, horizontal product carousels, tabbed panels, or split-screen code viewers—lose their scroll state completely on navigation.
+2. **Lost Sub-Container Positions:** In an SPA, the router re-renders the view, so scrollable sub-containers—such as filter sidebars, horizontal product carousels, tabbed panels, or split-screen code viewers—are new DOM nodes and lose their scroll state completely on back navigation, whatever the browser recorded.
 3. **Flash of Wrong Offset:** Restoring scroll prematurely before CSS fonts, responsive images, or accordions settle causes visible layout jumps and content flashes.
 
 This skill establishes a reliable architecture for setting `history.scrollRestoration = 'manual'`, tracking state keys (`history.state.key`), deferring restoration until layout stability is verified, adjusting for sticky header offsets, and handling sub-container state preservation.
@@ -82,7 +82,7 @@ function ensureHistoryKey() {
 ```
 
 ### 3. Record Scroll Positions Before Navigation
-Before navigating away from a view (on `beforeunload`, router `beforeEach` hooks, or link click handlers), record both window and sub-container positions:
+Before navigating away from a view (router `beforeEach` hooks, link click handlers, or `pagehide` for full-document navigations; not `beforeunload`, which breaks the back/forward cache), record both window and sub-container positions:
 ```javascript
 function captureScrollPositions(key) {
   const containerData = {};
@@ -107,6 +107,10 @@ function captureScrollPositions(key) {
 Listen for the window `popstate` event to differentiate between forward `push` navigations (which reset to `0, 0`) and `popstate` back/forward navigations (which trigger restoration):
 - On `pushState` / new link click: Scroll to `(0, 0)` immediately.
 - On `popstate`: Retrieve saved coordinates using `history.state?.key`.
+- Where the Navigation API is available, intercept with
+  `event.intercept({ scroll: 'manual', handler })` and call `event.scroll()`
+  once the view has rendered; the browser then restores its own recorded
+  position at the right moment (see `navigation-api-management`).
 
 ### 5. Wait for Layout Stabilization (Preventing Clamping)
 Do NOT invoke `scrollTo` immediately on `popstate` if the view requires asynchronous data or image loading. Instead, use a layout stability polling mechanism or `ResizeObserver`:

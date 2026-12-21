@@ -135,7 +135,13 @@ Map how the form survives smaller viewports:
   programmatically associated with their input via `aria-describedby`, and
   invalid fields must set `aria-invalid="true"`. Focus indicators must not be
   hidden behind sticky headers, toasts, or overlays (WCAG 2.4.11 Focus Not
-  Obscured).
+  Obscured). Fields that collect the user's own data must carry the matching
+  `autocomplete` token (`name`, `email`, `tel`, `street-address`,
+  `postal-code`, `cc-number`, etc.) per WCAG 1.3.5 Identify Input Purpose, and
+  multi-step forms must not ask again for data already entered in the same
+  process (WCAG 2.2 SC 3.3.7 Redundant Entry); prefill or offer a "same as
+  above" choice instead. Group related radios and checkboxes in a `<fieldset>`
+  with a `<legend>`.
 - **Responsiveness:** Form fields must never overflow their container or have
   fixed widths that exceed mobile viewports.
 - **Visual Hierarchy:** Error messages must be visually distinct from helper

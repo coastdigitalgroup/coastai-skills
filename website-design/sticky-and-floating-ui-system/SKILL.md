@@ -69,9 +69,9 @@ A static sticky header occupies valuable vertical pixels. Implement a "Progressi
 
 ### 3. Engineer the Mobile Persistent Bottom Dock
 
-Bottom persistent bars are major drivers of mobile conversion, but they are highly prone to physical and visual interference.
+Bottom persistent bars keep the primary action reachable on mobile (measure their effect on conversion in your own A/B tests), but they are highly prone to physical and visual interference.
 - **Physical Safe Areas:** Always anchor the bottom edge of the dock using CSS environment variables: `padding-bottom: calc(var(--base-padding) + env(safe-area-inset-bottom))`. This ensures it sits cleanly above the iOS Home Indicator and Android navigation bars without overlapping interactive triggers.
-- **Entering Scroll-Trigger:** Do not show the mobile bottom dock in the initial Hero viewport. Wait until the user has scrolled past the main inline CTA of the Hero section (Threshold > 100% VH) before sliding the dock up from the bottom (`transform: translateY(0)` from `translateY(100%)`).
+- **Entering Scroll-Trigger:** Do not show the mobile bottom dock in the initial Hero viewport. Observe the Hero's inline CTA with an `IntersectionObserver` and slide the dock in only once that CTA has left the viewport (not after an arbitrary scroll distance), sliding it up from the bottom (`transform: translateY(0)` from `translateY(100%)`).
 - **Layout Splitting:** Limit the dock to a single primary action button (e.g., "Add to Cart") and one secondary utility button/badge (e.g., "Price" or "Save") to keep tap targets extremely clean.
 
 ### 4. Structure Desktop Sticky Sidebars and Widgets
@@ -84,14 +84,16 @@ A sidebar widget must remain locked in viewport focus while scrolling alongside 
 ### 5. Prevent Keyboard Focus Obscuration (A11y Core)
 
 One of the most frequent web design accessibility failures occurs when a keyboard tab-user focuses on a link, but that link is hidden underneath a sticky header or bottom dock (violating WCAG 2.2 SC 2.4.11 Focus Not Obscured).
-- **Scroll Margin Top:** Apply a global `scroll-margin-top` to all target sections, headings (`h2`, `h3`), and key interactive targets:
+- **Scroll Padding on the Scroller:** Set `scroll-padding` on the scrolling element so both anchor jumps and the browser's scroll-into-view on keyboard focus keep targets clear of sticky layers:
   ```css
-  :target, [id] {
-    scroll-margin-top: calc(var(--header-height) + var(--space-m));
+  html {
+    scroll-padding-top: calc(var(--header-height) + var(--space-m));
+    scroll-padding-bottom: calc(var(--dock-height, 0px) + env(safe-area-inset-bottom));
   }
   ```
-- **Focus Padding:** If an interactive element receives keyboard focus, the browser view must scroll so that the element is fully visible outside the boundary of any persistent sticky overlay.
-- **Escape Hatch:** If a modal or dropdown is opened from a sticky element, trap the focus (using `focus-trap-implementation`) and make background page content `inert`.
+  Update `--header-height` / `--dock-height` from a `ResizeObserver` when the bars change size or hide. Use per-element `scroll-margin-top` only for exceptions.
+- **Verify by Tabbing:** Tab through the full page with the header and dock visible; every focused element must be at least partly visible (SC 2.4.11), and ideally fully visible.
+- **Overlays Opened from Sticky Elements:** A modal opened from a sticky bar uses `<dialog>.showModal()` (focus contained, page inert). A dropdown or popover is non-modal: no focus trap; close it on `Escape` and return focus to its trigger.
 
 ### 6. Design Floating Action Buttons (FABs) and Back-to-Top Triggers
 
@@ -104,8 +106,8 @@ FABs sit in the lower corners of the viewport to offer quick, secondary global u
 
 - **Static vs. Progressive Header:** Use a **Static Sticky Header** if the site is a task-heavy web portal or e-commerce shop where search and filtering are constantly used. Use a **Progressive Sticky Header** for article layouts, content marketing, or sales landing pages where vertical reading area is a priority.
 - **Bottom Dock vs. Inline CTA:** On mobile, use a **Bottom Docked CTA** if the page contains a single high-value conversion goal (like signing up or purchasing). Do not use a bottom dock if the page has multiple competing equal-priority actions.
-- **FAB Sizing and Touch Area:** Ensure floating triggers are circular or rounded cards. The visual element must be at least `48px` in diameter, and the actual interactive tap container must meet a minimum footprint of `44x44px` (WCAG 2.2 preferred) to allow easy thumb access.
-- **Progressive Blur vs. Solid Colors:** Use `backdrop-filter: blur(8px)` with a slightly transparent color (e.g., `rgba(255, 255, 255, 0.8)`) instead of fully opaque backgrounds. This maintains a sense of visual depth and lets the user perceive scroll progress behind the sticky frame.
+- **FAB Sizing and Touch Area:** Ensure floating triggers are circular or rounded cards. The visual element must be at least `48px` in diameter, and the actual interactive tap container must be at least `44x44px` (matches WCAG SC 2.5.5 AAA; the AA minimum in SC 2.5.8 is 24x24px) to allow easy thumb access.
+- **Progressive Blur vs. Solid Colors:** Use `backdrop-filter: blur(8px)` with a slightly transparent color (e.g., `rgba(255, 255, 255, 0.8)`) instead of fully opaque backgrounds. This maintains a sense of visual depth and lets the user perceive scroll progress behind the sticky frame. Check text contrast against the worst-case content that can scroll underneath (e.g., a dark hero image); raise the alpha or fall back to opaque when `backdrop-filter` is unsupported (`@supports not (backdrop-filter: blur(1px))`).
 
 ## Constraints
 
@@ -130,7 +132,7 @@ FABs sit in the lower corners of the viewport to offer quick, secondary global u
 ## Validation Criteria
 
 - [ ] **Viewport Area Check:** Sticky elements never occupy more than 15% of the vertical viewport on desktop or mobile.
-- [ ] **Focus Protection (SC 2.4.11):** All keyboard-focused elements remain fully visible outside the boundaries of persistent sticky elements. Global `scroll-margin-top` is configured.
+- [ ] **Focus Protection (SC 2.4.11):** All keyboard-focused elements remain fully visible outside the boundaries of persistent sticky elements. Global `scroll-padding-top` (and `scroll-padding-bottom` when a dock is present) is configured.
 - [ ] **Mobile Safe-Area Alignment:** The mobile bottom dock explicitly utilizes `env(safe-area-inset-bottom)` to prevent device control overlaps.
 - [ ] **Trigger Threshold Logic:** The mobile bottom dock stays hidden in the initial Hero viewport, fading/translating in only after passing the Hero CTA.
 - [ ] **Layout Shift Prevention:** Progressive headers and sticky sidebar widgets are styled using `position: sticky` or are placed within pre-measured containers to guarantee zero Cumulative Layout Shift (CLS).

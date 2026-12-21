@@ -1,11 +1,15 @@
 <!--
   Accessible Tabs Boilerplate
   Usage: Replace IDs and content as needed.
-  Requires: Accompanying JS for state management and keyboard navigation.
+  Includes: automatic-activation JS for clicks, arrow keys (with wrapping),
+  Home, and End. For vertical tabs, add aria-orientation="vertical" to the
+  tablist; the script then uses ArrowUp/ArrowDown instead of Left/Right.
+  Panels get tabindex="0" only when they contain no focusable elements.
 -->
 <div class="tabs">
   <div role="tablist" aria-label="[Unique Label describing the tabs]">
     <button
+      type="button"
       role="tab"
       aria-selected="true"
       aria-controls="panel-1"
@@ -15,6 +19,7 @@
       [Tab Label 1]
     </button>
     <button
+      type="button"
       role="tab"
       aria-selected="false"
       aria-controls="panel-2"
@@ -36,24 +41,43 @@
 
 <script>
   /**
-   * Basic Tab Logic Template
+   * Basic Tab Logic Template (automatic activation)
    */
-  const handleTabClick = (e) => {
-    const tab = e.currentTarget
-    const tablist = tab.parentElement
-    const tabs = tablist.querySelectorAll('[role="tab"]')
-    const panels = tablist.parentElement.querySelectorAll('[role="tabpanel"]')
+  document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'))
+    const isVertical = tablist.getAttribute('aria-orientation') === 'vertical'
+    const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft'
+    const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight'
 
-    tabs.forEach((t) => {
-      t.setAttribute('aria-selected', 'false')
-      t.setAttribute('tabindex', '-1')
+    const activateTab = (tab) => {
+      tabs.forEach((t) => {
+        const selected = t === tab
+        t.setAttribute('aria-selected', String(selected))
+        t.setAttribute('tabindex', selected ? '0' : '-1')
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !selected
+      })
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => activateTab(e.currentTarget))
     })
-    panels.forEach((p) => p.setAttribute('hidden', ''))
 
-    tab.setAttribute('aria-selected', 'true')
-    tab.setAttribute('tabindex', '0')
-    document
-      .getElementById(tab.getAttribute('aria-controls'))
-      .removeAttribute('hidden')
-  }
+    tablist.addEventListener('keydown', (e) => {
+      const index = tabs.indexOf(document.activeElement)
+      if (index === -1) return
+
+      let newIndex = null
+      if (e.key === nextKey) newIndex = (index + 1) % tabs.length
+      else if (e.key === prevKey) newIndex = (index - 1 + tabs.length) % tabs.length
+      else if (e.key === 'Home') newIndex = 0
+      else if (e.key === 'End') newIndex = tabs.length - 1
+      if (newIndex === null) return
+
+      e.preventDefault()
+      tabs[newIndex].focus()
+      // Automatic activation. For manual activation, remove this line:
+      // Enter and Space then activate through the button's native click.
+      activateTab(tabs[newIndex])
+    })
+  })
 </script>

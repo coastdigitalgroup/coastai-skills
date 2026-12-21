@@ -20,6 +20,14 @@ Implementing an "Auto-Save" feature that serializes the form state to `localStor
 
 const STORAGE_KEY = 'form_draft_v1';
 
+// Never persist secrets or values that cannot be serialized.
+// Mark any other sensitive field with data-no-persist.
+function isPersistable(element) {
+  return element.name &&
+    !['password', 'file', 'hidden'].includes(element.type) &&
+    !element.hasAttribute('data-no-persist');
+}
+
 /**
  * Saves form data to localStorage
  * @param {HTMLFormElement} form
@@ -31,7 +39,11 @@ function saveFormDraft(form) {
 
     // Correctly handle multi-value fields (e.g. checkboxes with same name)
     formData.forEach((value, key) => {
-      if (data[key]) {
+      const field = form.elements[key];
+      const element = field instanceof RadioNodeList ? field[0] : field;
+      if (!element || !isPersistable(element)) return;
+
+      if (Object.hasOwn(data, key)) {
         if (Array.isArray(data[key])) {
           data[key].push(value);
         } else {
@@ -50,14 +62,18 @@ function saveFormDraft(form) {
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     console.log('Draft saved successfully');
+    return true;
   } catch (error) {
-    // Handle QuotaExceededError or blocked storage
+    // Handle QuotaExceededError or blocked storage (SecurityError)
     if (error.name === 'QuotaExceededError') {
       console.error('Storage quota exceeded! Cannot save draft.');
       // Optional: Clear old/other storage items to make room
     } else {
       console.error('Failed to save draft:', error);
     }
+    // Surface the failure (e.g., "Auto-save is unavailable") instead of
+    // letting the user believe the draft is safe.
+    return false;
   }
 }
 
@@ -72,6 +88,11 @@ function loadFormDraft(form) {
 
     const { values, updatedAt } = JSON.parse(rawData);
 
+    // Storage is user-editable: validate the shape before trusting it
+    if (typeof updatedAt !== 'number' || !values || typeof values !== 'object') {
+      throw new Error('Draft has an unexpected shape');
+    }
+
     // Check if the draft is too old (e.g., older than 24 hours)
     const ONE_DAY = 24 * 60 * 60 * 1000;
     if (Date.now() - updatedAt > ONE_DAY) {
@@ -84,33 +105,40 @@ function loadFormDraft(form) {
     Object.entries(values).forEach(([name, value]) => {
       const elements = form.elements[name];
       if (!elements) return;
+      const valueArray = (Array.isArray(value) ? value : [value]).map(String);
 
-      // Handle multi-element collections (NodeList or RadioNodeList)
-      if (elements instanceof NodeList || elements instanceof HTMLCollection || Array.isArray(elements)) {
-        const valueArray = Array.isArray(value) ? value : [value];
+      // Handle multi-element collections (RadioNodeList for same-name inputs)
+      if (elements instanceof RadioNodeList) {
         Array.from(elements).forEach(element => {
+          if (!isPersistable(element)) return;
           if (element.type === 'checkbox' || element.type === 'radio') {
             element.checked = valueArray.includes(element.value);
           }
         });
+        return;
+      }
+
+      // Single element
+      const element = elements;
+      if (!isPersistable(element)) return;
+
+      if (element.type === 'checkbox' || element.type === 'radio') {
+        // element.value is 'on' when the checkbox has no value attribute
+        element.checked = valueArray.includes(element.value);
+      } else if (element.type === 'select-multiple') {
+        Array.from(element.options).forEach(option => {
+          option.selected = valueArray.includes(option.value);
+        });
       } else {
-        // Single element
-        const element = elements;
-        if (element.type === 'checkbox') {
-          element.checked = value === 'on';
-        } else if (element.type === 'radio') {
-          element.checked = element.value === value;
-        } else {
-          element.value = value;
-        }
+        element.value = valueArray[0];
       }
     });
 
     console.log('Draft restored successfully');
   } catch (error) {
     console.error('Failed to load draft:', error);
-    // Potential corrupted JSON, clear it
-    localStorage.removeItem(STORAGE_KEY);
+    // Potential corrupted JSON, clear it (removeItem can also throw if storage is blocked)
+    clearDraft();
   }
 }
 
@@ -118,7 +146,11 @@ function loadFormDraft(form) {
  * Clears the draft after successful submission
  */
 function clearDraft() {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.error('Failed to clear draft:', error);
+  }
 }
 
 // Usage
@@ -134,6 +166,15 @@ myForm.addEventListener('input', () => {
   saveTimeout = setTimeout(() => saveFormDraft(myForm), 500);
 });
 
+// Flush a pending debounced save when the page is hidden or unloaded.
+// Use pagehide (not unload, which is unreliable and blocks the back/forward cache).
+window.addEventListener('pagehide', () => {
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+    saveFormDraft(myForm);
+  }
+});
+
 // Clear on success
 myForm.addEventListener('submit', (e) => {
   // Assume AJAX submission for this example
@@ -146,6 +187,8 @@ myForm.addEventListener('submit', (e) => {
 
 1.  **Debouncing:** We don't save on every single keystroke. We wait for the user to stop typing for 500ms to avoid excessive `JSON.stringify` and `setItem` calls.
 2.  **Expiration:** We check if the draft is older than 24 hours. Stale drafts can be confusing to users who return days later for a fresh start.
-3.  **Graceful Failure:** If `localStorage` is full or blocked, the application continues to work (the user just loses the auto-save benefit).
+3.  **Graceful Failure:** If `localStorage` is full or blocked, the application continues to work. `saveFormDraft` returns `false` so the UI can tell the user that auto-save is unavailable rather than implying the draft is safe.
+6.  **No Sensitive Fields:** Password, file, and hidden inputs (and anything marked `data-no-persist`) are never written to storage, because any script on the origin can read `localStorage`.
+7.  **Untrusted Input:** The restored draft is shape-checked before use, since storage can be edited in DevTools or corrupted.
 4.  **Serialization:** We use `JSON.stringify` because `localStorage` only stores strings.
 5.  **Type Handling:** Special care is taken for checkboxes and radio buttons, as their value handling in `FormData` differs from text inputs.

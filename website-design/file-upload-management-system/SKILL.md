@@ -50,6 +50,8 @@ The File Upload and Management System provides a methodology for designing the e
 Establish a clear invitation for interaction:
 - **Idle State:** Use a dashed or solid border with an icon (usually a cloud-up or paperclip) and a clear instruction (e.g., "Drag & Drop or Click to Upload").
 - **Drag-Over State:** Change the background color or border style to provide immediate feedback that the area is ready to receive the file.
+- **Native Input Underneath:** Build the zone around a real `<input type="file">` (add `multiple` for bulk uploads and an `accept` list such as `accept=".pdf,.jpg,.png"` or `accept="image/*"`) with a visible `<label>` or `<button>` reading "Choose files". Drag-and-drop is an enhancement; the browse button must always work on its own.
+- **Validate Before Sending:** Check type and size on the client the moment files are selected (reject a 30 MB file against a 10 MB limit immediately with the limit in the message), then re-validate on the server.
 - **Mobile Fallback:** Ensure the drop zone remains a large, tappable button (min 24x24px per WCAG 2.2 SC 2.5.8, 44x44px recommended) that opens the native system file picker.
 
 ### 2. Establish the Upload Queue
@@ -65,7 +67,7 @@ Manage multiple files without cluttering the interface:
 ### 3. Provide Granular Status Feedback
 
 Use the `step-progress-system` and `interactive-state-system` for file states:
-- **Uploading:** Show a progress bar and, for long uploads, the percentage or "X of Y MB" uploaded.
+- **Uploading:** Show a progress bar (a native `<progress value max>` element, or `role="progressbar"` with `aria-valuenow`/`aria-valuemax`, labelled with the file name) and, for long uploads, the percentage or "X of Y MB" uploaded.
 - **Success:** Use a semantic "Success" color (green) and a checkmark icon. Provide a "View" or "Link" action.
 - **Error:** Use a semantic "Error" color (red). Provide a clear reason (e.g., "File too large") and a "Retry" button.
 
@@ -92,13 +94,13 @@ Define how users interact with their uploaded assets:
 ## Constraints
 
 - **Accessibility:**
-  - The drop zone must be focusable and operable via the `Space` or `Enter` keys.
-  - Use `aria-live="polite"` to announce upload progress and completion to screen readers (avoid flooding with every percentage tick).
-  - File inputs must have a hidden but accessible `<label>`.
-  - Ensure focus is never trapped behind the drop zone or progress list (WCAG 2.4.11 Focus Not Obscured) — sticky headers or toasts must not cover the focused element.
+  - The drop zone's browse control must be a native `<button>` or the file input's `<label>`, so it is focusable and operable with `Space`/`Enter` without custom key handling.
+  - Use `aria-live="polite"` to announce queue milestones (file added, upload complete, upload failed) to screen readers; do not announce every percentage tick.
+  - The file input must have an accessible name, either from a visible `<label>` or the visible browse button text.
+  - Ensure the focused element in the drop zone or progress list is never covered by sticky headers or toasts (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
   - Touch targets for Cancel/Retry/Delete actions must meet at least 24x24px (WCAG 2.2 SC 2.5.8); 44x44px is preferred for primary actions.
 - **Responsiveness:** Drop zones should be fluid and never cause horizontal overflow.
-- **Contrast:** Progress bars and error messages must meet WCAG AA (4.5:1) contrast ratios.
+- **Contrast:** Error and status text must meet 4.5:1; progress bar fills, drop zone borders, and status icons must meet 3:1 against adjacent colors (WCAG 1.4.11).
 
 ## Common Failure Patterns
 

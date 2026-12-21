@@ -81,10 +81,14 @@ option), and address final objections before the checkout process begins.
 
 - **Anchoring:** If appropriate, place the most expensive plan first (left) to
   make others look cheaper, or emphasize the highest value.
-- **Decoy Effect:** Ensure middle tiers provide clearly better value than the
-  base tier to encourage upgrades.
+- **Decoy Effect:** A decoy is an option that is clearly worse value than the
+  target plan (for example, a tier priced close to the target but with far
+  fewer features), which makes the target look like the obvious choice. Use it
+  only with real, purchasable plans; at minimum, make the target tier clearly
+  better value than its neighbors.
 - **Price Framing:** Show "Price per month, billed annually" to make the number
-  smaller, but be transparent.
+  smaller, but print the annual total charged at signup next to it (e.g., "$20
+  /month, billed $240 yearly") and state renewal terms near the CTA.
 
 ### 4. Risk Reversal & Trust Signals
 
@@ -115,6 +119,7 @@ Ensure the proposed changes align with the growth heuristics below.
 - **Pricing Accuracy:** All plan features, limits, and prices must reflect the actual product — inaccurate pricing pages create support burden and increase churn.
 - **Business Approval:** Changes to plan structure, pricing tiers, or feature positioning require product and finance sign-off.
 - **Billing FAQ:** Frequently asked billing questions (upgrades, cancellations, refunds) must be addressed accurately and not omitted for brevity.
+- **Subscription Disclosure Rules:** Automatic-renewal terms, price, and how to cancel must be disclosed clearly before purchase. US state automatic-renewal laws (for example, California's) and EU/UK consumer rules impose specific disclosure and cancellation requirements; the federal FTC "click-to-cancel" rule was vacated in July 2025, so do not cite it as binding. Confirm current rules for each market.
 
 ## Non-Goals
 

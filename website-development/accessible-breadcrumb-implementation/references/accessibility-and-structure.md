@@ -22,7 +22,15 @@ A common mistake is putting separators (like `/` or `>`) directly in the HTML wi
 <li><a href="/">Home</a> <span aria-hidden="true">/</span></li>
 ```
 
-Using CSS `::after` or `content` is also a good approach, as many screen readers skip CSS-injected content, but explicitly using `aria-hidden` in the HTML is the most robust way to ensure a clean experience.
+CSS-generated separators are also an option, but most screen readers announce generated `content`. Give the separator empty alternative text so it stays silent:
+
+```css
+.breadcrumb li + li::before {
+  content: "/" / "";
+}
+```
+
+Explicitly using `aria-hidden="true"` on a separator element in the HTML remains the most widely supported way to keep the trail clean.
 
 ## WCAG 2.2 Touch Targets
 Breadcrumb links are often small. To comply with WCAG 2.2 Success Criterion 2.5.8 (Target Size - Minimum), ensure that the target size is at least 24x24 CSS pixels. You can achieve this by adding padding to the links even if the text itself is smaller.

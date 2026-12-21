@@ -127,7 +127,8 @@ Determine how media interacts with the surrounding layout:
 - **Subject-First Cropping:** Always prioritize the subject of the image (e.g.,
   a person's face or a product) when the aspect ratio changes for mobile.
 - **Empty State Fallback:** Define a "Placeholder Style" for when an image
-  fails to load or isn't provided, using a brand-colored brand-neutral graphic.
+  fails to load or isn't provided: a neutral surface-colored block with a
+  simple on-brand mark, sized to the same aspect ratio as the missing image.
 - **Video Interaction:** Always provide a "Play/Pause" control and never
   auto-play video with sound.
 - **Reserve Space:** Every media container must have a defined `aspect-ratio`
@@ -137,7 +138,9 @@ Determine how media interacts with the surrounding layout:
 ## Constraints
 
 - **Accessibility:** Text on images must be readable by screen readers (not
-  flattened into the image). All semantic images must have `alt` text.
+  flattened into the image). All semantic images must have `alt` text that
+  conveys their purpose; decorative images use `alt=""` so screen readers
+  skip them.
 - **Performance (Design Side):** Avoid requiring ultra-high resolution for
   elements that will only ever be small (like avatars).
 - **Responsiveness:** Media must never cause horizontal scrolling. The aspect

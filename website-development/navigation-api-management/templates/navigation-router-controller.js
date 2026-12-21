@@ -83,7 +83,7 @@ export class NavigationRouterController {
     if (destUrl.origin !== window.location.origin) return;
 
     // 3. Download/external attribute guard
-    if (event.download !== null) return;
+    if (event.downloadRequest !== null) return;
 
     // 4. Run pre-interception synchronous guards
     for (const guard of this.guards) {

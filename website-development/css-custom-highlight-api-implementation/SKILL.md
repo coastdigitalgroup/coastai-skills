@@ -15,7 +15,7 @@ Traditionally, highlighting text ranges in web applications (for in-page search 
 - **Accessibility & Stream Disruption:** Splitting text nodes can disrupt screen readers, leading to fragmented word pronunciation and broken ARIA inline relationships.
 - **Memory & Garbage Collection Overhead:** Creating thousands of wrapper `<span>` elements bloats the DOM tree and increases memory consumption.
 
-The W3C CSS Custom Highlight API decouples text range management from the DOM structure. By registering programmatic `Range` objects directly in the global `CSS.highlights` registry and styling them via CSS `::highlight(name)` pseudo-elements, highlights are painted directly during the browser's render pipeline on the compositor thread—achieving sub-millisecond, zero-reflow text highlighting across thousands of text occurrences.
+The W3C CSS Custom Highlight API decouples text range management from the DOM structure. By registering programmatic `Range` objects directly in the global `CSS.highlights` registry and styling them via CSS `::highlight(name)` pseudo-elements, highlights are applied at paint time without changing the DOM, so adding or clearing thousands of matches triggers a repaint but no style recalculation of new elements and no layout.
 
 ---
 
@@ -50,7 +50,7 @@ The W3C CSS Custom Highlight API decouples text range management from the DOM st
 ## Outputs
 
 1. **Non-Destructive Highlight Registry:** Active `Highlight` objects registered in `CSS.highlights` referencing live DOM `Range` objects without altering `innerHTML` or text node structure.
-2. **GPU-Accelerated Paint Overlay:** Visual highlight rendering applied during browser paint phases via `::highlight(name)` CSS pseudo-elements.
+2. **Paint-Only Highlight Layer:** Visual highlight rendering applied during the browser paint phase via `::highlight(name)` CSS pseudo-elements.
 3. **Dynamic Highlight Management Interface:** Programmatic methods to add, update, swap, or clear highlights instantaneously without layout shifts.
 4. **Progressive Fallback Pipeline:** Graceful degradation to DOM-wrapping `<mark>` elements or inline spans on legacy browser engines that lack `CSS.highlights` support.
 
@@ -66,15 +66,15 @@ Define custom highlight names and their visual appearance using the `::highlight
 /* Styling primary search term matches */
 ::highlight(search-match) {
   background-color: #fef08a; /* Tailwind yellow-200 */
-  color: #854d0e;            /* Tailwind yellow-900 */
-  text-decoration: underline decorative #eab308;
+  color: #854d0e;            /* Tailwind yellow-800 */
+  text-decoration: underline 2px #eab308;
 }
 
 /* Styling the currently active/focused search match */
 ::highlight(search-active) {
-  background-color: #f97316; /* Tailwind orange-500 */
+  background-color: #c2410c; /* Tailwind orange-700: 4.5:1+ with white text */
   color: #ffffff;
-  font-weight: bold;
+  /* font-weight is not allowed in ::highlight(); use color and decoration only */
 }
 
 /* Fallback class for legacy browsers */
@@ -179,8 +179,10 @@ function setActiveMatch(allRanges, activeIndex) {
 
   const activeRange = allRanges[activeIndex];
   const activeHighlight = new Highlight(activeRange);
+  // Paint above the overlapping 'search-match' highlight
+  activeHighlight.priority = 1;
 
-  // Register active highlight with higher visual specificity style
+  // Register active highlight
   CSS.highlights.set('search-active', activeHighlight);
 
   // Scroll active match into view smoothly
@@ -242,7 +244,8 @@ function applyHighlightWithFallback(container, query, highlightName = 'search-ma
   *Layout properties (`font-size`, `margin`, `padding`, `display`, `position`) are strictly ignored to prevent layout recalculations.*
 - **DOM Mutation Invalidation:** If text content inside a text node is edited or deleted, attached `Range` boundary offsets may become invalid or point to stale offsets. Listen to `MutationObserver` or input events to recalculate ranges after DOM mutations.
 - **Accessibility Requirement (`aria-live`):** Because `::highlight()` operates purely in the CSS paint layer, screen readers do not automatically announce visual highlights. You MUST provide screen reader feedback (e.g., using an `aria-live="polite"` status element to announce "12 matches found for 'query'").
-- **Browser Baseline:** Supported natively in Chrome 105+, Edge 105+, Safari 17.2+, and Firefox 125+. Always feature-detect using `'highlights' in CSS`.
+- **Browser Baseline:** Supported natively in Chromium 105+ and Safari 17.2+; Firefox shipped it later (around Firefox 140). Confirm current support data and always feature-detect using `'highlights' in CSS`.
+- **Overlapping Highlights:** When ranges from different highlight names overlap, the one with the higher `priority` property paints on top (`activeHighlight.priority = 1`); otherwise the most recently registered wins. Set `priority` on the active-match highlight explicitly.
 
 ---
 

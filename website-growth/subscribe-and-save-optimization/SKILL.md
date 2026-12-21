@@ -10,7 +10,7 @@ description:
 
 The Subscribe & Save Optimization skill provides a systematic framework for auditing, structuring, framing, and merchandising recurring subscription options on e-commerce and direct-to-consumer (DTC) websites.
 
-Offering recurring deliveries (Subscribe & Save) is one of the single most powerful engines for driving Customer Lifetime Value (LTV), predictable Monthly Recurring Revenue (MRR), and long-term customer retention. However, poorly designed subscription options introduce cognitive friction, commitment anxiety, and choice overload. Common missteps—such as aggressive pre-selection that causes checkout abandonment, hidden cancellation terms, confusing delivery frequency dropdowns, or weak discount framing—lead shoppers to default to one-time purchases or abandon their carts entirely.
+Offering recurring deliveries (Subscribe & Save) is one of the strongest levers for driving Customer Lifetime Value (LTV), predictable Monthly Recurring Revenue (MRR), and long-term customer retention. However, poorly designed subscription options introduce cognitive friction, commitment anxiety, and choice overload. Common missteps—such as aggressive pre-selection that causes checkout abandonment, hidden cancellation terms, confusing delivery frequency dropdowns, or weak discount framing—lead shoppers to default to one-time purchases or abandon their carts entirely.
 
 This skill eliminates subscription friction by leveraging behavioral psychology, transparent risk reversal, optimal default choice architecture, and friction-free PDP and cart drawer UI patterns. It establishes clear pricing framing, flexible frequency selections, and self-serve management promises that convert high-intent single-purchase shoppers into high-LTV recurring subscribers without eroding first-order conversion.
 
@@ -74,7 +74,7 @@ This skill eliminates subscription friction by leveraging behavioral psychology,
 ┌────────────────────────────────────────────────────────────────────────┐
 │                    5. Measurement & A/B Validation                     │
 │   Track Opt-In Rate, PDP Conversion, Cart Abandonment, & 90-Day LTV    │
-└───────────────────────────────────┬────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Replenishment Cycle & Margin Audit
@@ -119,9 +119,9 @@ Design intuitive, accessible, and frictionless selectors on PDPs and in cart dra
 Overcome commitment anxiety by making flexibility explicit at the point of decision.
 
 - **The "3-Point Transparency Guarantee":** Display concise microcopy directly below the primary Add to Cart / Subscribe CTA:
-  - 🔄 **Flexibility:** *"Skip, delay, or modify delivery dates anytime in 1 click."*
-  - ❌ **No Lock-In:** *"Cancel anytime online without hassle or cancellation fees."*
-  - 🔔 **No Surprise Billing:** *"We send an email reminder 3 days before every shipment."*
+  - **Flexibility:** *"Skip, delay, or modify delivery dates anytime in 1 click."*
+  - **No Lock-In:** *"Cancel anytime online without hassle or cancellation fees."*
+  - **No Surprise Billing:** *"We send an email reminder 3 days before every shipment."*
 - **Avoid Hidden Portal Links:** Clearly inform users during checkout that they will receive instant access to a self-serve subscription portal.
 
 ### 5. Measurement, Validation & A/B Testing
@@ -137,11 +137,11 @@ Deploy changes behind an A/B test to verify lift across the entire conversion fu
 
 ### 1. Default Selection Architecture
 - **Rule:** Default to **One-Time Purchase** if non-subscription PDP conversion is unoptimized or traffic comes from broad/unaware cold acquisition channels. Default to **Subscribe & Save** ONLY if subscription value microcopy is prominent AND cancellation transparency is explicitly displayed next to the CTA.
-- **Rationale:** Pre-selecting Subscribe & Save on cold traffic without clear risk-reversal increases accidental subscription orders, spikes customer support refund requests, and causes up to 15% cart abandonment from frustrated users.
+- **Rationale:** Pre-selecting Subscribe & Save on cold traffic without clear risk-reversal increases accidental subscription orders, refund requests, chargebacks, and cart abandonment. In the EU and UK, defaults that commit the shopper to extra payments are restricted, so default to One-Time Purchase there unless counsel confirms otherwise.
 
 ### 2. Discount Rate Thresholds
 - **Rule:** Set standard recurring discounts between **10% and 15%**. Use initial order bonus discounts (e.g., 20% off order 1) only if cohort analysis proves 2nd-order retention exceeds 50%.
-- **Rationale:** Discounts below 10% fail to motivate subscription commitment; discounts above 20% attract deal-seekers who cancel immediately after receiving order #1.
+- **Rationale:** Small discounts often fail to motivate subscription commitment, while deep recurring discounts tend to attract deal-seekers who cancel after the first order. Validate the band with retention cohorts by discount level.
 
 ### 3. Frequency Option Limits
 - **Rule:** Offer a maximum of **3 frequency options** (e.g., Every 30, 45, or 60 Days) and pre-select the median usage interval.
@@ -157,7 +157,7 @@ Deploy changes behind an A/B test to verify lift across the entire conversion fu
 
 - **Backend Subscription Engine Compatibility:** Advanced 1-click cart toggles and frequency selectors require integration with supported subscription platforms (e.g., Recharge, Skio, Ordergroove, Stay AI).
 - **Inventory & Fulfillment Sync:** Warehouse Management Systems (WMS) must support recurring batch order generation without manual intervention to prevent shipping delays.
-- **Recurring Payment Regulations:** Compliance with FTC RESTORE Act, California ARL (Automatic Renewal Law), and EU Consumer Rights Directives requiring explicit consent, clear renewal terms, and easy cancellation mechanics.
+- **Recurring Payment Regulations:** Comply with the US Restore Online Shoppers' Confidence Act (ROSCA), state automatic-renewal laws such as California's Automatic Renewal Law (which requires online cancellation for subscriptions bought online), and EU/UK consumer rules. These require clear disclosure of renewal terms before purchase, express consent to the recurring charge, and a simple cancellation method. The FTC's federal "click-to-cancel" rule was vacated in July 2025 and is not binding; confirm current rules for each market.
 
 ---
 
@@ -187,16 +187,16 @@ Deploy changes behind an A/B test to verify lift across the entire conversion fu
 
 1. **Subscribe & Save Opt-in Rate:**
    - *Formula:* `(Orders containing a Subscription / Total Orders) * 100`
-   - *Target:* **15% to 35%** for consumable DTC product categories.
+   - *Target:* Set from the baseline opt-in rate for each product category; confirm changes with an A/B test.
 2. **Overall PDP Conversion Rate:**
    - *Formula:* `(Total Orders from PDP Views / Total PDP Views) * 100`
-   - *Target:* **+5% to +15% relative lift** (ensuring subscription introduction does not harm baseline one-time sales).
+   - *Target:* No statistically significant drop versus control (the guardrail that subscription changes do not harm baseline one-time sales), and a lift where the test was designed for one.
 3. **Cart Drawer Subscription Upgrade Rate:**
    - *Formula:* `(One-Time Items Swapped to Subscription in Cart / Total One-Time Cart Items) * 100`
-   - *Target:* **8% to 18%** conversion on cart drawer upgrade nudges.
+   - *Target:* Tracked from launch as its own baseline; watch cancellations after order #1 for nudge-driven subscribers.
 4. **90-Day Customer Lifetime Value (LTV):**
    - *Formula:* Cumulative net revenue generated per acquired customer cohort over 90 days.
-   - *Target:* **+20% to +35% lift** compared to one-time-only buyer cohorts.
+   - *Target:* Higher 90-day LTV in the treatment group than in the A/B control. Comparing subscribers with one-time buyers overstates the effect, because heavier users self-select into subscriptions.
 
 ### Verification Checklist
 

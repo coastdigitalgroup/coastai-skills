@@ -2,7 +2,7 @@
  * Keyboard Shortcut Implementation Example
  */
 
-const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+const isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.userAgent);
 const modLabel = isMac ? '⌘' : 'Ctrl';
 
 // Update UI labels for the current platform

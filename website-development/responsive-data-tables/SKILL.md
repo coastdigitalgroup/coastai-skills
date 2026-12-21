@@ -64,12 +64,15 @@ ensuring screen readers can still interpret the table structure.
 
 - **Pattern A: Overflow Scroll (Simple)**
   - Wrap the `<table>` in a container with `overflow-x: auto`.
+  - Make the scroll container keyboard-reachable and named so keyboard users can
+    scroll it: `<div class="table-scroll" role="region" aria-labelledby="tbl-caption" tabindex="0">`
+    (the `<caption>` carries `id="tbl-caption"`).
   - Best for large tables where the horizontal relationship between columns must
     be preserved.
 - **Pattern B: Stacked / Block (Moderate)**
   - At a breakpoint, change table elements to `display: block`.
   - Use data attributes (e.g., `data-label`) on `<td>` to show headers via CSS
-    `:before` pseudo-elements.
+    `td::before { content: attr(data-label); }`.
   - Best for narrow viewports where rows become distinct cards.
 - **Pattern C: Column Toggle / Priority (Complex)**
   - Use JavaScript or CSS to hide less important columns at smaller breakpoints.
@@ -106,14 +109,15 @@ ensuring screen readers can still interpret the table structure.
 - **Label Duplication:** In the Stacked pattern, ensure labels are managed via
   `data-` attributes to avoid duplicating content in the DOM.
 - **Touch Targets:** Any interactive elements within cells (links, buttons) must
-  remain at least 44x44px on mobile.
+  meet WCAG 2.2 SC 2.5.8 (at least 24x24 CSS px or equivalent spacing); aim for
+  44x44px on touch screens.
 
 ## Non-Goals
 
 - Styling the visual theme (borders, zebra-striping).
 - Implementing advanced sorting/filtering logic (though the table structure
   should support it).
-- Creating fixed/sticky headers (separate specialized skill).
+- Creating fixed/sticky headers (see `sticky-element-implementation`).
 
 ## Common Failure Patterns
 
@@ -134,4 +138,5 @@ ensuring screen readers can still interpret the table structure.
 - [ ] **Visual Clarity:** On mobile, is it clear which value belongs to which
       header?
 - [ ] **Keyboard Nav:** Can all links/buttons inside the table be reached and
-      activated?
+      activated, and can a scrollable table be focused and scrolled with the
+      arrow keys?

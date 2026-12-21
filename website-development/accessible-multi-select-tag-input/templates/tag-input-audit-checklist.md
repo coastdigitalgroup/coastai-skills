@@ -1,6 +1,6 @@
 # Accessible Multi-Select Tag Input Audit Checklist
 
-Use this checklist to audit custom multi-select tag (chip) inputs for accessibility (WCAG 2.1/2.2 AA) and overall UX resilience.
+Use this checklist to audit custom multi-select tag (chip) inputs for accessibility (WCAG 2.2 AA) and overall UX resilience.
 
 ## 1. Keyboard Navigation & Interaction
 
@@ -17,7 +17,7 @@ Use this checklist to audit custom multi-select tag (chip) inputs for accessibil
 - [ ] **Semantic List Structure:** The selected tags are wrapped in a list element (`<ul>` or `role="list"`) and each chip is structured as a list item (`<li>` or `role="listitem"`).
 - [ ] **Implicit Association:** The tag list has a clear, accessible label (e.g. `aria-label="Selected skills"` or via `aria-labelledby`).
 - [ ] **Accessible Close Controls:** Each tag's remove button has an explicit `aria-label` (e.g. `aria-label="Remove JavaScript"`) rather than reading out the visual multiplication symbol (`&times;` / "times" / "multiplication").
-- [ ] **Context Association:** The remove buttons reference their parent chip text via `aria-describedby` or have self-contained accessible labels so screen readers can correctly associate the action with the tag name.
+- [ ] **Context Association:** Each remove button has a self-contained accessible label that includes the tag name, so screen readers associate the action with the tag.
 - [ ] **Dynamic Live Region Updates:** Adding a tag triggers a polite announcement (e.g. *"Added tag: WebGL"*).
 - [ ] **Deletion Live Region Announcements:** Removing a tag triggers an announcement specifying the tag removed and remaining count (e.g. *"Removed tag: CSS. 3 tags remaining"*).
 - [ ] **Labeling and Context:** The text input is correctly labeled by the main form label (e.g., using `for`/`id` or `aria-labelledby`).
@@ -33,7 +33,7 @@ Use this checklist to audit custom multi-select tag (chip) inputs for accessibil
 
 ## 4. Touch & Pointer Devices
 
-- [ ] **Touch Target Sizing:** Remove buttons or the clickable chips themselves have a minimum interactive size of **24x24px** (WCAG 2.2 inline target exception) or **44x44px** (WCAG 2.1) to avoid accidental mis-taps on small phone screens.
+- [ ] **Touch Target Sizing:** Remove buttons or the clickable chips themselves have a minimum interactive size of **24x24 CSS px** (WCAG 2.2 SC 2.5.8 Target Size (Minimum), AA), ideally **44x44px** (SC 2.5.5, AAA), to avoid accidental mis-taps on small phone screens.
 - [ ] **Cursor Affordance:** Hovering over chips or close buttons triggers a distinct pointer cursor (`cursor: pointer`), and text input fields trigger an I-beam cursor (`cursor: text`).
 
 ## 5. State & Form Integration

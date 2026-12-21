@@ -182,7 +182,6 @@
       scroll-padding-inline: 1rem;
       scroll-behavior: smooth;
       overscroll-behavior-x: contain;
-      -webkit-overflow-scrolling: touch;
       outline-offset: 4px;
     }
 
@@ -470,10 +469,15 @@
 
       setupKeyboard() {
         this.container.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          // Only handle keys on the container or a card itself, never inside
+          // inputs or other controls that need their own arrow-key behavior
+          if (e.target !== this.container && !this.cards.includes(e.target)) return;
+
+          // Horizontal carousel: leave ArrowUp/ArrowDown for page scrolling
+          if (e.key === 'ArrowRight') {
             e.preventDefault();
             this.scrollToIndex(this.activeIndex + 1);
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
             this.scrollToIndex(this.activeIndex - 1);
           } else if (e.key === 'Home') {

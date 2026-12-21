@@ -77,7 +77,8 @@ We remediate the switch by using a native `<button>` element with `role="switch"
 - Keyboard interactions (`Space` and `Enter`) are handled natively by the `<button>`.
 - Added CSS `:focus-visible` styles to ensure keyboard users have a high-visibility ring.
 - Included high-contrast mode fallbacks using `@media (forced-colors: active)`.
-- Implemented a touch target size of 44x44px.
+- Expanded the touch target to 44x44px (well above the 24x24px WCAG 2.2 SC 2.5.8 minimum).
+- Moved the thumb with `transform` and gated the animation behind `prefers-reduced-motion`.
 
 ```html
 <!-- ACCESSIBLE BUTTON-BASED SWITCH -->
@@ -120,20 +121,16 @@ We remediate the switch by using a native `<button>` element with `role="switch"
   .accessible-switch {
     width: var(--switch-width);
     height: var(--switch-height);
-    background-color: #94a3b8; /* Outlined inactive background (Contrast: 3.5:1) */
+    background-color: #64748b; /* Inactive track: about 4.8:1 against white */
     border: 2px solid transparent;
     border-radius: 9999px;
     position: relative;
     cursor: pointer;
     padding: 0;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-
-    /* Ensure touch target meets the 44px height standard */
     box-sizing: content-box;
-    min-height: var(--switch-height);
   }
 
-  /* Click/Tap size expander for perfect WCAG 2.5.8 touch targets */
+  /* Tap-area expander: 54x30px switch + 9px each side = 72x48px target */
   .accessible-switch::after {
     content: '';
     position: absolute;
@@ -154,17 +151,26 @@ We remediate the switch by using a native `<button>` element with `role="switch"
     top: 50%;
     left: var(--thumb-gap);
     transform: translateY(-50%);
-    transition: left 0.2s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   }
 
   /* Switch States */
   .accessible-switch[aria-checked="true"] {
-    background-color: #059669; /* Active Green (Contrast: 3.2:1 against light) */
+    background-color: #047857; /* Active green: about 5.5:1 against white */
   }
 
+  /* Move with transform (compositor-only), not left */
   .accessible-switch[aria-checked="true"] .switch-thumb {
-    left: calc(var(--switch-width) - var(--thumb-size) - var(--thumb-gap));
+    transform: translate(calc(var(--switch-width) - var(--thumb-size) - 2 * var(--thumb-gap)), -50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .accessible-switch {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .switch-thumb {
+      transition: transform 0.2s ease;
+    }
   }
 
   /* High Visibility Focus Ring */
@@ -179,8 +185,15 @@ We remediate the switch by using a native `<button>` element with `role="switch"
     .accessible-switch {
       border: 2px solid ButtonText;
     }
-    .accessible-switch[aria-checked="true"] .switch-thumb {
+    /* System colors are preserved in forced colors mode; authored colors are not */
+    .switch-thumb {
+      background-color: ButtonText;
+    }
+    .accessible-switch[aria-checked="true"] {
       background-color: Highlight;
+    }
+    .accessible-switch[aria-checked="true"] .switch-thumb {
+      background-color: HighlightText;
     }
   }
 </style>
@@ -219,4 +232,4 @@ We remediate the switch by using a native `<button>` element with `role="switch"
 | **Active States** | `.active` CSS class | `aria-checked="true/false"` state |
 | **Focus Indication** | No outline | Visible 2px focus ring with high contrast |
 | **High Contrast Fallback** | Invisible state changes | Outlined borders mapping to system colors |
-| **Touch Target Area** | 50x24px (fails 44px min height) | Expanded to 44x44px virtual clickable area |
+| **Touch Target Area** | 50x24px (meets only the 24px AA minimum, and is unreachable by keyboard anyway) | Expanded to a 72x48px virtual clickable area (above the 44px AAA target) |

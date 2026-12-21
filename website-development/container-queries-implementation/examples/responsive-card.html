@@ -38,6 +38,13 @@
       gap: 2rem;
     }
 
+    /* Page-level layout is a viewport concern: a media query is the right tool here */
+    @media (max-width: 700px) {
+      .layout-demo {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .sidebar, .main-content {
       background: var(--bg-alt);
       padding: 1.5rem;
@@ -109,7 +116,7 @@
     }
 
     /* 2. Query the container size, NOT the viewport */
-    @container product-card (min-width: 400px) {
+    @container product-card (width >= 400px) {
       .card-cq {
         flex-direction: row;
         align-items: center;
@@ -126,7 +133,7 @@
     }
 
     /* Extra Density: Change typography based on container width */
-    @container product-card (min-width: 600px) {
+    @container product-card (width >= 600px) {
       .card-cq-content {
         padding: 2rem;
       }
@@ -184,7 +191,7 @@
 
   <section>
     <h2>The Container Query Solution</h2>
-    <p>Both cards below are the <strong>exact same component</strong>. They use <code>@container (min-width: 400px)</code>. The one in the sidebar "knows" it only has 300px and stays vertical.</p>
+    <p>Both cards below are the <strong>exact same component</strong>. They use <code>@container product-card (width &gt;= 400px)</code>. The one in the sidebar "knows" it only has 300px and stays vertical.</p>
 
     <div class="layout-demo">
       <div class="sidebar">

@@ -12,7 +12,7 @@ description:
 
 The Body Scroll Lock Implementation skill provides a bulletproof frontend protocol for locking background page scrolling when a modal, overlay, or slide-out menu is active.
 
-While setting `overflow: hidden` on the `<body>` works perfectly on desktop and Android browsers, **iOS Safari completely ignores it**. On iOS, users can still swipe and scroll the background page through the overlay. This skill solves the "scroll leak" problem and "elastic bounce" leak, ensuring that only scrollable panels inside the active overlay are scrollable, and that background scroll positions are perfectly preserved and restored.
+Setting `overflow: hidden` on the root element works on desktop and Android browsers, and on iOS Safari 16 and later. iOS Safari 15 and earlier ignored it, letting users swipe and scroll the background page through the overlay, and current iOS can still rubber-band or chain scroll from an inner scroller at its boundary. This skill solves the "scroll leak" problem and "elastic bounce" leak, ensuring that only scrollable panels inside the active overlay are scrollable, and that background scroll positions are preserved and restored.
 
 ---
 
@@ -53,17 +53,17 @@ While setting `overflow: hidden` on the `<body>` works perfectly on desktop and 
 
 ## Workflow
 
-### 1. Detect Device & Touch Capabilities
-First, identify if the device is running iOS (iPhone/iPad/iPod) or relies heavily on touch gestures.
-- While simple desktop browsers only need CSS (`overflow: hidden`), iOS requires JavaScript event manipulation on `touchmove` or dynamic body position locking.
+### 1. Start With the CSS Baseline Everywhere
+Apply CSS to the `<html>` element when the overlay opens; this is sufficient on desktop, Android, and iOS Safari 16+.
+- Toggle a class like `.is-scroll-locked` on `<html>`, or derive it without JS: `html:has(dialog[open]) { overflow: hidden; }`.
+- Apply `scrollbar-gutter: stable` to `<html>` to prevent the page from shifting horizontally when the desktop scrollbar disappears.
+- Add `overscroll-behavior: contain` to every scrollable container inside the overlay so reaching its top or bottom does not chain scrolling to the page.
 
-### 2. Implement the Desktop & Android Baseline (CSS-Only)
-Apply CSS properties to the `<html>` and `<body>` elements when the overlay opens.
-- Use a class like `.is-scroll-locked` to toggle `overflow: hidden`.
-- Apply `scrollbar-gutter: stable` to prevent the page from shifting horizontally when the desktop scrollbar disappears.
+### 2. Test on a Real iOS Device Before Adding JavaScript
+Only add the touch or position-fixed techniques below if testing on iOS shows background movement, or if your support matrix includes iOS 15 or earlier. Detect the need by behavior in testing, not by user-agent sniffing.
 
-### 3. Implement iOS Touch Interception (The Touchmove Protocol)
-To bypass iOS Safari's native scroll behavior:
+### 3. Implement iOS Touch Interception (Legacy Fallback)
+To bypass iOS Safari's native scroll behavior on older versions:
 - Intercept the `touchmove` event on the document level.
 - By default, call `event.preventDefault()` on all touch movements to prevent scrolling.
 - Explicitly register the event listener with `{ passive: false }` so the browser permits calls to `preventDefault()`.
@@ -94,19 +94,19 @@ When the overlay closes, ensure all registered touch event listeners are detache
 
 | Target OS / Browser | Primary Choice | Secondary / Fallback | Rationale |
 | :--- | :--- | :--- | :--- |
-| **Desktop / Android** | **CSS Baseline** (`overflow: hidden` on body) | None | Lightweight, native, requires no scripting or event overhead. |
-| **iOS Safari (Simple / No inner scroll)** | **Touchmove Prevention** on entire overlay | **Position-Fixed Lock** | Simple overlay has no scrollable children; cancelling touchmove prevents background leak perfectly. |
-| **iOS Safari (With inner scrollable elements)** | **Coordinate-based Touchmove Exemption** | **Position-Fixed Lock** | Selective touch interception allows fine-grained container scrolling without scrollbar shifting or background jumping. |
+| **Desktop / Android / iOS Safari 16+** | **CSS Baseline** (`overflow: hidden` on `<html>`, `overscroll-behavior: contain` on inner scrollers) | **Position-Fixed Lock** if iOS testing still shows leakage | Lightweight, native, requires no scripting or event overhead. |
+| **iOS Safari 15 and earlier (Simple / No inner scroll)** | **Touchmove Prevention** on entire overlay | **Position-Fixed Lock** | Simple overlay has no scrollable children; cancelling touchmove prevents background leak. |
+| **iOS Safari 15 and earlier (With inner scrollable elements)** | **Coordinate-based Touchmove Exemption** | **Position-Fixed Lock** | Selective touch interception allows container scrolling without scrollbar shifting or background jumping. |
 | **Dynamic Viewports (React / Vue SPAs)** | **Position-Fixed Lock** | **Touchmove Exemption** | Hard-locking the body position via inline styles avoids complex listener tracking when components re-render or unmount. |
 
 ---
 
 ## Constraints
 
-- **Passive Event Listeners:** Since Chrome 56 and iOS 11.3, touch listeners default to `{ passive: true }`. Calling `preventDefault()` inside a passive listener will fail and throw a console error. You **must** specify `{ passive: false }` explicitly during listener attachment.
+- **Passive Event Listeners:** `touchstart` and `touchmove` listeners on `window`, `document`, or `<body>` default to `{ passive: true }` in Chrome (since 56) and Safari (since iOS 11.3). Calling `preventDefault()` inside a passive listener is ignored and logs a console warning. You **must** specify `{ passive: false }` explicitly during listener attachment.
 - **Zoom/Pinch Gestures:** Ensure that multi-touch zoom gestures (two-finger pinches) are not broken unless absolutely necessary for the visual state.
 - **Scrollbar Shifting:** When locking the screen, the disappearing scrollbar will cause text to shift. Always pair scroll locking with scrollbar layout-shift prevention (e.g., matching padding or `scrollbar-gutter: stable`).
-- **Screen Readers:** Locking visual scrolling does not prevent screen readers from reading background text or moving their Virtual Cursor. Ensure the background elements have `aria-hidden="true"` and the modal has `aria-modal="true"`.
+- **Screen Readers:** Locking visual scrolling does not prevent screen readers from reading background text or moving their Virtual Cursor. Use a `<dialog>` opened with `showModal()` (which makes the background inert) or set the `inert` attribute on the background siblings of the overlay (see `accessible-modal-dialog`).
 
 ---
 
@@ -120,7 +120,7 @@ When the overlay closes, ensure all registered touch event listeners are detache
 
 ## Common Failure Patterns
 
-- **The "iOS Scroll Slip":** Applying `overflow: hidden` to the body and assuming iOS is locked. Users swipe the modal backdrop, and the main page underneath scrolls.
+- **The "iOS Scroll Slip":** Applying `overflow: hidden` only to `<body>` and never testing on iOS. On iOS 15 and earlier, or when inner scrollers lack `overscroll-behavior: contain`, users swipe the modal and the main page underneath scrolls.
 - **The "Scroll Jump to Top":** Using the `position: fixed` hack but forgetting to set the negative `top` style or forgetting to `scrollTo` the original position, instantly snapping the user back to the top of the homepage on close.
 - **The "Trapped Scroll":** Preventing touchmove on the entire modal container, making it impossible to scroll even the inner form or text area that was supposed to scroll.
 - **The "Stuck Scroll" Leak:** Forgetting to run the unlock function when a component unmounts or routes change, permanently locking the user's ability to scroll the entire website.

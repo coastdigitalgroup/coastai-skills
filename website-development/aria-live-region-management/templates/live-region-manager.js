@@ -4,6 +4,10 @@
  * Provides production-ready screen reader announcements for dynamic UI changes,
  * enforcing persistent DOM containers, debouncing rapid search/filter events,
  * micro-clearing text nodes to repeat identical messages, and queuing consecutive status updates.
+ *
+ * Construct it once at application start (or include the containers in the
+ * static HTML), so the live regions exist before the first announcement:
+ * a region created and filled in the same tick is often not announced.
  */
 
 export class LiveRegionManager {
@@ -19,6 +23,8 @@ export class LiveRegionManager {
     this.queueGapMs = options.queueGapMs || 800;
 
     this.debounceTimer = null;
+    this.dispatchTimer = null;
+    this.queueTimer = null;
     this.queue = [];
     this.isProcessing = false;
 
@@ -41,7 +47,8 @@ export class LiveRegionManager {
     if (debounceMs > 0) {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = setTimeout(() => {
-        this._dispatch(trimmed, politeness);
+        // Route through the queue so a debounced message cannot clobber a queued one
+        this._enqueue(trimmed, politeness);
       }, debounceMs);
     } else {
       this._enqueue(trimmed, politeness);
@@ -53,6 +60,8 @@ export class LiveRegionManager {
    */
   clear() {
     clearTimeout(this.debounceTimer);
+    clearTimeout(this.dispatchTimer);
+    clearTimeout(this.queueTimer);
     this.queue = [];
     this.isProcessing = false;
 
@@ -130,13 +139,15 @@ export class LiveRegionManager {
     const { message, politeness } = this.queue.shift();
     this._dispatch(message, politeness);
 
-    setTimeout(() => {
+    this.queueTimer = setTimeout(() => {
       this._processQueue();
     }, this.queueGapMs);
   }
 
   /**
-   * Dispatch text to target DOM container with microtask clearing.
+   * Dispatch text to target DOM container, clearing it first and writing the
+   * message after a short task delay (not a microtask, which is too fast for
+   * some screen readers to register the empty state).
    * @private
    */
   _dispatch(message, politeness) {
@@ -146,8 +157,8 @@ export class LiveRegionManager {
     // Step 1: Wipe text node to force AT tree mutation even on identical strings
     container.textContent = '';
 
-    // Step 2: Inject text after 50ms reflow delay
-    setTimeout(() => {
+    // Step 2: Inject text after a 50ms task delay
+    this.dispatchTimer = setTimeout(() => {
       container.textContent = message;
     }, 50);
   }

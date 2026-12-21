@@ -55,6 +55,7 @@ The Responsive Images skill ensures that websites deliver the most appropriate i
 - Define how wide the image will be on the screen relative to the viewport.
 - Match CSS media queries (e.g., `(max-width: 600px) 100vw, 33vw`).
 - *Critical:* `sizes` tells the browser how big the image *will* be before it downloads the CSS.
+- For images with `loading="lazy"`, `sizes="auto"` lets the browser use the laid-out width instead (supported in Chromium at the time of writing; keep an explicit fallback, e.g. `sizes="auto, (max-width: 600px) 100vw, 33vw"`).
 
 ### 4. Implement Art Direction (if needed)
 
@@ -99,7 +100,7 @@ The Responsive Images skill ensures that websites deliver the most appropriate i
 
 ## Validation Criteria
 
-- [ ] **Network Inspector Test:** Open DevTools, set "Throttling" to a mobile profile, and verify that a smaller image variant is downloaded.
+- [ ] **Network Inspector Test:** Open DevTools Device Mode at a narrow viewport (e.g., 375px, DPR 2) with "Disable cache" checked, reload, and verify in the Network panel that the expected smaller variant is downloaded. (Network throttling alone does not change which `srcset` candidate is chosen, and a cached larger file may be reused.)
 - [ ] **Resolution Test:** Check that a high-DPI screen (like Retina) downloads a @2x or @3x version.
 - [ ] **Art Direction Test:** Resize the browser window and verify the image content changes at the specified breakpoints.
 - [ ] **Lighthouse/PageSpeed Audit:** Verify no "Properly size images" or "Avoid enormous network payloads" warnings.

@@ -125,7 +125,6 @@
       border: 2px solid var(--primary-color);
       cursor: grab;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-      transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
     }
 
     .dual-range-slider input[type="range"]::-webkit-slider-thumb:hover {
@@ -150,7 +149,6 @@
       border: 2px solid var(--primary-color);
       cursor: grab;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-      transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
     }
 
     .dual-range-slider input[type="range"]::-moz-range-thumb:hover {
@@ -176,13 +174,27 @@
       border: none;
     }
 
-    /* CUSTOM FOCUS INDICATOR - Meets WCAG 2.2 focus criteria */
+    /* CUSTOM FOCUS INDICATOR. Uses outline, which survives forced colors
+       mode (box-shadow is removed there). Separate rules per vendor prefix. */
     .dual-range-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--primary-color), 0 3px 6px rgba(0,0,0,0.2);
+      outline: 3px solid var(--primary-hover);
+      outline-offset: 2px;
     }
 
     .dual-range-slider input[type="range"]:focus-visible::-moz-range-thumb {
-      box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px var(--primary-color), 0 3px 6px rgba(0,0,0,0.2);
+      outline: 3px solid var(--primary-hover);
+      outline-offset: 2px;
+    }
+
+    /* Thumb animation only when the user has not asked for reduced motion */
+    @media (prefers-reduced-motion: no-preference) {
+      .dual-range-slider input[type="range"]::-webkit-slider-thumb {
+        transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
+      }
+
+      .dual-range-slider input[type="range"]::-moz-range-thumb {
+        transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
+      }
     }
 
     /* Visual slider tracks placed below standard input sliders */
@@ -261,8 +273,9 @@
         <div class="slider-card">
           <div class="slider-header">
             <span class="slider-title" id="priceRangeLabel">Filter by Price Range</span>
-            <!-- Live Announcement Output Container -->
-            <div class="slider-outputs" aria-live="polite" id="liveOutput">
+            <!-- Visible value readout. Not a live region: each thumb already
+                 announces its aria-valuetext, so a live region would double-speak. -->
+            <div class="slider-outputs" id="liveOutput" aria-hidden="true">
               <span id="minValueLabel">$200</span>
               <span>&mdash;</span>
               <span id="maxValueLabel">$800</span>

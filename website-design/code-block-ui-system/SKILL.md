@@ -80,13 +80,13 @@ Structure line-level elements without degrading copy-paste or screen reader beha
 
 ### 4. Create Accessible Syntax Token Color Palette
 Syntax tokens must satisfy WCAG AA contrast ratios (minimum **4.5:1**) against the code block background (`var(--surface-code)`):
-- **Base Text / Variables:** Neutral light (e.g., `#E2E8F0` on `#0F172A` background; ratio ~12.5:1).
-- **Keywords (`const`, `import`, `return`, `async`):** Vibrant purple/magenta (e.g., `#C084FC`; ratio ~7.2:1).
-- **Functions & Methods (`fetchData`, `useState`):** Bright blue/cyan (e.g., `#38BDF8`; ratio ~8.5:1).
-- **Strings (`"https://api.example.com"`):** Soft green/emerald (e.g., `#4ADE80`; ratio ~9.1:1).
+- **Base Text / Variables:** Neutral light (e.g., `#E2E8F0` on `#0F172A` background; ratio ~14.5:1).
+- **Keywords (`const`, `import`, `return`, `async`):** Vibrant purple/magenta (e.g., `#C084FC`; ratio ~6.8:1).
+- **Functions & Methods (`fetchData`, `useState`):** Bright blue/cyan (e.g., `#38BDF8`; ratio ~8.3:1).
+- **Strings (`"https://api.example.com"`):** Soft green/emerald (e.g., `#4ADE80`; ratio ~10.3:1).
 - **Numbers & Booleans (`404`, `true`):** Warm orange/amber (e.g., `#FB923C`; ratio ~7.8:1).
-- **Comments (`// Handle token response`):** Muted cool gray with WCAG AA compliance (e.g., `#94A3B8`; ratio ~5.1:1). *Never use low-contrast grays (e.g. 2:1) for comments.*
-- **Operators & Punctuation (`=>`, `{`, `}`, `;`):** Medium neutral (e.g., `#CBD5E1`; ratio ~10.2:1).
+- **Comments (`// Handle token response`):** Muted cool gray with WCAG AA compliance (e.g., `#94A3B8`; ratio ~7.0:1). *Never use low-contrast grays (e.g. 2:1) for comments.*
+- **Operators & Punctuation (`=>`, `{`, `}`, `;`):** Medium neutral (e.g., `#CBD5E1`; ratio ~12.0:1).
 
 ### 5. Build Copy-to-Clipboard & Action Feedback States
 Providing instant feedback for copy actions prevents duplicate clicks and user frustration:
@@ -137,11 +137,11 @@ Ensure long code snippets remain functional on small viewports:
 
 ## Common Failure Patterns
 
-- **Unreadable Low-Contrast Comments:** Using faint gray text (e.g., `#4A5568` on `#1A202C`, 2.8:1 contrast) for comments, assuming comments are unimportant, violating WCAG AA guidelines.
+- **Unreadable Low-Contrast Comments:** Using faint gray text (e.g., `#4A5568` on `#1A202C`, about 2.2:1 contrast) for comments, assuming comments are unimportant, violating WCAG AA guidelines.
 - **Copying Line Numbers:** Rendering line numbers as raw text inside `<pre>`, causing copy-pasting to produce invalid code snippets prefixed with `1 2 3 4`.
 - **Unannounced Copy Actions:** Changing copy button visual icons without updating `aria-label` or sending an `aria-live` announcement, leaving screen reader users uncertain if the action succeeded.
 - **Page-Level Overflow Spills:** Failing to set `max-width: 100%` and `overflow-x: auto` on `<pre>`, causing 120-character code lines to blow out the page layout on mobile screens.
-- **Inaccessible Focus Traps in Horizontal Scroll:** Placing `tabindex="0"` on the scrollable code block without clear keyboard visual outline indicators, causing keyboard users to get stuck inside long code blocks.
+- **Unreachable or Invisible Scroll Regions:** A horizontally scrolling `<pre>` with no focusable content must be keyboard scrollable (give it `tabindex="0"`, `role="region"`, and an `aria-label` such as "Code example: install.sh") and show a visible focus outline; otherwise keyboard users cannot read the overflowed part or cannot tell where focus is.
 
 ---
 

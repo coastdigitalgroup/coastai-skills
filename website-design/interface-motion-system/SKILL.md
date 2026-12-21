@@ -91,6 +91,11 @@ Use motion to explain where an element came from and where it's going:
   exit to the right.
 - **Parent-Child Relationship:** A child element (like a menu) should ideally
   originate from its parent (the button).
+- **Shared-Element Transitions:** For a card expanding into a detail view or a
+  page-level change, use the View Transitions API
+  (`document.startViewTransition()` behind a feature check, with matching
+  `view-transition-name` values on the old and new element) instead of
+  hand-built FLIP animations; unsupported browsers simply swap instantly.
 
 ### 4. Choreograph Sequences (Staggering)
 
@@ -122,8 +127,10 @@ Motion must be inclusive:
 
 ## Constraints
 
-- **Accessibility:** Must respect `prefers-reduced-motion`. Motion must not
-  trigger seizures (avoid rapid flashing or large-scale high-frequency patterns).
+- **Accessibility:** Must respect `prefers-reduced-motion`. Nothing may flash
+  more than three times in any one-second period (WCAG 2.3.1 Three Flashes or
+  Below Threshold), and motion that starts automatically and lasts more than
+  5 seconds needs a pause control (WCAG 2.2.2).
 - **Performance:** Stick to "Compositor-only" properties (`transform` and
   `opacity`) to ensure 60fps performance. Avoid animating `width`, `height`, or
   `margin`.

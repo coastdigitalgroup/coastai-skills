@@ -12,8 +12,8 @@ The Picture-in-Picture API Management skill provides a standardized engineering 
 Modern web application users frequently multitask across browser tabs, software applications, or desktop monitors while consuming video content, participating in video calls, monitoring live video feeds, or using floating productivity utilities (such as media player controllers, timer dashboards, or teleprompters). Standard inline web media streams are hidden whenever users scroll away or switch tabs, interrupting playback viewing and user engagement.
 
 Browsers provide two distinct standards for floating windows:
-1. **HTMLVideoElement Picture-in-Picture API (`video.requestPictureInPicture()`):** Standardized video frame floating supported across all major desktop and mobile web browsers.
-2. **Document Picture-in-Picture API (`window.documentPictureInPicture.requestWindow()`):** Modern HTML document floating allowing arbitrary DOM trees (custom video player controls, chat widgets, canvas animations, and interactive controls) inside a detached floating OS window.
+1. **HTMLVideoElement Picture-in-Picture API (`video.requestPictureInPicture()`):** Standardized video frame floating, supported in Chromium browsers and Safari. Firefox does not implement this API; it offers its own built-in PiP toggle on videos instead, so feature-detect and hide your custom button there.
+2. **Document Picture-in-Picture API (`window.documentPictureInPicture.requestWindow()`):** HTML document floating allowing arbitrary DOM trees (custom video player controls, chat widgets, canvas animations, and interactive controls) inside a detached floating OS window. Shipped in desktop Chromium (116+); treat it as a progressive enhancement.
 
 Managing floating picture-in-picture windows safely requires resolving critical browser constraints: explicit transient user gesture requirements, same-origin style copying, DOM element node relocation and restoration, aspect ratio lock, window resize events, page visibility sync, auto-pip triggers, and screen reader status updates.
 
@@ -229,7 +229,7 @@ Ensure Picture-in-Picture toggle buttons use explicit `aria-pressed` states and 
 - **User Gesture Mandate:** Calling `requestPictureInPicture()` or `documentPictureInPicture.requestWindow()` requires a synchronous user gesture (`click` or `keydown`). Asynchronous calls after network requests will fail with `NotAllowedError`.
 - **Single Active Window:** Modern browsers allow only one active Picture-in-Picture window at a time. Opening a new PiP window automatically closes any existing active PiP window.
 - **Cross-Origin Style Access:** `document.styleSheets` access may throw `SecurityError` for external cross-origin CSS links unless served with CORS headers or linked via `<link rel="stylesheet">`.
-- **Mobile Browser Variations:** iOS Safari supports native video PiP via `webkitPresentationMode` or standard video PiP, but does not yet support Document PiP API. Android Chrome supports Video PiP and Document PiP behind flags/recent releases.
+- **Mobile and Engine Variations:** iOS/iPadOS Safari supports video PiP (standard API or `webkitSetPresentationMode('picture-in-picture')`) but not Document PiP. Android Chrome supports video PiP; Document PiP has shipped only on desktop Chromium. Firefox exposes neither API. Always branch on `getPiPSupport()`, never on the user agent.
 - **Permissions-Policy Header:** If HTTP response headers set `Permissions-Policy: picture-in-picture=()`, PiP requests will fail.
 
 ---

@@ -79,10 +79,11 @@ traps or leaving assistive technology users in the dark.
   - A nested container holding its children marked with `role="group"`.
 - **Child lists:** Wrap the sub-nodes in a container with `role="group"` which is
   placed inside or immediately following the parent `role="treeitem"`.
-  - *Recommendation:* Place the `group` as a direct child inside the parent
-    `treeitem`, but make sure the interactive label element is the one visually
-    representing that item, or structure the `treeitem` as the interactive container
-    itself using a roving tabindex.
+  - *Recommendation:* Put `role="treeitem"` on the `<li>`, with the item's
+    label in a `<span>` and the child `<ul role="group">` inside the same
+    `<li>`. The `<li>` itself is the focusable element in the roving tabindex.
+    Do not put a separate focusable `<button>` or `<a>` inside the treeitem;
+    that creates two tab stops for one node.
 
 ### 2. Implement Roving Tabindex for Focus Management
 
@@ -171,8 +172,8 @@ to target individual `role="treeitem"` elements):
 
 - **Single Tab Stop:** The entire Tree View widget must represent a single tab stop. Pressing `Tab` must move the user completely out of the tree, not to the next node.
 - **Assistive Text Support:** Interactive nodes must have visible labels. Decorative icons must not interfere with text parsing.
-- **Visual Focus:** Every focused treeitem must have a strong visual indicator that satisfies WCAG 2.1 Contrast requirements (minimum 3:1 ratio).
-- **Responsive Sizing:** Tree items must be touch-target compliant (at least 44x44px or 24x24px with surrounding padding) and support text wrapping gracefully without breaking alignment.
+- **Visual Focus:** Every focused treeitem must have a strong visual indicator that satisfies WCAG SC 1.4.11 Non-text Contrast (minimum 3:1 ratio).
+- **Responsive Sizing:** Tree item rows must be at least 24px tall (WCAG 2.2 SC 2.5.8), 44px on touch layouts, and support text wrapping gracefully without breaking alignment.
 
 ## Non-Goals
 

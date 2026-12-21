@@ -37,7 +37,7 @@ Use this checklist to audit, score, and optimize self-serve free trial onboardin
 ## 4. Progressive Setup Checklist & Goal Gradient Design
 
 - [ ] **Persistent Checklist Widget:** Is a collapsible setup checklist widget visible on the main product interface?
-- [ ] **Zeigarnik Pre-Completion:** Is Step 1 of the checklist pre-checked by default upon account creation (e.g., `[x] Account Created`)?
+- [ ] **Endowed-Progress Pre-Completion:** Is Step 1 of the checklist pre-checked by default upon account creation (e.g., `[x] Account Created`)?
 - [ ] **Micro-Step Limit:** Is the checklist strictly limited to **3 to 5 core activation steps**?
 - [ ] **Visual Progress Bar:** Does the checklist feature an explicit percentage or fraction progress bar (e.g., `2 of 4 Steps Complete (50%)`)?
 - [ ] **Incentivized Completion:** Is there an explicit reward or milestone celebration (e.g., +3 bonus trial days, unlocked template, or badge) upon completing all steps?

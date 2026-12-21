@@ -101,12 +101,16 @@ Map how many items are visible at once:
 
 ### 5. Implement Controls and Accessibility
 
-- **Keyboard Support:** Users must be able to use `ArrowLeft` and `ArrowRight` to
-  move between items; `Tab` should move to the next focusable control, not
-  between every slide.
-- **Motion Control:** If using auto-play, provide a visible "Pause" button and
-  stop the animation on hover, focus, and whenever `prefers-reduced-motion:
-  reduce` is set (do not rely on hover/focus alone).
+- **Keyboard Support:** Previous/Next controls are real `<button>` elements
+  operable with `Enter`/`Space`. If slide pickers are built as a tablist
+  (tabbed carousel), `ArrowLeft`/`ArrowRight` move between the picker tabs.
+  Slides scrolled out of view get `inert` so `Tab` does not land on hidden
+  content; focusable content in visible slides stays in the normal tab order.
+- **Motion Control:** If using auto-play, provide a visible "Pause"/"Play"
+  button as the first control in the carousel (WCAG 2.2.2 Pause, Stop, Hide
+  applies to any movement that lasts more than 5 seconds), stop rotation while
+  any element in the carousel has hover or keyboard focus, and do not
+  auto-play at all when `prefers-reduced-motion: reduce` is set.
 - **ARIA Roles:** Follow the ARIA APG carousel pattern — `role="region"` with an
   `aria-label` on the container, `aria-roledescription="carousel"`, and
   `aria-live="polite"` (or `"off"` during auto-play) on the slide track so
@@ -158,7 +162,9 @@ Map how many items are visible at once:
 - [ ] A "Partial Reveal" or clear visual indicator of hidden content is present.
 - [ ] Navigation controls (Arrows/Bullets) meet WCAG 2.2 SC 2.5.8 (24x24px
       minimum touch area).
-- [ ] Keyboard navigation (`Arrows`) and focus management are implemented, and
+- [ ] Keyboard navigation (button controls, plus arrow keys for tabbed
+      pickers) and focus management are implemented, off-screen slides are
+      `inert`, and
       focus indicators are never obscured (WCAG 2.2 SC 2.4.11).
 - [ ] `scroll-snap` is used to ensure items align to the grid.
 - [ ] Auto-play (if used) can be paused by the user and stops automatically

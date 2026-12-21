@@ -16,8 +16,8 @@ This skill eliminates purchase hesitation by introducing structured sample disco
 ## Use Cases
 
 Apply this skill when:
-- **High-Priced / High-Consideration Products**: Category items (fragrance, luxury cosmetics, premium apparel, cookware, eyewear, mattress/home goods) experience >65% PDP drop-off due to sensory or fit hesitation.
-- **Sensory & Fit-Dependent Categories**: Products where online images cannot convey scent, shade, texture, or fit, resulting in high return rates (>25%).
+- **High-Priced / High-Consideration Products**: Category items (fragrance, luxury cosmetics, premium apparel, cookware, eyewear, mattress/home goods) show high PDP drop-off that session recordings, reviews, or exit surveys tie to sensory or fit hesitation.
+- **Sensory & Fit-Dependent Categories**: Products where online images cannot convey scent, shade, texture, or fit, resulting in return rates well above the store average.
 - **High Customer Acquisition Cost (CAC)**: Paid acquisition channels struggle to convert cold traffic directly into high-ticket full-size purchases.
 - **Product Launch & Discovery**: Introducing a new product line or brand to unfamiliar buyers who need a low-friction entry point.
 - **Sub-Optimal Gift / Discovery Sets**: Current sample programs yield low repeat full-size purchase rates because bounce vouchers or credit codes are buried or unautomated.
@@ -36,7 +36,7 @@ To execute this skill, gather:
 1. **Catalog & Margin Structure**: Product prices, gross margins, shipping costs, and unit sample production costs.
 2. **Current Funnel & Return Metrics**: PDP conversion rate, return rate, top return reasons (sizing, shade match, scent preference), and baseline CAC.
 3. **Logistics Capabilities**: Warehouse ability to assemble multi-sample packs, process return try-on boxes, or issue unique digital credit codes.
-4. **Payment Gateway Authorization Features**: Processor support for card pre-authorization, delayed capturing (7–14 day hold), or TBYB app integrations (e.g., Blackcart, TryNow, Shopify Subscriptions/Vaulting).
+4. **Payment Gateway Authorization Features**: Processor support for card pre-authorization, delayed capture (confirm the authorization window with the processor), saved payment methods for later merchant-initiated charges, or TBYB app integrations (e.g., Blackcart, TryNow, or Shopify's deferred-purchase selling plans for try-before-you-buy).
 
 ## Outputs
 
@@ -58,7 +58,7 @@ This skill produces:
 ### Step 2: Select the Trial Architecture (Discovery Set vs. TBYB vs. Micro-Swatch)
 Choose the optimal model based on unit economics and logistics:
 - **Model A: Paid Discovery Set with 100% Full-Size Credit**: Offer a 3–5 sample bundle for $20–$35. Include a unique digital promo code (or auto-linked account credit) for $20–$35 off their first full-size bottle/item within 30 days.
-- **Model B: Try-Before-You-Buy (TBYB) Card Pre-Authorization**: Allow customers to select up to 3 items, authorize their credit card for $0 upfront (or $5–$10 refundable shipping deposit), and initiate a 7-day trial period upon carrier delivery.
+- **Model B: Try-Before-You-Buy (TBYB) with Saved Payment Method**: Allow customers to select up to 3 items, save and verify their card at checkout with $0 charged upfront (or a $5–$10 refundable shipping deposit), and start a 7-day trial on carrier delivery. Because delivery plus trial outlasts a card authorization, charge kept items as a new merchant-initiated transaction at trial end under the consent captured at checkout (see Constraints).
 - **Model C: Inline Micro-Sample Add-On**: On PDPs for full-size items ($100+), add a secondary CTA: *"Unsure? Try a 2ml sample for $8 (includes $8 credit toward full size)"*.
 
 ### Step 3: Design Dual-CTA Buy-Box UI/UX
@@ -75,8 +75,9 @@ Choose the optimal model based on unit economics and logistics:
 - Deploy a 4-part post-sample messaging sequence:
   - *Day 0 (Delivery)*: "Your Discovery Kit has arrived! Here is your quick sampling guide."
   - *Day 3*: "Found your favorite? Redeem your $25 credit today (code auto-applied at checkout)."
-  - *Day 10*: "Your $25 credit expires in 4 days. See what others chose."
-  - *Day 13*: "Final 24 hours to use your $25 sample credit."
+  - *Day 23*: "Your $25 credit expires in 7 days. See what others chose."
+  - *Day 29*: "Final 24 hours to use your $25 sample credit."
+  - Align these days with the credit expiry in Rule 2 (30 days from delivery); if the expiry changes, move the reminders with it.
 
 ### Step 5: Implement Margin & Fraud Guardrails
 - **Card Pre-Authorization**: For TBYB models, validate card details with a $1 temporary hold or address verification service (AVS).
@@ -92,11 +93,11 @@ Choose the optimal model based on unit economics and logistics:
 ## Decision Rules
 
 ### Rule 1: Paid Sample with Credit vs. Zero-Dollar TBYB
-- **If Product Price is $30 – $120 (Cosmetics, Skincare, Fragrance)**: Use **Paid Discovery Sets with 100% Full-Size Credit**. Consumers gladly pay $15–$30 for mini sets if fully credited toward future purchase.
+- **If Product Price is $30 – $120 (Cosmetics, Skincare, Fragrance)**: Use **Paid Discovery Sets with 100% Full-Size Credit**. Shoppers are more willing to pay $15–$30 for a mini set when the full price is credited toward a future purchase; test the price point.
 - **If Product Price is $120 – $500+ (Apparel, Footwear, Eyewear)**: Use **TBYB (Card Pre-Auth, 7-Day Trial)**. Sizing requires physically trying on full garments, and upfront payment for 3 sizes ($450+) causes severe cart abandonment.
 
 ### Rule 2: Voucher Expiration Windows
-- **Sensory Goods (Perfume, Skincare)**: Set sample credit expiration to **30 days** post-delivery. (Longer windows reduce sense of momentum and lower conversion rates).
+- **Sensory Goods (Perfume, Skincare)**: Set sample credit expiration to **30 days** post-delivery. (Longer windows can reduce urgency; test 30 against 45 days if redemption is low.)
 - **Seasonal Apparel / Apparel TBYB**: Set trial duration to **7 days from delivery scan** (not order placement).
 
 ### Rule 3: Single Sample Add-On vs. Curated Bundle
@@ -129,10 +130,12 @@ Choose the optimal model based on unit economics and logistics:
 
 Track the following key performance indicators to measure impact:
 
-| Metric | Benchmark Target | Measurement Method |
+Set each target from your own baseline and margin model; the program is working when it beats the break-even values from Step 1.
+
+| Metric | Target | Measurement Method |
 | :--- | :--- | :--- |
-| **Sample / TBYB Opt-In Rate** | 8% – 18% of hesitant PDP visitors | Analytics segment: PDP visitors choosing sample/TBYB CTA |
-| **Full-Size Conversion Rate (Post-Sample)** | 25% – 42% conversion within 30 days | Cohort tracking of sample buyers converting to full-size SKUs |
-| **Net Return Rate Reduction** | 20% – 35% relative decrease in returns | Comparative return rate analysis on full-size orders |
-| **Return on Sampling Investment (ROSI)** | > 2.5x net margin return on sample COGS | Total full-size profit generated / Total sample production & shipping cost |
-| **Net New Customer Acquisition Lift** | +12% to +25% lift in first-time buyers | Overall CAC and first-time purchaser cohort volume |
+| **Sample / TBYB Opt-In Rate** | Tracked from launch; rising without cannibalizing full-size PDP conversion | Analytics segment: PDP visitors choosing sample/TBYB CTA |
+| **Full-Size Conversion Rate (Post-Sample)** | At or above the rate assumed in the Step 1 profitability formula | Cohort tracking of sample buyers converting to full-size SKUs within the credit window |
+| **Net Return Rate Reduction** | Lower full-size return rate than the pre-launch baseline for the same SKUs | Comparative return rate analysis on full-size orders |
+| **Return on Sampling Investment (ROSI)** | Above 1.0x (profitable), with the target set by finance | Total full-size profit generated / Total sample production & shipping cost |
+| **Net New Customer Acquisition Lift** | More first-time buyers at equal or lower blended CAC | Overall CAC and first-time purchaser cohort volume |

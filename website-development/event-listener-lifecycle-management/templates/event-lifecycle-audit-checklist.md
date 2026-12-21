@@ -15,7 +15,7 @@ Use this diagnostic audit checklist when building, reviewing, or debugging front
 
 ## 2. Event Delegation & DOM Performance
 
-- [ ] **High-Density Delegation:** Containers rendering dynamic lists, tables, or grid cards (>5 items) use a single delegated listener on the parent container instead of individual listeners per row/button.
+- [ ] **High-Density Delegation:** Containers rendering dynamic lists, tables, or grid cards (especially when items repeat or are re-rendered often) use a single delegated listener on the parent container instead of individual listeners per row/button.
 - [ ] **Boundary Verification:** Delegated handlers using `Element.closest()` verify `container.contains(matchedTarget)` to prevent event bleeding.
 - [ ] **Fragment Batching:** Dynamic DOM nodes are appended in batches using `DocumentFragment` or `template` tags rather than triggering layout recalcs in a loop with individual listener bindings.
 
@@ -23,7 +23,8 @@ Use this diagnostic audit checklist when building, reviewing, or debugging front
 
 ## 3. Passive Scroll & Touch Optimization
 
-- [ ] **Compositor Non-Blocking:** All `scroll`, `wheel`, `touchstart`, and `touchmove` listeners that do not invoke `event.preventDefault()` explicitly declare `{ passive: true }`.
+- [ ] **Compositor Non-Blocking:** All `wheel`, `touchstart`, and `touchmove` listeners that do not invoke `event.preventDefault()` explicitly declare `{ passive: true }`. (`scroll` is not cancelable, so `passive` has no effect there; keep `scroll` handlers cheap or rAF-throttled instead.)
+- [ ] **Explicit Non-Passive on Global Targets:** Handlers on `window`, `document`, or `body` that must call `preventDefault()` on touch/wheel events pass `{ passive: false }` explicitly, because those targets default to passive.
 - [ ] **Console Violation Audit:** Chrome DevTools console (with Verbose logging) is free of `[Violation] Added non-passive event listener to a scroll-blocking event` warnings.
 - [ ] **High-Frequency Throttling/Debouncing:** Pointer move, mouse move, and resize handlers utilize `requestAnimationFrame`, debouncing, or throttling to avoid saturating the main thread.
 

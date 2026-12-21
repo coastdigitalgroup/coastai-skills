@@ -75,8 +75,12 @@
   /* Required: Must be fixed or absolute (fixed recommended for top-layer) */
   position: fixed;
 
-  /* Link to target anchor identifier */
+  /* Link to target anchor identifier (anchor-name lives on the trigger only) */
   position-anchor: --primary-anchor;
+
+  /* Clear the popover UA centering (inset: 0; margin: auto) */
+  inset: auto;
+  margin: 0;
 
   /* Primary preferred layout position area (Bottom Left-Aligned) */
   position-area: bottom span-right;
@@ -112,8 +116,10 @@
    4. POPOVER TOP-LAYER & ACCESSIBLE STATES
    -------------------------------------------------------------------------- */
 
+/* aria-expanded belongs on the trigger button, so non-popover panels use a
+   data-state hook for their open state */
 .anchored-element:popover-open,
-.anchored-element[aria-expanded="true"] {
+.anchored-element[data-state="open"] {
   opacity: 1;
   transform: translateY(0);
 }
@@ -133,13 +139,16 @@
 .anchored-element-manual {
   position: fixed;
 
-  /* Explicit edge anchoring using anchor() function */
+  /* anchor() is valid only in inset properties (top/right/bottom/left/inset-*),
+     not in max-width. Cap the width against the viewport instead, and let
+     position-try-fallbacks move the element when it would overflow. */
+  max-width: calc(100vw - 32px);
+
+  /* Popover UA reset, explicit edge anchoring with anchor(), then the gap */
+  inset: auto;
   top: anchor(--primary-anchor bottom);
   left: anchor(--primary-anchor left);
-
-  /* Set maximum width constrained by viewport right edge */
-  max-width: calc(100vw - anchor(--primary-anchor left) - 16px);
-
+  margin: 0;
   margin-top: 6px;
 }
 
@@ -159,5 +168,13 @@
     top: 100%;
     left: 0;
     z-index: 1000;
+  }
+
+  /* Popovers render in the top layer, where top: 100% is measured against
+     the viewport and would push them off-screen. Restore the UA centering. */
+  .anchored-element[popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
   }
 }

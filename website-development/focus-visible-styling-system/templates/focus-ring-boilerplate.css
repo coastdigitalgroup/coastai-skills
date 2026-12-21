@@ -3,9 +3,10 @@
  * Zero-dependency CSS Custom Properties & Rules for WCAG 2.2 AA Focus Compliance
  *
  * Compliance:
- * - WCAG 2.2 SC 2.4.7 (Focus Visible - Level A)
- * - WCAG 2.2 SC 2.4.11 (Focus Appearance - Level AA)
- * - WCAG 2.2 SC 2.4.13 (Focus Unobscured - Level AA)
+ * - WCAG 2.2 SC 2.4.7 (Focus Visible - Level AA)
+ * - WCAG 2.2 SC 1.4.11 (Non-text Contrast - Level AA)
+ * - WCAG 2.2 SC 2.4.11 (Focus Not Obscured (Minimum) - Level AA)
+ * - WCAG 2.2 SC 2.4.13 (Focus Appearance - Level AAA target)
  */
 
 :root {
@@ -28,7 +29,7 @@
 }
 
 /* ==========================================================================
-   1. Unobscured Focus Guardrail (WCAG 2.2 SC 2.4.13)
+   1. Unobscured Focus Guardrail (WCAG 2.2 SC 2.4.11)
    ========================================================================== */
 :is(
   a,

@@ -52,7 +52,7 @@ This skill equips frontend developers to reliably request, manage, release, and 
 1. **`WakeLockSentinel` Reference:** Active handle to the acquired screen wake lock object.
 2. **Synchronized UI Toggle State:** Dynamic updating of DOM button attributes (`aria-pressed="true|false"`, icon state, CSS status classes).
 3. **Accessible Screen Reader Announcements:** Dynamic text messages updated in an `aria-live="polite"` region informing assistive technology users of screen lock state changes.
-4. **Lifecycle Event Subscriptions:** Robust bindings for `release` events, page `visibilitychange`, page `pagehide` / `unload`, and battery level changes.
+4. **Lifecycle Event Subscriptions:** Robust bindings for `release` events, page `visibilitychange`, `pagehide`, and battery level changes.
 5. **Error & Permission Callbacks:** Controlled error reporting when requests are denied (`NotAllowedError`), aborted (`AbortError`), or blocked by security policies.
 
 ---
@@ -85,7 +85,8 @@ async function requestScreenWakeLock() {
 
     // Bind release listener to capture system-initiated releases
     wakeLockSentinel.addEventListener('release', () => {
-      console.log('Screen Wake Lock was released.');
+      // Fires for both explicit and system-initiated releases (e.g., tab hidden)
+      wakeLockSentinel = null;
       updateUIState(false);
     });
 
@@ -109,6 +110,7 @@ Provide a clean mechanism for users or application triggers to release the lock 
 async function releaseScreenWakeLock() {
   if (wakeLockSentinel !== null) {
     try {
+      isWakeLockRequestedByUser = false; // user turned it off; do not re-acquire
       await wakeLockSentinel.release();
       wakeLockSentinel = null;
       updateUIState(false);
@@ -124,13 +126,17 @@ async function releaseScreenWakeLock() {
 The browser **automatically releases** any active screen wake lock whenever the tab becomes hidden (user switches tabs, minimizes window, or locks device). When the user returns to the tab (`document.visibilityState === 'visible'`), the wake lock **must be re-requested** if the user's intent was still active.
 
 ```javascript
+// Declare this before the functions above; set it to true when the user turns the lock on
 let isWakeLockRequestedByUser = false;
 
 document.addEventListener('visibilitychange', async () => {
-  if (wakeLockSentinel !== null && document.visibilityState === 'hidden') {
-    // Note: Browser automatically releases lock on hidden, but we track intent
-    console.log('Tab hidden: Wake lock released automatically by browser.');
-  } else if (document.visibilityState === 'visible' && isWakeLockRequestedByUser) {
+  // On 'hidden' the browser releases the lock itself and the 'release' handler
+  // clears wakeLockSentinel; only the user's intent flag survives.
+  if (
+    document.visibilityState === 'visible' &&
+    isWakeLockRequestedByUser &&
+    wakeLockSentinel === null
+  ) {
     // Re-acquire lock when returning to visible tab if user intent is still active
     console.log('Tab visible again: Re-acquiring Screen Wake Lock...');
     await requestScreenWakeLock();
@@ -204,7 +210,7 @@ Bind wake lock state to accessible toggle buttons using `aria-pressed` and dynam
 ## Constraints
 
 - **Secure Context Requirement:** The Screen Wake Lock API is only available in secure contexts (`https://` or `http://localhost`). It will throw a `TypeError` or be `undefined` in insecure `http://` pages.
-- **Document Focus & Visibility Restrictions:** `navigator.wakeLock.request('screen')` will fail with a `NotAllowedError` if the document is not visible (`document.visibilityState !== 'visible'`) or does not currently have window focus.
+- **Document Visibility Restriction:** `navigator.wakeLock.request('screen')` rejects with a `NotAllowedError` if the document is hidden (`document.visibilityState !== 'visible'`) or not fully active. It can also be refused by the user agent, for example in some battery-saver modes.
 - **Permissions-Policy Header:** If the HTTP response headers specify `Permissions-Policy: screen-wake-lock=()`, the API will be blocked. In subframes, `allow="screen-wake-lock"` is mandatory.
 - **System Power Manager Superiority:** System-level OS power overrides (such as forced battery saver modes or hardware power button presses) supersede web wake locks.
 
@@ -220,7 +226,7 @@ Bind wake lock state to accessible toggle buttons using `aria-pressed` and dynam
 
 ## Common Failure Patterns
 
-- **Orphaned Sentinel References:** Retaining a reference to a `WakeLockSentinel` object after the browser has automatically released it upon tab hidden, causing subsequent release calls to throw errors or leak state.
+- **Orphaned Sentinel References:** Keeping a reference to a `WakeLockSentinel` after the browser released it (tab hidden), so code that checks `wakeLockSentinel !== null` believes the lock is still held and never re-acquires it. Clear the reference in the `release` handler or check `sentinel.released`.
 - **Failing to Re-Acquire on Visibility Change:** Requesting a wake lock once on page load, switching tabs, and assuming the screen is still locked when returning to the tab.
 - **Requesting Lock on Hidden Pages:** Calling `request('screen')` during initial page load before the document becomes fully visible, causing an immediate `NotAllowedError`.
 - **Inaccessible UI Controls:** Using a non-interactive `<div>` or omitting `aria-pressed` / `aria-live` status indicators, leaving screen reader users unaware of the display state.
@@ -232,7 +238,7 @@ Bind wake lock state to accessible toggle buttons using `aria-pressed` and dynam
 
 ### 1. Verification of Capability Detection
 - Load the application over `http://` and verify that the wake lock manager safely reports unsupported status without throwing unhandled exceptions.
-- Load the application over `https://` in Chrome, Safari 16.4+, or Edge and verify that feature detection succeeds.
+- Load the application over `https://` in Chrome, Edge, Safari 16.4+, or Firefox 126+ and verify that feature detection succeeds.
 
 ### 2. Request & Release Functional Test
 - Click the "Keep Screen Awake" button.

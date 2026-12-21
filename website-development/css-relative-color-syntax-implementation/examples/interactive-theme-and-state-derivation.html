@@ -233,34 +233,60 @@
       outline: none;
     }
 
-    /* Modern RCS Primary Button */
+    /* Modern RCS Primary Button.
+       Static values first, RCS values gated behind @supports: a static line
+       followed by an RCS line that uses var() does NOT work as a fallback,
+       because older browsers resolve the invalid var() value to the initial
+       value (transparent) and discard the static line. */
     .btn-rcs-primary {
-      /* Fallback for legacy engines */
       background-color: #2563eb;
       color: #ffffff;
-
-      /* Native RCS Declaration */
-      background-color: var(--btn-bg-default);
-      color: var(--btn-text);
     }
 
     .btn-rcs-primary:hover {
-      background-color: var(--btn-bg-hover);
+      background-color: #1d4ed8;
     }
 
     .btn-rcs-primary:active {
-      background-color: var(--btn-bg-active);
+      background-color: #1e40af;
       transform: translateY(1px);
     }
 
+    /* Real outline so focus stays visible in older browsers and forced colors */
     .btn-rcs-primary:focus-visible {
-      box-shadow: 0 0 0 4px var(--btn-focus-ring);
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
     }
 
     .btn-rcs-disabled {
-      background-color: var(--btn-disabled-bg);
-      color: var(--btn-disabled-text);
+      background-color: #cbd5e1;
+      color: #475569;
       cursor: not-allowed;
+    }
+
+    @supports (color: oklch(from red l c h)) {
+      .btn-rcs-primary {
+        background-color: var(--btn-bg-default);
+        color: var(--btn-text);
+      }
+
+      .btn-rcs-primary:hover {
+        background-color: var(--btn-bg-hover);
+      }
+
+      .btn-rcs-primary:active {
+        background-color: var(--btn-bg-active);
+      }
+
+      .btn-rcs-primary:focus-visible {
+        outline-color: var(--btn-bg-default);
+        box-shadow: 0 0 0 6px var(--btn-focus-ring);
+      }
+
+      .btn-rcs-disabled {
+        background-color: var(--btn-disabled-bg);
+        color: var(--btn-disabled-text);
+      }
     }
 
     /* Derived Tinted Alert Banner */

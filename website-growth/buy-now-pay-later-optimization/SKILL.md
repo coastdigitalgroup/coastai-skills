@@ -11,13 +11,13 @@ description:
 
 The Buy Now Pay Later (BNPL) Optimization skill provides a systematic framework for auditing, positioning, and configuring installment payment integrations (e.g., Klarna, Affirm, Afterpay, PayPal Credit) to maximize conversions and lift Average Order Value (AOV).
 
-High-ticket e-commerce websites often suffer from purchase anxiety and sticker shock. When presented with a large lump-sum price, many shoppers abandon their carts, particularly on mobile viewports. Integrating BNPL services helps mitigate this friction by spreading payments over time. However, default BNPL widgets are frequently poorly positioned, lack dynamic calculations, or trigger too late in the funnel (such as on the final checkout page), rendering them ineffective. By optimizing the visual hierarchy, microcopy, threshold-based promotions, and checkout integration of BNPL payment methods, this skill lowers the perceptual price barrier and drives higher-value purchases without eroding merchant margins.
+High-ticket e-commerce websites often suffer from purchase anxiety and sticker shock. When presented with a large lump-sum price, many shoppers abandon their carts, particularly on mobile viewports. Integrating BNPL services helps mitigate this friction by spreading payments over time. However, default BNPL widgets are frequently poorly positioned, lack dynamic calculations, or trigger too late in the funnel (such as on the final checkout page), rendering them ineffective. By optimizing the visual hierarchy, microcopy, threshold-based promotions, and checkout integration of BNPL payment methods, this skill aims to lower the perceived price barrier and support higher-value purchases while keeping BNPL fees within margin.
 
 ## Use Cases
 
 - **High-Ticket E-commerce Stores:** Retailers selling products with Average Order Values (AOV) exceeding $150 (e.g., furniture, electronics, luxury fashion, fitness equipment).
 - **Sites with High Cart Abandonment:** Merchants experiencing a high drop-off rate between "Add to Cart" and checkout completion, especially on mobile devices.
-- **Audience-Specific Checkout Optimization:** Brands targeting younger demographics (Millennials and Gen Z) who heavily favor flexible, interest-free financing over traditional credit cards.
+- **Audience-Specific Checkout Optimization:** Brands whose payment-method data shows strong BNPL usage among their shoppers (often skewing younger), where interest-free installments are a meaningful alternative to credit cards.
 - **Upsell and Bundle Promotions:** Stores attempting to increase average cart size by offering bundled products or high-value cross-sells.
 
 ## When NOT to Use
@@ -58,16 +58,16 @@ Static BNPL badges are ignored. Implement live, dynamic calculations:
 
 ### 3. Leverage "Fractional Pricing" Psychology (Anchoring)
 
-Format the BNPL copy to leverage proven anchoring and mental accounting biases:
-- **Minimize the Decimal Noise:** Round down installment numbers where appropriate, or present them cleanly. Compare *"or 4 payments of $24.75"* with *"or 4 interest-free payments of $25"*.
-- **The "Interest-Free" Guarantee:** Ensure the words "interest-free" or "0% APR" are highly visible when offering standard short-term financing (e.g., Pay-in-4). This neutralizes the debt-related anxiety associated with credit cards.
-- **Information Modal Accessibility:** Provide a small, accessible info icon (usually an "i" badge) directly next to the BNPL text. Clicking it should open a lightweight, accessible overlay explaining the terms (e.g., "No interest, no fees, no impact on credit score") to resolve immediate trust barriers.
+Format the BNPL copy so the installment amount is easy to read without misstating it:
+- **Exact Amounts Only:** Display the provider-calculated installment amount exactly (e.g., *"or 4 interest-free payments of $24.75"*). Never round an installment down; if the price is set so the installment lands on a round number, that is fine, but the displayed figure must be what the customer will pay.
+- **Accurate "Interest-Free" Claims:** Show "interest-free" or "0% APR" only for plans that actually carry no interest (e.g., most Pay-in-4 plans). For interest-bearing monthly financing, show the APR range the provider supplies, never "interest-free".
+- **Information Modal Accessibility:** Provide a small, accessible info icon (usually an "i" badge) directly next to the BNPL text. Clicking it should open a lightweight, accessible overlay explaining the terms using the provider's approved disclosure copy. Do not write your own claims such as "no fees" or "no impact on credit score": providers may charge late fees, may run credit checks, and increasingly report BNPL loans to credit bureaus. Build the overlay as a native `<dialog>` opened with `showModal()` from a `<button>` trigger so focus and Escape handling are correct.
 
 ### 4. Optimize Cart-Level Threholds and Nudges
 
 Use BNPL to actively increase Average Order Value (AOV) right in the cart drawer:
-- **The "Affordability" Nudge:** When a user is close to a free shipping threshold or an upsell offer, present the gap as a fractional amount. Instead of *"Add $30 more for Free Shipping"*, reframe it: *"Add this matching case for just 4 payments of $7.50 with Klarna and get Free Shipping!"*
-- **Persistent Cart Messaging:** Highlight the total cart installment rate prominently above the checkout CTA button. This keeps the shopper anchored to the small installment amount rather than the mounting total.
+- **The "Affordability" Nudge:** When a user is close to a free shipping threshold or an upsell offer, the installment amount can be shown next to the add-on price (e.g., *"Add this matching case ($30, or 4 payments of $7.50) and get Free Shipping"*). Always state the full price alongside the installment; regulators in several markets scrutinize credit promotions that encourage extra spending, so confirm current rules for each market.
+- **Persistent Cart Messaging:** Show the cart's installment breakdown above the checkout CTA, directly beside the full cart total. Never display the installment amount more prominently than the total or hide the total.
 
 ### 5. Streamline the Checkout and Payment Sorting
 
@@ -79,13 +79,13 @@ Prevent late-stage friction and cart abandonment at the payment step:
 ## Decision Rules
 
 - **The $150 Threshold Rule:** If the product price is below $50, suppress the PDP BNPL badge to keep the PDP clean and avoid confusing the shopper. If the price is between $50 and $150, show Pay-in-4 interest-free options. If the price exceeds $150, offer both Pay-in-4 and monthly financing options (e.g., Affirm monthly terms) to provide a tailored safety net.
-- **The Core Web Vitals (CLS) Safeguard:** Never load BNPL scripts in a way that causes Cumulative Layout Shift. Always reserve a container height of exactly 24px directly below the main price element so that when the BNPL widget renders asynchronously, it does not push down the "Add to Cart" button or other page content.
+- **The Core Web Vitals (CLS) Safeguard:** Never load BNPL scripts in a way that causes Cumulative Layout Shift. Reserve the widget's measured rendered height (check it at each breakpoint and font size; set it with `min-height` on the container) directly below the main price element so that when the BNPL widget renders asynchronously, it does not push down the "Add to Cart" button or other page content.
 - **Express Placement Priority:** If mobile traffic exceeds 60%, prioritize Apple Pay and Google Pay at the top of the checkout. Position BNPL immediately below them as the premier alternative payment method.
 
 ## Constraints
 
-- **Regulatory Compliance:** Avoid misleading copy. Do not guarantee credit approval (e.g., never say *"Everyone gets approved"*). Include mandatory legal disclosures required by financial regulators (such as Klarna's or Affirm's standard disclosure footnotes).
-- **Merchant Fee Balance:** BNPL providers charge merchants higher transaction fees (often 4-6%) compared to standard credit cards (1.5-3%). Do not promote BNPL on low-margin clearance items where the transaction fee would completely wipe out product profitability.
+- **Regulatory Compliance:** Avoid misleading copy. Do not guarantee credit approval (e.g., never say *"Everyone gets approved"*). Use the provider's current disclosure snippets and footnotes verbatim. BNPL regulation is changing (for example, the UK brought deferred-payment credit under FCA regulation in 2026, and US federal and state treatment has shifted); confirm current rules for each market with the provider and counsel before changing promotional copy.
+- **Merchant Fee Balance:** BNPL providers usually charge merchants higher transaction fees than standard card processing; check the actual rates in your contract. Do not promote BNPL on low-margin clearance items where the transaction fee would completely wipe out product profitability.
 - **First-Party Data Integrity:** Ensure that guest checkouts utilizing BNPL express checkouts correctly synchronize customer emails and shipping details back into the store's primary order management system (OMS) or CRM.
 
 ## Non-Goals
@@ -98,13 +98,13 @@ Prevent late-stage friction and cart abandonment at the payment step:
 
 - **The Layout Shift Drop-off:** Loading the BNPL widget late without reserving DOM space, causing the "Add to Cart" button to shift down just as the user tries to click it on mobile, leading to high frustration and immediate bounces.
 - **The Term Discrepancy (Stale Price):** Showing an outdated installment calculation on the PDP because the widget fails to sync with the variant price changes, destroying trust and violating consumer protection laws.
-- **The Redundant Double-Badge:** Displaying logos for Klarna, Affirm, Afterpay, and PayPal Credit all stacked on top of each other on the PDP. This creates immense cognitive overload ("analysis paralysis") and slows page performance. Stick to 1 or maximum 2 regional leaders.
+- **The Redundant Double-Badge:** Displaying logos for Klarna, Affirm, Afterpay, and PayPal Credit all stacked on top of each other on the PDP. This adds visual noise and slows page performance. Stick to 1 or maximum 2 regional leaders.
 - **Invisible in Cart:** Restricting BNPL messaging strictly to the PDP, so that when users navigate to the cart and see their total balloon from $100 to $400, they abandon due to sticker shock.
 
 ## Validation Criteria
 
-- **Average Order Value (AOV) Lift:** Measure the average transaction size before and after BNPL optimization. Target: >15% lift.
-- **Checkout Completion Rate (CCR) Increase:** The percentage of users completing checkout after selecting BNPL vs. those using credit cards. Target: >8% improvement.
-- **Cart Abandonment Rate Reduction:** Monitor the drop-off rate between "Add to Cart" and checkout completion on high-ticket items. Target: >10% reduction.
-- **BNPL Share of Checkout (SoC):** The percentage of total transactions completed via BNPL. A healthy, optimized target is 15-30% of total payment volume on high-ticket sites.
+- **Average Order Value (AOV) Lift:** Measure the average transaction size before and after BNPL optimization. Target: a statistically significant lift versus control.
+- **Checkout Completion Rate (CCR) Increase:** The percentage of users completing checkout after selecting BNPL vs. those using credit cards. Target: an improvement versus baseline for high-ticket carts.
+- **Cart Abandonment Rate Reduction:** Monitor the drop-off rate between "Add to Cart" and checkout completion on high-ticket items. Target: a reduction versus baseline.
+- **BNPL Share of Checkout (SoC):** The percentage of total transactions completed via BNPL. Track the trend and compare against the provider's category benchmarks; a rising share alongside flat AOV suggests BNPL is replacing card payments rather than adding orders.
 - **Mobile Page Speed & CLS Verification:** Verify that the PageSpeed Insights CLS score for the PDP remains under 0.1 after embedding the dynamic widget.

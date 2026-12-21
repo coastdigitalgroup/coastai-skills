@@ -78,16 +78,17 @@
 }
 
 @media (hover: hover) {
+  /* Hide with opacity only: visibility: hidden would remove the control from
+     the tab order, so keyboard users could never reach it and :focus-within
+     would never reveal it */
   .disclosure-overlay-action {
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   .disclosure-container:hover .disclosure-overlay-action,
   .disclosure-container:focus-within .disclosure-overlay-action {
     opacity: 1;
-    visibility: visible;
   }
 }
 

@@ -69,7 +69,8 @@
 <!-- 2. FULLSCREEN LIGHTBOX OVERLAY (MODAL DIALOG) -->
 <!--
   Accessibility Note:
-  - Set `aria-hidden="true"` on main content sibling wrappers when this overlay is open.
+  - Prefer a native <dialog> opened with showModal(), which makes the page inert automatically.
+  - For this custom build, set the `inert` attribute on main content sibling wrappers when this overlay is open.
   - Apply `role="dialog"` and `aria-modal="true"`.
   - Trap keyboard focus inside this container when active.
 -->

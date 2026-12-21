@@ -122,9 +122,11 @@ Distinguish between inclusion (Filtering) and prioritization (Sorting):
 ## Constraints
 
 - **Accessibility:** All filter controls must have visible focus rings and be
-  operable via keyboard. Use `aria-expanded` for collapsible facets and
-  `aria-live="polite"` on the results count/container so screen reader users
-  know when results have updated.
+  operable via keyboard. Use `aria-expanded` for collapsible facets and put
+  `role="status"` (polite) on a short results-count element (e.g., "24
+  results") so screen reader users know when results have updated. Do not
+  make the whole results grid a live region; it would read every card aloud.
+  Group each facet's checkboxes in a `<fieldset>` with a `<legend>`.
 - **Responsiveness:** Filters must stack or move into a drawer on mobile to
   avoid horizontal overflow or "squeezing" the content grid. Prefer container
   queries over viewport breakpoints when the filter bar can appear in more than

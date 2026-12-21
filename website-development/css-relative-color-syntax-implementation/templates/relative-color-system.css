@@ -75,9 +75,17 @@
 
 /* ==========================================================================
    4. Component Utility Classes with Progressive Enhancement Fallbacks
+
+   A plain cascade fallback (static value, then an RCS value on the next
+   line) does NOT work when the RCS value uses var(): older browsers accept
+   any declaration containing var() at parse time, find it invalid at
+   computed-value time, and fall back to the property's initial value
+   (transparent / canvastext), discarding the static line. So the static
+   values live in the base rules and every RCS-derived value is gated
+   behind @supports.
    ========================================================================== */
 
-/* Button Primary Component */
+/* Button Primary Component: static values for every browser */
 .btn-rcs-primary {
   display: inline-flex;
   align-items: center;
@@ -89,42 +97,37 @@
   border: none;
   cursor: pointer;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
-
-  /* Legacy Cascade Fallback */
   background-color: #2563eb;
   color: #ffffff;
-
-  /* RCS Implementation */
-  background-color: var(--color-primary-base);
-  color: var(--rcs-primary-text-on-bg);
 }
 
 .btn-rcs-primary:hover {
-  background-color: var(--rcs-primary-hover);
+  background-color: #1d4ed8;
 }
 
 .btn-rcs-primary:active {
-  background-color: var(--rcs-primary-active);
+  background-color: #1e40af;
 }
 
+/* Keep a real outline: box-shadow alone disappears in forced colors mode */
 .btn-rcs-primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--rcs-primary-focus-halo);
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .btn-rcs-primary:disabled {
-  background-color: var(--rcs-disabled-bg);
-  color: var(--rcs-disabled-text);
+  background-color: #cbd5e1;
+  color: #475569;
   cursor: not-allowed;
 }
 
 /* Surface Card Component */
 .card-rcs-tinted {
-  background-color: var(--rcs-surface-tint-subtle);
-  border: 1px solid var(--rcs-border-tint-subtle);
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px oklch(from var(--color-primary-base) 0.20 0.05 h / 0.06);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.06);
 }
 
 /* Dynamic Badge Component */
@@ -134,6 +137,44 @@
   font-size: 0.75rem;
   font-weight: 700;
   border-radius: 9999px;
-  background-color: var(--rcs-badge-complement-bg);
-  color: var(--rcs-badge-complement-text);
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* RCS derivations only where supported (these also pick up the dark theme
+   overrides above; the static fallbacks stay light-themed) */
+@supports (color: oklch(from red l c h)) {
+  .btn-rcs-primary {
+    background-color: var(--color-primary-base);
+    color: var(--rcs-primary-text-on-bg);
+  }
+
+  .btn-rcs-primary:hover {
+    background-color: var(--rcs-primary-hover);
+  }
+
+  .btn-rcs-primary:active {
+    background-color: var(--rcs-primary-active);
+  }
+
+  .btn-rcs-primary:focus-visible {
+    outline-color: var(--color-primary-base);
+    box-shadow: 0 0 0 6px var(--rcs-primary-focus-halo);
+  }
+
+  .btn-rcs-primary:disabled {
+    background-color: var(--rcs-disabled-bg);
+    color: var(--rcs-disabled-text);
+  }
+
+  .card-rcs-tinted {
+    background-color: var(--rcs-surface-tint-subtle);
+    border-color: var(--rcs-border-tint-subtle);
+    box-shadow: 0 4px 12px oklch(from var(--color-primary-base) 0.20 0.05 h / 0.06);
+  }
+
+  .badge-rcs-complementary {
+    background-color: var(--rcs-badge-complement-bg);
+    color: var(--rcs-badge-complement-text);
+  }
 }

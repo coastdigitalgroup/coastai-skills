@@ -14,8 +14,9 @@ The Scroll-Driven Animations Implementation skill provides a technical protocol
 for creating high-performance animations that are linked directly to the
 scroll position of a container or the visibility of an element within the
 viewport. It replaces heavy JavaScript-based scroll listeners with native CSS
-capabilities that run on the browser's compositor thread, minimizing jank
-and improving Interaction to Next Paint (INP).
+capabilities. When they animate `transform` or `opacity`, browsers can run
+them off the main thread, so scroll-linked motion stays smooth while scripts
+run and no scroll listeners compete with input handling.
 
 ## Use Cases
 
@@ -37,8 +38,11 @@ and improving Interaction to Next Paint (INP).
   `scroll-reveal-implementation` with Intersection Observer.
 - **Complex Logic-Dependent Motion:** If the animation path depends on
   dynamic external data or complex conditional logic that CSS cannot handle.
-- **Legacy Browser Support:** If the project must support browsers older than
-  2023 (e.g., Safari < 17, Chrome < 115) without a JavaScript-based polyfill.
+- **Required in Every Browser:** Scroll-driven animations shipped in Chrome/Edge
+  115 and Safari 26; Firefox had not enabled them by default at the time of
+  writing. If the effect must work everywhere, use a JavaScript fallback
+  (e.g., the `scroll-timeline` polyfill) or treat the motion as optional
+  enhancement. Confirm current support before relying on it.
 
 ## Inputs
 
@@ -96,6 +100,9 @@ Create standard CSS `@keyframes`. Instead of thinking in "seconds," think in
 
 Apply the animation to the element and set `animation-timeline`. Use
 `animation-duration: auto` or a dummy value (as the duration is now scroll-based).
+Declare `animation-timeline` *after* any `animation` shorthand: the shorthand
+resets `animation-timeline` to `auto`, which silently turns the effect back
+into a time-based animation.
 
 ```css
 .reveal-item {
@@ -145,8 +152,9 @@ animation doesn't run. Use `@supports` or a JS polyfill.
 - **Main Thread vs Compositor:** Stick to "cheap" properties (`transform`,
   `opacity`) to ensure the animation remains smooth even if the main thread
   is busy.
-- **Stacking Contexts:** Named timelines require the container and the
-  animated element to be in a shared subtree where the name is visible.
+- **Timeline Name Scope:** A named timeline is visible only to the element
+  that declares it and its descendants. To drive an element elsewhere in the
+  tree, declare `timeline-scope: --name` on a common ancestor.
 - **Reduced Motion:** Always respect `prefers-reduced-motion` by disabling
   or simplifying scroll-driven motion.
 
@@ -181,6 +189,9 @@ animation doesn't run. Use `@supports` or a JS polyfill.
       inspect the scroll-timeline and verify the start/end offsets.
 - [ ] **Reduced Motion Test:** Verify the animation is suppressed when
       `prefers-reduced-motion` is enabled.
+- [ ] **Fallback Test:** In a browser without support (or with the
+      `@supports` block disabled), verify content is fully visible and
+      readable with no element stuck at its `from` keyframe state.
 - [ ] **Overflow Test:** Ensure the scroll container has `overflow: auto` or
       `scroll` and that the timeline is correctly bound.
 - [ ] **Resize Test:** Verify that the animation range updates correctly

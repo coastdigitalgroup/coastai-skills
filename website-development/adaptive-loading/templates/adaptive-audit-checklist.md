@@ -7,7 +7,7 @@ Use this checklist to audit any landing page or website for performance bottlene
 ## 1. Network & Data Audit (The Bandwidth Gate)
 
 - [ ] **LCP Asset Optimization:**
-  - Are critical, visible images preloaded using `<link rel="preload">` on fast connections, but bypassed when on 3G or with data-saver enabled?
+  - Is the LCP image discoverable early (in the HTML, or preloaded with `<link rel="preload">` and `fetchpriority="high"`) for every tier? Do not skip it on slow connections: those users need it most. Only optional assets should be gated by tier.
   - Does the Largest Contentful Paint (LCP) element avoid competing with non-essential tracking pixels or background video streams?
 - [ ] **Dynamic Background Media:**
   - If a looping, silent hero background video is used, is it conditionally loaded only on high-tier connections?
@@ -39,7 +39,7 @@ Use this checklist to audit any landing page or website for performance bottlene
   - If active, is the site operating under the absolute "Low-Data" tier, treating it as if saveData was enabled?
 - [ ] **Motion Reduction Preference:**
   - Does the site check for `prefers-reduced-motion`?
-  - If active, are transitions slowed down, simplified, or completely paused (especially loops, parallax, and slider carousels)?
+  - If active, are non-essential animations removed or simplified, and auto-playing motion (loops, parallax, carousels) stopped?
 
 ---
 

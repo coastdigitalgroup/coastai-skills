@@ -283,18 +283,18 @@
 
     /* 4. DISCLOSURE GUARD: Hide hover-only buttons on desktop, but keep visible on touch */
     @media (hover: hover) {
+      /* Opacity only: visibility: hidden would drop the button from the tab
+         order, so :focus-within could never reveal it for keyboard users */
       .good-overlay-btn {
         opacity: 0;
-        visibility: hidden;
         min-height: 36px;
         padding: 6px 12px;
-        transition: opacity 0.2s ease, visibility 0.2s ease, background-color 0.15s ease;
+        transition: opacity 0.2s ease, background-color 0.15s ease;
       }
 
       .good-card-action:hover .good-overlay-btn,
       .good-card-action:focus-within .good-overlay-btn {
         opacity: 1;
-        visibility: visible;
       }
 
       .good-overlay-btn:hover {

@@ -151,7 +151,7 @@
         transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .good-accordion-content[aria-hidden="false"] {
+    .good-accordion-content[data-state="open"] {
       display: block;
       opacity: 1;
       transform: translateY(0);
@@ -159,7 +159,7 @@
 
     /* Step 2: Set entry starting styles */
     @starting-style {
-      .good-accordion-content[aria-hidden="false"] {
+      .good-accordion-content[data-state="open"] {
         opacity: 0;
         transform: translateY(-8px);
       }
@@ -184,7 +184,9 @@
       transform: scale(0.95) translateY(10px);
       display: none;
 
-      /* Step 1: Transition display, overlay, and visual transform/opacity */
+      /* Step 1: Transition display, overlay, and visual transform/opacity.
+         Declared on the closed selector so the exit (close) animates too.
+         overlay is Chromium-only at the time of writing. */
       transition:
         display 0.25s allow-discrete,
         overlay 0.25s allow-discrete,
@@ -271,7 +273,7 @@
     <button id="good-toggle-btn" aria-expanded="false" aria-controls="good-accordion">
       Toggle Smooth Accordion
     </button>
-    <div id="good-accordion" class="good-accordion-content" aria-hidden="true">
+    <div id="good-accordion" class="good-accordion-content" data-state="closed">
       <p>This panel smoothly fades and translates both entering from display: none and exiting back into display: none!</p>
     </div>
   </section>
@@ -306,8 +308,10 @@
     const goodContent = document.getElementById('good-accordion');
     goodBtn.addEventListener('click', () => {
       const isExpanded = goodBtn.getAttribute('aria-expanded') === 'true';
-      goodBtn.setAttribute('aria-expanded', !isExpanded);
-      goodContent.setAttribute('aria-hidden', isExpanded);
+      // aria-expanded lives on the trigger; the panel's state is a data attribute.
+      // display: none already hides the closed panel from assistive tech.
+      goodBtn.setAttribute('aria-expanded', String(!isExpanded));
+      goodContent.dataset.state = isExpanded ? 'closed' : 'open';
     });
 
     // Native <dialog> Script

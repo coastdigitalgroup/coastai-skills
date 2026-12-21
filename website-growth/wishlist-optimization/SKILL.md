@@ -79,13 +79,19 @@ Analyze if users are using the shopping cart as a temporary storage area.
   button, but ensure it is visually subordinate (e.g., an outline button or
   text link) to avoid competing for the primary action.
 - **Micro-interactions:** Provide immediate visual feedback (e.g., heart
-  filling in, small animation) when an item is saved.
+  filling in, small animation) when an item is saved. Make the icon a real
+  `<button>` with an accessible name ("Save Blue Linen Shirt to wishlist") and
+  `aria-pressed` reflecting the saved state, and confirm the save in a polite
+  live region.
 
 ### 3. Implement the "Guest-First" Model
 
-Eliminate the #1 friction point: Forced login to save.
-- **Persistence:** Use local storage or cookies to maintain a guest wishlist
-  for at least 30 days.
+Eliminate a major friction point: Forced login to save.
+- **Persistence:** Maintain a guest wishlist for at least 30 days. Safari's
+  tracking prevention deletes script-written storage (`localStorage`, cookies
+  set from JavaScript) after 7 days without a visit, so store the list
+  server-side against a first-party, server-set cookie rather than in
+  `localStorage` alone.
 - **The "Lazy Login" Hook:** Only prompt for an account when the user wants to
   access the wishlist on a different device or after they have saved 3+ items.
 
@@ -104,7 +110,7 @@ Don't let the wishlist become a "black hole."
 Leverage the data to bring users back.
 - **Price Drop Alerts:** Notify users when a saved item goes on sale.
 - **Low Stock Warnings:** Create urgency for items in their list ("Only 2
-  left!").
+  left!"), only when the count comes from live inventory.
 - **Back-in-Stock Notifications:** Automatically alert users when a previously
   unavailable saved item returns.
 
@@ -116,8 +122,8 @@ Leverage the data to bring users back.
   a multi-step modal.
 - **Guest Access Default:** Anonymous users must be able to save at least one
   item before being asked to sign in.
-- **Proximity of Intent:** On the PDP, the "Save" button should be within 20px
-  of the "Add to Cart" button to capture the "not yet" moment.
+- **Proximity of Intent:** On the PDP, the "Save" button should sit directly
+  beside or below the "Add to Cart" button to capture the "not yet" moment.
 
 ## Constraints
 
@@ -147,7 +153,7 @@ Leverage the data to bring users back.
 - **Hidden in Header:** Making the wishlist only accessible through a tiny,
   unlabeled icon in the top navigation.
 - **Static Storage:** Never emailing or notifying users about their saved
-  items, leading to 0% return rates from the wishlist.
+  items, so the wishlist drives almost no return visits.
 - **Cart Competition:** Making the "Save" button so large that users
   accidentally click it instead of "Buy Now."
 - **Mobile Unfriendly:** Using tiny icons that are difficult to tap on
@@ -159,7 +165,7 @@ Leverage the data to bring users back.
   move a wishlist item into their cart.
 - [ ] **Cart Abandonment Rate:** Monitor if providing a "Save for Later" option
   in the cart reduces abandonment of the remaining items.
-- [ ] **Wishlist Add Rate (WAR):** (Users who add to wishlist / Total users).
-  Target: 5-10% of visitors.
+- [ ] **Wishlist Add Rate (WAR):** (Users who add to wishlist / Total users),
+  tracked from launch as its own baseline and by device.
 - [ ] **Re-engagement CTR:** Measure the click-through rate of "Price Drop" or
   "Back in Stock" emails triggered by wishlist items.

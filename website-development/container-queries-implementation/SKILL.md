@@ -58,10 +58,10 @@ Instead of thinking "on mobile, do X," think "when I have less than 400px of spa
 
 ### 3. Write Container Queries
 
-Use the `@container` rule to apply styles. If you named your container in step 1, reference it.
+Use the `@container` rule to apply styles. If you named your container in step 1, reference it. Range syntax (`width >= 450px`) is supported everywhere container queries are.
 
 ```css
-@container (min-width: 450px) {
+@container card-container (width >= 450px) {
   .card {
     display: grid;
     grid-template-columns: 1fr 2fr;
@@ -89,7 +89,8 @@ Provide a sensible default style (usually the mobile/narrow view) that works if 
 
 ## Decision Rules
 
-- **inline-size vs. size:** Use `inline-size` (width) for 95% of use cases. Only use `size` (width + height) if you need to query the container's height, which requires the container to have a fixed height or a defined aspect ratio to avoid infinite loops.
+- **Size queries vs. style queries:** To switch a component's variant based on a value its parent sets (for example `--theme: dark`) rather than on space, use a style query: `@container style(--theme: dark) { ... }`. Style queries on custom properties are supported in Chromium and Safari; confirm Firefox status and keep the default styling usable without them.
+- **inline-size vs. size:** Use `inline-size` (width) for almost all use cases. Only use `size` (width + height) if you need to query the container's height, which requires the container to have a fixed height or a defined aspect ratio to avoid infinite loops.
 - **Naming Containers:** Always name your containers (`container-name`) if you are building a component library or dealing with nested components to prevent unexpected query targeting.
 - **Units selection:** Use `cqi` (container inline size) instead of `cqw` if you want to be future-proof for vertical writing modes.
 
@@ -108,6 +109,7 @@ Provide a sensible default style (usually the mobile/narrow view) that works if 
 ## Common Failure Patterns
 
 - **Querying a Non-Container:** Writing `@container` but forgetting to set `container-type` on any ancestor.
+- **Collapsed Container:** Setting `container-type: inline-size` on an element whose width comes from its content (a flex item with `flex: none`, an `inline-block`, a grid track sized `auto`/`max-content`, or an absolutely positioned box). Inline-size containment ignores the children's width, so the container shrinks to zero. Give such containers a definite or stretch-derived width.
 - **Infinite Layout Loops:** Changing the container's width from *inside* a query that triggers on that width.
 - **Missing Container Name:** In complex apps, a component mistakenly queries a distant global container instead of its immediate wrapper because names weren't used.
 - **Fixed Units in Fluid Containers:** Using fixed `px` values inside a container query when `cqw` would provide a smoother transition.

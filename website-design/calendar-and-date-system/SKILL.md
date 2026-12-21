@@ -35,9 +35,11 @@ availability.
 - **Simple Dates:** If you only need a single, well-known date (like "Today" or
   "Yesterday"), use a simple button or link.
 - **Memorable Dates:** For dates users know by heart (like Birthdays or Credit
-  Card Expiry), use standard text inputs with `type="number"` or `type="tel"`
-  rather than a calendar grid, as they are faster to type than to navigate on a
-  grid.
+  Card Expiry), use separate Day / Month / Year text inputs
+  (`type="text" inputmode="numeric"` with `autocomplete="bday-day"`,
+  `bday-month`, `bday-year`, or `cc-exp-month`/`cc-exp-year`) rather than a
+  calendar grid. Avoid `type="number"`: it adds spinners, drops leading zeros,
+  and changes value on scroll.
 - **Relative Time:** If the user only needs to select "Last 7 days" or "This
   Month," use a dropdown or button group instead of a full calendar.
 - For the date picker's grid semantics, keyboard model, and input parsing code, use `accessible-date-picker-implementation`.
@@ -67,7 +69,11 @@ availability.
 ### 1. Select the Input Pattern
 
 Choose how the user enters the date:
-- **Direct Entry:** Masked text input. Best for fast, known-date entry.
+- **Direct Entry:** Text input (or separate Day/Month/Year fields) with the
+  expected format shown as visible hint text. Best for fast, known-date entry.
+- **Native `<input type="date">`:** Localized, keyboard-accessible, and
+  zero-JS. Use it for single dates when the browser's picker styling is
+  acceptable; it cannot show availability, prices, or ranges.
 - **Picker Trigger:** An input with a calendar icon that opens an overlay.
   Standard for most use cases.
 - **Inline/Persistent:** The calendar is always visible on the page. Best for

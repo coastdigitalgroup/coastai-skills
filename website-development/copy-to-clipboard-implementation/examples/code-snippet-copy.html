@@ -83,7 +83,6 @@
                 await navigator.clipboard.writeText(textToCopy);
 
                 // 2. Provide Visual Feedback
-                const originalText = copyBtn.textContent;
                 copyBtn.textContent = 'Copied!';
                 copyBtn.classList.add('success');
 
@@ -91,8 +90,10 @@
                 statusElement.textContent = 'Command copied to clipboard';
 
                 // 4. Reset state after a delay
+                // (Reset to a fixed label: capturing textContent here would
+                // store "Copied!" if the button is clicked again within 2s)
                 setTimeout(() => {
-                    copyBtn.textContent = originalText;
+                    copyBtn.textContent = 'Copy';
                     copyBtn.classList.remove('success');
                     // Clear the status after announcement
                     statusElement.textContent = '';

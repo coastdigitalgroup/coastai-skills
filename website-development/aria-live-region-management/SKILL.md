@@ -82,7 +82,7 @@ Screen reader engines (especially VoiceOver and NVDA) attach listeners to `aria-
   padding: 0 !important;
   margin: -1px !important;
   overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
   white-space: nowrap !important;
   border: 0 !important;
 }
@@ -98,7 +98,7 @@ Match UI feedback urgency to the correct `aria-live` value or implicit ARIA role
 ### 3. Implement Text Node Micro-Clearing for Identical Announcements
 If a user triggers an identical message twice in succession (e.g., clicking "Copy Link" twice -> "Link copied to clipboard"), screen readers compare the new text node content with the existing content. If unchanged, **no speech is triggered**.
 
-- Clear the text content, trigger a DOM reflow or microtask delay, then insert the new message.
+- Clear the text content, wait one task (a `setTimeout` of roughly 50–100ms; a microtask or same-frame update is too fast for some screen readers to register the change), then insert the new message.
 
 ```javascript
 function announce(message, politeness = 'polite') {
@@ -108,7 +108,7 @@ function announce(message, politeness = 'polite') {
   // Clear existing content to force AT re-announcements on identical strings
   container.textContent = '';
 
-  // Microtask delay before inserting new text
+  // Short task delay (not a microtask) so the empty state is registered first
   setTimeout(() => {
     container.textContent = message;
   }, 50);

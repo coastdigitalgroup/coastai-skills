@@ -40,7 +40,11 @@
             const query = e.target.value;
 
             if (!query) {
+                // Abort any in-flight request so it cannot repaint stale results
+                if (currentController) currentController.abort();
+                resultsContainer.classList.remove('loading');
                 resultsContainer.innerHTML = '<p>Results will appear here...</p>';
+                statusEl.textContent = '';
                 return;
             }
 
@@ -58,8 +62,11 @@
 
             try {
                 // Mocking a network request with varying delay to simulate race conditions
-                // In a real app, this would be: fetch(`/api/search?q=${query}`, { signal })
-                const data = await mockFetch(`/api/search?q=${query}`, signal);
+                // In a real app:
+                //   const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
+                //   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                //   const data = await response.json();
+                const data = await mockFetch(`/api/search?q=${encodeURIComponent(query)}`, signal);
 
                 // Step 4: Render results (this only runs if the request wasn't aborted)
                 renderResults(data, query);
@@ -72,26 +79,41 @@
                     statusEl.textContent = 'Error fetching results.';
                 }
             } finally {
-                // Only remove loading state if this is still the active controller
-                if (currentController.signal === signal) {
+                // Only touch shared state if this is still the active controller
+                if (currentController && currentController.signal === signal) {
                     resultsContainer.classList.remove('loading');
+                    currentController = null;
                 }
             }
         });
 
+        // Build nodes with textContent: the query is user input and must
+        // never be interpolated into innerHTML.
         function renderResults(data, query) {
-            resultsContainer.innerHTML = data.length
-                ? data.map(item => `<div class="result-item">${item}</div>`).join('')
-                : `<p>No results found for "${query}"</p>`;
+            const nodes = data.length
+                ? data.map(item => {
+                    const div = document.createElement('div');
+                    div.className = 'result-item';
+                    div.textContent = item;
+                    return div;
+                  })
+                : [Object.assign(document.createElement('p'), {
+                    textContent: `No results found for "${query}"`
+                  })];
+            resultsContainer.replaceChildren(...nodes);
         }
 
         // Mock fetch function to simulate network delay
         function mockFetch(url, signal) {
             return new Promise((resolve, reject) => {
+                if (signal.aborted) {
+                    reject(new DOMException('Aborted', 'AbortError'));
+                    return;
+                }
                 // Random delay between 200ms and 2000ms
                 const delay = Math.floor(Math.random() * 1800) + 200;
                 const timeoutId = setTimeout(() => {
-                    const query = url.split('=')[1];
+                    const query = new URL(url, location.href).searchParams.get('q');
                     resolve([
                         `Result 1 for ${query}`,
                         `Result 2 for ${query}`,
@@ -103,7 +125,7 @@
                 signal.addEventListener('abort', () => {
                     clearTimeout(timeoutId);
                     reject(new DOMException('Aborted', 'AbortError'));
-                });
+                }, { once: true });
             });
         }
     </script>

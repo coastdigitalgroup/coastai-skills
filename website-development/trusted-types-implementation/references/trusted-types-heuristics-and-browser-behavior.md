@@ -54,11 +54,11 @@ Content-Security-Policy: require-trusted-types-for 'script'; trusted-types app-p
 | **Google Chrome / Chromium** | Chrome 83+ (May 2020) | Full native enforcement for HTML, Script, and ScriptURL sinks. |
 | **Microsoft Edge** | Edge 83+ | Full native support matching Chromium engine. |
 | **Opera** | Opera 69+ | Native support. |
-| **Mozilla Firefox** | Under Development (Nightly flag) | Requires `trusted-types` npm polyfill. Polyfill mimics API surface for cross-browser safety. |
-| **Apple Safari (WebKit)** | Under Development | Requires `trusted-types` npm polyfill. |
+| **Mozilla Firefox** | Shipped in a 2025 release | Verify the current version for your audience; older versions need a feature-detected fallback. |
+| **Apple Safari (WebKit)** | Safari 26+ | Older Safari versions need a feature-detected fallback. |
 
 ### Loading Polyfill Strategy
-To maintain identical code paths across browsers, import the official W3C polyfill when `window.trustedTypes` is missing:
+For older browsers without native support, either feature-detect and keep sanitizing in a fallback path, or import the W3C polyfill to keep identical code paths. The API polyfill does not enforce CSP, so sanitization must still run:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/trusted-types@2.0.7/dist/es6/index.umd.min.js"></script>

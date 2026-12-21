@@ -55,7 +55,9 @@
 }
 
 /* 4. Font Swap Mitigation Template */
-/* Add this to match your custom font's footprint to a fallback system font */
+/* Add this to match your custom font's footprint to a fallback system font.
+   The values below are placeholders; derive the real ones from your font's
+   metrics with a tool such as Capsize or Fontaine. */
 @font-face {
     font-family: 'Matching-Fallback';
     src: local('Arial');

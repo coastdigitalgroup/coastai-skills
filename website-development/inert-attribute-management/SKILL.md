@@ -13,7 +13,7 @@ The `inert-attribute-management` skill provides a standardized protocol, JavaScr
 
 Without `inert`, disabling background elements during overlay states (modals, slide-out drawers, bottom sheets, mobile menus) or hiding inactive step content (multi-step forms, tabs, carousels) requires brittle combinations of `tabindex="-1"`, `aria-hidden="true"`, `pointer-events: none`, and event listener cancellation. These fragmented workarounds frequently leak focus via Tab key navigation, leave elements reachable by screen reader virtual cursors, allow text selection and browser text search (Ctrl+F), or break keyboard accessibility when overlays open and close.
 
-The `inert` boolean attribute natively disables all user focus, pointer/touch events, text selection, screen reader accessibility tree exposure, and browser find-in-page for an entire HTML element and its descendant tree. This skill covers how to declaratively apply `inert`, imperatively manage stacked overlay states with reference counting, handle focus preservation and restoration, and apply visual `:inert` styling.
+The `inert` boolean attribute natively disables all user focus, pointer/touch events, text selection, screen reader accessibility tree exposure, and browser find-in-page for an entire HTML element and its descendant tree. This skill covers how to declaratively apply `inert`, imperatively manage stacked overlay states with reference counting, handle focus preservation and restoration, and style inert regions with the `[inert]` attribute selector.
 
 ---
 
@@ -49,7 +49,7 @@ The `inert` boolean attribute natively disables all user focus, pointer/touch ev
 
 1. **Inert-Gated DOM Subtrees:** Elements marked with the boolean `inert` attribute (e.g., `<main inert>`), suppressing pointer events, focusability, accessibility tree representation, and search indexing.
 2. **Preserved Focus & State Stack:** Reference-counted stack tracking active and inert states across cascading UI layers, ensuring clean focus restoration when overlays close.
-3. **Visual Inactive Styling:** CSS rules matching the `:inert` pseudo-class to visually differentiate non-interactive background content (e.g., opacity reduction, blur, non-pointer cursor).
+3. **Visual Inactive Styling:** CSS rules matching the `[inert]` attribute selector (there is no shipped `:inert` pseudo-class) to visually differentiate non-interactive background content (e.g., opacity reduction, blur, non-pointer cursor).
 
 ---
 
@@ -80,15 +80,14 @@ When multiple overlays open sequentially (e.g., Page -> Drawer -> Confirmation M
 - **After marking background inert:** Programmatically move focus to the newly active overlay (e.g., `dialog.focus()` or first focusable control inside the dialog).
 - **Upon closing overlay:** Remove `inert` from background subtrees, then restore focus to the saved element reference.
 
-### 5. Pair `:inert` CSS with User Experience Signals
+### 5. Pair `[inert]` CSS with User Experience Signals
 Provide visual affordances that reflect non-interactive state while preventing user pointer confusion:
 ```css
 /* Style background when rendered inert by an active overlay */
-main:inert,
-aside:inert {
+/* inert already blocks pointer events and selection; CSS is visual only */
+main[inert],
+aside[inert] {
   opacity: 0.5;
-  pointer-events: none;
-  user-select: none;
   filter: grayscale(40%);
   transition: opacity 0.2s ease;
 }
@@ -111,7 +110,7 @@ aside:inert {
 ## Constraints
 
 - **DOM Ancestry Trap:** Setting `inert` on a container renders ALL descendant nodes inert. An active modal or drawer MUST NOT be a child of an element marked `inert`. Structure app layouts with overlay containers placed as siblings to main page content wrappers.
-- **Browser Support:** Native `inert` is supported in all modern browsers (Chrome 102+, Safari 15.5+, Firefox 105+, Edge 102+). For legacy environments (IE11 or ancient Safari), load a light WICG `inert` polyfill.
+- **Browser Support:** Native `inert` is Baseline (Chrome and Edge 102+, Safari 15.5+, Firefox 112+). Only load the WICG `inert` polyfill if analytics show meaningful traffic from browsers older than these.
 - **Search & Selection Suppression:** Browsers hide `inert` subtrees from Ctrl+F / Cmd+F find-in-page searches. Do not use `inert` on content that users should be able to search or copy while visible.
 - **Focus Loss Guard:** If focus is currently inside an element when it becomes `inert`, the browser automatically moves focus to `document.body`. Always capture `document.activeElement` and explicitly shift focus into the active container *before* or *immediately after* setting `inert`.
 
@@ -151,8 +150,8 @@ aside:inert {
 
 ## Validation Criteria
 
-- [ ] **Tab Trapping Check:** Open the overlay/drawer. Press `Tab` and `Shift+Tab` repeatedly. Confirm focus cycles strictly within the overlay and never jumps to background elements.
-- [ ] **Screen Reader Virtual Cursor Check:** Turn on VoiceOver (Cmd+F5) or NVDA (Insert+Space). Navigate with arrow keys while an overlay is active. Confirm background heading, text, and link nodes are completely skipped.
+- [ ] **Background Focus Check:** Open the overlay/drawer. Press `Tab` and `Shift+Tab` repeatedly. Confirm focus never lands on a background element. With `inert` alone, focus may leave the last overlay control for the browser UI (address bar) instead of wrapping; that is expected. Add a focus trap only if the design requires wrapping.
+- [ ] **Screen Reader Virtual Cursor Check:** Turn on VoiceOver (Cmd+F5) or NVDA in browse mode. Navigate with arrow keys while an overlay is active. Confirm background heading, text, and link nodes are completely skipped.
 - [ ] **Pointer Interaction Check:** Click or tap on background elements visible behind a semi-transparent overlay backdrop. Confirm zero hover effects, cursor changes, or click event execution.
 - [ ] **Find-In-Page Check:** Press `Cmd+F` / `Ctrl+F` and search for text present only in the background inert subtree. Confirm zero search matches returned.
 - [ ] **Focus Restoration Check:** Open overlay with keyboard (Enter/Space on trigger button), then press `Escape` or click close button. Confirm focus cleanly returns to the exact trigger element.

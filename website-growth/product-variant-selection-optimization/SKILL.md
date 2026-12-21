@@ -89,7 +89,7 @@ Prevent user frustration by proactively communicating stock availability across 
   - **In Stock:** Solid border, high contrast text.
   - **Low Stock:** Display subtle badge (e.g., *"Only 2 left"*).
   - **Out of Stock (Backorder Available):** Dashed border with `"Backorder"` microcopy or pre-order toggle.
-  - **Out of Stock (Completely Unavailable):** Diagonal strike-through or reduced opacity (40%), but **keep the option clickable** to reveal a "Notify Me When Available" back-in-stock email/SMS capture modal.
+  - **Out of Stock (Completely Unavailable):** Diagonal strike-through plus a text cue in the accessible name (e.g., "XL, out of stock"), but **keep the option clickable** to reveal a "Notify Me When Available" back-in-stock email/SMS capture modal. Because the option stays operable, keep its label at 4.5:1 contrast rather than fading it out.
 - **Eliminate Late Error Messages:** Never allow a user to select an invalid combination and click "Add to Cart" only to receive a banner reading *"Sorry, Navy in Size XL is out of stock"*.
 
 ### Step 4: Wire Real-Time Dynamic Price & Media Synchronization
@@ -105,7 +105,7 @@ Ensure every variant selection instantly updates all related PDP modules.
 
 Maximize mobile conversion by streamlining the initial page state and touch interaction zones.
 
-- **Pre-Selected Default Variant:** Always default to a high-converting, fully in-stock variant combination upon page load. Avoid unselected "Choose a size" empty states that force extra clicks before ATC is enabled.
+- **Pre-Selected Default Variant:** Pre-select appearance attributes (color, finish, pattern) with an in-stock, best-selling option so the gallery and price render a real variant on load. Do not pre-select fit-critical attributes (apparel and footwear size, ring size, prescription values): a silently pre-selected size produces wrong-size orders. Leave those unselected, keep the ATC button enabled, and on tap scroll to and highlight the size row with an inline "Select a size" prompt.
 - **Selected State Labels:** Display the active selection label clearly in the section header (e.g., `Color: Midnight Blue`, `Size: Medium (US 8-10)`).
 - **Mobile Sticky Drawer for Complex Variants:** On mobile viewports with 3+ attribute dimensions, provide a smooth slide-up bottom sheet when tapping "Select Options" from a sticky CTA bar.
 
@@ -116,7 +116,7 @@ Maximize mobile conversion by streamlining the initial page state and touch inte
 - **Swatches vs. Dropdowns:**
   - **$\le 7$ Options:** Always use visible swatches or pill buttons. Dropdowns are strictly prohibited for 7 or fewer options.
   - **$> 7$ Options:** Use pill buttons with horizontal scroll or a modal drawer with search filter (e.g., Ring Sizes 3–14 or Shoe Sizes EU 35–48).
-- **Default Selection Rule:** Always load the PDP with a valid, in-stock variant pre-selected. Exception: If sizing accuracy is extremely critical and misordering risk is high (e.g., prescription eyewear or custom ring sizing), leave size unselected but highlight the size row with an inline prompt upon tapping ATC.
+- **Default Selection Rule:** Load the PDP with a valid, in-stock value pre-selected for appearance and non-fit attributes (color, capacity, finish). Leave fit-critical attributes unselected (apparel and footwear size, ring size, prescription eyewear) and highlight the size row with an inline prompt when ATC is tapped.
 - **Out of Stock Handling Rule:** Never hide out-of-stock variants completely. Hiding OOS variants confuses shoppers who came looking for a specific size/color. Display OOS options with a strike-through and a back-in-stock notification capture.
 - **Price Delta Rule:** When price varies across variants, show the exact dollar delta (`+$20`) or the final price (`$140`) on the unselected chip so the shopper knows the price impact before clicking.
 - **Mobile Touch Target Rule:** All variant swatches and pills must have an interactive target area of at least 44×44px, with at least 8px spacing between adjacent swatches to prevent mis-taps on mobile touchscreens.
@@ -154,8 +154,8 @@ Maximize mobile conversion by streamlining the initial page state and touch inte
 
 ## Validation Criteria
 
-- **Add-to-Cart (ATC) Rate:** Measure the percentage of PDP visitors who click "Add to Cart". Target: **+6% to +15% lift** after replacing dropdowns with interactive swatches and pre-selected defaults.
+- **Add-to-Cart (ATC) Rate:** Measure the percentage of PDP visitors who click "Add to Cart". Record the baseline and confirm any lift from replacing dropdowns with swatches and defaults in an A/B test.
 - **Variant Interaction Rate:** Track the percentage of PDP sessions where users engage with variant swatches/pills. Higher interaction correlates with purchase intent.
-- **Out-of-Stock Click to Waitlist Conversion:** Measure the proportion of clicks on OOS variants that convert into back-in-stock notification signups. Target: **12% to 25% signup rate**.
-- **Cart-to-Checkout Progression Rate:** Measure progression from Cart Start to Checkout Start. Eliminating price surprises and sizing ambiguity increases progression by **+5% to +10%**.
-- **Return Rate Due to Sizing/Color Errors:** Monitor post-purchase return reasons. Target: **10% to 20% reduction** in "Item color looked different than online" or "Ordered wrong size" return tickets.
+- **Out-of-Stock Click to Waitlist Conversion:** Measure the proportion of clicks on OOS variants that convert into back-in-stock notification signups. Record the baseline and track it per product category.
+- **Cart-to-Checkout Progression Rate:** Measure progression from Cart Start to Checkout Start. Compare against the pre-change baseline; price surprises and sizing ambiguity show up as drops at this step.
+- **Return Rate Due to Sizing/Color Errors:** Monitor post-purchase return reasons. Target: a reduction from baseline in "Item color looked different than online" and "Ordered wrong size" return reasons, measured over a full return window.

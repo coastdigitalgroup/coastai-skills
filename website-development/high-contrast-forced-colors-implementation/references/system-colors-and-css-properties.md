@@ -99,7 +99,7 @@ In Forced Colors Mode, SVG icons can become invisible if they rely on custom har
      }
    }
    ```
-3. **Avoid CSS Background Image Icons:** `background-image: url("icon.svg")` is often suppressed or uncolored in forced-colors mode. Convert icon buttons to inline SVGs or `<img src="...">` with appropriate `alt` text.
+3. **Avoid CSS Background Image Icons:** `background-image: url("icon.svg")` is kept but never recolored in forced-colors mode, so it can vanish against the system background. Convert icon buttons to inline SVGs or `<img src="...">` with appropriate `alt` text.
 
 ---
 

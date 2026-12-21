@@ -33,7 +33,7 @@ Drag-and-drop (DnD) reordering interfaces are notoriously hostile to keyboard-on
 
 ## Outputs
 
-1. **Fully Accessible Markup:** Semantic elements equipped with `role="list"`, `role="listitem"`, `aria-roledescription`, `aria-describedby`, and grab/drop state descriptions.
+1. **Fully Accessible Markup:** Semantic elements equipped with `role="list"`, `role="listitem"`, `aria-roledescription`, `aria-describedby`, `aria-pressed` grab state on handles, and move-up/move-down buttons as the non-drag alternative.
 2. **Live ARIA Announcements:** An off-screen `aria-live="assertive"` region that dynamically announces reordering instructions, current item focus, active lift states, position tracking (e.g., "Item 1 of 5"), and drag completion/cancellation.
 3. **Pointer, Keyboard & Touch Controllers:** Combined event handlers managing standard drag-and-drop, pointer tracking, and keyboard navigation.
 
@@ -49,7 +49,8 @@ Drag-and-drop (DnD) reordering interfaces are notoriously hostile to keyboard-on
 ### 2. Apply Accessibility and Instruction Attributes
 *   Each draggable handle/item must have `aria-describedby` pointing to a static instructions element containing keyboard and touch usage guides (e.g., "Press Space to grab, use Up/Down arrow keys to reorder, Space to drop, Escape to cancel.").
 *   Add `aria-roledescription="sortable item"` or `"draggable list item"` on the list items to override default screen reader item announcements.
-*   Use `aria-grabbed` (deprecated but still widely read by legacy assistive tech) and `aria-effectallowed` or leverage standard attributes like `aria-pressed` or `aria-selected` to reflect active grabs.
+*   Reflect the grabbed state with `aria-pressed="true"` on the handle `<button>` plus the live announcement. Do not use `aria-grabbed` or `aria-dropeffect`: both were deprecated in ARIA 1.1 and are not reliably supported. (`aria-effectallowed` does not exist.)
+*   Provide a single-pointer alternative to dragging, such as "Move up" / "Move down" buttons or a position menu on each item. WCAG 2.2 SC 2.5.7 (Dragging Movements, AA) requires one; keyboard reordering alone does not satisfy it.
 
 ### 3. Implement Native Drag & Drop (Pointer Path)
 *   Set `draggable="true"` on the sortable elements (or handles).
@@ -62,15 +63,15 @@ Drag-and-drop (DnD) reordering interfaces are notoriously hostile to keyboard-on
 ### 4. Implement Keyboard Sort Orchestration
 Keyboard reordering is a mandatory core requirement. It acts as an alternate input system:
 *   Listen to `keydown` on the item handle or draggable node.
-*   **Space / Enter:** Toggles the "Grabbed" state. Set `aria-pressed="true"` (or `aria-grabbed="true"`) on the item. Trigger a live announcement: `"Grabbed item [Item Name]. Current position: 2 of 5. Use Up and Down arrow keys to move, Space to drop, Escape to cancel."`
+*   **Space / Enter:** Toggles the "Grabbed" state. Set `aria-pressed="true"` on the handle button. Trigger a live announcement: `"Grabbed item [Item Name]. Current position: 2 of 5. Use Up and Down arrow keys to move, Space to drop, Escape to cancel."`
 *   **Up / Down Arrow Keys (or Left/Right in horizontal lists):**
     *   If **not grabbed**, shift keyboard focus to the previous or next list item.
     *   If **grabbed**, swap the item position with its sibling in the DOM. Ensure keyboard focus *stays* on the active item so the user does not lose their position. Announce the update: `"Moved item [Item Name] to position 3 of 5."`
 *   **Escape:** Cancels the sorting operation. Restores the list to its original pre-grab layout, drops the grab, and announces: `"Reordering canceled. Item restored to original position."`
-*   **Tab / Blur:** Dropping focus or tabbing away automatically cancels/drops the item to prevent focus leaks.
+*   **Tab / Blur:** Tabbing away or losing focus drops the item at its current position, sets `aria-pressed="false"`, and announces the drop, so no item is left in a grabbed state.
 
 ### 5. Add PointerEvents for Mobile Touch Devices
-*   Native HTML5 Drag and Drop has poor support in many mobile browsers. Supplement the controller with standard `PointerEvents` (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`).
+*   Native HTML5 Drag and Drop on touch devices is inconsistent (long-press activation, limited drag-image control, conflicts with scrolling). Supplement the controller with standard `PointerEvents` (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`).
 *   On `pointerdown` of the handle, check if a delay is needed to avoid fighting page scroll gestures. Apply CSS `touch-action: none` dynamically to disable default scrolling while dragging is in progress.
 *   Track pointer coordinate changes to translate the item position visually. Use standard CSS transform (`translateY()`) for smooth rendering performance.
 *   Identify overlapping sibling nodes using `document.elementFromPoint(clientX, clientY)` and shift list items dynamically.
@@ -118,7 +119,8 @@ Maintain precise, succinct live feedback. Ensure announcements are trigger-locke
 
 ## Common Failure Patterns
 
-- **No Keyboard Reordering:** Developers only test with mouse/trackpad, rendering the list completely static and locked for keyboard users (WCAG 2.1 - Keyboard).
+- **No Keyboard Reordering:** Developers only test with mouse/trackpad, rendering the list completely static and locked for keyboard users (WCAG SC 2.1.1 Keyboard).
+- **Drag-Only Pointer Path:** Offering no click/tap alternative (move buttons or a position menu) for pointer users who cannot perform a drag, failing WCAG 2.2 SC 2.5.7 Dragging Movements.
 - **Losing Keyboard Focus on DOM Swap:** When swapping nodes in the DOM dynamically (e.g., `container.insertBefore(a, b)`), browsers often strip keyboard focus from the active node. If focus is lost, the screen reader stops announcing moves, and the user must tab through the entire page again to re-find the list.
 - **Scroll Hijacking on Touch:** Failing to set `touch-action: none` on the handle/item during pointer operations, causing the screen to scroll while the user tries to drag, creating erratic shaking and visual bugs.
 - **Verbose Live Announcements:** Writing sentences that are too long for ARIA announcements (e.g., "You have successfully picked up the task card containing...'"). Screen readers will read the whole text, delaying feedback. Keep messages crisp: `"Task A grabbed. Position 1 of 3."`

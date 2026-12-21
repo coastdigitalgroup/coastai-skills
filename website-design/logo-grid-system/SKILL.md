@@ -92,7 +92,8 @@ Choose a style that balances the site's aesthetic with brand recognition:
 
 Use the `fluid-spacing-system` to define the gap between logos:
 - **Gutter Width:** Ensure enough "Clear Space" around each logo to respect
-  brand guidelines (usually at least 50% of the logo's height).
+  each brand's published guidelines; where none are available, a gap of
+  roughly half the normalized logo height is a reasonable starting point.
 - **Alignment:** Align the normalization containers on their center axes
   (both horizontal and vertical) to create a stable horizon line.
 
@@ -102,7 +103,10 @@ Map how the grid collapses for smaller screens:
 - **Desktop:** 5–8 logos per row.
 - **Tablet:** 3–4 logos per row.
 - **Mobile:** 2 logos per row (or a horizontal "Marquee" scroll if space is
-  extremely limited).
+  extremely limited). An auto-scrolling marquee must have a visible pause
+  control (WCAG 2.2.2) and stay static under `prefers-reduced-motion:
+  reduce`; duplicate logos used to make the loop seamless get
+  `aria-hidden="true"`.
 - **Scale Down:** Ensure logos remain legible on mobile; if a logo becomes
   a "blur," switch to a "Mark-only" version of that brand's identity.
 
@@ -122,9 +126,10 @@ Map how the grid collapses for smaller screens:
 ## Constraints
 
 - **Accessibility:** Every logo must have an `alt` attribute naming the company
-  (e.g., `alt="Acme Corp logo"`). If the section has a heading like "Our
-  Partners," the logos can be marked as decorative (`alt=""`) to avoid
-  redundancy.
+  (e.g., `alt="Acme Corp"`); a section heading like "Our Partners" does not
+  tell screen reader users which partners are shown. Use `alt=""` only when
+  the company name already appears as visible text next to the logo. Present
+  the set as a list (`<ul>`/`<li>`) so the count is announced.
 - **Brand Integrity:** Never stretch or distort a logo. Never change a logo's
   internal proportions.
 - **Responsiveness:** The grid must be fluid. Avoid fixed pixel widths for the

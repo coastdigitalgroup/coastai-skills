@@ -78,8 +78,10 @@ List all existing trust signals and categorize them:
 ### 2. The "Vague to Verifiable" Refinement
 
 Audit existing testimonials. If a testimonial says "This is great!", it is weak.
-Rewrite or select testimonials that follow the **Problem-Solution-Result**
-framework:
+Select testimonials, or go back to customers for new ones (an interview or a
+short structured survey), that follow the **Problem-Solution-Result**
+framework. Never rewrite a customer's words into a new claim; edit only for
+length, and get the customer's approval for the final text and any figures:
 
 - _Before:_ "Great service, highly recommend."
 - _After:_ "We were losing 20% of leads to slow follow-ups. Since implementing
@@ -124,8 +126,9 @@ Ensure the proposed changes align with the growth heuristics below.
 
 ## Constraints
 
-- **Authenticity Required:** All testimonials, reviews, case studies, and statistics must be genuine and verifiable — fabricated social proof violates FTC and ASA guidelines.
-- **Review Gating Prohibited:** Selectively soliciting reviews only from satisfied customers while suppressing negative ones violates platform terms of service and advertising standards.
+- **Authenticity Required:** All testimonials, reviews, case studies, and statistics must be genuine and verifiable. In the US, the FTC rule on consumer reviews and testimonials (effective October 2024) bans fake or AI-generated reviews and testimonials, and the FTC Endorsement Guides require disclosing material connections (free product, payment, employment) and avoiding results claims that are not typical unless the typical result is stated; the UK ASA/CAP code and EU consumer law have similar rules. Confirm current rules for each market.
+- **Review Gating Prohibited:** Selectively soliciting reviews only from satisfied customers, or suppressing negative ones, violates the same FTC rule, Google and other platform review policies, and advertising standards.
+- **Logo and Likeness Permission:** Customer logos, names, and photos need the customer's permission, recorded in writing; remove them when the customer churns or withdraws consent.
 - **Recency:** Outdated proof (stale statistics, years-old testimonials, inactive logos) can undermine rather than build trust.
 
 ## Non-Goals

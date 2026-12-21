@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Roving Tabindex Implementation skill provides a production-grade framework for managing keyboard focus within composite UI widgets (such as toolbars, tab lists, menus, button groups, action cards, and data grids). In standard Web Content Accessibility Guidelines (WCAG) keyboard interaction models, composite controls must present a **single Tab stop** to the document flow. Navigating *between* sub-elements inside the composite widget is handled using directional arrow keys (`ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`), `Home`, and `End`.
+The Roving Tabindex Implementation skill provides a production-grade framework for managing keyboard focus within composite UI widgets (such as toolbars, tab lists, menus, button groups, action cards, and data grids). In the WAI-ARIA Authoring Practices Guide (APG) keyboard interaction models, composite controls present a **single Tab stop** to the document flow. Navigating *between* sub-elements inside the composite widget is handled using directional arrow keys (`ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`), `Home`, and `End`.
 
 This skill establishes resilient architectural patterns for dynamic `tabindex="0"` swapping (setting `tabindex="0"` on the active element and `tabindex="-1"` on all inactive siblings), managing focus state transitions, supporting Right-to-Left (RTL) reading directions, handling 2D grid matrix navigation, coordinating focus during dynamic DOM additions/deletions, and preventing memory leaks with `AbortController` and `MutationObserver`.
 
@@ -200,10 +200,10 @@ observer.observe(container, { childList: true, subtree: true, attributes: true, 
 
 ## Constraints
 
-- **Single Tab Stop Guard:** At any given moment, exactly **one** item in the composite widget must have `tabindex="0"`. If multiple items have `tabindex="0"`, pressing `Tab` will force the user to visit every item, breaking WCAG composite widget rules.
+- **Single Tab Stop Guard:** At any given moment, exactly **one** item in the composite widget must have `tabindex="0"`. If multiple items have `tabindex="0"`, pressing `Tab` will force the user to visit every item, breaking the APG composite widget pattern.
 - **Focusability Requirements:** Items in the roving list must be interactive elements or have `role` attributes assigned (`button`, `a[href]`, `[role="tab"]`, `[role="menuitem"]`, `[role="gridcell"]`).
-- **Disabled Items Skipping:** Arrow key traversal must skip disabled elements (`[disabled]` or `[aria-disabled="true"]`) without stopping focus on them.
-- **Visible Focus Indicator:** Roving focus relies on CSS focus indicators (`:focus-visible`). Never remove focus outlines without supplying custom high-contrast `:focus-visible` styles complying with WCAG 2.2 SC 2.4.13.
+- **Disabled Items:** Elements with the native `disabled` attribute cannot take focus, so arrow traversal must skip them. For `aria-disabled="true"` items, decide per widget: the APG recommends keeping disabled menu items and toolbar buttons focusable (so screen reader users discover them) but not activatable; skip them only where discovering unavailable options adds no value.
+- **Visible Focus Indicator:** Roving focus relies on CSS focus indicators (`:focus-visible`). Never remove focus outlines without supplying custom `:focus-visible` styles that meet WCAG 2.2 SC 2.4.7 (Focus Visible) and SC 1.4.11 (3:1 contrast).
 
 ## Non-Goals
 
@@ -224,6 +224,6 @@ observer.observe(container, { childList: true, subtree: true, attributes: true, 
 - [ ] **Single Tab Stop Audit:** Press `Tab` into the composite widget. Verify focus lands on the active item (`tabindex="0"`). Press `Tab` again and confirm focus moves *out* of the widget to the next page element, skipping all inactive items (`tabindex="-1"`).
 - [ ] **Arrow Traversal Test:** Focus an item in the widget and press `ArrowRight`, `ArrowLeft`, `ArrowUp`, `ArrowDown` (based on orientation). Verify focus moves smoothly between items without scrolling the browser page.
 - [ ] **Boundary & Wrap Test:** Navigate to the first item and press `ArrowLeft`/`ArrowUp` (with `wrap: true`). Verify focus wraps around to the last item. Test `Home` and `End` keys to confirm immediate jump to start and end.
-- [ ] **Disabled Item Bypass:** Mark an intermediate item as `disabled` or `aria-disabled="true"`. Navigate across it with arrow keys and verify focus skips directly to the next enabled item.
+- [ ] **Disabled Item Handling:** Mark an intermediate item with native `disabled` and verify arrow keys skip it. Mark another with `aria-disabled="true"` and verify it behaves as decided for this widget (focusable but inert on `Enter`/`Space`, or skipped).
 - [ ] **Dynamic Mutation Recovery:** Dynamically delete the focused item from the DOM via JavaScript. Confirm that `tabindex="0"` and active focus automatically fall back to an adjacent valid item.
 - [ ] **RTL Direction Test:** Apply `dir="rtl"` to the container. Verify that `ArrowLeft` moves focus to the visually next item (to the left) and `ArrowRight` moves to the visually previous item (to the right).

@@ -57,7 +57,7 @@ Consolidate all available compliance and security assets into three categories:
 
 ### 2. Map the Automated Access Funnel (Self-Serve NDA)
 Standardize and automate the delivery of gated documents.
-- **The Friction Bottleneck:** Traditional sales flows require a prospect to ask a sales rep for a SOC 2, the rep emails legal, legal sends a custom NDA, the prospect signs, and the rep emails the PDF. This manual chain takes 5–10 business days.
+- **The Friction Bottleneck:** Traditional sales flows require a prospect to ask a sales rep for a SOC 2, the rep emails legal, legal sends a custom NDA, the prospect signs, and the rep emails the PDF. This manual chain often takes days to weeks; measure it from CRM stage timestamps.
 - **The Optimized Flow:**
   1. The prospect visits the Trust Center and clicks "Request SOC 2 Report".
   2. A modal prompts them for their corporate email, company name, and job title.
@@ -67,18 +67,18 @@ Standardize and automate the delivery of gated documents.
 
 ### 3. Establish Scannable Visual Architecture
 Structure the page for two distinct personas: the **Sales Champion** (needs quick visual assurance that the vendor is secure) and the **Information Security Officer** (needs detailed technical specifications).
-- **Hero Zone:** Bold statement of security dedication, accompanied by a grid of recognizable, verified compliance badge logos (SOC 2, ISO 27001, HIPAA, GDPR, etc.).
-- **Live Health Status:** Embed a real-time status component (e.g., "99.98% Uptime - All Systems Operational") linked directly to the status infrastructure.
+- **Hero Zone:** Bold statement of security dedication, accompanied by a grid of the attestations and certifications actually held (e.g., the AICPA SOC logo for a completed SOC 2 report, the certification body's ISO/IEC 27001 mark). List regulatory programs such as HIPAA and GDPR separately as "how we support HIPAA / GDPR" text, not as badges: there is no official HIPAA or GDPR certification, and a badge implies one.
+- **Live Health Status:** Embed a real-time status component (e.g., "[measured uptime]% over the last 90 days - All Systems Operational") pulled from the actual status page, never a hard-coded figure.
 - **Categorized Sections:** Organize content into clear accordion panels or tabs:
-  - *Data Protection:* Encryption in transit (TLS 1.3) and at rest (AES-256).
+  - *Data Protection:* Encryption in transit and at rest, stating the actual protocols and algorithms in use (e.g., TLS 1.2+ with TLS 1.3 preferred, AES-256 at rest), and key management.
   - *Compliance & Audits:* Direct access to request reports under NDA.
   - *Application & Infrastructure Security:* Secure hosting, vulnerability management, and penetration testing timelines.
   - *Privacy & Data Governance:* GDPR/CCPA compliance, data residency details, and subprocessors.
 
 ### 4. Integrate Trust Hooks Across High-Intent Funnels
 Leverage the Trust Center to pre-emptively dissolve objections.
-- **The Pricing Page Hook:** Place a security reassurance micro-badge underneath the "Enterprise" tier (e.g., "SOC 2 Type II Certified. Visit our Trust Center").
-- **The Demo Form Hook:** Alongside the enterprise demo form, show security badges and a brief quote: "Your data is secure with DevSecFlow. We are fully SOC 2 and GDPR compliant."
+- **The Pricing Page Hook:** Place a security reassurance micro-badge underneath the "Enterprise" tier (e.g., "SOC 2 Type II report available. Visit our Trust Center"). SOC 2 is an audit attestation, not a certification; say "SOC 2 Type II audited" or "report available", not "certified".
+- **The Demo Form Hook:** Alongside the enterprise demo form, show security badges and a brief, verifiable statement: "SOC 2 Type II audited annually. See how we handle GDPR in our Trust Center." Avoid absolute claims such as "fully compliant" or "your data is 100% secure".
 - **Email Signature Integration:** Equipping the Enterprise Sales Team with a standard footer link: "Review our real-time security posture at our [Trust Center]."
 
 ### 5. Review Against Decision Rules
@@ -89,7 +89,7 @@ Validate your structure against the strategic guidelines below to ensure optimal
 - **The "Click-wrap First" Rule:** Never require a wet signature or PDF-based NDA for standard compliance report requests. Always default to an in-flow Click-wrap NDA to maximize conversion velocity.
 - **The "Zero-Step" Status Rule:** System status and SLA history must be displayed directly on the primary Trust page, not buried inside a developer docs section.
 - **The "Corporate Email Only" Filter:** Gated documents should reject public email domains (e.g., gmail.com, yahoo.com) to protect sensitive reports and ensure high-quality lead generation.
-- **Badge Dominance over Text:** Use standardized compliance logos. A visual badge communicates "compliance achieved" in 50 milliseconds, whereas text lists require active cognitive reading.
+- **Badge Dominance over Text:** Use the official marks of attestations and certifications you hold; a recognizable logo is scanned faster than a text list. Each badge must link to the evidence (report request, certificate, or registry entry) and carry text alternative naming the standard.
 
 ## Constraints
 
@@ -113,7 +113,7 @@ Validate your structure against the strategic guidelines below to ensure optimal
 
 ## Validation Criteria
 
-- [ ] **Sales Cycle Length:** Average days spent in the "Security Assessment" phase. Target: 30–50% reduction.
-- [ ] **NDA Gate Conversion Rate:** (Completed NDA Signatures / Gated Document Clicks) * 100. Target: >70%.
+- [ ] **Sales Cycle Length:** Average days spent in the "Security Assessment" phase. Target: a reduction versus the pre-launch baseline for comparable deal sizes.
+- [ ] **NDA Gate Conversion Rate:** (Completed NDA Signatures / Gated Document Clicks) * 100. Target: set from the first quarter's baseline; a low rate points to a long form or unclear NDA terms.
 - [ ] **Lead Quality Lift:** Percentage of trust portal requestors that match target enterprise account profiles.
 - [ ] **Questionnaire Deflection Rate:** Percentage of enterprise deals closed without requiring a custom security questionnaire.

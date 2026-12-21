@@ -8,8 +8,8 @@ Use this checklist to verify CSS `:has()` implementation quality, performance im
 
 - [ ] **No Unscoped Root Selectors:** Confirm `:has()` is NOT attached directly to universal selectors (`*`), root element (`html`), or broad wrappers without scoping (e.g., avoid `* :has(.foo)` or `body :has(.bar)` in dynamic pages).
 - [ ] **Component Boundary Scoping:** Ensure `:has()` is scoped directly to a specific component container (e.g., `.card:has(...)`, `.form-field:has(...)`).
-- [ ] **Recalculate Style Budget:** Run Chrome DevTools Performance trace during rapid interaction. Confirm **Recalculate Style** phase completes in `< 2ms` per frame.
-- [ ] **No Nested `:has()` Selectors:** Verify no CSS rules contain nested relational selectors like `:has(:has(...))` (which are invalid according to W3C specs).
+- [ ] **Recalculate Style Budget:** Run Chrome DevTools Performance trace during rapid interaction. Check **Recalculate Style** duration and the number of elements affected against a budget set for your target device (for example, a few milliseconds per interaction), and investigate any `:has()` rule whose cost scales with page size.
+- [ ] **No Nested `:has()` or Pseudo-Elements:** Verify no CSS rules contain nested relational selectors like `:has(:has(...))` or pseudo-elements inside `:has()` (e.g., `:has(::before)`). Both are invalid per the spec, and because `:has()` takes an unforgiving selector list, the whole rule is dropped.
 
 ---
 

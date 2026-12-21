@@ -11,8 +11,9 @@
  *   console.log('Action:', target.dataset.action);
  * });
  *
- * // 2. Passive scroll listener
- * manager.on(window, 'scroll', () => handleScroll(), { passive: true });
+ * // 2. Passive touch listener (scroll events are not cancelable, so
+ * //    passive only matters for wheel/touchstart/touchmove)
+ * manager.on(carousel, 'touchmove', (e) => trackSwipe(e), { passive: true });
  *
  * // 3. Clean teardown on component unmount
  * manager.destroy();

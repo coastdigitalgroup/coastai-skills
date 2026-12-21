@@ -176,7 +176,7 @@
 <div class="container">
   <header>
     <h1>FLIP Animation Technique Demo</h1>
-    <p class="subtitle">Smooth 60fps layout transitions for DOM reordering, filtering, and card expansion.</p>
+    <p class="subtitle">Smooth, transform-only layout transitions for DOM reordering, filtering, and card expansion.</p>
   </header>
 
   <div class="controls">
@@ -315,8 +315,8 @@
 
         const deltaX = first.left - last.left;
         const deltaY = first.top - last.top;
-        const scaleX = first.width / last.width;
-        const scaleY = first.height / last.height;
+        const scaleX = last.width > 0 ? first.width / last.width : 1;
+        const scaleY = last.height > 0 ? first.height / last.height : 1;
 
         // Skip animation if element hasn't moved or changed size
         if (Math.abs(deltaX) < 0.1 && Math.abs(deltaY) < 0.1 &&
@@ -334,10 +334,11 @@
           }
         ];
 
-        const animation = el.animate(cardKeyframes, {
+        // No fill mode: the first keyframe applies before the next paint, and the
+        // card returns to its natural styles when the animation ends.
+        el.animate(cardKeyframes, {
           duration,
-          easing,
-          fill: 'both'
+          easing
         });
 
         // Inverse scaling fix for children to prevent text distortion during card expansion
@@ -352,16 +353,11 @@
               { transform: 'scale(1, 1)' }
             ], {
               duration,
-              easing,
-              fill: 'both'
+              easing
             });
           }
         }
 
-        // Clean up animation state on completion
-        animation.onfinish = () => {
-          animation.cancel();
-        };
       });
     }
   }

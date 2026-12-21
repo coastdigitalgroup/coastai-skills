@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The App Download & Web-to-App Conversion Optimization skill provides a systematic framework for converting mobile web and desktop web visitors into active users of a native iOS or Android mobile application. Mobile apps have significantly higher retention rates, engagement levels, and customer lifetime value (LTV) than web experiences. However, the path from web browsing to app installation is riddled with high friction, device mismatch, and broken routing.
+The App Download & Web-to-App Conversion Optimization skill provides a systematic framework for converting mobile web and desktop web visitors into active users of a native iOS or Android mobile application. For many businesses, app users show higher retention and lifetime value (LTV) than web users (verify this in your own cohort data before investing; some of the gap is self-selection of already-loyal customers). However, the path from web browsing to app installation is riddled with high friction, device mismatch, and broken routing.
 
 This skill focuses on identifying friction points in smart app banners, desktop landing pages, SMS-to-download forms, and deep links. It provides design patterns, copy optimization, and technical specifications to maximize App Install Rate (AIR) and lower overall acquisition costs.
 
@@ -47,9 +47,9 @@ This skill focuses on identifying friction points in smart app banners, desktop 
 ### 1. Audit the Web-to-App Entry Points
 
 Examine how the website currently introduces the mobile app across devices.
-- **Mobile Web Banners:** Is the site using the default Apple/Android smart banners? These default banners are generic, unstyled, and fail to convey a specific incentive or rating.
+- **Mobile Web Banners:** Is the site using Apple's native Smart App Banner (`<meta name="apple-itunes-app" content="app-id=...">`)? It shows the store rating and switches to "Open" when the app is installed, but it only appears in Safari on iOS, cannot carry custom incentive copy, and has no Android or Chrome equivalent. Decide whether to keep it, replace it with a custom banner, or use it on iOS Safari plus a custom banner elsewhere (never both on the same view).
 - **The Desktop Dead-End:** Do desktop landing pages show simple "Download on App Store" badges? This is a dead-end, as desktop users cannot download a mobile app directly to their computer.
-- **The "Aggressive Interstitial" Check:** Does a heavy, un-dismissible full-screen popup immediately block mobile web entry? This creates high bounce rates and violates Google's mobile-friendly interstitial penalties.
+- **The "Aggressive Interstitial" Check:** Does a heavy, un-dismissible full-screen popup immediately block mobile web entry? This creates high bounce rates, and Google Search guidance treats intrusive interstitials that block content on arrival from search as a negative page-experience signal.
 
 ### 2. Optimize Mobile Web Custom Smart Banners
 
@@ -61,7 +61,7 @@ Replace browser-default banners with high-performing, custom-designed on-page ba
   - **Primary CTA Button:** High-contrast button (e.g., "INSTALL" or "OPEN").
   - **Easy Dismissal Button:** A prominent `[x]` tap target of at least 44x44px.
 - **Sticky Behavior:** Positions the banner either as a sticky header at the top or a floating dock at the bottom of the viewport.
-- **Smart Logic:** If the app is already installed on the user's phone, the CTA should dynamically read "OPEN" instead of "GET".
+- **Smart Logic:** A custom web banner cannot reliably detect whether the app is installed (`navigator.getInstalledRelatedApps()` works only in Chromium on Android, and only for apps that declare the site). Point the CTA at a Universal Link / App Link URL, which opens the app when installed and falls through to a web page that redirects to the correct store when not. Use neutral copy such as "Open in app" unless detection is available.
 
 ### 3. Design the Desktop-to-Mobile Continuity Bridge
 
@@ -70,19 +70,19 @@ Since desktop users cannot install mobile apps directly, the website must provid
   - Place a prominent QR code on the desktop landing page or sidebar.
   - Include an inner app icon in the QR code design to signify what it does.
   - Use clear scannability microcopy: *"Scan this QR code with your phone camera to download instantly."*
-  - Ensure the QR code points to a dynamic link router that auto-detects the scanning device's OS (iOS vs. Android) and routes accordingly.
+  - Ensure the QR code points to a link router you control (or a maintained deep-link vendor) that detects the scanning device's OS (iOS vs. Android) and routes accordingly. Firebase Dynamic Links was shut down in August 2025; migrate any remaining `page.link` URLs.
 - **Frictionless "Text-to-Download" Form:**
   - Offer a single-input form where users enter their mobile phone number.
   - Add a clear primary CTA: *"Send Secure App Link"*.
   - Trigger an immediate SMS with a deep link to the app store.
-  - Keep the form compliant with local regulations (TCPA/GDPR) by including clear compliance consent text.
+  - Show clear consent text next to the phone field stating that one text will be sent and whether marketing messages will follow. SMS rules differ by market (e.g., TCPA in the US, GDPR/PECR in the EU and UK); confirm current requirements for each market with counsel before launch, and never enroll the number in marketing texts without separate consent.
 
 ### 4. Implement Context-Preserving Deferred Deep Linking
 
 The biggest drop-off in the app funnel occurs when a user installs the app, opens it, and finds themselves on a generic onboarding screen—completely losing the item, discount, or page they were looking at on the mobile web.
 - **Standard Redirection:** Ensure the web server utilizes Universal Links (iOS) and App Links (Android) to open the app directly if it is already installed.
 - **Deferred Redirection:** If the app is *not* installed, route the user to the appropriate app store. Use a deferred deep-linking platform to store the user's web session state.
-- **Post-Install Fulfillment:** Once the user completes installation and launches the app for the first time, read the session state and dynamically route them to the *exact* product or coupon code they were viewing on the mobile web.
+- **Post-Install Fulfillment:** Once the user completes installation and launches the app for the first time, read the session state and dynamically route them to the *exact* product or coupon code they were viewing on the mobile web. On iOS, deferred matching is probabilistic under Apple's privacy restrictions; design a fallback (e.g., a "Continue where you left off" prompt or clipboard-free code entry) for unmatched installs.
 
 ### 5. Review Against Decision Rules
 
@@ -127,8 +127,8 @@ Verify that the app promotion serves as an optimized path, not a barrier to the 
 
 ## Validation Criteria
 
-- [ ] **Web-to-App Click-Through Rate:** Measure the percentage of web visitors who click the "Install/Get App" CTAs. (Clicks / Web Visitors) * 100. Target: 3-8%.
-- [ ] **App Install Rate (AIR):** The percentage of app-store outbound clicks that result in successful installs. (App Installs / Store-badge Clicks) * 100. Target: >25%.
+- [ ] **Web-to-App Click-Through Rate:** Measure the percentage of web visitors who click the "Install/Get App" CTAs. (Clicks / Web Visitors) * 100. Target: set from the pre-change baseline and compare by placement.
+- [ ] **App Install Rate (AIR):** The percentage of app-store outbound clicks that result in successful installs. (App Installs / Store-badge Clicks) * 100. Target: an increase over baseline; a low rate points to store-listing or routing problems rather than the banner.
 - [ ] **Desktop Handoff Conversion Rate:** Measure the percentage of desktop users who interact with either the SMS link form or the QR code.
-- [ ] **Universal Link Accuracy:** Verify via link validation tools (e.g., Apple's App Search API, Google Digital Asset Links) that web URLs map directly to app pathways.
-- [ ] **SEO Mobile Friendly Check:** Ensure that adding custom smart banners does not trigger "Intrusive Interstitial" mobile usability warnings in Google Search Console.
+- [ ] **Universal Link Accuracy:** Verify that `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` are served over HTTPS with `application/json`, without redirects; check Apple's CDN copy (`https://app-site-association.cdn-apple.com/a/v1/<domain>`) and the Google Digital Asset Links API, then tap test links on real iOS and Android devices with the app installed and not installed.
+- [ ] **Intrusive Interstitial Check:** Confirm the banner leaves the main content visible on arrival from search (a small top or bottom banner, not a full-screen overlay). Search Console's Mobile Usability report was retired in 2023, so check this manually on real devices rather than waiting for a warning.

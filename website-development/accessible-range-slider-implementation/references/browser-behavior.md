@@ -53,15 +53,16 @@ Native `<input type="range">` implements all of these keyboard events natively, 
 When building or reviewing range sliders, ensure complete compliance with the following Web Content Accessibility Guidelines (WCAG) criteria:
 
 ### SC 1.4.11 - Non-Text Contrast (Level AA)
-The visual boundaries of the slider track and thumb handle must have at least a **3:1 contrast ratio** against the background color on which they sit. This applies to:
-- The inactive background track.
-- The active range fill.
-- The thumb handle borders and inner shapes.
+Visual information required to identify the slider and its current value must have at least a **3:1 contrast ratio** against adjacent colors. In practice this applies to:
+- The thumb handle (its border or fill against the track and the page background).
+- The active range fill, against the inactive track or the background, since it shows the selected range.
+- The inactive track, if it is the only cue showing where the slider's ends are.
 
 ### SC 2.5.8 - Target Size (Minimum) (Level AA)
 Any interactive control, including the slider thumb handle and clickable track, must have a target size of at least **24x24 CSS pixels**, unless an equivalent target is available or the target is in a sentence. (Note: A touch target size of **44x44 CSS pixels** or larger is highly recommended for standard mobile layouts to maximize ease of use).
 
-### SC 2.4.11 - Focus Appearance (Level AA)
-The keyboard focus indicator (focus ring) must:
-- Have a contrast ratio of at least **3:1** against the background.
-- Not be obscured or clipped by the parent container's `overflow: hidden` boundaries, which commonly occurs with custom absolute-positioned slider layouts.
+### SC 2.4.7 - Focus Visible (Level AA) and SC 2.4.11 - Focus Not Obscured (Minimum) (Level AA)
+The keyboard focus indicator (focus ring) on the thumb must:
+- Be visible whenever a thumb has keyboard focus, and reach at least **3:1** contrast against adjacent colors (SC 1.4.11; SC 2.4.13 Focus Appearance at Level AAA sets a stricter size and contrast bar).
+- Not be hidden by sticky headers or other author content, and not be clipped by the parent container's `overflow: hidden` boundaries, which commonly occurs with custom absolute-positioned slider layouts.
+- Use `outline` rather than `box-shadow` alone: forced colors mode removes box shadows, which would leave no focus indicator.

@@ -43,6 +43,8 @@ export class ScrollSnapController {
 
     this.activeIndex = 0;
     this.observer = null;
+    // One controller removes every listener in destroy()
+    this.listenerController = new AbortController();
 
     this.init();
   }
@@ -96,9 +98,11 @@ export class ScrollSnapController {
     if (this.prevBtn) this.prevBtn.disabled = index === 0;
     if (this.nextBtn) this.nextBtn.disabled = index === this.items.length - 1;
 
-    // Dispatch custom state change event
+    // Dispatch custom state change event. Deliberately NOT named
+    // 'scrollsnapchange': that is a native event (Chromium 129+) whose
+    // listeners expect a SnapEvent with snapTargetBlock/snapTargetInline.
     this.wrapper.dispatchEvent(
-      new CustomEvent('scrollsnapchange', {
+      new CustomEvent('snapindexchange', {
         detail: { activeIndex: index, activeItem: this.items[index] },
         bubbles: true
       })
@@ -119,21 +123,28 @@ export class ScrollSnapController {
   }
 
   setupControls() {
+    const { signal } = this.listenerController;
+
     if (this.prevBtn) {
-      this.prevBtn.addEventListener('click', () => this.scrollToIndex(this.activeIndex - 1));
+      this.prevBtn.addEventListener('click', () => this.scrollToIndex(this.activeIndex - 1), { signal });
     }
 
     if (this.nextBtn) {
-      this.nextBtn.addEventListener('click', () => this.scrollToIndex(this.activeIndex + 1));
+      this.nextBtn.addEventListener('click', () => this.scrollToIndex(this.activeIndex + 1), { signal });
     }
 
     this.dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => this.scrollToIndex(idx));
+      dot.addEventListener('click', () => this.scrollToIndex(idx), { signal });
     });
   }
 
   setupKeyboard() {
     this.container.addEventListener('keydown', (e) => {
+      // Only handle keys on the container or a slide itself, never inside
+      // inputs or other controls that need their own arrow-key behavior
+      if (e.target !== this.container && !this.items.includes(e.target)) return;
+
+      // Horizontal carousels leave ArrowUp/ArrowDown for page scrolling
       const isVertical = this.container.classList.contains('scroll-snap-vertical');
 
       let handled = false;
@@ -157,12 +168,13 @@ export class ScrollSnapController {
         e.preventDefault();
         this.scrollToIndex(targetIndex);
       }
-    });
+    }, { signal: this.listenerController.signal });
   }
 
   destroy() {
     if (this.observer) {
       this.observer.disconnect();
     }
+    this.listenerController.abort();
   }
 }

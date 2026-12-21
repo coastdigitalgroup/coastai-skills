@@ -16,7 +16,7 @@ transforming customer success stories into active conversion assets. Many case
 studies are written as passive narratives that lack clear outcomes or a path to
 action. This skill focuses on optimizing structural narrative flow, the
 visibility of measurable results, and friction-free pathing to CTAs. By using
-the Problem-Solution-Result (PSR) framework, this skill directly improves Lead
+the Problem-Solution-Result (PSR) framework, this skill aims to raise Lead
 Conversion Rate from success content.
 
 ## Use Cases
@@ -126,6 +126,11 @@ Verify the optimized case study against the conversion heuristics below.
 - **Consent and Sign-Off:** Publishing a customer's name, logo, or quote
   requires their explicit approval; anonymized case studies ("A leading
   bank") are a fallback, not a first choice, and reduce persuasive power.
+- **Typical-Results Disclosure:** If a featured result is better than what
+  customers generally achieve, say so or show typical results alongside it;
+  endorsement rules (e.g., the FTC Endorsement Guides) treat an exceptional
+  result presented as typical as misleading. Confirm current rules for each
+  market.
 - **Relationship Dependency:** Producing a strong case study depends on
   access to the customer for interviews and data — this skill cannot
   substitute for that access.
@@ -147,8 +152,8 @@ Verify the optimized case study against the conversion heuristics below.
 - **Missing "Why":** Explaining *what* was done but not *why* it was the
   right strategic choice for that customer.
 - **The Dead-End Page:** No clear call to action at the bottom of the story.
-- **Anonymous Customers:** "A leading bank" is significantly less persuasive
-  than "Lloyds Bank."
+- **Anonymous Customers:** "A leading bank" is much less persuasive than the
+  bank's actual name and logo (used with written approval).
 
 ## Validation Criteria
 

@@ -10,9 +10,9 @@ description:
 
 The Free Trial Onboarding & Activation Optimization skill provides a systematic framework for auditing, designing, and optimizing post-signup user activation flows in self-serve SaaS and product-led growth (PLG) web applications.
 
-Acquiring free trial signups is expensive, yet 40% to 60% of users who sign up for a free trial log in once and never return. This massive conversion leak occurs because traditional onboarding flows bombard new users with intrusive product tours, demand complex setup tasks before demonstrating value, or land users on intimidating "empty state" dashboards.
+Acquiring free trial signups is expensive, yet in many products a large share of trial users log in once and never return (measure your own single-session rate). This massive conversion leak occurs because traditional onboarding flows bombard new users with intrusive product tours, demand complex setup tasks before demonstrating value, or land users on intimidating "empty state" dashboards.
 
-This skill eliminates onboarding drop-off by focusing on **Time-To-First-Value (TTFV)**—the elapsed time between account creation and the exact moment a user experiences product core value (the "Aha!" moment). By structuring progressive setup checklists, pre-populating dummy/sample data, providing role-based onboarding paths, and embedding contextual in-app guidance, this skill directly increases **Free-Trial-to-Paid Conversion Rate**, **User Activation Rate**, **Day-1/Day-7 Retention**, and **Customer Lifetime Value (LTV)**.
+This skill reduces onboarding drop-off by focusing on **Time-To-First-Value (TTFV)**—the elapsed time between account creation and the exact moment a user experiences product core value (the "Aha!" moment). By structuring progressive setup checklists, pre-populating dummy/sample data, providing role-based onboarding paths, and embedding contextual in-app guidance, this skill targets **Free-Trial-to-Paid Conversion Rate**, **User Activation Rate**, **Day-1/Day-7 Retention**, and **Customer Lifetime Value (LTV)**.
 
 ---
 
@@ -57,8 +57,8 @@ This skill eliminates onboarding drop-off by focusing on **Time-To-First-Value (
 ## Outputs
 
 1. **Free Trial Activation Friction Audit:** Detailed diagnostic identifying critical activation bottlenecks, cognitive overload points, and dead-end empty states.
-2. **Time-To-First-Value (TTFV) Streamlining Spec:** Technical roadmap mapping mandatory vs. deferrable setup steps, reducing time-to-value from hours/days to under 5 minutes.
-3. **Progressive Onboarding Checklist Wireframe Specs:** Design and copy specs for an persistent, interactive 3–5 step setup widget leveraging the Zeigarnik and Goal Gradient effects.
+2. **Time-To-First-Value (TTFV) Streamlining Spec:** Technical roadmap mapping mandatory vs. deferrable setup steps, reducing time-to-value to the shortest path the product allows (minutes where possible).
+3. **Progressive Onboarding Checklist Wireframe Specs:** Design and copy specs for an persistent, interactive 3–5 step setup widget leveraging the endowed-progress and goal-gradient effects.
 4. **Contextual Empty State & Sample Data Spec:** UI design replacing zero-data tables and empty dashboards with interactive sandbox data and 1-click template imports.
 5. **Behavioral In-App & Email Nudge Sequence Rules:** Event-triggered notification rules sent based on user progress (or lack thereof) within the first 72 hours.
 
@@ -74,8 +74,8 @@ An activation strategy fails if "activation" is defined as arbitrary actions (e.
   - *Example (E-Commerce Tool):* Connecting a store AND publishing 1 product widget.
   - *Example (Email Marketing):* Uploading a contact list AND sending 1 test email.
 - **Audit First-Run Friction Points:** Trace the signup-to-value journey:
-  - *Is the user forced to verify email before accessing the dashboard?* (Delays TTFV by 3–5 minutes).
-  - *Are there mandatory multi-field profile forms?* (Causes 20%+ drop-off).
+  - *Is the user forced to verify email before accessing the dashboard?* (Adds an inbox round-trip, and some users never come back from it).
+  - *Are there mandatory multi-field profile forms?* (Each required field adds drop-off; check step completion rates).
   - *Does the user land on an empty white canvas with no data?* (Causes decision paralysis).
   - *Are mandatory integrations blocking initial discovery?*
 
@@ -91,13 +91,13 @@ Reduce initial effort and segment users immediately so they see relevant workflo
 ### 3. Implement Progressive Setup Checklists (Goal Gradient Architecture)
 
 Guide users through activation with a persistent, non-intrusive interactive checklist widget:
-- **Pre-Completed First Step (Zeigarnik Effect):** Always start the checklist with Step 1 pre-checked (e.g., `[x] Account created`). Starting at 25% complete creates psychological momentum to finish the remaining tasks.
+- **Pre-Completed First Step (Endowed Progress Effect):** Always start the checklist with Step 1 pre-checked (e.g., `[x] Account created`). Starting partly complete creates momentum to finish the remaining tasks.
 - **Limit Checklist to 3–5 Micro-Steps:** Focus strictly on actions required to hit the core value moment:
   1. `[x]` Create your workspace
   2. `[ ]` Select a pre-built template *(1-click)*
   3. `[ ]` Preview your first project *(Achieves "Aha!" moment)*
   4. `[ ]` Invite 1 team collaborator *(Optional growth trigger)*
-- **Reward Progress Visually & Structurally:** Show a real-time progress bar (`66% Complete`). When completed, trigger an activation milestone celebration (confetti animation + unlocked bonus or extended trial days).
+- **Reward Progress Visually & Structurally:** Show a real-time progress bar (`66% Complete`). When completed, trigger an activation milestone celebration (a short animation, skipped under `prefers-reduced-motion: reduce`, plus an unlocked bonus or extended trial days).
 
 ### 4. Transform Empty States into Interactive Sandboxes
 
@@ -130,7 +130,7 @@ Re-engage stuck trial users based on real-time event telemetry rather than stati
 - Mandatory steps MUST directly contribute to achieving the core "Aha!" value moment within 5 minutes. Defer secondary administrative steps (e.g., billing details, advanced security settings, profile customization) to post-activation.
 
 ### Rule 3: Product Walkthroughs vs. Interactive Guidance
-- NEVER use auto-playing 10-step modal product tours ("Click next to see feature X"). They have an 80%+ skip rate and zero retention impact.
+- NEVER use auto-playing 10-step modal product tours ("Click next to see feature X"). Most users skip them, and they teach features before the user has a reason to care; check your own tour completion data.
 - ALWAYS use contextual, user-triggered tooltips or inline highlight pulses that respond only when the user reaches that specific task screen.
 
 ### Rule 4: Sample Data vs. Empty State
@@ -144,6 +144,7 @@ Re-engage stuck trial users based on real-time event telemetry rather than stati
 - **Non-Destructive Sample Data:** Sample data must be cleanly removable with a single click ("Clear Sample Data") without corrupting user-created data.
 - **Mobile Responsiveness:** Setup checklists and onboarding modals must adapt seamlessly to mobile viewports without blocking core application controls.
 - **Trial Expiration Clarity:** Never lock user-created data unexpectedly upon trial expiration. Always provide read-only access or export capabilities alongside upgrade CTAs.
+- **Card-Upfront Trial Disclosure:** If the trial converts automatically to a paid plan, state the price, the conversion date, and how to cancel at signup, and send a reminder before the first charge. Free-trial and automatic-renewal laws in several markets set specific disclosure, consent, reminder, and online-cancellation requirements; confirm current rules for each market.
 
 ---
 
@@ -167,8 +168,8 @@ Re-engage stuck trial users based on real-time event telemetry rather than stati
 
 ## Validation Criteria
 
-- [ ] **Free-Trial-to-Paid Conversion Rate:** Track `(Paid Conversions / Total Free Trial Signups) * 100`. Target: **+20% to +50% relative lift**.
-- [ ] **Time-To-First-Value (TTFV):** Median time required for new signups to reach the defined activation milestone. Target: **<5 minutes for self-serve SaaS**.
-- [ ] **Day-0 Activation Rate:** Percentage of new signups completing the core value milestone during their very first session. Target: **>40%**.
-- [ ] **Single-Session Bounce Rate Reduction:** Percentage of trial users who leave after 1 session and never return. Target: **<30%**.
-- [ ] **Onboarding Checklist Completion Rate:** Percentage of users who complete all steps in the onboarding checklist widget. Target: **>60%**.
+- [ ] **Free-Trial-to-Paid Conversion Rate:** Track `(Paid Conversions / Total Free Trial Signups) * 100`. Target: a statistically significant relative lift versus control.
+- [ ] **Time-To-First-Value (TTFV):** Median time required for new signups to reach the defined activation milestone. Target: a falling median versus baseline; set the absolute goal from the shortest path a test user can achieve.
+- [ ] **Day-0 Activation Rate:** Percentage of new signups completing the core value milestone during their very first session. Target: an increase over baseline.
+- [ ] **Single-Session Bounce Rate Reduction:** Percentage of trial users who leave after 1 session and never return. Target: a reduction versus baseline.
+- [ ] **Onboarding Checklist Completion Rate:** Percentage of users who complete all steps in the onboarding checklist widget. Target: an increase over baseline; find the step with the largest drop and fix it first.

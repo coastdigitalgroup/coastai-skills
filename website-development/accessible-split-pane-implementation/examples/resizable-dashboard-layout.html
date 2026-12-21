@@ -59,7 +59,7 @@
       position: relative;
       /* Custom CSS Properties bound directly to resizable states */
       --sidebar-width: 25%;
-      --preview-height: 40%;
+      --editor-height: 60%;
     }
 
     /* Base panel styles */
@@ -142,6 +142,7 @@
       cursor: col-resize;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: none; /* Stop touch drags from scrolling the page */
       z-index: 10;
       transition: background-color 0.15s ease;
     }
@@ -170,13 +171,61 @@
       background-color: #ffffff;
     }
 
-    /* Splitter Focus State (Essential for accessibility) */
+    /* Widen the pointer hit area to 24px (WCAG 2.2 SC 2.5.8) without widening the visible bar */
+    .splitter-vertical::before {
+      content: '';
+      position: absolute;
+      inset: 0 -7px;
+    }
+
+    .splitter-horizontal::before {
+      content: '';
+      position: absolute;
+      inset: -7px 0;
+    }
+
+    /* Splitter Focus State (Essential for accessibility).
+       Outline, unlike box-shadow, survives forced colors mode. */
     .splitter-vertical:focus-visible,
     .splitter-horizontal:focus-visible {
-      outline: none;
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
       background-color: #2563eb;
-      box-shadow: 0 0 0 3px #bfdbfe, inset 0 0 0 1px #1d4ed8;
       z-index: 20;
+    }
+
+    /* Visible single-pointer alternatives to dragging (WCAG 2.2 SC 2.5.7) */
+    .pane-toggle-btn {
+      min-width: 24px;
+      min-height: 24px;
+      padding: 0 0.5rem;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #475569;
+      font: inherit;
+    }
+
+    .pane-toggle-btn:hover {
+      border-color: #cbd5e1;
+    }
+
+    .pane-toggle-btn:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+      .splitter-vertical,
+      .splitter-horizontal {
+        border: 1px solid CanvasText;
+      }
+
+      .splitter-vertical:focus-visible,
+      .splitter-horizontal:focus-visible {
+        outline-color: Highlight;
+      }
     }
 
     /* Main right content area container (stacked vertically) */
@@ -188,9 +237,10 @@
       height: 100%;
     }
 
-    /* Top editor pane */
+    /* Top editor pane: sized by the row splitter */
     .editor-pane {
-      flex: 1;
+      flex: 0 0 var(--editor-height);
+      min-height: 0;
     }
 
     .editor-textarea {
@@ -206,6 +256,11 @@
       outline: none;
     }
 
+    .editor-textarea:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: -2px;
+    }
+
     /* Splitter (Horizontal row resize) */
     .splitter-horizontal {
       flex: 0 0 10px;
@@ -214,6 +269,7 @@
       cursor: row-resize;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: none; /* Stop touch drags from scrolling the page */
       z-index: 10;
       transition: background-color 0.15s ease;
     }
@@ -243,7 +299,8 @@
 
     /* Bottom preview pane */
     .preview-pane {
-      flex: 0 0 var(--preview-height);
+      flex: 1 1 0%;
+      min-height: 0;
     }
 
     /* Overlay mask during dragging to prevent iframes from stealing pointer events */
@@ -318,12 +375,15 @@
   </header>
 
   <!-- Accessibility Announcement Banner -->
-  <div class="announcement-banner" id="a11y-banner" role="status" aria-live="polite">
+  <div class="announcement-banner" id="a11y-banner">
     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
     </svg>
-    <span>Use mouse, touch drag, or use <strong>Tab</strong> then arrow keys (<strong>&larr; &uarr; &rarr; &darr;</strong>), <strong>Home</strong>, and <strong>End</strong> to resize columns.</span>
+    <span>Use mouse, touch drag, or use <strong>Tab</strong> then arrow keys (<strong>&larr; &uarr; &rarr; &darr;</strong>), <strong>Home</strong>, and <strong>End</strong> to resize panes. The arrow buttons in each pane header collapse and restore it.</span>
   </div>
+
+  <!-- Persistent live region for collapse/restore announcements (must exist before it is updated) -->
+  <div class="sr-only" id="layout-status" role="status"></div>
 
   <!-- Main Resizable Workspace -->
   <main class="workspace" id="workspace-container">
@@ -332,8 +392,9 @@
     <div class="pane sidebar-pane" id="sidebar-panel">
       <div class="pane-header">
         <span>PROJECT EXPLORER</span>
-        <button type="button" id="collapse-sidebar-btn" aria-label="Collapse sidebar panel" style="background: none; border: none; cursor: pointer; color: #64748b;" title="Press Enter to collapse">
-          &larr;
+        <button type="button" id="collapse-sidebar-btn" class="pane-toggle-btn" aria-controls="sidebar-panel" aria-expanded="true">
+          <span aria-hidden="true">&larr;</span>
+          <span class="sr-only">Sidebar</span>
         </button>
       </div>
       <div class="pane-content">
@@ -373,13 +434,16 @@
          role="separator"
          tabindex="0"
          id="splitter-main"
-         aria-label="Workspace horizontal column resizer"
+         aria-label="Resize sidebar"
+         aria-describedby="splitter-main-help"
          aria-controls="sidebar-panel"
          aria-orientation="vertical"
          aria-valuenow="25"
          aria-valuemin="10"
          aria-valuemax="50">
-      <span class="sr-only">Ressizer handle. Press arrow keys to resize. Home to minimize, End to maximize, Enter to collapse sidebar.</span>
+      <!-- Separator children are presentational, so the help text is
+           exposed through aria-describedby rather than as content. -->
+      <span class="sr-only" id="splitter-main-help">Press arrow keys to resize. Home to minimize, End to maximize, Enter to collapse or restore the sidebar.</span>
     </div>
 
     <!-- MAIN STACKED CONTENT AREA -->
@@ -389,6 +453,10 @@
       <div class="pane editor-pane" id="editor-panel">
         <div class="pane-header">
           <span>CODE EDITOR (index.html)</span>
+          <button type="button" id="collapse-editor-btn" class="pane-toggle-btn" aria-controls="editor-panel" aria-expanded="true">
+            <span aria-hidden="true">&uarr;</span>
+            <span class="sr-only">Editor</span>
+          </button>
         </div>
         <textarea class="editor-textarea" id="editor" aria-label="HTML Code Input">&lt;h1&gt;Hello World!&lt;/h1&gt;
 &lt;p&gt;This is an interactive preview. Try editing this text or dragging the handles to see immediate layout recalculation!&lt;/p&gt;
@@ -400,18 +468,19 @@
            role="separator"
            tabindex="0"
            id="splitter-sub"
-           aria-label="Editor vertical row height resizer"
-           aria-controls="preview-panel"
+           aria-label="Resize editor"
+           aria-describedby="splitter-sub-help"
+           aria-controls="editor-panel"
            aria-orientation="horizontal"
-           aria-valuenow="40"
-           aria-valuemin="15"
-           aria-valuemax="75">
-        <span class="sr-only">Row height resizer handle. Press arrow keys to resize. Home to minimize, End to maximize, Enter to collapse preview pane.</span>
+           aria-valuenow="60"
+           aria-valuemin="25"
+           aria-valuemax="85">
+        <span class="sr-only" id="splitter-sub-help">Press arrow keys to resize. Home to minimize, End to maximize, Enter to collapse or restore the editor.</span>
       </div>
 
       <!-- PANE B2: INTERACTIVE PREVIEW -->
       <div class="pane preview-pane" id="preview-panel">
-        <!-- Overlay mask to prevent pointer capture loss inside frames -->
+        <!-- Overlay mask: shown during drags so an iframe here cannot swallow pointer events -->
         <div class="resize-iframe-mask"></div>
         <div class="pane-header">
           <span>LIVE PREVIEW WORKSPACE</span>
@@ -430,12 +499,14 @@
 
   <script>
     class ResponsiveSplitter {
-      constructor(container, splitter, firstPane, orientation, key) {
+      constructor(container, splitter, firstPane, orientation, key, paneName, toggleButton) {
         this.container = container;
         this.splitter = splitter;
         this.firstPane = firstPane;
         this.orientation = orientation; // 'vertical' (column) or 'horizontal' (row)
         this.key = key; // CSS Variable key
+        this.paneName = paneName; // Used in announcements, e.g. "sidebar"
+        this.toggleButton = toggleButton || null; // Visible collapse/restore button (SC 2.5.7)
 
         this.minVal = parseFloat(this.splitter.getAttribute('aria-valuemin'));
         this.maxVal = parseFloat(this.splitter.getAttribute('aria-valuemax'));
@@ -504,7 +575,9 @@
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
 
-        this.splitter.releasePointerCapture(e.pointerId);
+        if (this.splitter.hasPointerCapture(e.pointerId)) {
+          this.splitter.releasePointerCapture(e.pointerId);
+        }
       }
 
       onKeyDown(e) {
@@ -546,9 +619,10 @@
             handled = true;
             break;
           case 'Enter':
+            // toggleCollapse sets the size itself; do not fall through to updateSize
+            e.preventDefault();
             this.toggleCollapse();
-            handled = true;
-            break;
+            return;
         }
 
         if (handled) {
@@ -561,11 +635,11 @@
         if (this.currentVal > this.minVal) {
           this.previousVal = this.currentVal;
           this.updateSize(this.minVal);
-          this.announceState('Collapsed');
+          this.announceState('collapsed');
         } else {
           const restoreVal = this.previousVal || (this.maxVal + this.minVal) / 2;
           this.updateSize(restoreVal);
-          this.announceState(`Expanded to ${this.currentVal}%`);
+          this.announceState(`restored to ${this.currentVal}%`);
         }
       }
 
@@ -578,20 +652,18 @@
 
         // Synchronize ARIA state for screen readers
         this.splitter.setAttribute('aria-valuenow', this.currentVal);
+
+        // Keep the visible toggle button's state in sync
+        if (this.toggleButton) {
+          this.toggleButton.setAttribute('aria-expanded', String(this.currentVal > this.minVal));
+        }
       }
 
       announceState(actionMessage) {
-        const banner = document.getElementById('a11y-banner');
-        const announcement = `Panel ${this.orientation === 'vertical' ? 'sidebar' : 'preview'} is now ${actionMessage}.`;
-
-        // Standard live announcement
-        const statusEl = document.createElement('div');
-        statusEl.className = 'sr-only';
-        statusEl.setAttribute('role', 'status');
-        statusEl.textContent = announcement;
-        document.body.appendChild(statusEl);
-
-        setTimeout(() => statusEl.remove(), 1000);
+        // Write into the persistent live region. A region created and filled
+        // in the same tick is often not announced.
+        const statusEl = document.getElementById('layout-status');
+        statusEl.textContent = `The ${this.paneName} is now ${actionMessage}.`;
       }
     }
 
@@ -599,21 +671,27 @@
     const workspaceEl = document.getElementById('workspace-container');
 
     // 1. Column Splitter between Sidebar and Main workspace area
+    const collapseSidebarBtn = document.getElementById('collapse-sidebar-btn');
     const sidebarSplitter = new ResponsiveSplitter(
       workspaceEl,
       document.getElementById('splitter-main'),
       document.getElementById('sidebar-panel'),
       'vertical',
-      '--sidebar-width'
+      '--sidebar-width',
+      'sidebar',
+      collapseSidebarBtn
     );
 
-    // 2. Row Splitter between Editor and Live Preview
-    const previewSplitter = new ResponsiveSplitter(
+    // 2. Row Splitter between Editor and Live Preview (sizes the editor; the preview fills the rest)
+    const collapseEditorBtn = document.getElementById('collapse-editor-btn');
+    const editorSplitter = new ResponsiveSplitter(
       document.querySelector('.main-content-area'),
       document.getElementById('splitter-sub'),
       document.getElementById('editor-panel'),
       'horizontal',
-      '--preview-height'
+      '--editor-height',
+      'editor',
+      collapseEditorBtn
     );
 
     // Dynamic Live Preview renderer
@@ -627,11 +705,9 @@
     editor.addEventListener('input', updatePreview);
     updatePreview(); // Initial render
 
-    // Sidebar collapse button handler
-    const collapseSidebarBtn = document.getElementById('collapse-sidebar-btn');
-    collapseSidebarBtn.addEventListener('click', () => {
-      sidebarSplitter.toggleCollapse();
-    });
+    // Visible collapse/restore buttons: single-pointer alternatives to dragging (SC 2.5.7)
+    collapseSidebarBtn.addEventListener('click', () => sidebarSplitter.toggleCollapse());
+    collapseEditorBtn.addEventListener('click', () => editorSplitter.toggleCollapse());
   </script>
 </body>
 </html>

@@ -12,7 +12,7 @@ Use this template to audit, engineer, and validate Add-To-Cart (ATC) button micr
 - [ ] **No Layout Shift (Zero CLS):** Is the loader spinner or text transition engineered to preserve original button width and height dimensions?
 
 ### 2. Button State Machine & Double-Tap Defense
-- [ ] **Double-Click Lockout:** Does the button disable further pointer events (`disabled` or `pointer-events: none`) immediately upon first touch?
+- [ ] **Double-Click Lockout:** Does the click handler ignore further activations (mouse, touch, and keyboard) via an in-flight flag immediately upon first activation, with `aria-disabled="true"` set and keyboard focus kept on the button?
 - [ ] **Optimistic Counter Increment:** Does the header cart counter or drawer state increment optimistically before network API resolution?
 - [ ] **Confirmed Success State:** Does the button transition to a clear success state ("Added to Bag!" + checkmark) for **600ms–1200ms** before resetting?
 - [ ] **Timeout / Error Fallback:** If the API request exceeds 5,000ms or returns a 500/422 error, does the button gracefully exit the loading state and present a retry option?
@@ -29,7 +29,7 @@ Use this template to audit, engineer, and validate Add-To-Cart (ATC) button micr
 
 ### 5. Accessibility & Mobile Ergonomics
 - [ ] **Screen Reader ARIA Live Region:** Is there an `aria-live="polite"` element that announces "Item added to cart" or validation errors to assistive technology?
-- [ ] **Aria-Busy Attribute:** Is `aria-busy="true"` set during network request processing?
+- [ ] **Pending State Exposed:** Is the pending state conveyed in the button's text ("Adding...") and `aria-disabled="true"`, with the result announced through the live region?
 - [ ] **Thumb Zone Clearance:** Does the sticky mobile ATC bar respect iOS/Android native home gesture bars using `env(safe-area-inset-bottom)`?
 - [ ] **Touch Target Dimensions:** Is the ATC button touch target at least **48px x 48px** (or 100% viewport width on mobile)?
 
@@ -46,11 +46,11 @@ Use this template to audit, engineer, and validate Add-To-Cart (ATC) button micr
 
 | State Name | Trigger / Condition | Visual Appearance | ARIA Attributes | Next State |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Idle / Ready** | Page load or reset | Primary Brand CTA, "ADD TO BAG - $XX" | `aria-busy="false"` `disabled=false` | State 2 or State 4 |
-| **2. Optimistic Loading**| User `pointerdown` / `click` | Text: "ADDING...", spinner visible, opacity 85% | `aria-busy="true"` `disabled=true` | State 3 or State 5 |
-| **3. Confirmed Success**| API `200 OK` return | Green bg, checkmark icon, "ADDED TO BAG!" | `aria-live="polite"` | State 1 (after 1000ms) |
-| **4. Validation Error**| Unselected variant option | Shake animation (300ms), red border | `role="alert"` | State 1 |
-| **5. API Network Error**| API `500` / Stockout | Red text: "Stock Unavailable / Retry" | `role="alert"` `disabled=false` | State 1 |
+| **1. Idle / Ready** | Page load or reset | Primary Brand CTA, "ADD TO BAG - $XX" | `aria-disabled="false"` | State 2 or State 4 |
+| **2. Optimistic Loading**| User `click` | Text: "ADDING...", spinner visible, opacity 85% | `aria-disabled="true"` (focus stays on button) | State 3 or State 5 |
+| **3. Confirmed Success**| API `200 OK` return | Success color plus checkmark icon and text, "ADDED TO BAG!" | Status region text: "Item added to cart" | State 1 (after 1000ms) |
+| **4. Validation Error**| Unselected variant option | Shake animation (300ms, none under reduced motion), error border plus text | Error text in `role="alert"` tied by `aria-describedby` | State 1 |
+| **5. API Network Error**| API `500` / Stockout / timeout | Error text: "Stock Unavailable / Retry" | `role="alert"`, `aria-disabled="false"` | State 1 |
 
 ---
 
@@ -71,11 +71,13 @@ class AddToCartController {
 
   init() {
     if (!this.button) return;
+    this.pending = false;
     this.button.addEventListener('click', (e) => this.handleSubmit(e));
   }
 
   async handleSubmit(e) {
     e.preventDefault();
+    if (this.pending) return; // In-flight guard: blocks mouse, touch, and keyboard repeats
     this.clearError();
 
     // 1. Validate Variant Pickers
@@ -93,7 +95,8 @@ class AddToCartController {
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: selectedVariant, quantity: 1 })
+        body: JSON.stringify({ id: selectedVariant, quantity: 1 }),
+        signal: AbortSignal.timeout(10000) // Never leave the button pending forever
       });
 
       if (!response.ok) {
@@ -114,14 +117,14 @@ class AddToCartController {
 
   setLoadingState(isLoading) {
     if (isLoading) {
-      this.button.disabled = true;
-      this.button.setAttribute('aria-busy', 'true');
+      this.pending = true;
+      this.button.setAttribute('aria-disabled', 'true');
       this.button.dataset.originalText = this.button.innerText;
       this.button.innerText = "ADDING...";
       this.button.classList.add('atc-loading');
     } else {
-      this.button.disabled = false;
-      this.button.setAttribute('aria-busy', 'false');
+      this.pending = false;
+      this.button.setAttribute('aria-disabled', 'false');
       this.button.innerText = this.button.dataset.originalText || "ADD TO CART";
       this.button.classList.remove('atc-loading');
     }

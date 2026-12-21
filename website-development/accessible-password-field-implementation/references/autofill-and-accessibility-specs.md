@@ -14,11 +14,11 @@ When a developer toggles the visibility of a password input by swapping its `typ
 input.type = input.type === 'password' ? 'text' : 'password';
 ```
 
-Most modern browsers (specifically Chrome, Safari, and other WebKit/Blink-based engines) treat this attribute change as a **destructive DOM node replacement** or re-initialization. Under the hood, the browser's rendering engine dismantles the secure password visual text-element and instantiates a standard text-element in its place.
+The element itself is not replaced (it keeps its identity, value, and event listeners), but the browser rebuilds the input's internal editing state for the new type. Behavior varies by engine and version, so do not rely on any one browser keeping the selection.
 
 As a result:
-1. The **text selection range** (`input.selectionStart` and `input.selectionEnd`) is reset. In some browsers, it defaults to `0` (moving the cursor to the beginning of the text). In others, it defaults to the end of the text.
-2. In older mobile browsers, **focus** is completely lost or dropped from the active element, triggering a focus-blur cycle.
+1. The **text selection range** (`input.selectionStart` and `input.selectionEnd`) can be reset. Depending on the browser, the caret may move to the start or the end of the text.
+2. Some mobile browsers, notably older iOS Safari, can drop **focus** or close and reopen the on-screen keyboard during the swap.
 
 If a user types a long password, notices a typo at character 4, clicks the "Show" toggle button to see the text, and their caret jumps to character 12, they will be extremely frustrated when they start typing and overwrite the wrong characters.
 
@@ -31,7 +31,7 @@ const selectionStart = input.selectionStart;
 const selectionEnd = input.selectionEnd;
 const hasFocus = document.activeElement === input;
 
-// 2. Perform the destructive type swap
+// 2. Perform the type swap
 input.type = input.type === 'password' ? 'text' : 'password';
 
 // 3. Restore focus and cursor positions
@@ -52,17 +52,19 @@ Password managers do not rely on standard JavaScript APIs to prefill credentials
 1. **The `autocomplete` parameter (High Priority):**
    - Always use `autocomplete="new-password"` on registration and password reset forms. This tells password managers to generate a strong, randomized password and save it under a *new* entry.
    - Always use `autocomplete="current-password"` on login forms. This tells password managers to prefill an *existing* credential.
-   - Avoid `autocomplete="off"` on password fields, as most modern password managers ignore this attribute anyway, but standard browsers might block helpful credential pre-filling.
+   - Avoid `autocomplete="off"` on password fields. Most browsers and password managers ignore it for credential fields anyway, and where it is honored it only blocks helpful prefilling and password generation.
 
 2. **Semantic `<form>` wrapper:**
-   - Password and username inputs should always reside inside an active `<form>` element. Password managers use form submission events (like `submit`) to capture new credentials.
+   - Password and username inputs should always reside inside an active `<form>` element. Browsers and password managers use form submission (and navigation after it) to detect and offer to save new credentials.
+   - Include a username or email field with `autocomplete="username"` in the same form (a hidden one is acceptable on password-only steps) so the saved credential is associated with an account.
+   - Switch a revealed field back to `type="password"` on `submit`, so the browser recognizes it as a password field when it offers to save.
 
 3. **Field Names & IDs:**
    - Use standard attributes like `name="password"` or `id="password"`. Password managers use substring matches on these attributes (e.g. searching for `"pass"`, `"pwd"`) to verify the field type.
 
 4. **Avoiding Toggle Overlay Collisions:**
    - Some password managers insert an interactive visual icon (like a lock or logo) directly inside the right boundary of the password field. If your custom Show/Hide toggle sits in the exact same location, the two elements will overlap, making it impossible for the user to click the toggle button.
-   - **Fix:** Ensure the toggle button has a high enough `z-index` and that the password input has sufficient padding (at least `48px`) on the right to prevent the text and manager icons from overlapping.
+   - **Fix:** Ensure the toggle button has a high enough `z-index` and that the password input has enough right padding (for example `48px`, or more if a manager icon also appears) so the text, toggle, and manager icons do not overlap. Test with the password managers your users actually run.
 
 ---
 
@@ -76,20 +78,24 @@ A poorly implemented custom password field violates several Web Content Accessib
 
 ### WCAG 2.1.1 - Keyboard (Level A)
 - **Rule:** All functionality of the content is operable through a keyboard interface.
-- **Violation:** Styling a `<div>` or `<span>` to look like a "Show/Hide" toggle without giving it a `tabindex="0"` or adding an `Enter`/`Space` key listener makes the toggle completely unreachable for keyboard-only users.
+- **Violation:** Styling a `<div>` or `<span>` to look like a "Show/Hide" toggle without giving it a `tabindex="0"` or adding an `Enter`/`Space` key listener makes the toggle completely unreachable for keyboard-only users. Use a native `<button type="button">`, which needs neither.
 
 ### WCAG 4.1.2 - Name, Role, Value (Level A)
 - **Rule:** For all user interface components, the name and role can be programmatically determined; states, properties, and values that can be set by the user can be programmatically set.
-- **Violation:** Creating a custom toggle button that lacks the `aria-pressed` state or proper accessible labelling prevents screen readers from announcing whether the password is currently hidden or exposed.
+- **Violation:** Creating a custom toggle button that lacks the `aria-pressed` state or proper accessible labelling prevents screen readers from announcing whether the password is currently hidden or exposed. Keep the accessible name constant ("Show password") and let `aria-pressed` carry the state; changing the name as well produces contradictory output such as "Hide password, toggle button, pressed".
+
+### WCAG 3.3.8 - Accessible Authentication (Minimum) (Level AA, new in 2.2)
+- **Rule:** A cognitive function test, such as remembering or transcribing a password, is not required to log in unless an alternative or assistance is provided.
+- **Violation:** Blocking paste into the password field, or breaking password-manager autofill, removes the assistance this criterion relies on. Never block paste on password fields.
 
 ---
 
 ## 4. Screen Reader Speech Behaviors
 
-Understanding how screen readers vocalize password inputs is essential for debugging:
+Understanding how screen readers vocalize password inputs is essential for debugging. Exact wording depends on the screen reader, its version, and the user's verbosity and typing-echo settings, so verify with the tools your users run rather than relying on this summary:
 
-| Screen Reader | Default Speech Behavior (Hidden) | Speech Behavior on Toggle (Shown) |
+| Screen Reader | Hidden (`type="password"`) | Revealed (`type="text"`) |
 | :--- | :--- | :--- |
-| **VoiceOver (macOS / iOS)** | Announces characters typed as *"bullet"* or *"dot"*. Never speaks the actual character aloud unless keyboard settings explicitly allow character echo. | Speaks the actual character aloud as typed (e.g., *"a"*, *"b"*, *"c"*). Announces the change via `aria-pressed` state. |
-| **NVDA (Windows)** | Speaks characters typed as *"bullet"* or remains silent depending on configuration. | Speaks characters typed aloud and announces the field text contents when visual focus changes. |
-| **JAWS (Windows)** | Whispers or remains silent during typing, voicing *"star"* for each character entered. | Normal text entry voicing behavior. |
+| **VoiceOver (macOS / iOS)** | Identifies the field as a secure text field and does not speak typed characters (it may play a click or say "bullet"). | Echoes typed characters like any text field, subject to typing-echo settings. The toggle announces its `aria-pressed` state change. |
+| **NVDA (Windows)** | Identifies the field as protected and does not speak typed characters (it may say "star" or stay silent, depending on settings). | Echoes typed characters according to the user's typing-echo settings. |
+| **JAWS (Windows)** | Identifies the field as protected and does not speak typed characters (it may say "star" or stay silent, depending on settings). | Echoes typed characters according to the user's typing-echo settings. |

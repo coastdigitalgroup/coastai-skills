@@ -10,9 +10,9 @@ Not all localization efforts are equal. Prioritize in this order:
 4.  **Aesthetic (Low Impact):** Colors, local-specific icons, lifestyle imagery.
 
 ## 2. Regional Payment Preferences (Cheatsheet)
-Offering the right payment method can increase CVR by 20% or more in certain regions.
-*   **DACH (Germany, Austria, Switzerland):** Klarna, SEPA Direct Debit, Giropay.
-*   **Netherlands:** iDEAL (Mandatory for >60% conversion).
+Offering the payment methods a region expects can materially lift checkout conversion there; confirm current method shares with your payment provider, because they change.
+*   **DACH (Germany, Austria, Switzerland):** Klarna (including invoice / pay later), SEPA Direct Debit, PayPal. (Giropay was discontinued in 2024.)
+*   **Netherlands:** iDEAL, the dominant online payment method; treat it as required for Dutch checkout.
 *   **Brazil:** Pix, Boleto Bancário, Installments (Cartão de Crédito).
 *   **China:** Alipay, WeChat Pay.
 *   **Poland:** BLIK, Przelewy24.

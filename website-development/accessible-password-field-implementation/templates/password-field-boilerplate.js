@@ -13,6 +13,7 @@ export class AccessiblePasswordField {
    * @param {string} [options.liveStatusSelector='.password-live-status'] - Selector for the ARIA live region.
    * @param {string} [options.meterSelector='.password-strength-meter'] - Selector for the <meter> or visual gauge.
    * @param {string} [options.ruleItemSelector='.rule-item'] - Selector for individual requirement list items.
+   * @param {string} [options.toggleTextSelector='.toggle-text'] - Selector for the visible (aria-hidden) Show/Hide text inside the toggle.
    * @param {number} [options.debounceDelay=800] - Time in milliseconds to delay screen reader live announcements.
    * @param {Function} [options.onStrengthChange] - Callback invoked whenever the evaluated password strength updates.
    */
@@ -30,6 +31,7 @@ export class AccessiblePasswordField {
       liveStatusSelector: '.password-live-status',
       meterSelector: '.password-strength-meter',
       ruleItemSelector: '.rule-item',
+      toggleTextSelector: '.toggle-text',
       debounceDelay: 800,
       ...options
     };
@@ -40,6 +42,8 @@ export class AccessiblePasswordField {
     this.liveStatus = this.container.querySelector(this.config.liveStatusSelector);
     this.meter = this.container.querySelector(this.config.meterSelector);
     this.ruleItems = this.container.querySelectorAll(this.config.ruleItemSelector);
+    this.toggleText = this.container.querySelector(this.config.toggleTextSelector);
+    this.form = this.input ? this.input.form : null;
 
     if (!this.input) {
       console.warn(`AccessiblePasswordField: Missing input element matching "${this.config.inputSelector}"`);
@@ -55,6 +59,7 @@ export class AccessiblePasswordField {
     // Bind event handlers for clean removal
     this._handleInputBind = this.handleInput.bind(this);
     this._toggleVisibilityBind = this.toggleVisibility.bind(this);
+    this._handleSubmitBind = this.handleSubmit.bind(this);
 
     this.init();
   }
@@ -68,6 +73,37 @@ export class AccessiblePasswordField {
     }
     if (this.toggleBtn) {
       this.toggleBtn.addEventListener('click', this._toggleVisibilityBind);
+    }
+    if (this.form) {
+      this.form.addEventListener('submit', this._handleSubmitBind);
+    }
+  }
+
+  /**
+   * Reverts a revealed field to type="password" before submit so the
+   * browser and password managers recognize it and offer to save it.
+   */
+  handleSubmit() {
+    if (this.input && this.input.type === 'text') {
+      this.setRevealed(false);
+    }
+  }
+
+  /**
+   * Applies the revealed or hidden state to the input and toggle.
+   * The accessible name ("Show password") stays constant; aria-pressed
+   * carries the state. Only the visible, aria-hidden text changes.
+   * @param {boolean} revealed
+   */
+  setRevealed(revealed) {
+    this.input.type = revealed ? 'text' : 'password';
+    if (this.toggleBtn) {
+      this.toggleBtn.setAttribute('aria-pressed', String(revealed));
+      // Optional styling hook
+      this.toggleBtn.classList.toggle('is-revealed', revealed);
+    }
+    if (this.toggleText) {
+      this.toggleText.textContent = revealed ? 'Hide' : 'Show';
     }
   }
 
@@ -83,21 +119,12 @@ export class AccessiblePasswordField {
     const selectionEnd = this.input.selectionEnd;
     const isFocused = document.activeElement === this.input;
 
-    // 2. Perform the visual type toggle
+    // 2. Toggle the type and aria-pressed. Do not change aria-label:
+    //    a toggle button changes aria-pressed OR its name, never both.
     const isShowing = this.input.type === 'text';
-    this.input.type = isShowing ? 'password' : 'text';
+    this.setRevealed(!isShowing);
 
-    // 3. Update standard ARIA attributes
-    this.toggleBtn.setAttribute('aria-pressed', !isShowing);
-    this.toggleBtn.setAttribute(
-      'aria-label',
-      isShowing ? 'Show password as plain text' : 'Hide password'
-    );
-
-    // Provide styling hooks via CSS classes on the button (optional)
-    this.toggleBtn.classList.toggle('is-revealed', !isShowing);
-
-    // 4. Safely restore focus and caret selections
+    // 3. Safely restore focus and caret selections
     if (isFocused) {
       this.input.focus();
     }
@@ -238,6 +265,9 @@ export class AccessiblePasswordField {
     }
     if (this.toggleBtn) {
       this.toggleBtn.removeEventListener('click', this._toggleVisibilityBind);
+    }
+    if (this.form) {
+      this.form.removeEventListener('submit', this._handleSubmitBind);
     }
   }
 }

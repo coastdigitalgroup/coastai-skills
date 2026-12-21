@@ -24,7 +24,7 @@ When optimizing your Trust Center, understand which regulatory frameworks your b
 * **What it is:** The European Union’s strict data privacy and security law.
 * **Who cares:** Any enterprise with European customers, users, or data processing activities.
 * **Core Asset:** Data Processing Addendum (DPA), Subprocessor list, and a public GDPR Compliance Statement.
-* **Gating Strategy:** **Fully Public.** Transparency in subprocessors and data protection policies is legally mandated and builds immediate credibility.
+* **Gating Strategy:** **Fully Public.** GDPR requires processors to inform controllers about subprocessors (and changes to them) and requires transparent privacy notices; publishing the subprocessor list and DPA openly meets that duty efficiently and builds immediate credibility. Note there is no official "GDPR certification"; present this as a compliance statement, not a badge.
 
 ### HIPAA (Health Insurance Portability and Accountability Act)
 * **What it is:** US regulatory standard for protecting sensitive patient health information (PHI).

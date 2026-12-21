@@ -31,7 +31,7 @@ The FLIP (First, Last, Invert, Play) technique converts expensive layout animati
 3. **Invert (Write):** Apply an instantaneous transform (`translate` and `scale`) that visually moves the element back to its "First" position.
 4. **Play (Animate):** Animate `transform` back to `translate(0, 0) scale(1, 1)`.
 
-During **Play**, the browser skips **Layout** and **Paint** entirely for each frame, running purely on the **Compositor thread (GPU)**.
+During **Play**, only `transform` changes, so the browser does not need to re-run **Layout** for each frame and can usually run the animation on the **compositor thread**.
 
 ---
 
@@ -65,7 +65,13 @@ $$\text{Child Inverse Scale}: \quad S_{\text{child}} = \frac{1}{S_{\text{parent}
    Generating dynamic CSS keyframe stylesheets on the fly introduces style invalidation overhead. The Web Animations API (`element.animate()`) allows direct passing of calculated transform values.
 
 3. **Layer Promotion Lifecycle:**
-   Do not apply `will-change: transform` permanently to hundreds of list elements. Promote elements to GPU layers immediately before FLIP playback and let WAAPI handle layer release upon completion.
+   Do not apply `will-change: transform` permanently to hundreds of list elements. WAAPI `transform` animations are promoted for their duration automatically, so extra hints are rarely needed.
 
-4. **Hardware Acceleration:**
-   Use 3D transforms (`translate3d(x, y, 0)`) in keyframes to enforce GPU compositor layer execution across mobile browsers (iOS Safari, Android Chrome).
+4. **No 3D Transform Hack Required:**
+   Plain `translate()` / `scale()` keyframes are composited in current browsers; `translate3d(x, y, 0)` is not required for compositor execution.
+
+5. **No Fill Mode on FLIP Runs:**
+   Omit `fill` (or call `animation.commitStyles()` then `animation.cancel()`). `fill: 'forwards'` / `'both'` animations stay in effect, override later `transform` changes, and accumulate on the element across runs.
+
+6. **Consider View Transitions First:**
+   For reorders, filters, and card-to-detail morphs, `document.startViewTransition(() => updateDOM())` with a unique `view-transition-name` per item does the measurement for you (Chromium 111+, Safari 18+, Firefox 144+). Hand-written FLIP remains useful for older browsers, interruptible animations, or when other page content must stay interactive during the animation.

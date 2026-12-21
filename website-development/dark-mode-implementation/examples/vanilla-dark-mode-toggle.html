@@ -3,41 +3,63 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Lets the browser paint the correct canvas color before CSS loads -->
+    <meta name="color-scheme" content="light dark" />
     <title>Dark Mode Implementation Example</title>
 
-    <!-- 1. THE CRITICAL INITIALIZATION SCRIPT (FOUC PREVENTION) -->
+    <!-- 1. THE CRITICAL INITIALIZATION SCRIPT (FOUC PREVENTION)
+         Only an explicit choice is stored. With no stored value ("System"),
+         no attribute is set and the CSS media query follows the OS. -->
     <script>
       ;(function () {
-        const savedTheme = localStorage.getItem('theme')
-        const systemPrefersDark = window.matchMedia(
-          '(prefers-color-scheme: dark)'
-        ).matches
-
-        const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light')
-
-        document.documentElement.setAttribute('data-theme', theme)
-        document.documentElement.style.colorScheme = theme
+        try {
+          const saved = localStorage.getItem('theme') // 'light' | 'dark' | null
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved
+          }
+        } catch (e) {
+          /* Storage blocked: fall back to the CSS media query */
+        }
       })()
     </script>
 
     <style>
-      /* 2. VARIABLE ARCHITECTURE */
+      /* 2. VARIABLE ARCHITECTURE
+         System preference via media query; explicit data-theme overrides it. */
       :root {
+        color-scheme: light dark;
         /* Light Theme Defaults */
         --bg-primary: #ffffff;
         --text-primary: #1a1a1a;
         --accent: #0066cc;
+        --accent-text: #ffffff;
         --card-bg: #f5f5f5;
         --border: #dddddd;
       }
 
-      [data-theme='dark'] {
-        /* Dark Theme Overrides */
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg-primary: #121212;
+          --text-primary: #eeeeee;
+          --accent: #4da6ff;
+          --accent-text: #121212;
+          --card-bg: #1e1e1e;
+          --border: #333333;
+        }
+      }
+
+      :root[data-theme='dark'] {
+        color-scheme: dark;
         --bg-primary: #121212;
         --text-primary: #eeeeee;
         --accent: #4da6ff;
+        --accent-text: #121212;
         --card-bg: #1e1e1e;
         --border: #333333;
+      }
+
+      :root[data-theme='light'] {
+        color-scheme: light;
       }
 
       /* 3. BASIC STYLING */
@@ -52,8 +74,14 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 100vh;
+        min-height: 100vh;
         margin: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body {
+          transition: none;
+        }
       }
 
       .card {
@@ -65,28 +93,38 @@
         max-width: 400px;
       }
 
-      button {
-        background-color: var(--accent);
-        color: white;
-        border: none;
-        padding: 0.5rem 1rem;
+      fieldset {
+        border: 1px solid var(--border);
         border-radius: 4px;
-        cursor: pointer;
-        font-size: 1rem;
         margin-top: 1rem;
+        display: flex;
+        gap: 1rem;
       }
 
-      button:hover {
-        opacity: 0.9;
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
       }
 
-      /* Responsive image example */
+      input[type='radio'] {
+        accent-color: var(--accent);
+      }
+
+      /* Responsive image example (CSS-based, so it follows the toggle too) */
       .theme-image {
         max-width: 100%;
         border-radius: 4px;
       }
 
-      [data-theme='dark'] .theme-image {
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) .theme-image {
+          filter: brightness(0.8) contrast(1.2);
+        }
+      }
+
+      :root[data-theme='dark'] .theme-image {
         filter: brightness(0.8) contrast(1.2);
       }
     </style>
@@ -95,42 +133,44 @@
     <div class="card">
       <h1>Theme Switcher</h1>
       <p>
-        This page respects your system settings but allows you to override them
-        manually. Notice there is no "flash" on reload!
+        This page follows your system setting by default and lets you override
+        it. Choose System to go back to following the OS. Notice there is no
+        "flash" on reload.
       </p>
 
-      <button id="theme-toggle" aria-label="Toggle dark mode">
-        Switch Theme
-      </button>
+      <!-- 4. THREE-WAY CHOICE: Light / Dark / System -->
+      <fieldset>
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="light" /> Light</label>
+        <label><input type="radio" name="theme" value="dark" /> Dark</label>
+        <label><input type="radio" name="theme" value="system" /> System</label>
+      </fieldset>
     </div>
 
-    <!-- 4. TOGGLE LOGIC -->
+    <!-- 5. TOGGLE LOGIC
+         No matchMedia listener is needed: in the System state the CSS media
+         query already applies OS changes live. -->
     <script>
-      const toggleBtn = document.getElementById('theme-toggle')
+      function setTheme(choice) {
+        // choice: 'light' | 'dark' | 'system'
+        if (choice === 'system') {
+          delete document.documentElement.dataset.theme
+          try { localStorage.removeItem('theme') } catch (e) {}
+        } else {
+          document.documentElement.dataset.theme = choice
+          try { localStorage.setItem('theme', choice) } catch (e) {}
+        }
+      }
 
-      toggleBtn.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme')
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark'
+      const current = document.documentElement.dataset.theme || 'system'
+      const radios = document.querySelectorAll('input[name="theme"]')
 
-        // Apply theme
-        document.documentElement.setAttribute('data-theme', newTheme)
-        document.documentElement.style.colorScheme = newTheme
-
-        // Persist preference
-        localStorage.setItem('theme', newTheme)
-      })
-
-      // 5. LISTEN FOR SYSTEM CHANGES
-      window
-        .matchMedia('(prefers-color-scheme: dark)')
-        .addEventListener('change', (e) => {
-          // Only update if the user hasn't set a manual preference
-          if (!localStorage.getItem('theme')) {
-            const newTheme = e.matches ? 'dark' : 'light'
-            document.documentElement.setAttribute('data-theme', newTheme)
-            document.documentElement.style.colorScheme = newTheme
-          }
+      radios.forEach((radio) => {
+        radio.checked = radio.value === current
+        radio.addEventListener('change', () => {
+          if (radio.checked) setTheme(radio.value)
         })
+      })
     </script>
   </body>
 </html>

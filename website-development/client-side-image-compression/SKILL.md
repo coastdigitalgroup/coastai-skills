@@ -17,7 +17,7 @@ Direct-from-camera images on modern mobile devices and DSLRs routinely range fro
 2. **Server Overhead:** Processing high-resolution images on the backend consumes massive memory and CPU cycles, introducing scaling bottlenecks and risking Out-Of-Memory (OOM) crashes.
 3. **Data Usage:** Users waste valuable metered data sending redundant pixels that will ultimately be discarded by server-side resizing.
 
-This skill solves these issues by downsampling (scaling down resolution) and compressing (reducing file quality) images on the frontend. A 10MB JPEG can be optimized to a beautiful, crisp 250KB JPEG/WebP file in less than 200ms directly on the client's device, protecting network bandwidth, improving Core Web Vitals, and creating an instantaneous upload experience.
+This skill solves these issues by downsampling (scaling down resolution) and compressing (reducing file quality) images on the frontend. Downscaling a multi-megapixel camera photo to a 1600px bound typically cuts the file by an order of magnitude; measure the actual size reduction and processing time on a low-end target device for your own inputs.
 
 ## Use Cases
 
@@ -106,22 +106,28 @@ function calculateTargetDimensions(originalWidth, originalHeight, maxWidth, maxH
 ### 3. Handle Downsampling and Compression (The Canvas Pipeline)
 To process the image, the raw `File` must be drawn to an HTML5 `<canvas>` element and exported as a compressed Blob using `.toBlob()`.
 
-- **Step-down Downsampling (Lanczos / Bilinear fallback):** Drawing a large 6000x4000px image directly to a small 600x400px canvas in a single operation can result in aliasing (jagged edges and pixelated text) due to nearest-neighbor rendering. To ensure beautiful quality, downsample in stages, dividing dimensions by 2 in each pass until the target resolution is reached, then perform the final render.
-- **Exporting the Blob:** Call `canvas.toBlob(callback, mimeType, quality)` where `quality` is between `0.0` and `1.0`.
+- **Prefer native resize first:** `createImageBitmap(file, { resizeWidth, resizeHeight, resizeQuality: 'high' })` decodes and resamples in one step (off the main thread in most engines) and applies EXIF orientation.
+- **Step-down Downsampling:** A single large `drawImage` downscale (e.g., 6000x4000px to 600x400px) samples too few source pixels per output pixel, producing aliasing (jagged edges, shimmering text). Set `ctx.imageSmoothingQuality = 'high'`, and when the ratio is 2x or more, downsample in stages, halving dimensions each pass until near the target, then perform the final render.
+- **Exporting the Blob:** Call `canvas.toBlob(callback, mimeType, quality)` (or `await offscreen.convertToBlob({ type, quality })`) where `quality` is between `0.0` and `1.0`. A browser that cannot encode the requested type silently returns PNG, so always check `blob.type` and fall back to `image/jpeg` if it does not match. WebP encoding via canvas is not available in every engine.
 
 ```javascript
 const canvas = document.createElement('canvas');
 canvas.width = targetWidth;
 canvas.height = targetHeight;
 const ctx = canvas.getContext('2d');
+ctx.imageSmoothingQuality = 'high';
 
-// Draw image to canvas
-ctx.drawImage(imgElement, 0, 0, targetWidth, targetHeight);
+// Draw image (or ImageBitmap) to canvas
+ctx.drawImage(source, 0, 0, targetWidth, targetHeight);
 
 // Export compressed Blob
 canvas.toBlob((blob) => {
+  if (!blob) return handleFailure();
+  if (blob.type !== 'image/webp') {
+    // Encoder unsupported: re-export as JPEG
+  }
   // Use the resulting blob
-}, 'image/jpeg', 0.82); // 0.82 quality is the industry sweet spot
+}, 'image/webp', 0.8); // Starting point; tune quality against visual review of real uploads
 ```
 
 ### 4. Harness OffscreenCanvas and Web Workers for Peak Performance
@@ -164,7 +170,7 @@ Image compression is asynchronous and takes a brief period. Visual progress load
 - **iOS Safari EXIF Rotation History:** Prior to iOS 13 and modern desktop browsers, drawing JPEGs taken with mobile cameras onto a canvas rotated the image sideways (90/180/270 degrees) because the canvas API ignored orientation tags embedded in the EXIF metadata.
   - *Modern Behavior:* Modern browsers (Chrome 81+, Safari 13.4+, Firefox 77+) apply EXIF orientation automatically.
   - *Fallback Rule:* If supporting legacy browsers, read EXIF tags manually or use standard utility decoders before rendering to prevent orientation desyncs.
-- **Worker File Passing:** Files cannot be shared directly; transfer the `File` or `ImageBitmap` object using the Transferable Objects protocol to avoid copying heavy memory blobs across thread boundaries.
+- **Worker File Passing:** `postMessage(file)` is cheap: a `File`/`Blob` is structured-cloned by reference to the same underlying data, not copied, and it is not a Transferable. An `ImageBitmap` is Transferable; pass it in the transfer list (`worker.postMessage(bitmap, [bitmap])`) so it moves without a copy.
 
 ## Non-Goals
 
@@ -176,7 +182,8 @@ Image compression is asynchronous and takes a brief period. Visual progress load
 
 ## Common Failure Patterns
 
-- **Aliased / Jagged Edge Scaling:** Scaling an image from 4000px wide down to 400px wide in a single step. The browser uses fast nearest-neighbor downscaling, resulting in terrible jagged edges and text distortion.
+- **Aliased / Jagged Edge Scaling:** Scaling an image from 4000px wide down to 400px wide in a single `drawImage` step with default smoothing. The resampler reads too few source pixels per output pixel, resulting in jagged edges and text distortion.
+- **Silent Format Fallback:** Requesting `image/webp` from `toBlob` in a browser that cannot encode it and uploading the resulting PNG, which is often larger than the original JPEG.
 - **The iOS "Blank Canvas" Crash:** Initializing a massive canvas memory block (e.g., 8000x8000px) on an older iPhone. iOS Safari's strict memory manager will silently crash the tab or fail to render anything, displaying a blank white or black container.
 - **Lost Transparency in WebP/JPEG conversion:** Compressing a transparent company logo (PNG) into a JPEG format. The transparency is replaced with a harsh black background. Always check alpha-channel availability or default transparency backgrounds to white.
 - **Frozen Browser Main Thread:** Compressing multiple heavy images sequentially on the main thread. The page freezes, making scrolling impossible and failing Core Web Vitals (INP).

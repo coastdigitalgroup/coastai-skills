@@ -104,7 +104,9 @@ Trigger the discount at the moment of highest hesitation.
 - **Exit Intent:** Show a "Wait! Take 10% off if you finish your order now"
   modal when the user moves their mouse toward the browser tab/close button.
 - **Cart-Idle:** If a user stays on the cart page for >60 seconds without
-  action, trigger a small "Need help? Here's a one-time code" prompt.
+  action, trigger a small "Need help? Here's a one-time code" prompt. Issue a
+  unique, single-use code so the offer is actually one-time, and cap it to
+  one per customer so users cannot farm it by idling.
 
 ### 5. Review Against Decision Rules
 
@@ -130,6 +132,12 @@ Verify that the promotion is profitable, clear, and non-distracting.
 - **Platform Capability:** Auto-apply logic depends on the cart/checkout
   platform supporting URL-parameter or rule-based discounting. Legacy
   platforms may force a manual code-entry field.
+- **Honest Reference Prices and Deadlines:** A "was" price must be a price the
+  item genuinely sold at, and a sale end date must be real. Rules differ by
+  market (e.g., in the EU a price-reduction claim must use the lowest price of
+  the previous 30 days as the reference; US federal and state rules target
+  fictitious former prices and perpetual "limited-time" sales). Confirm
+  current rules for each market.
 - **Brand Positioning:** Discount frequency and depth must stay within
   limits the brand's premium/luxury positioning can absorb — see When NOT
   to Use.

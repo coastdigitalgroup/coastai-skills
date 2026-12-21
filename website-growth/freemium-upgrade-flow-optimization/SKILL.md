@@ -10,7 +10,7 @@ description:
 
 The Freemium Upgrade Flow Optimization skill provides a systematic framework for auditing, designing, and optimizing in-product upgrade prompts, usage-limit warnings, feature-gating paywalls, and self-serve upgrade flows in freemium software products.
 
-In freemium SaaS and digital products, free tier users often hit usage caps or attempt to access paid features but encounter abrupt, high-friction "hard stops" or vague "Upgrade to Pro" paywall modals that fail to articulate value. This causes user frustration, increases product abandonment, and creates poor Freemium-to-Paid Conversion Rates (FCR). By optimizing the timing, contextual messaging, value framing, choice architecture, and friction points of upgrade triggers, this skill converts highly active free users into paying customers while preserving user goodwill.
+In freemium SaaS and digital products, free tier users often hit usage caps or attempt to access paid features but encounter abrupt, high-friction "hard stops" or vague "Upgrade to Pro" paywall modals that fail to articulate value. This causes user frustration, increases product abandonment, and creates poor Freemium-to-Paid Conversion Rates (FCR). By optimizing the timing, contextual messaging, value framing, choice architecture, and friction points of upgrade triggers, this skill aims to convert highly active free users into paying customers while preserving user goodwill.
 
 ## Use Cases
 
@@ -78,10 +78,11 @@ Transform the upgrade modal from a cold boundary into a high-converting value pr
   - *Weak:* "Upgrade Your Plan"
   - *Strong:* "Unlock Unlimited CSV Exports & Custom Branding"
 - **Dynamic Usage Variable Anchor:** Inject the user's specific activity data into the modal copy to prove immediate value.
-  - *Example:* "You've created 10 stunning graphics this month! Upgrade to Pro to create unlimited designs without watermarks."
+  - *Example:* "You've created 10 graphics this month. Upgrade to Pro to create unlimited designs without watermarks."
 - **3-Bullet Value Prop:** Reiterate the 3 most relevant benefits of the paid plan (focusing heavily on the feature that triggered the modal).
 - **Inline Billing Selector & Price Transparency:** Include a compact monthly/annual toggle directly inside the modal with clear price anchors (e.g., "$12/mo billed annually — Save 20%").
-- **Clear Secondary Action:** Always provide a clear, low-contrast "Not now / Return to workspace" link to prevent trapped modal frustration.
+- **Clear Secondary Action:** Always provide a visible "Not now / Return to workspace" button (visually secondary, but still meeting 4.5:1 text contrast) to prevent trapped modal frustration.
+- **Accessible Modal:** Build the paywall as a native `<dialog>` opened with `showModal()`: focus moves to the headline or first control, the workspace behind is inert, Escape closes it, and focus returns to the control that triggered it.
 
 ### 4. Streamline the Checkout & Entitlement Flow
 
@@ -93,7 +94,7 @@ Remove transaction friction to capture spontaneous upgrade intent.
 ### 5. Reinforce Post-Upgrade Value & Onboarding
 
 Solidify the purchase decision immediately after checkout.
-- **Instant Gratification Screen:** Display a succinct success confirmation ("🎉 Account Upgraded! Your unlimited exports are now active.").
+- **Instant Gratification Screen:** Display a succinct success confirmation ("Account upgraded. Your unlimited exports are now active."), announced through a `role="status"` region.
 - **Automated Task Execution:** Instantly trigger the action that was previously blocked (e.g., start downloading the requested export file).
 
 ---
@@ -141,8 +142,8 @@ Solidify the purchase decision immediately after checkout.
 
 ## Validation Criteria
 
-- [ ] **Freemium-to-Paid Conversion Rate (FCR):** Track the percentage of active free accounts that upgrade to a paid subscription per month. Target: +20% to +40% relative lift.
-- [ ] **Paywall Modal Conversion Rate (PMCR):** (Successful upgrades / Total paywall modal views) * 100. Target: >5% for feature gates, >12% for usage cap gates.
-- [ ] **Paywall Dismissal Rate:** Percentage of users who immediately close the modal without engaging. Target: <70%.
+- [ ] **Freemium-to-Paid Conversion Rate (FCR):** Track the percentage of active free accounts that upgrade to a paid subscription per month. Target: a statistically significant relative lift versus control or a holdout group.
+- [ ] **Paywall Modal Conversion Rate (PMCR):** (Successful upgrades / Total paywall modal views) * 100. Target: set per trigger type from the baseline; usage-cap gates usually convert better than feature gates because intent is proven.
+- [ ] **Paywall Dismissal Rate:** Percentage of users who immediately close the modal without engaging. Target: falling versus baseline; a rising dismissal rate with flat conversion means the gate fires too early or out of context.
 - [ ] **Time-to-Upgrade (TTU):** Median time elapsed between a free user reaching 80% usage capacity and completing a paid upgrade.
-- [ ] **Task Completion Rate Post-Upgrade:** Percentage of upgrading users who successfully complete the originally blocked action within 5 minutes of upgrading. Target: >95%.
+- [ ] **Task Completion Rate Post-Upgrade:** Percentage of upgrading users who successfully complete the originally blocked action within 5 minutes of upgrading. Target: nearly every upgrade; investigate each upgrade where the blocked action did not complete.

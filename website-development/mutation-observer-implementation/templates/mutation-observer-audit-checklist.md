@@ -15,7 +15,7 @@ Use this checklist to audit existing or new `MutationObserver` implementations i
 
 ## 2. Recursion & Loop Prevention
 
-- [ ] **Execution Guard Flag:** Is an `isProcessing` / re-entrancy guard flag set before running callback code that mutates observed target attributes or child nodes?
+- [ ] **Own-Record Discard:** After callback code mutates observed target attributes or child nodes, does it call `observer.takeRecords()` to drop the records it produced? (An `isProcessing` flag alone does not stop loops: those records arrive in a new callback after the flag resets.)
 - [ ] **Silent Mutation Pausing:** Does code that performs intentional DOM edits on observed nodes pause the observer via `takeRecords()` + `disconnect()`, execute the mutation, and then resume observation?
 - [ ] **No Unchecked `setAttribute` Calls:** Are `setAttribute` or `classList` modifications inside the observer guarded by conditionals (e.g. `if (element.getAttribute('data-init') !== 'true')`) to prevent infinite mutation cycles?
 

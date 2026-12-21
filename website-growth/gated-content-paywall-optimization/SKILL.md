@@ -9,7 +9,7 @@ description:
 
 ## Purpose
 
-The Gated Content & Paywall Optimization skill provides a systematic framework for auditing, designing, and improving the conversion performance of gated content overlays, registration walls, and subscription paywalls. Content gating is a highly effective driver of B2B lead generation and digital subscription growth. However, poorly implemented gates often create extreme friction, spike bounce rates, and destroy organic search visibility (SEO) due to Google search "cloaking" penalties.
+The Gated Content & Paywall Optimization skill provides a systematic framework for auditing, designing, and improving the conversion performance of gated content overlays, registration walls, and subscription paywalls. Content gating is a highly effective driver of B2B lead generation and digital subscription growth. However, poorly implemented gates often create extreme friction, spike bounce rates, and can hurt organic search visibility when hidden content looks like cloaking to Google.
 
 This skill balances persuasive friction, choice architecture, and strict search engine compliance to turn high-intent content readers into authenticated leads or paying subscribers without degrading organic search traffic.
 
@@ -24,7 +24,7 @@ This skill balances persuasive friction, choice architecture, and strict search 
 
 - **Top-of-Funnel Brand Awareness:** Highly generic educational content should remain completely open to maximize reach and organic keyword indexing.
 - **Transactional Support & Documentation:** Help articles, product wikis, and API references should never be gated.
-- **SaaS Product Interfaces:** Inside-the-app software paywalls and feature limits should use `trial-to-paid-optimization` or `billing-interval-optimization`.
+- **SaaS Product Interfaces:** Inside-the-app software paywalls and feature limits should use `freemium-upgrade-flow-optimization` or `trial-to-paid-optimization`.
 - **Soft-Friction Form Mechanics:** For the field design and friction reduction of the form behind a soft gate, see `lead-capture-form-optimization`.
 - **Standalone Downloadable Incentives:** For creating a new discrete offer (ebook, checklist) rather than gating existing content, see `lead-magnet-optimization`.
 
@@ -49,7 +49,7 @@ This skill balances persuasive friction, choice architecture, and strict search 
 Before asking the user to pay or register, audit the value of the "locked" asset.
 - **Value Check:** Is the content truly unique, proprietary, or highly actionable? If it can be found via a quick Google search on another site, gating it will only spike bounce rates.
 - **The Teaser Ratio:** Ensure that the "free" portion of the article is substantial enough to hook the reader. Aim for the **80/20 Teaser Rule**: display approximately 20-30% of the article (or the first 2-3 high-value paragraphs) to build investment before displaying the gate.
-- **Cognitive Hook:** Ensure the teaser ends on a compelling point, question, or data insight that creates a "Curiosity Gap" (Zeigarnik Effect).
+- **Cognitive Hook:** Ensure the teaser ends on a compelling point, question, or data insight that opens a "curiosity gap" (Loewenstein's information-gap theory) the locked section closes.
 
 ### 2. Determine Gating/Paywall Type
 Select the model that aligns with the business monetization model:
@@ -67,14 +67,28 @@ Audit how the gate is physically presented to the reader.
 Treat the paywall card as a high-intent landing page.
 - **Headline Focus:** Highlight the immediate value of unlocking, not the restriction.
   - *Poor:* "This article is locked for premium members."
-  - *Better:* "Unlock the full 5-step playbook and double your conversion rate."
+  - *Better:* "Unlock the full 5-step playbook, with the templates we use for each step." (State what the reader gets; do not promise an outcome you cannot back up.)
 - **Benefit Bullets:** Show 2-3 checklist bullets detailing exactly what they get (e.g., "✓ Full interactive calculator," "✓ Downloadable PDF copy," "✓ Weekly expert insights").
-- **Social Proof:** Inject a micro-trust signal right below the button (e.g., "Join 45,000+ industry leaders who read our insights").
+- **Social Proof:** Inject a micro-trust signal right below the button (e.g., "Join [actual subscriber count]+ readers"), using a real, current figure.
 
 ### 5. Standardize Search Engine Compliance (SEO Protection)
 Ensure search engines can fully crawl and index the gated text, while restricting human visitors.
-- **Avoid Cloaking Penalties:** Showing Google Bot 100% of the text while showing humans 20% without correct technical markup will result in manual search engine penalties.
-- **Implement JSON-LD Schema:** Always add the schema markup declaring that a portion of the page is gated behind a paywall (using `isAccessibleForFree: False` and referencing the CSS selectors of the gated wrapper).
+- **Avoid Cloaking Signals:** Showing Googlebot the full text while showing humans a teaser, without paywall structured data, can be treated as cloaking and lead to ranking loss or manual action.
+- **Implement JSON-LD Schema:** Always add the schema markup declaring that a portion of the page is gated behind a paywall, using `"isAccessibleForFree": false` and a `hasPart` element whose `cssSelector` is a class selector on the gated wrapper:
+
+  ```json
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Article title",
+    "isAccessibleForFree": false,
+    "hasPart": {
+      "@type": "WebPageElement",
+      "isAccessibleForFree": false,
+      "cssSelector": ".paywall"
+    }
+  }
+  ```
 - **Graceful Client-Side vs Server-Side Gating:** For high-security paywalls, serve a truncated HTML payload from the server. For lead gen regwalls, use CSS hidden attributes coupled with Google-compliant paywall schema markup.
 
 ### 6. Review Against Decision Rules
@@ -91,7 +105,7 @@ Verify the implementation against the technical and psychological rules below.
 
 - **SEO Compliance:** Google guidelines for paywalled content must be strictly followed to avoid indexing failure or penalties.
 - **Security & Bypasses:** Client-side CSS gates (e.g., `display: none`) can be easily bypassed by savvy users via developer console tools. The business must accept this risk for ease of lead generation, or invest in server-side truncation if protecting premium intellectual property is the highest priority.
-- **Privacy Regulation:** Email capture through regwalls must comply with GDPR, CAN-SPAM, and CCPA guidelines (explicit privacy policy link, non-checked newsletter agreement boxes).
+- **Privacy Regulation:** Email capture through regwalls must follow each market's privacy and marketing-consent rules (e.g., GDPR/PECR, CAN-SPAM, CASL, CCPA): link the privacy notice, state what emails follow, and use an unticked box for any newsletter consent that is not the core exchange. Confirm current rules for each market.
 
 ## Non-Goals
 
@@ -109,7 +123,7 @@ Verify the implementation against the technical and psychological rules below.
 
 ## Validation Criteria
 
-- [ ] **Unlock Conversion Rate:** (Gated unlocks / Paywall impressions) * 100. Target: 4-12% for regwalls, 1.5-3% for paid paywalls.
+- [ ] **Unlock Conversion Rate:** (Gated unlocks / Paywall impressions) * 100. Target: an increase over the pre-change baseline, tracked separately for regwalls and paid paywalls (paid unlocks convert far lower than free registration).
 - [ ] **Organic Traffic Retention:** Verify that organic search impressions and rankings remain stable or increase 30 days post-gating.
 - [ ] **Bounce Rate & Scroll Depth:** Monitor if adding an inline visual blur instead of a hard modal decreases page bounce rates.
-- [ ] **Rich Results Test:** Run the URL through Google's Rich Results Test tool to confirm paywall structured data is properly detected and valid.
+- [ ] **Markup Validation:** Validate the paywall JSON-LD with the Schema Markup Validator and check the rendered page with Search Console's URL Inspection tool to confirm Google sees the full text and the markup.

@@ -57,7 +57,7 @@ Define a precise spacing and layout grid for the toast container using standard 
   - *Top-Right Stack:* Best when the primary action stream occurs in the lower portions of the page.
   - *Bottom-Right Stack:* Best when top-mounted navigation or utility bars occupy the upper margin, preventing overlap.
 - **Mobile Placement:** Transform the desktop stack into a bottom-anchored, full-width **Snackbar** (`12px` to `16px` margins from the left, right, and bottom edges). This keeps the interaction within the optimal "thumb reach zone."
-- **Z-Index Rule:** Always assign a dedicated z-index token (e.g., `z-index: 5000` or higher) that places toasts above standard sticky headers (`z-index: 1000`) but below active fullscreen overlays (`z-index: 10000`).
+- **Z-Index Rule:** Always assign a dedicated z-index token (e.g., `z-index: 5000` or higher) that places toasts above standard sticky headers (`z-index: 1000`) but below active fullscreen overlays (`z-index: 10000`). Note that a native modal `<dialog>` renders in the top layer above every z-index and makes the page inert; a toast that must appear while a modal is open has to be rendered inside that dialog (or in a `popover="manual"` container opened after it).
 
 ### 3. Establish the Stacking and Queueing Logic
 
@@ -109,9 +109,11 @@ Toasts must exist long enough to read but dissolve promptly to clear the screen:
 ## Constraints
 
 - **Accessibility (WCAG 2.2 Compliance):**
+  - **Live Region Must Pre-exist:** Render the empty toast container (with its `role`) in the initial page HTML and inject messages into it later. A live region inserted together with its message is often not announced.
   - **ARIA Live Regions:** Map passive toasts to `role="status"` (which defaults to `aria-live="polite"` and `aria-atomic="true"`). Avoid using `role="alert"` (assertive) unless communicating system failure (e.g., "Internet connection lost"), as assertive alerts immediately interrupt screen readers mid-sentence.
   - **Keyboard Wayfinding (WCAG 2.2 SC 2.1.1):** When a toast contains an interactive action (e.g., "Undo" or "View"), it must be keyboard-accessible. Since keyboard tab-loops can be slow, provide a global bypass shortcut (e.g., `Escape` closes the active toast, or `F6` shifts focus directly to the toast queue container) or place the toast container closely after the active trigger in the DOM tab order.
   - **No Focus Traps:** Never trap keyboard focus within a toast queue. The user must be able to freely Tab out of the toast back to the page content.
+  - **Timing (SC 2.2.1):** An auto-dismissing toast must not be the only way to reach its action. Keep "Undo" reachable elsewhere (e.g., the item's menu or an activity log) or do not auto-dismiss action-bearing toasts for keyboard and screen reader users.
 - **Contrast (WCAG 2.2 SC 1.4.3):**
   - All text, status icons, and buttons must meet contrast minimums against the toast background:
     - Normal text: **4.5:1** minimum contrast.

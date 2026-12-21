@@ -14,7 +14,7 @@ their operating system.
 ### Implementation Snippet
 
 ```javascript
-const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+const isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.userAgent);
 
 // On keydown:
 const isPrimaryMod = isMac ? event.metaKey : event.ctrlKey;

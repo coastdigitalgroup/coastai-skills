@@ -38,16 +38,17 @@
     }
 
     .breadcrumb-item:not(:last-child)::after {
+      /* The `/ ""` part sets empty alternative text, so screen readers that
+         announce generated content stay silent. Browsers without support for
+         the alt-text syntax drop the second declaration and keep the first. */
       content: "/";
+      content: "/" / "";
       margin: 0 var(--space-sm);
       color: var(--color-separator);
-      /* Hide from screen readers if not using aria-hidden on a DOM element */
-      speak: none;
     }
 
-    /* If we use a real character in HTML, we must aria-hide it.
-       In this example, we use CSS content which is ignored by many SRs,
-       but for best coverage, putting it in HTML is often safer. */
+    /* If a real separator character is placed in the HTML instead,
+       wrap it in <span aria-hidden="true">. */
 
     .breadcrumb-link {
       color: var(--color-link);
@@ -99,7 +100,7 @@
     3. <ol> communicates sequence and total steps.
     4. Current page is NOT a link.
     5. aria-current="page" identifies the active location.
-    6. Separators are purely visual (CSS-based here).
+    6. Separators are purely visual (CSS-generated with empty alt text here).
   -->
   <nav class="breadcrumb-nav" aria-label="Breadcrumb">
     <ol class="breadcrumb-list">

@@ -72,7 +72,9 @@ Sticky positioning fails if *any* ancestor has `overflow: hidden`, `scroll`, or
 `auto` (unless that ancestor is the intended scroll container).
 - **Audit:** Inspect the parent chain.
 - **Fix:** Remove restrictive `overflow` properties or move the sticky element
-  higher in the DOM.
+  higher in the DOM. If the ancestor only needs to clip visual overflow, replace
+  `overflow: hidden` with `overflow: clip`, which clips without creating a
+  scroll container and so does not break sticky positioning.
 
 ### 3. Manage Stacking and Depth
 
@@ -89,6 +91,10 @@ becomes stuck:
 - Observe the sentinel with `IntersectionObserver`.
 - Toggle a `.is-stuck` class on the sticky element based on the sentinel's
   visibility.
+- Where supported (Chromium at the time of writing), CSS can do this without
+  script: set `container-type: scroll-state` on the sticky element and style a
+  child inside `@container scroll-state(stuck: top) { ... }`. Keep the
+  `IntersectionObserver` version as the fallback.
 
 ### 5. Handle Accessibility Gotchas
 

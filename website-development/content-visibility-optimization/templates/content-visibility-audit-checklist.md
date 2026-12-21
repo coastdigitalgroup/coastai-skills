@@ -26,7 +26,7 @@ Use this checklist to audit, optimize, and verify CSS rendering containment (`co
 ## 3. User Experience & Scroll Stability
 
 - [ ] **Scrollbar Thumb Stability Check:** Scroll slowly down the page. Does the scrollbar thumb remain stable without abrupt jumping or visual jitter?
-- [ ] **Cumulative Layout Shift (CLS) Audit:** Run a Lighthouse or Web Vitals audit during page scrolling. Confirm CLS score remains < 0.1.
+- [ ] **Cumulative Layout Shift (CLS) Audit:** Record a DevTools Performance trace (or use the Web Vitals extension) while scrolling, since Lighthouse measures only shifts during load. Confirm CLS score remains < 0.1.
 - [ ] **Anchor / Deep Link Navigation (`#hash`):** Test URL fragment navigation to a contained section (`#section-id`). Does the page scroll accurately to the target element with proper `scroll-margin-top` offset?
 - [ ] **Focus Management:** Tab through the page with keyboard (`Tab`). Does focus move smoothly into contained elements, automatically triggering rendering without keyboard traps?
 

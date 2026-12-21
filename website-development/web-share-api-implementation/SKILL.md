@@ -38,7 +38,7 @@ This skill equips frontend developers to reliably invoke native share capabiliti
 1. **Share Data Payload (`ShareData` object):**
    - `title` *(string, optional)*: Document or item title.
    - `text` *(string, optional)*: Plaintext description, summary, or body snippet.
-   - `url` *(string, optional)*: Fully qualified URL to be shared (must be absolute, valid URI).
+   - `url` *(string, optional)*: URL to be shared. Relative URLs are resolved against the document URL; an unparseable URL makes `share()` reject with `TypeError`. Prefer the canonical URL over `location.href` so tracking parameters are not shared.
    - `files` *(Array<File>, optional)*: Array of `File` objects (images, PDFs, audio) to be shared.
 2. **User Interaction Context:** Active pointer or keyboard event providing transient user activation.
 3. **Container Context:** Main window frame or `iframe` element context with proper Permissions Policy header (`allow="web-share"`).
@@ -81,7 +81,7 @@ function isShareSupported(data) {
 
 The Web Share API requires two non-negotiable browser security constraints:
 1. **Secure Context:** Must be served over `https://` or `http://localhost`.
-2. **Transient User Activation:** `navigator.share()` MUST be invoked directly within an active event listener for user interaction (click, tap, keyboard event). Synchronous delay (e.g., waiting for asynchronous network fetches) before calling `navigator.share()` can consume user activation and cause `NotAllowedError`.
+2. **Transient User Activation:** `navigator.share()` MUST be invoked from a user interaction (click, tap, keyboard event) while transient activation is still valid. Awaiting network fetches first can outlast the activation window (about 5 seconds in Chromium; Safari is stricter) and cause `NotAllowedError`. A successful call consumes the activation, so one click allows one share; calling `share()` again while a sheet is open rejects with `InvalidStateError`.
 
 ```javascript
 async function handleShareButtonClick(event) {
@@ -147,10 +147,10 @@ async function shareGeneratedPDF(pdfBlob, filename = 'document.pdf') {
 
 ### 4. Implement Accessible Fallback UI
 
-When native sharing is unavailable (e.g., Linux desktop Firefox, non-HTTPS environments, or strict policy contexts), seamlessly fallback to an accessible custom modal drawer that offers:
-- Copy-to-clipboard functionality (`navigator.clipboard.writeText`) with live feedback (`aria-live="polite"`).
-- Fallback web links (e.g., Twitter/X, LinkedIn, Facebook, Email `mailto:`).
-- WCAG AA compliant focus management, focus trap, escape key closing, and dialog semantics (`role="dialog"`, `aria-modal="true"`).
+When native sharing is unavailable (e.g., desktop Firefox, Chrome on Linux, non-HTTPS environments, or strict policy contexts), fall back to an accessible custom dialog that offers:
+- Copy-to-clipboard functionality (`navigator.clipboard.writeText`) with feedback in a live region that already exists in the DOM (`role="status"`), and a visible confirmation.
+- Fallback web links (e.g., X, LinkedIn, Facebook, Email `mailto:`) built with `encodeURIComponent` on every parameter.
+- A native `<dialog>` opened with `showModal()`, which provides modal semantics, makes the rest of the page inert, and closes on `Escape`; return focus to the Share button on close.
 
 ---
 
@@ -206,7 +206,7 @@ When native sharing is unavailable (e.g., Linux desktop Firefox, non-HTTPS envir
 ## Constraints
 
 - **Secure Context Mandatory:** `navigator.share` is unavailable in unencrypted HTTP contexts (except `http://localhost`).
-- **User Gesture Lifetime:** `navigator.share()` MUST be triggered synchronously or within the same microtask tick of user activation. If an async API call (e.g. `await fetch()`) takes longer than browser transient activation timeouts (~1-5 seconds), `navigator.share()` will fail with `NotAllowedError`.
+- **User Gesture Lifetime:** Call `navigator.share()` as early as possible in the activation handler. If an async API call (e.g. `await fetch()`) outlasts the browser's transient activation window (about 5 seconds in Chromium, shorter in practice on Safari), `navigator.share()` fails with `NotAllowedError`. Prepare files and short URLs before the click.
 - **`iframe` Permissions Policy:** Embedded frames must explicitly declare permission attribute: `<iframe src="..." allow="web-share"></iframe>`. Without this attribute, `navigator.share` in cross-origin iframes throws `NotAllowedError`.
 - **OS Dependency for Files:** OS targets determine supported file types. Android/iOS allow sharing images and PDFs; desktop OS implementations may restrict binary file targets.
 - **Handling `AbortError`:** Dismissing or closing the OS share sheet rejects the returned Promise with an `DOMException` named `'AbortError'`. This is standard user behavior and MUST NOT be treated as a network or system failure.
@@ -227,7 +227,7 @@ When native sharing is unavailable (e.g., Linux desktop Firefox, non-HTTPS envir
 2. **Missing `navigator.canShare()` Payload Check:** Calling `navigator.share({ files })` checking only `if (navigator.share)`. On desktop browsers where `navigator.share` exists for URLs but not files, this throws `TypeError` or `NotAllowedError`.
 3. **Async Network Fetch Delay before Share:** Fetching a file or short URL from a server inside the share button click handler before calling `navigator.share()`. The network delay expires transient user activation, causing `NotAllowedError: Must be handling a user gesture`.
 4. **Omission of `allow="web-share"` on `iframe`:** Attempting to invoke native share inside an iframe widget without declaring `allow="web-share"` on the iframe DOM element.
-5. **No Native Fallback Provided:** Providing a share button that does nothing or fails silently in browsers where `navigator.share` is unsupported (e.g. Firefox Desktop, Chrome Linux).
+5. **No Fallback Provided:** Providing a share button that does nothing or fails silently in browsers where `navigator.share` is unsupported (e.g. Firefox Desktop, Chrome Linux).
 
 ---
 
@@ -249,4 +249,4 @@ When native sharing is unavailable (e.g., Linux desktop Firefox, non-HTTPS envir
 
 ### 4. Fallback Modal Accessibility Check
 - [ ] Test share button in unsupported browser (or via DevTools flag/emulation).
-- [ ] Verify fallback modal opens, sets `role="dialog"`, traps keyboard focus, closes on `Escape` key, and announces copied link status to screen readers via `aria-live`.
+- [ ] Verify the fallback dialog opens as a modal (`<dialog>` via `showModal()`), keeps keyboard focus inside, closes on `Escape`, returns focus to the Share button, and announces the copied-link status to screen readers through a live region.

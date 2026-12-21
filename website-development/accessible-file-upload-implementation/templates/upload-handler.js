@@ -39,22 +39,33 @@ class FileUploadHandler {
   }
 
   handleFiles(files) {
-    Array.from(files).forEach(file => this.validateAndProcess(file));
+    // Validate every file, then make one announcement: consecutive writes to a
+    // live region overwrite each other before screen readers speak them
+    const messages = Array.from(files).map(file => this.validateAndProcess(file));
+    const hasError = messages.some(m => m.startsWith('Error'));
+
+    // `accept` only filters the picker; dropped files bypass it, so this
+    // client-side check matters. Repeat all validation on the server.
+    if (hasError) {
+      this.input.setAttribute('aria-invalid', 'true');
+    } else {
+      this.input.removeAttribute('aria-invalid');
+    }
+
+    this.announce(messages.join(' '));
   }
 
   validateAndProcess(file) {
     if (!this.allowedTypes.includes(file.type)) {
-      this.announce(`Error: ${file.name} is not an allowed file type.`);
-      return;
+      return `Error: ${file.name} is not an allowed file type.`;
     }
 
     if (file.size > this.maxSize) {
-      this.announce(`Error: ${file.name} exceeds the maximum size of ${this.maxSize / 1024 / 1024}MB.`);
-      return;
+      return `Error: ${file.name} exceeds the maximum size of ${this.maxSize / 1024 / 1024}MB.`;
     }
 
     this.renderFile(file);
-    this.announce(`${file.name} added to list.`);
+    return `${file.name} added to list.`;
   }
 
   renderFile(file) {
@@ -68,15 +79,21 @@ class FileUploadHandler {
     fileName.className = 'upload-item-name';
 
     const removeBtn = document.createElement('button');
+    removeBtn.type = 'button'; // Never submit the surrounding form
     removeBtn.textContent = 'Remove';
     removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
     removeBtn.className = 'upload-item-remove';
 
-    removeBtn.onclick = () => {
+    removeBtn.addEventListener('click', () => {
+      // Move focus to a logical neighbor before the button disappears
+      const next = li.nextElementSibling || li.previousElementSibling;
+      const nextButton = next && next.querySelector('.upload-item-remove');
+
       li.remove();
-      URL.revokeObjectURL(objectURL);
+      URL.revokeObjectURL(objectURL); // Release the preview memory
+      (nextButton || this.input).focus();
       this.announce(`${file.name} removed.`);
-    };
+    });
 
     li.appendChild(fileName);
     li.appendChild(removeBtn);

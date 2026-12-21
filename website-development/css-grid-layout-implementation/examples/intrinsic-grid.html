@@ -16,10 +16,12 @@
             /*
                THE MAGIC LINE:
                - auto-fit: Creates as many tracks as will fit
-               - minmax(300px, 1fr): Each item is at least 300px,
-                 but expands to fill remaining space
+               - minmax(min(300px, 100%), 1fr): Each item is at least 300px
+                 (or the full width on screens narrower than that, so the
+                 single column never overflows), but expands to fill
+                 remaining space
             */
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
             gap: 1.5rem;
             max-width: 1400px;
             margin: 0 auto;

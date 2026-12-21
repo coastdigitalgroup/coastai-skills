@@ -6,7 +6,7 @@
 class ShortcutManager {
   constructor(options = {}) {
     this.shortcuts = new Map();
-    this.isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    this.isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.userAgent);
     this.ignoredElements = options.ignoredElements || 'input, textarea, select, [contenteditable="true"]';
 
     this.handleKeyDown = this.handleKeyDown.bind(this);

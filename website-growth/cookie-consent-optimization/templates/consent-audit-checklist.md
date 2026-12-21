@@ -60,8 +60,8 @@ Avoid regulatory fines and reputation damage by identifying and fixing non-compl
 - [ ] **No Hidden Reject Buttons (GDPR):** Is the "Reject All" or "Decline" button visible on the *first layer* of the banner? (Hiding "Reject" inside "Manage Preferences" is a major compliance violation in the EU).
 - [ ] **No Pre-checked Non-Essential Categories:** In the "Preferences" panel, are Analytics, Personalization, and Marketing cookies unselected by default? (Only "Strictly Essential" cookies should be active prior to consent).
 - [ ] **No Deceptive Color Contrast:** Are the "Accept" and "Reject" buttons readable? (Avoid making "Reject" invisible by matching its text color to the background color).
-- [ ] **Geo-Targeting Activated:** Is IP-based geolocation active? (Deliver strict opt-in prompts only to regions that legally require it—like the EU, UK, Canada, Brazil—to protect tracking rates in the US and rest-of-world).
-- [ ] **No Cookie Walls:** Can users still read and browse content if they decline or ignore the cookie banner? (Forcing acceptance to view public content is illegal under GDPR).
+- [ ] **Geo-Targeting Activated:** Is IP-based geolocation active? (Map each market to its own rule set—opt-in for the EU/EEA and UK and other opt-in markets, opt-out links plus Global Privacy Control handling for US states with privacy laws—and confirm current requirements for each market with counsel rather than defaulting "rest of world" to opt-out).
+- [ ] **No Cookie Walls:** Can users still read and browse content if they decline or ignore the cookie banner? (EU regulators generally treat consent forced this way as invalid; get legal review before any "consent or pay" model).
 
 ---
 

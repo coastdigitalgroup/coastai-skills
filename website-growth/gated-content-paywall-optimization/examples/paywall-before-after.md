@@ -39,7 +39,7 @@ Using the **Gated Content & Paywall Optimization** workflow, the following frict
 
 ### 3. Reduced Form Friction (Single-Field + Social Auth)
 * **The Fix:** Removed the 6-field form. Replaced it with a single "Work Email" input field and a prominent "Unlock with LinkedIn" one-click button.
-* **The Sequel:** Lead enrichment (Company Size, Role, Spend) was offloaded to a post-unlock slide-in modal ("Help us customize your dashboard") and a Clearbit API background lookup.
+* **The Sequel:** Lead enrichment (Company Size, Role, Spend) was offloaded to a post-unlock slide-in modal ("Help us customize your dashboard") and a firmographic enrichment API lookup in the background.
 
 ### 4. Corrected SEO Structured Data Schema
 * **The Fix:** Ensured the full text of the article remained in the HTML source to preserve crawling. To satisfy Google's guidelines and avoid cloaking penalties, JSON-LD Paywall structured markup was configured:

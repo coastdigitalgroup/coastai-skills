@@ -48,8 +48,8 @@ third-party players.
    and appropriate attributes.
 2. **CSS Integration:** Responsive styling using `aspect-ratio` and object-fit
    containment.
-3. **Preload Strategy:** Configuration for `preload` and `fetchpriority`
-   attributes.
+3. **Preload Strategy:** Configuration for the `preload` attribute and, for
+   hero videos, a preloaded poster image.
 4. **Accessible Metadata:** Implementation of `<track>` elements for captions
    and ARIA labels.
 
@@ -57,21 +57,29 @@ third-party players.
 
 ### 1. Prepare the Assets
 
-- Ensure you have at least two formats: **WebM** (best compression for modern
-  browsers) and **MP4** (universal fallback).
+- Encode at least an **H.264 MP4** (universal fallback). Add a more efficient
+  encoding first in source order: **AV1** (MP4 or WebM container) or **VP9
+  WebM**, each with a `type` that includes codecs, e.g.
+  `type='video/webm; codecs="vp9"'`, so the browser skips what it cannot decode.
+- Strip the audio track from silent background loops.
 - Generate a **Poster Image** that matches the first frame of the video to
   prevent a "black box" while loading.
 
 ### 2. Implement the Semantic Structure
 
 - Use the `<video>` tag with a fallback message for very old browsers.
-- Place `<source>` tags inside, with the most efficient format (WebM) first.
+- Place `<source>` tags inside, with the most efficient format first; the
+  browser plays the first one whose `type` it supports.
 - Include a `<track>` element for captions if the video contains speech.
 
 ### 3. Configure Attributes based on Intent
 
 - **For Hero Backgrounds:** Use `autoplay`, `muted`, `loop`, and `playsinline`.
   Note: Browsers will not autoplay video unless it is `muted`.
+- **Pause Control:** Any moving content that starts automatically and lasts
+  more than 5 seconds needs a visible, keyboard-operable pause button (WCAG 2.2
+  SC 2.2.2 Pause, Stop, Hide). Under `prefers-reduced-motion: reduce`, do not
+  autoplay: remove `autoplay` in script and show the poster.
 - **For Content Video:** Include `controls` and ensure `preload="metadata"` to
   save bandwidth.
 
@@ -86,14 +94,18 @@ third-party players.
 
 - Use `preload="none"` for videos below the fold or behind user interaction.
 - Use `preload="metadata"` as a standard default to get dimensions and duration.
-- Apply `fetchpriority="high"` only for critical hero videos.
+- `fetchpriority` does not apply to `<video>`. For a hero video, make the
+  poster load early instead:
+  `<link rel="preload" as="image" href="hero-poster.avif" fetchpriority="high">`.
 
 ## Decision Rules
 
-- **Silent Loop vs. GIF:** Always prefer a muted `<video>` over a GIF. Video
-  files are often 80-90% smaller than equivalent GIFs.
-- **Muted vs. Unmuted:** Never autoplay unmuted video. It is a major
-  accessibility violation and is blocked by most browsers.
+- **Silent Loop vs. GIF:** Always prefer a muted `<video>` over a GIF. Modern
+  video codecs are typically several times smaller than an equivalent GIF;
+  compare the encoded files for your clip.
+- **Muted vs. Unmuted:** Never autoplay unmuted video. Browsers block it, and
+  audio that plays automatically for more than 3 seconds without a control
+  fails WCAG SC 1.4.2 Audio Control.
 - **Internal vs. External Captions:** Use external `.vtt` files via the
   `<track>` element for maximum searchability and accessibility control.
 
@@ -122,13 +134,14 @@ third-party players.
 - **Accessibility Gap:** Providing video with audio but no captions.
 - **Layout Shift:** Not defining an aspect ratio or dimensions, causing content
   to jump when the video metadata loads.
-- **Format Inefficiency:** Only providing MP4, missing out on 30%+ bandwidth
-  savings from WebM.
+- **Format Inefficiency:** Only providing H.264 MP4, missing the bandwidth
+  savings of AV1 or VP9 for browsers that support them.
 
 ## Validation Criteria
 
-- [ ] **Network Check:** Verify that the browser downloads the WebM version if
-      supported.
+- [ ] **Network Check:** Verify that each browser downloads only the first
+      supported source (AV1/VP9 where supported, MP4 elsewhere) and never
+      more than one.
 - [ ] **Autoplay Test:** Ensure the background video plays automatically across
       Chrome, Safari, and Firefox.
 - [ ] **Mobile Check:** Verify the video plays "inline" on iOS rather than

@@ -46,17 +46,24 @@ Declaring `touch-action: none` tells the browser that your JavaScript code is en
 
 ## 3. Resolving the iOS Safari Background Scroll Leak
 
-Setting `overflow: hidden` on the `<body>` element is the standard way to lock page scrolling on desktop. However, **iOS Safari (WebKit) completely ignores `overflow: hidden` on the body** when touch gestures are performed. If a user swipes on the backdrop overlay, the background document scrolls or elastic-bounces underneath the sheet.
+`showModal()` makes the page inert but does not stop it from scrolling. Start with a root-level lock:
 
-To resolve this iOS scroll leak:
+```css
+html:has(dialog.sheet-panel[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+```
+
+Older iOS Safari releases ignored `overflow: hidden` for touch scrolling, and some configurations can still let the background document scroll or elastic-bounce under the sheet. Always test on an actual iOS device. If background movement remains, use one of these fallbacks:
 
 ### Option A: The Touch Interception Protocol
-Prevent the default behavior of `touchmove` events on the backdrop overlay. Note that modern browsers register touch event listeners as passive by default to boost scroll performance. You must explicitly specify `{ passive: false }`.
+Prevent the default behavior of `touchmove` events that do not start inside the sheet's scrollable content. Browsers treat `touchmove` listeners on the window, document, and body as passive by default, so you must explicitly specify `{ passive: false }`.
 
 ```javascript
-overlay.addEventListener('touchmove', (e) => {
-  // block scroll leak on iOS Safari
-  if (e.cancelable) e.preventDefault();
+dialog.addEventListener('touchmove', (e) => {
+  // Allow scrolling inside the sheet content; block it everywhere else (backdrop, handle)
+  if (!e.target.closest('.sheet-content') && e.cancelable) e.preventDefault();
 }, { passive: false });
 ```
 
@@ -77,7 +84,7 @@ document.body.style.width = '';
 window.scrollTo(0, currentScrollY);
 ```
 
-This approach is highly reliable across all iOS Safari releases and doesn't require complex coordinate tracking inside dynamic containers.
+This approach works across iOS Safari releases and doesn't require coordinate tracking inside dynamic containers. See `body-scroll-lock-implementation` for a complete version.
 
 ---
 
@@ -85,13 +92,13 @@ This approach is highly reliable across all iOS Safari releases and doesn't requ
 
 ### The `vh` vs. `dvh` Trap
 On mobile devices, native browser UI overlays (like the Safari address bar or navigation bars) collapse and expand dynamically as the user interacts with the page.
-- Sizing a bottom sheet panel using standard CSS `max-height: 90vh` is problematic because `100vh` represents the viewport height *including* the hidden address bar. When the address bar is visible, the bottom 60px of your bottom sheet is clipped off-screen, hiding critical action buttons or forms.
-- Modern CSS introduces **Dynamic Viewport Height** (`dvh`), which automatically scales to represent the exact, active visible viewport area. Sizing sheets with `max-height: 90dvh` guarantees the panel remains perfectly framed.
+- Sizing a bottom sheet panel using standard CSS `max-height: 90vh` is problematic because on mobile `100vh` equals the *large* viewport (address bar collapsed). When the address bar is visible, the bottom of the sheet can be clipped off-screen, hiding action buttons or form fields.
+- **Dynamic Viewport Height** (`dvh`) tracks the currently visible viewport as browser UI expands and collapses. Sizing sheets with `max-height: 90dvh` keeps the panel framed. Note that `dvh` does not account for the on-screen keyboard in every browser; see section 5.
 
 ### Safe Area Insets (The Notch)
-Modern devices with screen notches or physical home indicators (e.g. iPhone 15, iPad Pro) require bottom sheets to respect system Safe Area margins. Without accounting for safe areas, action buttons sitting at the absolute bottom of a sheet are covered by the system home bar.
+Devices with screen notches or home indicators (most current iPhones and iPads) require bottom sheets to respect system Safe Area margins. Without accounting for safe areas, action buttons sitting at the absolute bottom of a sheet are covered by the system home bar.
 
-Use CSS variables to apply padding bottom adjustments cleanly:
+Use the `env()` safe-area variables (with `viewport-fit=cover` in the viewport meta tag) to pad the footer:
 
 ```css
 .sheet-footer {

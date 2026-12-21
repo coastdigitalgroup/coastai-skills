@@ -265,6 +265,9 @@
           try {
             this.isProcessing = true;
             this.callback(mutationsList, obs);
+            // Records from the callback's own writes would arrive in a new
+            // callback after the flag resets; discard them here.
+            obs.takeRecords();
           } finally {
             this.isProcessing = false;
           }

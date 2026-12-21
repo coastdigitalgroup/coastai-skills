@@ -67,8 +67,8 @@ On **Mobile (375px)**:
 
 ## Results of the System
 
-- **Scannability:** Users process the form 40% faster due to consistent
-  top-aligned labels.
+- **Scannability:** Consistent top-aligned labels give a single vertical scan
+  path (measure completion time before and after to confirm the gain).
 - **Accessibility:** Keyboard users can navigate the multi-step flow using
   standard tab patterns and clear focus rings.
 - **Trust:** Contextual help text reduces anxiety about data privacy and

@@ -74,14 +74,29 @@ The preferred value calculation:
 `y_intercept = min_size - slope * min_viewport`
 `preferred = (y_intercept) + (slope * 100vw)`
 
+Convert the intercept to `rem` (divide px by 16). *Worked example:* 16px to
+18px between 320px and 1280px gives `slope = 2 / 960 = 0.002083` (`0.2083vw`)
+and `y_intercept = 16 - 0.002083 * 320 = 15.33px = 0.9583rem`:
+
+```css
+:root {
+  --step-0: clamp(1rem, 0.9583rem + 0.2083vw, 1.125rem);
+}
+```
+
 ### 5. Implementation
 
-Apply the generated CSS variables to the design.
+Map each step to an element role and nowhere else: `body { font-size:
+var(--step-0); }`, `h3 { font-size: var(--step-2); }`, and so on up to `h1`.
+Components consume the role (or the step token), never a raw size. Verify at
+320px, the max viewport, and 200% browser zoom that each level resolves to
+the planned min/max values.
 
 ## Decision Rules
 
 - **Accessibility First:** The `min-size` for body text should rarely be below `1rem` (16px).
 - **User Preference:** Always use `rem` units for the final output so user browser font-size settings are respected. Never use `vw`-only sizing without `rem`-based min/max clamping — pure viewport units ignore the user's browser zoom and font-size preferences and can fail WCAG 1.4.4 (Resize Text).
+- **Zoom Headroom:** Keep each step's max size no more than about 2.5 times its min size; a steeper `vw` slope can stop text from reaching 200% when the user zooms (WCAG 1.4.4), because zoom enlarges the `rem` parts but the `vw` part shrinks as the viewport narrows in CSS pixels.
 - **Scale Intensity:** Use smaller ratios for mobile-heavy sites to prevent headings from becoming overly large on small screens.
 
 ## Constraints

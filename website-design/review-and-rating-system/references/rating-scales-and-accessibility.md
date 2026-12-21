@@ -32,7 +32,7 @@ When building the "Write a Review" star selector:
 ## 3. Aggregate Accessibility
 
 - **Alt-Text for Averages:** The star row representing an average must have a single `aria-label` that summarizes the value.
-  - *Correct:* `<div aria-label="4.5 out of 5 stars">...</div>`
+  - *Correct:* `<div role="img" aria-label="4.5 out of 5 stars">...</div>` (or visually hidden text). `aria-label` on a plain `<div>` without a role is not reliably announced.
   - *Incorrect:* Leaving 5 individual icons for a screen reader to announce as "Star, Star, Star, Star, Half-Star."
 
 ## 4. Design Heuristics

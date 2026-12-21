@@ -34,7 +34,6 @@ looping `<video>` element.
     muted
     loop
     playsinline
-    fetchpriority="high"
     poster="hero-poster.jpg"
     class="hero-video"
     aria-hidden="true"

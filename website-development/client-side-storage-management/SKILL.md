@@ -75,8 +75,10 @@ vulnerabilities like XSS-based data theft.
 ### 2. Implement Feature Detection
 
 Always wrap storage access in a `try-catch` block or use a detection utility to
-handle browsers that block storage (e.g., Safari in private mode or users with
-storage disabled).
+handle browsers that block storage (e.g., users or enterprise policies that
+disable site data, sandboxed iframes, or third-party contexts where storage is
+partitioned or denied). Accessing `window.localStorage` itself can throw a
+`SecurityError` in these cases, not just `setItem`.
 
 ### 3. Handle Serialization and Deserialization
 
@@ -89,6 +91,11 @@ Native `localStorage` and `sessionStorage` only support strings.
 
 Storage is limited (typically 5MB for `localStorage`).
 -   Monitor for `QuotaExceededError` (DOMException).
+-   For IndexedDB and the Cache API, check `await navigator.storage.estimate()`
+    (`usage` vs. `quota`) before large writes.
+-   For data the user would lose work without (offline drafts), call
+    `navigator.storage.persist()` to request that the browser not evict it
+    under storage pressure; check the returned boolean.
 -   Provide a fallback strategy, such as clearing older cached data or
     notifying the user that settings cannot be saved.
 
@@ -124,6 +131,10 @@ you to keep the UI in sync across windows.
 -   **Same-Origin Policy:** Data is isolated by protocol, domain, and port.
 -   **Privacy Mode:** Some browsers restrict or clear storage more aggressively
     in private browsing modes.
+-   **Eviction:** Browsers may evict non-persistent storage under pressure,
+    and Safari's tracking prevention can delete script-writable storage for
+    sites the user has not interacted with for several days. Treat all client
+    storage as a cache that can disappear, never as the only copy of data.
 
 ## Non-Goals
 

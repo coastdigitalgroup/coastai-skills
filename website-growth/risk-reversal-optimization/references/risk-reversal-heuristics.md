@@ -77,7 +77,7 @@ $$CVR_{breakeven} = \frac{203.45}{10,000} = 2.035\%$$
 
 #### The Insight:
 To justify doubling your return rate from 5% to 10% (under a $20 return cost), you only need your conversion rate to rise from **2.0% to 2.035%** (a tiny **1.7% relative lift**).
-If the guarantee improves CVR to **2.4%** (a common 20% relative lift for strong risk reversals), the new profit is:
+If the guarantee improves CVR to **2.4%** (a hypothetical 20% relative lift; measure your own), the new profit is:
 - $Orders = 240$
 - $Returns = 24$
 - $Profit = (240 \times \$60) - (24 \times \$20) = \$14,400 - \$480 = \$13,920$

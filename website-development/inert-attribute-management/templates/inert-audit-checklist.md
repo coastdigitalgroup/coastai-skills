@@ -50,7 +50,7 @@ Use this checklist to verify that DOM subtree isolation via the native HTML `ine
 
 ---
 
-## 7. Visual Affordance & `:inert` CSS
+## 7. Visual Affordance & `[inert]` CSS
 
 - [ ] **Visual Distinction:** Are inert regions visually distinguished (e.g., reduced opacity, grayscale, or backdrop blur) to signal non-interactive state to users?
-- [ ] **`:inert` Selector Usage:** Are CSS rules defined using `el:inert` or `[inert]` rather than manual temporary CSS utility classes?
+- [ ] **`[inert]` Selector Usage:** Are CSS rules defined using the `[inert]` attribute selector (never `:inert`, which is not a shipped pseudo-class and invalidates the rule) rather than manual temporary CSS utility classes?

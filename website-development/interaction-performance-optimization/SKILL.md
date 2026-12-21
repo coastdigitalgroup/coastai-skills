@@ -31,7 +31,9 @@ Paint (INP) scores.
   navigation don't benefit from INP optimization.
 - **Background Processes:** Tasks that don't need to provide immediate feedback
   to the user (e.g., analytics pings) should be deferred using
-  `requestIdleCallback` rather than optimized for INP.
+  `requestIdleCallback` (with a `setTimeout` fallback where it is missing) or
+  `scheduler.postTask(fn, { priority: 'background' })` rather than optimized
+  for INP.
 - **Server-Side Latency:** If the delay is caused by a slow API response, focus
   on backend performance or "optimistic UI" patterns rather than INP yielding.
 
@@ -82,7 +84,30 @@ Paint (INP) scores.
 - **Modern Yielding:** Use `await scheduler.yield()` (if supported) to allow the
   browser to process pending inputs and rendering before continuing the task.
 - **Fallback Yielding:** Use `await new Promise(resolve => setTimeout(resolve, 0))`
-  for wider browser support.
+  where `scheduler.yield` is missing. Feature-detect once:
+
+```js
+const yieldToMain = () =>
+  globalThis.scheduler?.yield
+    ? scheduler.yield()
+    : new Promise((resolve) => setTimeout(resolve, 0));
+
+async function processItems(items, handle) {
+  let deadline = performance.now() + 50;
+  for (const item of items) {
+    handle(item);
+    if (performance.now() > deadline) {
+      await yieldToMain();
+      deadline = performance.now() + 50;
+    }
+  }
+}
+```
+
+- **Find the culprit in the field:** Lab traces show one device; use the Long
+  Animation Frames API (see `long-animation-frames-api-management`) or the
+  `web-vitals` attribution build to see which scripts cause slow interactions
+  for real users.
 
 ### 4. Optimize Presentation Delay
 
@@ -143,5 +168,6 @@ Paint (INP) scores.
       the scenes.
 - [ ] **Throttling Test:** Use "6x CPU Slowdown" in DevTools to simulate
       lower-end devices and ensure the interaction remains responsive.
-- [ ] **Console Audit:** Use the `web-vitals` library to log INP values and
-      ensure they meet the "Good" threshold in real-user scenarios.
+- [ ] **Field Audit:** Use the `web-vitals` library (attribution build) to
+      collect INP from real users and confirm the 75th percentile is at or
+      below 200ms ("Good").

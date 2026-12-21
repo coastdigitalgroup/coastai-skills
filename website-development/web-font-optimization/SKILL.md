@@ -1,8 +1,9 @@
 ---
 name: web-font-optimization
 description:
-  Implement and debug optimized web font loading to improve performance, prevent
-  layout shifts (CLS), and ensure text visibility.
+  Implement and debug optimized web font loading (WOFF2 subsetting, font-display,
+  preload, and metric-matched fallbacks) to improve LCP, prevent font-swap layout
+  shifts (CLS), and keep text visible while fonts load.
 ---
 
 # Web Font Optimization
@@ -69,6 +70,20 @@ Cumulative Layout Shift (CLS) caused by font swaps.
   the project scope) to drastically reduce file size.
 - **Variable Fonts:** If multiple weights are needed, consider a single Variable
   Font file instead of 5+ individual files.
+- **Split by `unicode-range`:** For multilingual sites, ship one file per script
+  (Latin, Latin Extended, Cyrillic, etc.) and declare each with `unicode-range`
+  so browsers download only the ranges a page actually uses.
+
+```css
+@font-face {
+  font-family: "Brand Sans";
+  src: url("/fonts/brand-sans-latin.woff2") format("woff2");
+  font-weight: 100 900; /* variable weight axis */
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+```
 
 ### 3. Implement `@font-face`
 
@@ -88,15 +103,40 @@ Cumulative Layout Shift (CLS) caused by font swaps.
 
 ### 5. Mitigate Layout Shift (CLS)
 
-- Use modern CSS properties (`size-adjust`, `ascent-override`,
-  `descent-override`) on a `@font-face` declaration for the fallback font to
-  match the dimensions of the custom font.
+- Use modern CSS descriptors (`size-adjust`, `ascent-override`,
+  `descent-override`, `line-gap-override`) on a `@font-face` declaration for the
+  fallback font to match the dimensions of the custom font.
 - This prevents the page from "jumping" when the custom font swaps in.
+- Compute the values from the font files' metrics with a tool (e.g., Capsize or
+  fontaine) rather than by eye; framework font helpers often generate them.
+
+```css
+@font-face {
+  font-family: "Brand Sans Fallback";
+  src: local("Arial");
+  size-adjust: 104%;      /* values come from the metric tool */
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+body { font-family: "Brand Sans", "Brand Sans Fallback", sans-serif; }
+```
+
+- Safari supports `size-adjust` but has not supported the `*-override`
+  descriptors; verify current support and check the swap in Safari separately.
+- For fonts where a swap is not acceptable, combine `preload` with
+  `font-display: optional`: the font is used only if it arrives within roughly
+  100ms, which eliminates font-swap layout shift entirely.
 
 ## Decision Rules
 
-- **Self-Hosting vs. CDN:** Always prefer self-hosting for better performance
-  (avoids extra DNS/TCP/TLS connections) and privacy compliance (GDPR).
+- **Self-Hosting vs. CDN:** Prefer self-hosting. Browsers partition their HTTP
+  cache per site, so a font CDN gives no cross-site cache benefit and adds
+  DNS/TCP/TLS connections. Self-hosting also stops sending visitor IP addresses
+  to the font provider; a German court (LG Munich I, January 2022) held that
+  embedding Google Fonts without consent violated the GDPR. Have counsel assess
+  your own obligations. If you must use a font CDN, `preconnect` to its font
+  origin with `crossorigin`.
 - **font-display strategy:** Use `swap` for body text (readability first). Use
   `block` only for icon fonts where a fallback character is meaningless. Use
   `optional` for non-critical decorative fonts.
@@ -109,7 +149,9 @@ Cumulative Layout Shift (CLS) caused by font swaps.
   they are on the same domain.
 - **Browser Support:** WOFF2 is supported in all modern browsers; provide WOFF
   as a fallback only if legacy support (IE11) is required.
-- **File Size:** Aim for font files under 30KB per subsetted weight.
+- **File Size:** As a rule of thumb, a Latin-subset WOFF2 for one static weight
+  is typically a few tens of kilobytes; investigate any file far above that
+  (missing subsetting, unused axes, or embedded glyph sets).
 
 ## Non-Goals
 
@@ -133,13 +175,16 @@ Cumulative Layout Shift (CLS) caused by font swaps.
 
 ## Validation Criteria
 
-- [ ] **Lighthouse Check:** Run a performance audit and check for "Eliminate
-      render-blocking resources" or "Preload key requests" related to fonts.
+- [ ] **Lighthouse Check:** Run a performance audit and check the render-blocking
+      requests, font display, and LCP request discovery insights for font-related
+      findings (audit names vary by Lighthouse version).
 - [ ] **CLS Measurement:** Use Chrome DevTools "Performance" tab to ensure
       "Layout Shift" is near zero during font swap.
 - [ ] **Network Analysis:** Verify that only the necessary WOFF2 files are
       downloaded and that they are compressed.
-- [ ] **Text Visibility:** Throttling the network to "Slow 3G" to verify that
-      fallback text appears immediately.
+- [ ] **Text Visibility:** Throttle the network to a 3G preset in DevTools to
+      verify that fallback text appears immediately.
+- [ ] **Preload Usage:** The Console shows no "preloaded but not used"
+      warnings, and the Network panel shows each preloaded font downloaded once.
 - [ ] **Subset Check:** Verify that the font file size is significantly smaller
       than the original unoptimized version.

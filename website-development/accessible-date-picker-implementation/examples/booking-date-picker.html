@@ -146,23 +146,20 @@
       border: 0 !important;
     }
 
-    /* Calendar Dialog Overlay */
+    /* Calendar Dialog: native <dialog> opened with showModal() (top layer, centered by the UA) */
     .calendar-dialog {
-      position: absolute;
-      top: 105%;
-      left: 0;
-      z-index: 100;
-      width: 320px;
+      width: min(100% - 2rem, 360px);
+      margin: auto;
+      color: inherit;
       background: white;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
       padding: 1rem;
-      display: none;
     }
 
-    .calendar-dialog:not([hidden]) {
-      display: block;
+    .calendar-dialog::backdrop {
+      background-color: rgba(17, 24, 39, 0.4);
     }
 
     /* Header Controls */
@@ -182,8 +179,8 @@
     .calendar-nav-btn {
       background: none;
       border: 1px solid #d1d5db;
-      width: 2rem;
-      height: 2rem;
+      width: 2.75rem;
+      height: 2.75rem;
       border-radius: 4px;
       cursor: pointer;
       display: flex;
@@ -225,13 +222,13 @@
       text-align: center;
     }
 
-    /* Day button styling - Touch target optimization (min 40px) */
+    /* Day button styling - Touch target optimization (44px) */
     .day-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.3rem;
-      height: 2.3rem;
+      width: 2.75rem;
+      height: 2.75rem;
       border: none;
       background: none;
       border-radius: 50%;
@@ -242,7 +239,7 @@
       transition: all 0.15s ease-in-out;
     }
 
-    .day-btn:hover:not([disabled]) {
+    .day-btn:hover:not([aria-disabled="true"]) {
       background-color: #eff6ff;
       color: #2563eb;
     }
@@ -262,13 +259,13 @@
       font-weight: bold;
     }
 
-    .day-btn[aria-selected="true"] {
+    td[aria-selected="true"] .day-btn {
       background-color: #2563eb !important;
       color: white !important;
       font-weight: 600;
     }
 
-    .day-btn[disabled], .day-btn[aria-disabled="true"] {
+    .day-btn[aria-disabled="true"] {
       color: #d1d5db;
       cursor: not-allowed;
       text-decoration: line-through;
@@ -337,14 +334,12 @@
         <span id="date-helper" class="helper-text">Format: MM/DD/YYYY. Use the Choose date button to select via keyboard calendar grid.</span>
         <span id="error-msg" class="error-message" aria-live="assertive">Please enter a valid future date in MM/DD/YYYY format.</span>
 
-        <!-- Calendar Dialog -->
-        <div
+        <!-- Calendar Dialog: native <dialog>, opened with showModal() -->
+        <dialog
           id="calendar-dialog"
           class="calendar-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="calendar-title"
-          hidden
+          aria-label="Choose arrival date"
+          closedby="any"
         >
           <!-- Live region for screen reader notifications inside calendar grid -->
           <div class="visually-hidden" aria-live="polite" id="calendar-announcer"></div>
@@ -371,7 +366,7 @@
               <!-- Dynamically populated dates -->
             </tbody>
           </table>
-        </div>
+        </dialog>
       </div>
 
       <button type="submit" class="submit-btn">Check Availability</button>
@@ -380,8 +375,7 @@
 
   <script>
     class AccessibleDatePicker {
-      constructor(wrapperId, inputId, toggleId, dialogId) {
-        this.wrapper = document.getElementById(wrapperId);
+      constructor(inputId, toggleId, dialogId, { locale = 'en-US' } = {}) {
         this.input = document.getElementById(inputId);
         this.toggle = document.getElementById(toggleId);
         this.dialog = document.getElementById(dialogId);
@@ -393,113 +387,83 @@
         this.errorMsg = document.getElementById('error-msg');
 
         // Initial date variables
-        this.currentViewDate = new Date(); // Month currently being visualised
+        this.currentViewDate = this.startOfMonth(new Date()); // Month currently being visualised
         this.selectedDate = null; // Date chosen by the user
+        this.focusedDate = null;  // Roving tabindex target
 
         // Boundaries (E.g. block past dates)
         this.minDate = new Date();
-        this.minDate.setHours(0,0,0,0);
+        this.minDate.setHours(0, 0, 0, 0);
 
-        this.isOpen = false;
-        this.focusedDate = null;
-
-        this.months = [
-          'January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December'
-        ];
-
-        this.daysOfWeek = [
-          'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
-        ];
+        // Spoken labels and headings come from Intl, not hand-built strings
+        this.fullDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
+        this.monthYearFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
 
         this.init();
       }
 
       init() {
         // Event Listeners for toggle and inputs
-        this.toggle.addEventListener('click', () => this.toggleDialog());
+        this.toggle.addEventListener('click', () => this.openDialog());
         this.input.addEventListener('blur', () => this.validateInput());
         this.input.addEventListener('input', () => this.clearError());
 
-        // Month navigation
+        // Month navigation (focus stays on the button, per the APG date picker dialog)
         this.prevBtn.addEventListener('click', () => this.changeMonth(-1));
         this.nextBtn.addEventListener('click', () => this.changeMonth(1));
 
-        // Click outside to close
-        document.addEventListener('click', (e) => {
-          if (this.isOpen && !this.wrapper.contains(e.target)) {
-            this.closeDialog(false);
-          }
+        // Every close path (Escape, backdrop, date selection) ends here.
+        // The browser restores focus to the toggle that opened the modal.
+        this.dialog.addEventListener('close', () => {
+          this.toggle.setAttribute('aria-expanded', 'false');
+          if (document.activeElement === document.body) this.toggle.focus();
         });
 
-        // Focus trap & navigation inside dialog
-        this.dialog.addEventListener('keydown', (e) => this.handleDialogKeyDown(e));
-      }
+        // Backdrop-click fallback where closedby="any" is unsupported
+        this.dialog.addEventListener('click', (e) => {
+          if ('closedBy' in HTMLDialogElement.prototype || e.target !== this.dialog) return;
+          const r = this.dialog.getBoundingClientRect();
+          const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          if (!inside) this.dialog.close();
+        });
 
-      toggleDialog() {
-        if (this.isOpen) {
-          this.closeDialog(true);
-        } else {
-          this.openDialog();
-        }
+        // Grid keyboard navigation (Tab containment and Escape are native to showModal())
+        this.daysContainer.addEventListener('keydown', (e) => this.handleGridKeyDown(e));
       }
 
       openDialog() {
-        this.isOpen = true;
-        this.dialog.removeAttribute('hidden');
-        this.toggle.setAttribute('aria-expanded', 'true');
+        if (this.dialog.open) return;
 
-        // Set focus to the currently selected date, or today
-        const parseResult = this.parseDateString(this.input.value);
-        if (parseResult) {
-          this.selectedDate = parseResult;
-          this.currentViewDate = new Date(parseResult);
-        } else {
-          this.currentViewDate = new Date();
-        }
-
-        this.focusedDate = new Date(this.currentViewDate);
+        // Focus the currently selected date, or today
+        const parsed = this.parseDateString(this.input.value);
+        if (parsed) this.selectedDate = parsed;
+        this.focusedDate = new Date(parsed && parsed >= this.minDate ? parsed : this.minDate);
+        this.currentViewDate = this.startOfMonth(this.focusedDate);
         this.renderCalendar();
 
-        // Focus the current date in grid
-        setTimeout(() => {
-          const activeBtn = this.daysContainer.querySelector('.day-btn[tabindex="0"]');
-          if (activeBtn) {
-            activeBtn.focus();
-          }
-        }, 50);
+        // showModal(): top layer, inert background, Escape closes
+        this.dialog.showModal();
+        this.toggle.setAttribute('aria-expanded', 'true');
+        this.focusActiveDay();
       }
 
-      closeDialog(restoreFocus = true) {
-        this.isOpen = false;
-        this.dialog.setAttribute('hidden', '');
-        this.toggle.setAttribute('aria-expanded', 'false');
+      closeDialog() {
+        if (this.dialog.open) this.dialog.close();
+      }
 
-        if (restoreFocus) {
-          this.toggle.focus();
-        }
+      focusActiveDay() {
+        const activeBtn = this.daysContainer.querySelector('.day-btn[tabindex="0"]');
+        if (activeBtn) activeBtn.focus();
       }
 
       changeMonth(offset) {
-        this.currentViewDate.setMonth(this.currentViewDate.getMonth() + offset);
-        this.focusedDate.setMonth(this.focusedDate.getMonth() + offset);
+        let target = this.addMonths(this.focusedDate || this.currentViewDate, offset);
+        if (target < this.minDate) target = new Date(this.minDate);
 
-        // Ensure focused date stays in a valid boundary of the new month
-        const daysInMonth = new Date(this.currentViewDate.getFullYear(), this.currentViewDate.getMonth() + 1, 0).getDate();
-        if (this.focusedDate.getDate() > daysInMonth) {
-          this.focusedDate.setDate(daysInMonth);
-        }
-
+        this.focusedDate = target;
+        this.currentViewDate = this.startOfMonth(target);
         this.renderCalendar();
-        this.announceState(`${this.months[this.currentViewDate.getMonth()]} ${this.currentViewDate.getFullYear()}`);
-
-        // Retain visual focus on the active roving item
-        setTimeout(() => {
-          const focusedBtn = this.daysContainer.querySelector('.day-btn[tabindex="0"]');
-          if (focusedBtn) {
-            focusedBtn.focus();
-          }
-        }, 50);
+        this.announceState(this.monthYearFormat.format(this.currentViewDate));
       }
 
       announceState(message) {
@@ -510,7 +474,7 @@
         const year = this.currentViewDate.getFullYear();
         const month = this.currentViewDate.getMonth();
 
-        this.monthYearTitle.textContent = `${this.months[month]} ${year}`;
+        this.monthYearTitle.textContent = this.monthYearFormat.format(this.currentViewDate);
 
         // Calculations for grid representation
         const firstDayIndex = new Date(year, month, 1).getDay();
@@ -525,8 +489,7 @@
         // Render previous month overlap days
         for (let i = firstDayIndex - 1; i >= 0; i--) {
           const prevDate = new Date(year, month - 1, daysInPrevMonth - i);
-          const td = this.createDayCell(prevDate, 'prev-month');
-          row.appendChild(td);
+          row.appendChild(this.createDayCell(prevDate, 'prev-month'));
         }
 
         // Render current month days
@@ -536,76 +499,65 @@
             row = document.createElement('tr');
             row.setAttribute('role', 'row');
           }
-          const currDate = new Date(year, month, day);
-          const td = this.createDayCell(currDate, 'current-month');
-          row.appendChild(td);
+          row.appendChild(this.createDayCell(new Date(year, month, day), 'current-month'));
         }
 
         // Render next month overlap days
         let nextDay = 1;
         while (row.children.length < 7) {
           const nextDate = new Date(year, month + 1, nextDay++);
-          const td = this.createDayCell(nextDate, 'next-month');
-          row.appendChild(td);
+          row.appendChild(this.createDayCell(nextDate, 'next-month'));
         }
         this.daysContainer.appendChild(row);
       }
 
       createDayCell(date, monthType) {
+        // The <td> keeps its implicit gridcell role; the button keeps button semantics
         const td = document.createElement('td');
-        td.setAttribute('role', 'gridcell');
 
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `day-btn ${monthType}`;
         button.textContent = date.getDate();
+        button.dataset.date = this.formatDate(date);
 
         const isToday = this.isSameDay(date, new Date());
         const isSelected = this.selectedDate && this.isSameDay(date, this.selectedDate);
-        const isFocused = this.focusedDate && this.isSameDay(date, this.focusedDate);
+        const isFocused = monthType === 'current-month' && this.focusedDate && this.isSameDay(date, this.focusedDate);
         const isDisabled = date < this.minDate;
 
-        if (isToday) button.classList.add('today');
+        if (isToday) {
+          button.classList.add('today');
+          button.setAttribute('aria-current', 'date');
+        }
 
-        // Format absolute semantic label
-        let label = `${this.daysOfWeek[date.getDay()]}, ${this.months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
-        if (isToday) label += ' (Today)';
+        // Full spoken label, e.g. "Monday, October 16, 2023"
+        let label = this.fullDateFormat.format(date);
         if (isDisabled) {
-          label += ' (Unavailable)';
-          button.setAttribute('disabled', 'true');
+          // aria-disabled (not disabled) so the date stays reachable and its state is announced
+          label += ', unavailable';
           button.setAttribute('aria-disabled', 'true');
         }
-
         button.setAttribute('aria-label', label);
 
-        // Selection & Roving Index logic
-        if (isSelected) {
-          button.setAttribute('aria-selected', 'true');
-        } else {
-          button.setAttribute('aria-selected', 'false');
-        }
+        // aria-selected belongs on the gridcell, not on the button
+        td.setAttribute('aria-selected', isSelected ? 'true' : 'false');
 
-        if (isFocused && !isDisabled) {
-          button.setAttribute('tabindex', '0');
-        } else {
-          button.setAttribute('tabindex', '-1');
-        }
+        button.setAttribute('tabindex', isFocused ? '0' : '-1');
 
-        button.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.selectDate(date);
-        });
+        button.addEventListener('click', () => this.selectDate(date));
 
         td.appendChild(button);
         return td;
       }
 
       selectDate(date) {
-        if (date < this.minDate) return;
+        if (date < this.minDate) return; // aria-disabled dates ignore activation
         this.selectedDate = date;
         this.input.value = this.formatDate(date);
+        this.input.dispatchEvent(new Event('change', { bubbles: true }));
         this.clearError();
-        this.closeDialog(true);
+        this.closeDialog();
       }
 
       navigateToDate(targetDate) {
@@ -614,114 +566,74 @@
           targetDate = new Date(this.minDate);
         }
 
-        // If transitioning outside current month context, update container view
+        this.focusedDate = new Date(targetDate);
+
+        // If transitioning outside current month context, re-render the grid
         if (targetDate.getMonth() !== this.currentViewDate.getMonth() || targetDate.getFullYear() !== this.currentViewDate.getFullYear()) {
-          this.currentViewDate = new Date(targetDate);
-          this.focusedDate = new Date(targetDate);
+          this.currentViewDate = this.startOfMonth(targetDate);
           this.renderCalendar();
-        } else {
-          this.focusedDate = new Date(targetDate);
-          // Standard in-month update: swap visual roving tabindex states
-          const buttons = this.daysContainer.querySelectorAll('.day-btn');
-          buttons.forEach(btn => {
-            btn.setAttribute('tabindex', '-1');
-          });
+          this.announceState(this.monthYearFormat.format(this.currentViewDate));
+          this.focusActiveDay();
+          return;
+        }
 
-          // Find the matching button and activate tabindex="0"
-          const dayString = targetDate.getDate().toString();
-          const targetBtn = Array.from(buttons).find(btn =>
-            btn.textContent === dayString &&
-            !btn.classList.contains('prev-month') &&
-            !btn.classList.contains('next-month')
-          );
+        // Standard in-month update: swap roving tabindex states
+        const buttons = this.daysContainer.querySelectorAll('.day-btn');
+        buttons.forEach(btn => btn.setAttribute('tabindex', '-1'));
 
-          if (targetBtn) {
-            targetBtn.setAttribute('tabindex', '0');
-            targetBtn.focus();
-          }
+        const targetBtn = this.daysContainer.querySelector(
+          `.day-btn.current-month[data-date="${this.formatDate(targetDate)}"]`
+        );
+        if (targetBtn) {
+          targetBtn.setAttribute('tabindex', '0');
+          targetBtn.focus();
         }
       }
 
-      handleDialogKeyDown(e) {
-        const focusableElements = this.dialog.querySelectorAll('button:not([disabled])');
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
+      handleGridKeyDown(e) {
+        if (!e.target.classList.contains('day-btn')) return;
 
-        // 1. Core Focus Trap logic
-        if (e.key === 'Tab') {
-          if (e.shiftKey) {
-            if (document.activeElement === firstElement) {
-              e.preventDefault();
-              lastElement.focus();
-            }
-          } else {
-            if (document.activeElement === lastElement) {
-              e.preventDefault();
-              firstElement.focus();
-            }
-          }
-          return;
-        }
+        let handled = true;
+        let nextDate = new Date(this.focusedDate);
 
-        // 2. Escape cancels overlay
-        if (e.key === 'Escape') {
-          this.closeDialog(true);
-          e.preventDefault();
-          return;
-        }
-
-        // 3. Arrow / Page Navigation (if active on grid)
-        if (document.activeElement.classList.contains('day-btn')) {
-          let handled = true;
-          const nextDate = new Date(this.focusedDate);
-
-          switch (e.key) {
-            case 'ArrowLeft':
-              nextDate.setDate(nextDate.getDate() - 1);
-              break;
-            case 'ArrowRight':
-              nextDate.setDate(nextDate.getDate() + 1);
-              break;
-            case 'ArrowUp':
-              nextDate.setDate(nextDate.getDate() - 7);
-              break;
-            case 'ArrowDown':
-              nextDate.setDate(nextDate.getDate() + 7);
-              break;
-            case 'PageUp':
-              if (e.shiftKey) {
-                nextDate.setFullYear(nextDate.getFullYear() - 1);
-              } else {
-                nextDate.setMonth(nextDate.getMonth() - 1);
-              }
-              break;
-            case 'PageDown':
-              if (e.shiftKey) {
-                nextDate.setFullYear(nextDate.getFullYear() + 1);
-              } else {
-                nextDate.setMonth(nextDate.getMonth() + 1);
-              }
-              break;
-            case 'Home':
-              nextDate.setDate(nextDate.getDate() - nextDate.getDay());
-              break;
-            case 'End':
-              nextDate.setDate(nextDate.getDate() + (6 - nextDate.getDay()));
-              break;
-            case 'Enter':
-            case ' ':
-              // Select active focused day
-              e.preventDefault();
-              this.selectDate(this.focusedDate);
-              return;
-            default:
-              handled = false;
-          }
-
-          if (handled) {
+        switch (e.key) {
+          case 'ArrowLeft':
+            nextDate.setDate(nextDate.getDate() - 1);
+            break;
+          case 'ArrowRight':
+            nextDate.setDate(nextDate.getDate() + 1);
+            break;
+          case 'ArrowUp':
+            nextDate.setDate(nextDate.getDate() - 7);
+            break;
+          case 'ArrowDown':
+            nextDate.setDate(nextDate.getDate() + 7);
+            break;
+          case 'PageUp':
+            nextDate = this.addMonths(nextDate, e.shiftKey ? -12 : -1);
+            break;
+          case 'PageDown':
+            nextDate = this.addMonths(nextDate, e.shiftKey ? 12 : 1);
+            break;
+          case 'Home':
+            nextDate.setDate(nextDate.getDate() - nextDate.getDay());
+            break;
+          case 'End':
+            nextDate.setDate(nextDate.getDate() + (6 - nextDate.getDay()));
+            break;
+          case 'Enter':
+          case ' ':
+            // Select active focused day (preventDefault stops the synthetic click)
             e.preventDefault();
-            this.navigateToDate(nextDate);
-          }
+            this.selectDate(this.focusedDate);
+            return;
+          default:
+            handled = false;
+        }
+
+        if (handled) {
+          e.preventDefault();
+          this.navigateToDate(nextDate);
         }
       }
 
@@ -733,10 +645,8 @@
         }
 
         const date = this.parseDateString(val);
-        const today = new Date();
-        today.setHours(0,0,0,0);
 
-        if (!date || isNaN(date.getTime()) || date < today) {
+        if (!date || date < this.minDate) {
           this.showError();
         } else {
           this.selectedDate = date;
@@ -754,6 +664,19 @@
         this.errorMsg.classList.remove('active');
       }
 
+      // Date helpers
+      startOfMonth(date) {
+        return new Date(date.getFullYear(), date.getMonth(), 1);
+      }
+
+      // Add months, clamping to the last day when the target month is shorter
+      addMonths(date, count) {
+        const target = new Date(date.getFullYear(), date.getMonth() + count, 1);
+        const daysInTarget = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        target.setDate(Math.min(date.getDate(), daysInTarget));
+        return target;
+      }
+
       // Format & Parse helpers (MM/DD/YYYY)
       formatDate(date) {
         const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -763,7 +686,7 @@
       }
 
       parseDateString(str) {
-        const parts = str.split('/');
+        const parts = str.trim().split('/');
         if (parts.length !== 3) return null;
 
         const month = parseInt(parts[0], 10) - 1;
@@ -790,7 +713,6 @@
 
     // Initialize Picker
     const picker = new AccessibleDatePicker(
-      'date-picker-group',
       'booking-date',
       'calendar-toggle',
       'calendar-dialog'

@@ -13,7 +13,7 @@ Using correct semantic HTML tags is the foundation of accessible web design. Scr
 | `<figure>` | **The Capsule** | Wraps the entire testimonial (quote, citation, and avatar) as a single self-contained unit. |
 | `<blockquote>` | **The Core Quote** | Wraps the actual spoken or written quote text. Must contain only the quote. |
 | `<figcaption>` | **The Citation Box** | Wraps all attribution metadata (author name, role, company, logo). Must reside inside `<figure>`. |
-| `<cite>` | **The Source/Work** | Wraps the name of the company or the specific case study title (not the author's name). |
+| `<cite>` | **The Source/Work** | Wraps only the title of a cited work, such as a case study or review page title. Per the HTML spec, not a person's or company's name. |
 | `<img>` | **The Visual Anchor** | Headshot or avatar. Set `alt="[Speaker Name] headshot"` or keep empty (`alt=""`) if the speaker's name is adjacent. |
 
 ### Correct Markup Example:
@@ -26,7 +26,7 @@ Using correct semantic HTML tags is the foundation of accessible web design. Scr
     <img src="avatar.jpg" alt="Jane Doe headshot">
     <div class="author-info">
       <span class="author-name">Jane Doe</span>
-      <span class="author-role">VP of IT at <cite>AcmeCorp</cite></span>
+      <span class="author-role">VP of IT at AcmeCorp</span>
     </div>
   </figcaption>
 </figure>

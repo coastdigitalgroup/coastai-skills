@@ -66,8 +66,9 @@ building the trust necessary for a future primary conversion.
 
 ### 1. Identify the Commitment Gap
 
-Evaluate your primary CTA. If your bounce rate is high (60%+) and your primary
-conversion is low (<2%), the "ask" is likely too big for the average visitor.
+Evaluate your primary CTA. If the page's bounce rate is high and its primary
+conversion rate is low compared with similar pages on your site (or the same
+page's history), the "ask" is likely too big for the average visitor.
 Calculate the "Commitment Cost":
 - Does it cost money?
 - Does it cost time?
@@ -83,7 +84,9 @@ Determine what a "Not Ready Yet" visitor is actually looking for.
 
 ### 3. Match the "Micro-Commitment"
 
-Select a secondary action that is at least 5x "lighter" than the primary.
+Select a secondary action that is much "lighter" than the primary: no payment,
+no scheduled call, and no form or an email-only form, completed in seconds or a
+few minutes.
 - **Primary:** "Book a 30-min Demo" -> **Secondary:** "Watch 2-min Video."
 - **Primary:** "Start 14-Day Trial" -> **Secondary:** "Get Feature Checklist."
 - **Primary:** "Buy Now" -> **Secondary:** "Calculate My Savings."
@@ -92,7 +95,10 @@ Select a secondary action that is at least 5x "lighter" than the primary.
 
 Ensure the secondary CTA does not compete with the primary for attention.
 - **The "Ghost" Style:** Use an outline (ghost) button for the secondary and a
-  solid, high-contrast button for the primary.
+  solid, high-contrast button for the primary. The ghost button's label still
+  needs 4.5:1 text contrast and its outline 3:1 against the background (WCAG
+  1.4.3 and 1.4.11); make it quieter through fill and weight, not low
+  contrast.
 - **Proximity:** Place the secondary near the primary to capture the eye as it
   scans the decision area, but ensure it is visually "quieter."
 - **Text Links:** In some cases, a simple text link below the main button is the
@@ -148,7 +154,7 @@ A secondary conversion is only valuable if it leads to a primary one.
 ## Validation Criteria
 
 - [ ] **Total Lead Volume:** (Primary Conversions + Secondary Conversions). Goal:
-  Increase overall "Lead Capture" by 20-50%.
+  An increase over the pre-change baseline, confirmed in an A/B test.
 - [ ] **Cannibalization Check:** Ensure the Primary Conversion Rate does not
   drop significantly (>5% relative) after adding the SCTA.
 - [ ] **Funnel Progression:** Percentage of users who take the SCTA and

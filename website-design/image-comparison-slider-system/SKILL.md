@@ -71,7 +71,8 @@ The handle serves as the primary visual affordance for the interaction:
 - **Vertical Divider Line:** Style a vertical bar positioned absolutely at `left: var(--exposure-ratio);`. Set the width to a high-contrast thin line (e.g., `2px` to `4px`) with a drop shadow to pop against diverse image backgrounds.
 - **Grab Thumb Target:** Position a circular or rounded grab thumb centered on the vertical line.
 - **Visual Indicators:** Embed bidirectional horizontal arrows (← →) or contrasting textures inside the grab thumb to signal horizontal drag capabilities.
-- **Touch Target Size (WCAG 2.2 SC 2.5.8):** The interactive grab thumb must have a physical touch target of at least `44px x 44px` on mobile/touch interfaces, regardless of its visual size. Accomplish this using transparent pseudo-elements (`::after`) or padding.
+- **Touch Target Size:** The interactive grab thumb must have a physical touch target of at least `44px x 44px` on mobile/touch interfaces, regardless of its visual size (this system's target; WCAG 2.2 SC 2.5.8 sets a 24x24px floor).
+- **Single-Pointer Alternative (WCAG 2.2 SC 2.5.7 Dragging Movements):** Dragging must not be the only pointer method: a click or tap anywhere on the image moves the divider to that point. Accomplish this using transparent pseudo-elements (`::after`) or padding.
 
 ### 4. Construct Accessible Text Labels
 Maintain user context and orientation:
@@ -82,7 +83,7 @@ Maintain user context and orientation:
 ### 5. Define Keyboard Navigation and ARIA Integration
 The interface must be fully navigable by keyboard alone:
 - **Range Slider Backing:** Back the visual comparison with a native, visually-hidden `<input type="range">` element. This provides native range handling, focus states, and aria roles.
-- **ARIA Attribute Association:** Assign `aria-label` (e.g., "Before and after image comparison"), `aria-valuemin="0"`, `aria-valuemax="100"`, and dynamic `aria-valuenow` representing the percentage.
+- **ARIA Attribute Association:** A native range input already exposes its min, max, and current value; give it an accessible name (`aria-label="Before and after image comparison"` or a visually hidden `<label>`) and an `aria-valuetext` that says what the value means (e.g., "60% before image shown"). Only a custom `role="slider"` element needs explicit `aria-valuemin="0"`, `aria-valuemax="100"`, and a live-updated `aria-valuenow`.
 - **Keyboard Event Mapping:**
   - `ArrowLeft` / `ArrowDown`: Decrement position by 1% (or 5% for faster movement).
   - `ArrowRight` / `ArrowUp`: Increment position by 1% (or 5%).
@@ -131,5 +132,6 @@ The interface must be fully navigable by keyboard alone:
 - [ ] **Mobile Touch Safety:** The grab handle/thumb touch target is at least `44px x 44px` on mobile/touch viewports.
 - [ ] **Full Keyboard Navigability:** Users can navigate, focus, and adjust the slider position using standard keyboard keys (`Arrows`, `Home`, `End`).
 - [ ] **ARIA Standards Compliant:** The interactive controller uses semantic elements (like `<input type="range">`) or correct ARIA roles (`role="slider"`, `aria-valuenow`, `aria-label`).
-- [ ] **Contrast AA Compliance:** Text labels ("Before" and "After") and focus indicators meet the 4.5:1 WCAG contrast ratio against adjacent surfaces.
+- [ ] **Contrast AA Compliance:** Text labels ("Before" and "After") meet 4.5:1, and the handle, thumb, and focus indicator meet 3:1 against adjacent surfaces.
+- [ ] **Single-Pointer Alternative:** Clicking or tapping the image moves the divider without dragging.
 - [ ] **Motion Sensitivity:** Interaction behavior honors user preferences for reduced motion (`prefers-reduced-motion: reduce`).

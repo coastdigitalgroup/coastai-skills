@@ -13,23 +13,29 @@ Use this audit checklist when implementing, refactoring, or reviewing CSS Relati
   - `hsl()`: uses `h` (hue), `s` (saturation), `l` (lightness).
   - `rgb()`: uses `r` (red), `g` (green), `b` (blue).
 - [ ] **Unit Compatibility in `calc()` Math:**
-  - For `oklch()` lightness (`l`), treat raw `l` as a 0..1 floating point value (e.g. `calc(l - 0.08)`). Do not mix raw `l` with percentage additions unless `l` was originally declared in `%`.
-  - For `hsl()` saturation (`s`) and lightness (`l`), include `%` in math operations (e.g., `calc(l - 10%)`).
-  - For `rgb()` channels (`r`, `g`, `b`), use raw integers (0..255) or percentages (e.g., `calc(r + 20)`).
+  - Channel keywords always resolve to unitless numbers, so `calc()` math must use plain numbers.
+  - For `oklch()` lightness (`l`), treat `l` as a 0..1 number (e.g. `calc(l - 0.08)`, not `calc(l - 8%)`), even if the origin color was written with `%`.
+  - For `hsl()` saturation (`s`) and lightness (`l`), use numbers 0..100 without `%` (e.g., `calc(l - 10)`). `calc(l - 10%)` is invalid in current engines; only Safari's pre-18 implementation accepted it.
+  - For `rgb()` channels (`r`, `g`, `b`), use numbers 0..255 (e.g., `calc(r + 20)`).
 - [ ] **Alpha Channel Slash Separator:** Ensure alpha channel opacity modifications use the forward-slash (`/`) separator (e.g., `oklch(from var(--brand) l c h / 0.15)`), NOT a comma.
 
 ---
 
 ## 2. Progressive Enhancement & Fallback Strategy
 
-- [ ] **Cascade Static Fallbacks:** Ensure every CSS declaration using relative color syntax is preceded by a valid static CSS color property for legacy engines:
+- [ ] **`@supports`-Gated RCS:** Ensure static color values live in the base rules and every relative color declaration is gated behind `@supports (color: oklch(from red l c h))`. A static fallback on the line before an RCS value that uses `var()` is discarded in older browsers (the `var()` declaration becomes invalid at computed-value time and resolves to the initial value, e.g. `transparent`):
   ```css
   .button {
-    background-color: #2563eb; /* Static Legacy Fallback */
-    background-color: oklch(from var(--brand) l c h); /* RCS Modern */
+    background-color: #2563eb; /* Static value for every browser */
+  }
+
+  @supports (color: oklch(from red l c h)) {
+    .button {
+      background-color: oklch(from var(--brand) l c h); /* RCS Modern */
+    }
   }
   ```
-- [ ] **Feature Query Coverage (`@supports`):** If applying complex derived utility classes, wrap fallback overrides inside `@supports not (color: oklch(from red l c h))`.
+- [ ] **Focus Indicators Survive Fallback:** Confirm focus styles do not depend only on an RCS-derived `box-shadow`; older browsers would drop it and leave no visible focus indicator.
 - [ ] **PostCSS / Build Pipeline Verification:** If using build tools (e.g. PostCSS `postcss-preset-env`), verify whether RCS is transformed at build time or preserved as native CSS based on browser targets.
 
 ---

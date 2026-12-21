@@ -34,7 +34,7 @@ export class FocusTrap {
     'object',
     'embed',
     '[tabindex]:not([tabindex^="-"]):not([disabled])',
-    '[contenteditable]'
+    '[contenteditable]:not([contenteditable="false"])'
   ].join(',');
 
   /**

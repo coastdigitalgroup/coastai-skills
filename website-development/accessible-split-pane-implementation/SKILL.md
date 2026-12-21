@@ -131,7 +131,18 @@ To achieve highly performant dragging without style recalculation bottlenecks (r
   transition: background-color 0.15s ease;
   user-select: none;
   -webkit-user-select: none;
-  outline: none;
+  touch-action: none; /* Stop touch drags from scrolling the page */
+}
+
+/* Widen the pointer hit area to at least 24px (WCAG 2.2 SC 2.5.8) without widening the visible bar */
+.split-pane-splitter::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.is-horizontal > .split-pane-splitter::before {
+  inset: -8px 0;
 }
 
 /* Switch mouse cursor based on orientation */
@@ -171,9 +182,10 @@ To achieve highly performant dragging without style recalculation bottlenecks (r
   height: 4px;
 }
 
-/* Highly visible Focus Indicator conforming to WCAG AA */
+/* Visible focus indicator; outline (unlike box-shadow) survives forced-colors mode */
 .split-pane-splitter:focus-visible {
-  box-shadow: 0 0 0 3px #3b82f6, 0 0 0 5px rgba(59, 130, 246, 0.4);
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
   background-color: #2563eb;
   z-index: 10;
 }
@@ -223,6 +235,7 @@ class SplitPane {
 
     this.isDragging = true;
     this.splitter.classList.add('is-dragging');
+    this.container.classList.add('is-dragging'); // Lets CSS disable pointer events on iframes
 
     // Capture pointer events to this element even if pointer drifts outside splitter bounds
     this.splitter.setPointerCapture(e.pointerId);
@@ -256,7 +269,10 @@ class SplitPane {
 
     this.isDragging = false;
     this.splitter.classList.remove('is-dragging');
-    this.splitter.releasePointerCapture(e.pointerId);
+    this.container.classList.remove('is-dragging');
+    if (this.splitter.hasPointerCapture(e.pointerId)) {
+      this.splitter.releasePointerCapture(e.pointerId);
+    }
 
     // Clean up body states
     document.body.style.userSelect = '';
@@ -363,13 +379,14 @@ W3C WAI-ARIA requires separators to support precise keyboard resizing when focus
 
 ## Constraints
 
-- **Focus Visibility:** Do not use `outline: none` or clear focus indicators. The splitter is an active control and must render an obvious, highly visible keyboard focus ring.
+- **Focus Visibility:** Do not use `outline: none` or clear focus indicators. The splitter is an active control and must render an obvious, highly visible keyboard focus ring. Prefer `outline` over `box-shadow`, which is removed in forced-colors mode.
 - **Iframe Drag Collision:** If a panel contains an `<iframe>` element (e.g., an interactive playground or rich editor preview), pointer events will get intercepted by the iframe, disrupting drag-handling. To resolve this, apply `pointer-events: none` to all panels or iframes during dragging:
   ```css
   .split-pane-container.is-dragging .split-pane {
     pointer-events: none;
   }
   ```
+- **Dragging Alternative:** WCAG 2.2 SC 2.5.7 (Dragging Movements) requires a single-pointer alternative to dragging. Keyboard support does not count; provide a visible collapse/restore button or preset-size buttons next to the splitter.
 - **Text Selection:** Standard mouse dragging selects text on the page as the user sweeps across the panels. Apply `user-select: none` to the `body` or container elements only while `is-dragging` is active, and restore it on pointer release.
 
 ## Non-Goals

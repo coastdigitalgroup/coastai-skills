@@ -11,9 +11,9 @@ description:
 
 ## Purpose
 
-The Checkout Payment Decline Optimization skill provides a systematic, highly effective framework for recovering transactions that fail during the final payment step at checkout. Up to 15% of checkout attempts fail due to payment declines (e.g., credit card issues, processor timeouts, user entry errors). When this occurs, standard checkout forms display dry, cryptic, or scary error messages (e.g., "Transaction Declined: Gateway Error 402"), triggering immediate purchase anxiety and leading to checkout abandonment.
+The Checkout Payment Decline Optimization skill provides a systematic framework for recovering transactions that fail during the final payment step at checkout. A meaningful share of payment attempts fail (e.g., issuer declines, processor timeouts, user entry errors); measure your own decline rate from gateway logs before sizing the opportunity. When this occurs, standard checkout forms display dry, cryptic, or scary error messages (e.g., "Transaction Declined: Gateway Error 402"), triggering immediate purchase anxiety and leading to checkout abandonment.
 
-By utilizing empathetic microcopy, dynamic alternative payment methods, input preservation, and smart routing, this skill transforms a frustrating "dead end" into a guided recovery flow. It directly improves Checkout Completion Rate (CCR), Recovers Lost Revenue, and protects brand trust without requiring costly changes to payment processors.
+By utilizing empathetic microcopy, dynamic alternative payment methods, input preservation, and smart routing, this skill transforms a frustrating "dead end" into a guided recovery flow. It targets a higher Checkout Completion Rate (CCR) and recovered revenue, and protects brand trust without requiring changes to payment processors.
 
 ---
 
@@ -63,14 +63,16 @@ By utilizing empathetic microcopy, dynamic alternative payment methods, input pr
 Analyze existing performance to identify where the leak is most severe:
 - **Identify Error Distribution:** Map decline codes to understand the primary reasons (e.g., is it user error like `incorrect_number`/`incorrect_cvc`, or financial like `insufficient_funds`, or institutional like `do_not_honor`?).
 - **The "Form Wipe" Check:** Run a test purchase using a failing test card. Does the checkout page refresh and completely wipe the form details? If so, fixing this is your #1 priority.
-- **Decline-to-Abandonment Ratio:** Calculate how many shoppers who experience a payment decline never try again in the same session. Target: Keep this ratio below 30%.
+- **Decline-to-Abandonment Ratio:** Calculate how many shoppers who experience a payment decline never try again in the same session. Track it per decline category so you know which messages to fix first.
 
 ### 2. Translate Cryptic Decline Codes to Actionable Messages
 Do not let the user guess why their card was rejected. Replace generic "Card Declined" messages with friendly, constructive translations:
 - **Financial/Insufficient Funds:** Do not say "Transaction failed: Insufficient Funds." Instead, say: *"It looks like there aren't quite enough funds in this account. You can complete your order using another card, or select a different payment option like PayPal."*
 - **Incorrect Credentials (CVC/Date):** Do not say "Invalid CVC." Highlight the CVC field in red and say: *"The 3 or 4 digit security code on the back of your card seems to be incorrect. Please check the code and try again."*
 - **Expired Card:** Highlight the expiration date field and say: *"It looks like this card has expired. Please update the expiration date or try a different payment method."*
-- **Suspected Fraud / Bank Block (Do Not Honor):** Do not say "Decline code: Do Not Honor." Instead, say: *"Your bank has declined this transaction. This often happens with online purchases to protect your security. You can contact your bank to approve it, use another card, or complete your checkout with PayPal/Apple Pay."*
+- **Suspected Fraud / Bank Block (Do Not Honor):** Do not say "Decline code: Do Not Honor." Instead, say: *"Your bank has declined this transaction. You can contact your bank to approve it, use another card, or complete your checkout with another payment method."*
+- **Never reveal fraud-related reasons:** For `fraudulent`, `lost_card`, `stolen_card`, `pickup_card`, and merchant fraud-rule blocks, show the same generic decline message as `generic_decline`. Telling a card tester which check failed helps them; payment providers (e.g., Stripe) explicitly advise this.
+- **Authentication Required (SCA / 3-D Secure):** For `authentication_required` (common for EU and UK cards under PSD2 Strong Customer Authentication), do not show a decline; launch the 3-D Secure challenge through the provider SDK (e.g., Stripe `handleNextAction`) and resume the payment.
 
 ### 3. Build the "Alternative Payment" Escape Hatch
 When a card fails, the user is already frustrated. Offer a friction-free alternative payment option as the primary escape hatch:
@@ -81,25 +83,26 @@ When a card fails, the user is already frustrated. Offer a friction-free alterna
 ### 4. Preserve Form State and Focus
 Eliminate repetitive data-entry friction:
 - **Keep Non-Sensitive Data:** Never clear the user's name, shipping address, billing address, or email address when a checkout validation fails.
-- **Retain Valid Card Details:** Keep the cardholder name and card number (masked as `•••• •••• •••• 1234`) visible so the user doesn't have to pull out their card to re-enter all 16 digits. Only require re-entering the CVV/CVC and expiration date if necessary.
-- **Auto-Focus the Error Field:** Dynamically scroll the viewport to the first input field that failed validation (e.g., CVC field or ZIP code field) and put the input cursor there automatically.
+- **Retain Valid Card Details:** Keep the provider's hosted card fields mounted (do not destroy and re-create the Stripe Element / Braintree field after a decline) so the card number stays filled inside the provider iframe; clear only the field the error points to (e.g., CVC). Never re-render the card number yourself outside the provider's fields.
+- **Auto-Focus the Error Field:** Render the error in an element with `role="alert"` placed next to the payment section, tie field-level errors to their inputs with `aria-describedby` and `aria-invalid="true"`, and move focus to the first field that failed (e.g., CVC or ZIP). For declines with no specific field, move focus to the error message (`tabindex="-1"`) so it is both seen and announced.
 
 ### 5. Trigger Real-Time Inline Assistance
 If a shopper is experiencing multiple payment declines, they are highly motivated to buy but physically blocked:
 - **The "Two-Failure" Rule:** If a user clicks the final "Place Order" button and receives a second consecutive decline, trigger an on-screen customer-service modal or inline banner.
 - **Direct Support Channels:** Provide an immediate click-to-chat link or click-to-call phone number: *"Stuck? We are here to help! Chat with our payment support team to finish your order right now."*
-- **Off-Page Recovery (Dunning Cart Abandonment):** For users who abandon after a decline, send a dedicated, time-sensitive "Payment Issue Recovery" email within 15–30 minutes containing a secure, pre-filled checkout link with their items saved.
+- **Off-Page Recovery (Dunning Cart Abandonment):** For users who abandon after a decline, and where the email consent rules for the market allow it, send a "Payment Issue Recovery" email shortly after (e.g., within an hour) containing a secure, expiring checkout link with their items saved and no card data.
 
 ---
 
 ## Decision Rules
 
-- **The "Preservation Over Privacy" Form Rule:** Form preservation is paramount. If the checkout platform's standard behavior is to refresh the page on payment errors, replace the traditional form submit with an AJAX/Fetch submit to process payments in the background and preserve full UI state.
+- **The Form Preservation Rule:** Form preservation is paramount (for non-card data; card data stays in the provider's fields). If the checkout platform's standard behavior is to refresh the page on payment errors, replace the traditional form submit with an AJAX/Fetch submit to process payments in the background and preserve full UI state.
 - **Primary Alternative Recommendation Matrix:**
   - If error is **Insufficient Funds**: Highlight installment payments (BNPL) or credit-split methods first, then digital wallets.
-  - If error is **Suspected Fraud / Bank Block**: Recommend Express Digital Wallets (PayPal/Apple Pay) first, as their tokenized authentication bypasses standard bank fraud blocks.
+  - If error is **Suspected Fraud / Bank Block**: Recommend a different payment method first (another card, PayPal, or a wallet). Do not promise that a wallet will succeed: Apple Pay and Google Pay still route to the same issuer, though device authentication and network tokens can lower issuer risk declines, and PayPal can draw on a different funding source.
   - If error is **Technical / Processor Error**: Display a prominent banner: *"We're experiencing temporary connection issues with our card processor. Try checking out with PayPal or try again in a few moments."*
-- **Visual Alert Contrast:** Always display the payment error banner in a high-contrast container (such as a light-red background `#FFF5F5` with a dark-red border `#E53E3E`), positioned directly above the final CTA. Ensure it uses a clear warning icon (e.g., `⚠️` or `✕`) for instant scanning.
+- **Visual Alert Contrast:** Always display the payment error banner in a high-contrast container using the design system's error/danger color tokens (text at 4.5:1 or higher), positioned directly above the final CTA. Pair the color with an error icon and the word "Error" or a clear heading so the state does not rely on color alone (WCAG 1.4.1).
+- **Retry and Card-Testing Guard:** Rate-limit payment attempts per session and per card fingerprint, add a challenge (CAPTCHA or provider risk check) after repeated failures, and do not auto-retry declines the issuer marks as do-not-retry; card networks limit reattempts on declined transactions.
 
 ---
 
@@ -132,8 +135,8 @@ If a shopper is experiencing multiple payment declines, they are highly motivate
 ## Validation Criteria
 
 ### 1. Primary Performance Metrics
-- **Decline Recovery Rate (%):** Calculate as `(Recovered Declined checkouts / Total checkouts that experienced a decline) * 100`. (A checkout is "recovered" if a user completes the purchase within the same session after experiencing at least one decline). Target: **15% to 35%**.
-- **Checkout Completion Rate (CCR) Uplift:** Compare overall checkout completion rates before and after optimizing the decline handling UI. Target: **1.5% to 5% absolute lift** depending on volume.
+- **Decline Recovery Rate (%):** Calculate as `(Recovered Declined checkouts / Total checkouts that experienced a decline) * 100`. (A checkout is "recovered" if a user completes the purchase within the same session after experiencing at least one decline). Target: an increase over the pre-change baseline, tracked per decline category.
+- **Checkout Completion Rate (CCR) Uplift:** Compare overall checkout completion rates before and after optimizing the decline handling UI. Target: a measurable lift attributable to the change (A/B test where the platform allows); the size depends on how much checkout volume hits a decline.
 - **Recovered Session Revenue ($):** The total monetary value of purchases successfully placed following an initial payment decline.
 
 ### 2. Secondary/Guardrail Metrics

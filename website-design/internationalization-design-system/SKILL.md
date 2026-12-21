@@ -3,7 +3,7 @@ name: internationalization-design-system
 description:
   Design a systematic framework for global-ready interfaces, addressing
   bi-directional (RTL) layouts, localized typography, and cultural iconography
-  to ensure a seamless experience across languages and regions.
+  so layouts, text, and symbols work across languages and regions.
 ---
 
 # Internationalization Design System
@@ -68,8 +68,9 @@ cues remain culturally appropriate.
 
 ### 1. Design for Text Expansion
 
-Never assume a label will stay short. Languages like German or Italian can be
-30-50% longer than English.
+Never assume a label will stay short. Translations into languages like German
+or Finnish commonly run 30-50% longer than English, and very short strings
+(single words, button labels) can double or more.
 - **Flexible Containers:** Avoid fixed-width buttons or cards; use `min-width`
   or `fit-content`.
 - **Text Wrapping:** Ensure UI elements (like tabs or menu items) can wrap
@@ -82,6 +83,10 @@ Never assume a label will stay short. Languages like German or Italian can be
 For Right-to-Left languages, the "mental model" of the page flips:
 - **Layout Mirroring:** The sidebar moves from Left to Right; the Logo moves
   from top-left to top-right.
+- **Direction Attributes:** Set `lang` and `dir="rtl"` on the `<html>` element
+  for RTL locales (CSS logical properties and flex/grid order follow `dir`),
+  and use `dir="auto"` on containers of user-generated text so mixed-direction
+  names and comments render correctly.
 - **Logical Properties:** Annotate designs using "Start" and "End" instead of
   "Left" and "Right."
 - **Navigation Flow:** Back buttons in LTR (pointing left) must point right
@@ -104,12 +109,19 @@ Not everything flips in RTL:
   and icons representing "forward/back" movement.
 - **Don't Mirror:** Clockwise/counter-clockwise icons (clocks, reload), media
   playback controls (Play, Pause, Seek), and "checkmarks" (which are universal).
-- **Numbers:** Most RTL regions use Western Arabic numerals (1, 2, 3), which
-  still read LTR even within RTL text.
+- **Numbers:** Digit shapes depend on the locale, not just the script: Hebrew
+  and Maghreb Arabic locales typically use Western digits (1, 2, 3), Egyptian
+  and Gulf Arabic locales often use Arabic-Indic digits (١, ٢, ٣), and
+  Persian uses its own Extended Arabic-Indic forms. In every case numbers run
+  left-to-right inside RTL text. Format with `Intl.NumberFormat(locale)`
+  rather than hard-coding digits.
 
 ### 5. Establish Data Formatting Standards
 
-- **Date & Time:** Clearly define DD/MM/YYYY vs MM/DD/YYYY to avoid confusion.
+- **Date & Time:** Never hard-code DD/MM/YYYY or MM/DD/YYYY; render dates with
+  `Intl.DateTimeFormat(locale)` (or a month-name format such as "4 Mar 2026"
+  where ambiguity matters) and design date fields with room for the longest
+  localized month names.
 - **Currency:** Define if the symbol precedes or follows the amount (e.g., $10
   vs 10 €).
 - **Calendars:** Some regions use different starting days of the week (Monday
@@ -123,10 +135,12 @@ Not everything flips in RTL:
 - **The "35% Buffer" Rule:** Always leave 35% empty space in buttons and
   labels during the English design phase to account for expansion.
 - **Script-Specific Sizing:** If a script is highly complex (e.g., Devanagari),
-  increase the font-size by 10-15% compared to the Latin equivalent for
-  legibility.
-- **Cultural Sensitivity:** Avoid icons that are Western-centric (e.g., a
-  piggy bank for savings, which is inappropriate in many cultures).
+  start by increasing the font-size by about 10-15% compared to the Latin
+  equivalent, then confirm legibility with native readers.
+- **Cultural Sensitivity:** Avoid icons that rely on Western-specific metaphors
+  (e.g., a piggy bank for savings or a US-style mailbox for messages) unless
+  they have been checked with the target markets; prefer literal or abstract
+  symbols.
 
 ## Constraints
 

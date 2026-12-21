@@ -29,7 +29,7 @@ This example demonstrates how a generic SaaS landing page was transformed into a
 
 ## After: Dynamic ABM Personalization Experience
 
-The team implemented an asynchronous, asynchronous-safe reverse-IP personalization system (using Clearbit and custom query parameters) with specific visual and content mappings.
+The team implemented an edge-rendered reverse-IP personalization system (using a firmographic enrichment provider and custom query parameters) with specific visual and content mappings.
 
 ### 1. Dynamic Above-the-Fold (H1 & Hero)
 - **Visitor identifies as "Capital One" (Tier 1 Target):**

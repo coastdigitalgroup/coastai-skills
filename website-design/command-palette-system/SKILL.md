@@ -120,10 +120,10 @@ A command palette is driven primarily by the keyboard; therefore, the keyboard s
 ### 1. Accessibility (WCAG 2.2 AA Minimum)
 
 - **ARIA Combobox Pattern:** You must structure the markup strictly following the ARIA Authoring Practices Guide (APG):
-  - The input container must have `role="combobox"`, `aria-expanded="true"`, `aria-autocomplete="list"`, and `aria-controls="command-listbox-id"`.
+  - The text `<input>` itself (not a wrapper `div`) must have `role="combobox"`, `aria-expanded="true"` while results are shown, `aria-autocomplete="list"`, and `aria-controls="command-listbox-id"`. Group headings in the results use `role="group"` with `aria-labelledby` pointing at the visible heading.
   - The results list must have `role="listbox"`, and each command row must have `role="option"`.
   - As the user presses arrow keys, the input must update `aria-activedescendant` to point to the active option's ID, and that option must have `aria-selected="true"`.
-- **Focus Management:** Opening the palette must trap keyboard focus inside the overlay. Pressing `Tab` should either be intercepted to cycle within the palette or disabled entirely (preferring arrow keys for option navigation). Closing the palette must return focus to the exact trigger element.
+- **Focus Management:** Opening the palette keeps keyboard focus inside the overlay (automatic with `<dialog>` opened via `showModal()`). DOM focus stays on the input while arrow keys move the active option through `aria-activedescendant`; `Tab` moves only between the input and any filter chips. Closing the palette must return focus to the element that had focus before it opened.
 - **Screen Reader Announcements:** Place an invisible `div` with `aria-live="polite"` and `aria-atomic="true"` next to the input. On search, dynamically populate this with result status (e.g., "12 results found, use up and down arrow keys to navigate").
 - **Contrast Ratios:** All text, shortcut badges, and focus indicators must meet WCAG AA (4.5:1 minimum for normal text, 3:1 for UI borders and selection indicators).
 - **The Background Lock:** When the palette is active, the rest of the application must be rendered `inert` and hidden from screen readers. Use `<dialog>.showModal()` to achieve focus trapping, background dimming, and native `Escape` closing natively.
@@ -131,9 +131,9 @@ A command palette is driven primarily by the keyboard; therefore, the keyboard s
 ### 2. Responsiveness and Touch Adaptations
 
 - **Touch Viewport Adjustment:** On mobile screens, the command palette must shift to a **full-screen overlay** or a bottom-sliding drawer.
-- **Virtual Keyboard Handling:** Auto-focus the search input on open, and use `inputmode="search"` to ensure the mobile device displays the correct "Search" action button on its virtual keyboard.
+- **Virtual Keyboard Handling:** Auto-focus the search input on open (`autofocus` inside the `<dialog>`), and set `enterkeyhint="search"` (or `type="search"`) so the mobile virtual keyboard shows a "Search" action key.
 - **Hiding Physical Hints:** On touch-only devices, hide physical keyboard shortcut badges (e.g., `⌘K` or `⌥I`) as they are irrelevant and create visual clutter.
-- **Touch Target Sizing:** Removable tags, category chips, and list rows must have a height of at least **44px** on touch screens to accommodate finger taps, adhering to WCAG 2.2 SC 2.5.8.
+- **Touch Target Sizing:** Category chips and list rows must have a height of at least **44px** on touch screens (this system's target; WCAG 2.2 SC 2.5.8 sets a 24x24px floor).
 
 ---
 

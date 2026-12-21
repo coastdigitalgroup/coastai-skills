@@ -6,14 +6,14 @@ Use this diagnostic checklist when auditing or implementing CSS `clip-path`, `ma
 
 ## 1. Syntax & Cross-Browser Vendor Prefix Coverage
 
-- [ ] **WebKit Prefix Parity:** Are all `mask-*` declarations accompanied by matching `-webkit-mask-*` declarations?
+- [ ] **Prefix Policy Matches the Support Matrix:** Unprefixed `mask-*` works in Chrome/Edge 120+, Safari 15.4+, and Firefox 53+. Are `-webkit-mask-*` fallbacks present only if older Chromium or Safari versions are in scope, and declared before the standard properties?
   ```css
-  /* Check for both declarations */
+  /* Only when pre-2024 Chromium/Safari are supported */
   -webkit-mask-image: linear-gradient(...);
   mask-image: linear-gradient(...);
   ```
-- [ ] **Mask Property Match:** Do `-webkit-mask-size`, `-webkit-mask-repeat`, and `-webkit-mask-position` match standard properties?
-- [ ] **Compositing Keywords:** If using multi-mask compositing, are standard `mask-composite` (`add`, `subtract`, `intersect`) paired with legacy WebKit equivalents (`-webkit-mask-composite: source-over`, `destination-out`)?
+- [ ] **Mask Property Match:** If legacy fallbacks are kept, do `-webkit-mask-size`, `-webkit-mask-repeat`, and `-webkit-mask-position` match the standard properties?
+- [ ] **Compositing Keywords:** If using multi-mask compositing, does `mask-composite` use the standard keywords (`add`, `subtract`, `intersect`, `exclude`)? If a legacy `-webkit-mask-composite` fallback is required, is each keyword mapped deliberately to its Porter-Duff equivalent (e.g., `exclude` to `xor`) and verified visually, since the right subtract keyword depends on layer order?
 - [ ] **Polygon Coordinate Units:** Are percentage (`%`) or `calc()` units used for responsive polygon coordinates rather than fixed hardware pixels?
 
 ---
@@ -46,9 +46,9 @@ Use this diagnostic checklist when auditing or implementing CSS `clip-path`, `ma
 ## 4. Stacking Context & Rendering Performance
 
 - [ ] **Stacking Context Side-Effects:** Has the element's new Stacking Context been checked against sibling `z-index` layering and dropdown popovers?
-- [ ] **Compositor Layer Promotion:** Does animating `clip-path` or mask custom properties use `will-change: clip-path` or WAAPI to run smoothly on GPU compositor threads?
+- [ ] **Animation Cost:** Are `clip-path` or mask animations kept short and limited to small areas? They generally repaint on every frame on the main thread, and `will-change` does not guarantee compositor acceleration; profile them in the Performance panel.
 - [ ] **Subpixel Anti-Aliasing:** Are clipped vector paths crisp without pixelation or aliasing artifacts across high-DPI (Retina) and standard displays?
-- [ ] **Scroll Performance:** Do edge-masked scroll containers maintain 60fps/120fps smooth touch scrolling without frame drops?
+- [ ] **Scroll Performance:** Do edge-masked scroll containers scroll smoothly on a throttled mid-range device, with no dropped frames in a Performance trace?
 
 ---
 

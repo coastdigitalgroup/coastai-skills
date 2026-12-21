@@ -39,15 +39,15 @@ CSS CUSTOM HIGHLIGHT API PIPELINE:
                  (Zero DOM Mutation)                                (Zero Layout / Reflow)
 ```
 
-### Measured Performance Benchmarks (5,000 Text Nodes / 250 Matches)
+### Qualitative Comparison (measure your own content for real numbers)
 
-| Metric | Legacy `innerHTML` Replace | Legacy `Range.surroundContents()` | Native `CSS.highlights` |
+| Aspect | Legacy `innerHTML` Replace | Legacy `Range.surroundContents()` | Native `CSS.highlights` |
 | :--- | :--- | :--- | :--- |
-| **Execution Time** | 42.5 ms | 18.2 ms | **0.45 ms** (95x faster) |
-| **Main Thread Reflows** | Forced (Full Recalculation) | Forced (N Layout passes) | **0 (Zero Reflows)** |
-| **Contenteditable Caret** | Collapsed / Reset to Start | Shifted / Lost | **Preserved Perfectly** |
-| **User Selection State** | Cleared / Destroyed | Collapsed | **Uninterrupted** |
-| **Memory Consumption** | High (250 new DOM nodes) | High (250 wrapper spans) | **Minimal (Lightweight Ranges)** |
+| **Work per Update** | Re-parses and rebuilds the subtree | Splits text nodes and inserts one element per match | Creates `Range` objects only; repaint, no layout |
+| **Style / Layout** | Recalculation and layout for the rebuilt subtree | Recalculation and layout for every inserted element | **None** (paint only) |
+| **Contenteditable Caret** | Lost (nodes replaced) | Often shifted or lost | **Preserved** |
+| **User Selection State** | Cleared | Often collapsed | **Preserved** |
+| **DOM Footprint** | New nodes for the whole subtree | One wrapper element per match | **No new DOM nodes** |
 
 ---
 
@@ -62,8 +62,8 @@ When defining highlight background and text colors in `::highlight()`, ensure th
 /* WCAG AA Compliant Search Highlight */
 ::highlight(search-primary) {
   background-color: #fef08a; /* Yellow-200 */
-  color: #854d0e;            /* Yellow-900 -> 7.2:1 Contrast Ratio */
-  text-decoration: underline decorative #ca8a04;
+  color: #854d0e;            /* Yellow-800 -> about 5.9:1 Contrast Ratio */
+  text-decoration: underline 2px #ca8a04;
 }
 ```
 
@@ -105,7 +105,7 @@ You MUST complement visual custom highlights with an `aria-live="polite"` status
 | :--- | :--- | :--- |
 | **Chromium (Chrome, Edge, Opera)** | **v105+** | September 2022 |
 | **Apple Safari (WebKit)** | **v17.2+** | December 2023 |
-| **Mozilla Firefox (Gecko)** | **v125+** | April 2024 |
+| **Mozilla Firefox (Gecko)** | **around v140** (confirm current support data) | 2025 |
 | **iOS Safari / iPadOS** | **v17.2+** | December 2023 |
 | **Android Chrome** | **v105+** | September 2022 |
 
@@ -115,7 +115,7 @@ You MUST complement visual custom highlights with an `aria-live="polite"` status
 
 ## 5. Range Lifetime & Invalidation Rules
 
-1. **Text Node Re-parenting:** If a text node referenced by a `Range` is moved to a new parent DOM node, the `Range` maintains its offset boundary values relative to that text node.
-2. **Text Content Modification:** Editing text inside a text node DOES NOT invalidate the `Range` object, but character offsets will shift. If text prior to the range is deleted, the range will highlight incorrect character offsets.
-3. **Node Deletion / Removal:** If a text node referenced in a `Range` is completely removed from the document (`element.remove()`), the range becomes detached. Garbage collection will collect detached ranges once removed from `CSS.highlights`.
+1. **Text Node Re-parenting:** Moving a text node is a removal plus an insertion, so the boundary points of any live `Range` inside it are reset to the old parent (the range collapses). Recompute ranges after moving nodes.
+2. **Text Content Modification:** Live `Range` objects adjust their offsets for character-level edits (`insertData()`, `deleteData()`, `replaceData()`, typing in `contenteditable`), but replacing a text node's whole value (`node.data = ...`, `textContent = ...`) collapses ranges inside it to the start. Re-rendered content always needs fresh ranges.
+3. **Node Deletion / Removal:** If a text node referenced in a `Range` is removed from the document (`element.remove()`), the live range's boundary points move to the removed node's parent and the range collapses, so the highlight silently disappears. Remove stale ranges from their `Highlight` so they can be garbage collected.
 4. **Best Practice:** Attach a `MutationObserver` or input event listener to recompute character offsets (`findTextRanges()`) whenever document content mutates.

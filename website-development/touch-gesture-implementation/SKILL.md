@@ -78,7 +78,9 @@ scrolling) and which gestures are surrendered to custom JavaScript tracking.
 
 - For horizontal swipes (`swipe-x`): apply `touch-action: pan-y`. This allows native vertical page scrolling while delegating horizontal drag detection to JS.
 - For 2D pan/zoom (`pan-2d` / `pinch-zoom`): apply `touch-action: none`. This blocks default viewport pan and pinch zoom on that element.
-- For interactive controls (`button`): apply `touch-action: manipulation` to eliminate double-tap zoom delay while preserving scrolling.
+- For interactive controls (`button`): apply `touch-action: manipulation` to disable double-tap-to-zoom on the control while preserving scrolling and pinch zoom. (Pages with `width=device-width` already have no tap delay in current browsers.)
+
+Calling `preventDefault()` in a `pointermove` handler does **not** stop touch scrolling or zooming; once the browser starts a native pan it fires `pointercancel`. `touch-action` is the only declarative way to keep the gesture in JavaScript.
 
 ```css
 .swipeable-card {
@@ -161,7 +163,7 @@ handlePointerMove(e) {
 
 ### 4. Calculate Instantaneous Velocity & Momentum Flick Detection
 
-Do not rely solely on displacement distance to trigger actions. Track timestamped pointer positions to calculate instantaneous velocity (`px/ms`). A short distance travel combined with high velocity should trigger gesture completion (a "flick").
+Do not rely solely on displacement distance to trigger actions. Track timestamped pointer positions to calculate velocity (`px/ms`). A short distance travel combined with high velocity should trigger gesture completion (a "flick"). Two consecutive samples are noisy, and a finger that pauses before lifting leaves a stale value, so in production average over the samples from the last ~100ms and treat velocity as zero if the last `pointermove` is older than that.
 
 $$\text{velocity}_x = \frac{x_{\text{current}} - x_{\text{previous}}}{t_{\text{current}} - t_{\text{previous}}}$$
 
@@ -190,7 +192,8 @@ handlePointerUp(e) {
   const isDistanceMet = Math.abs(totalDeltaX) > 120;
 
   if (isFlick || isDistanceMet) {
-    const direction = totalDeltaX > 0 || velocityX > 0 ? 'right' : 'left';
+    // A flick's direction comes from its velocity; a slow drag's from its displacement
+    const direction = (isFlick ? velocityX : totalDeltaX) > 0 ? 'right' : 'left';
     this.completeGesture(direction);
   } else {
     this.resetGesture();
@@ -234,9 +237,9 @@ destroy() {
 }
 ```
 
-### 7. Provide Keyboard Accessibility Controls
+### 7. Provide Keyboard and Single-Pointer Alternatives
 
-Touch gestures must not lock out keyboard and screen reader users. Always bind equivalent keyboard shortcuts (e.g. `ArrowLeft`/`ArrowRight` for swipeable cards, `+`/`-` or `PageUp`/`PageDown` for pan/zoom).
+Touch gestures must not lock out keyboard, screen reader, switch, or limited-dexterity users. WCAG 2.5.1 Pointer Gestures (A) requires a single-pointer, non-path alternative for multipoint and path-based gestures (pinch, swipe), and WCAG 2.5.7 Dragging Movements (AA) requires a non-dragging alternative for drag interactions. Provide visible buttons ("Dismiss", "Zoom in", "Previous"/"Next") as the primary alternative; a screen reader user's swipe is consumed by the screen reader and never reaches your handlers. Additionally bind keyboard keys on a focusable element (`tabindex="0"` with an appropriate role and accessible name), e.g. `ArrowLeft`/`ArrowRight` for swipeable cards and `+`/`-` for zoom.
 
 ```javascript
 element.addEventListener('keydown', (e) => {
@@ -265,7 +268,7 @@ element.addEventListener('keydown', (e) => {
 ## Constraints
 
 - **Pointer Capture Support:** Always invoke `element.hasPointerCapture(pointerId)` before attempting `releasePointerCapture(pointerId)` to avoid `DOMException` errors on uncaptured pointers.
-- **Passive Listener Conflicts:** Do NOT set `{ passive: true }` on `pointermove` if you plan to call `event.preventDefault()`. Conversely, prefer CSS `touch-action` over `event.preventDefault()` whenever possible as modern browsers handle `touch-action` on the compositor thread.
+- **Scroll Prevention Belongs to `touch-action`:** `preventDefault()` on pointer events cannot cancel native panning or zooming. Use CSS `touch-action` (evaluated when the touch starts, so set it before `pointerdown`, not dynamically mid-gesture). Only legacy `touchmove` listeners registered with `{ passive: false }` can cancel scrolling, and they block the compositor; avoid them.
 - **Text Selection Junk:** Always set `user-select: none` (`-webkit-user-select: none`) on gesture targets to prevent text highlight highlights during touch drags.
 - **Reduced Motion Compliance:** Check `window.matchMedia('(prefers-reduced-motion: reduce)')`. Disable spring or inertia transition animations for users who request reduced motion, instantly applying final positions instead.
 
@@ -285,7 +288,7 @@ element.addEventListener('keydown', (e) => {
 - **Vertical Scroll Blockage:** Setting `touch-action: none` on a wide horizontal container, preventing mobile users from scrolling down the page when placing their thumb on the container.
 - **Ignoring Velocity (The Distance Fallback Trap):** Requiring users to drag a card >200px to dismiss it, making snappy flick gestures fail and feel unresponsive.
 - **Multi-Touch Race Conditions:** Storing pointer position as a single global object instead of mapping active pointers by `e.pointerId`, causing erratic jumping when a second finger touches the screen.
-- **Keyboard Exclusion:** Creating gesture-only swipe interfaces without ARIA role bindings or keyboard equivalents, leaving screen reader and keyboard users unable to operate the feature.
+- **Gesture-Only Operation:** Creating swipe or pinch interfaces without visible button alternatives or keyboard equivalents, failing WCAG 2.5.1 and 2.5.7 and leaving screen reader, keyboard, and switch users unable to operate the feature.
 
 ---
 
@@ -296,3 +299,5 @@ element.addEventListener('keydown', (e) => {
 - [ ] **Velocity Flick Test:** Perform a rapid short flick gesture (<50px travel, fast speed). Confirm the gesture completes successfully based on velocity calculation.
 - [ ] **Multi-Touch Pinch Scale Test:** Place two fingers on a pinch target, adjust spacing, and verify smooth zoom scaling around the calculated focal center point without viewport layout shift.
 - [ ] **Keyboard Equivalence Audit:** Focus the target element using `Tab` key and press `ArrowLeft`/`ArrowRight`. Verify the exact same UI state transition occurs smoothly.
+- [ ] **Single-Pointer Alternative Audit:** With a mouse, complete every swipe, drag, and pinch action using only single clicks on visible controls (no dragging).
+- [ ] **Screen Reader Test:** With VoiceOver (iOS) or TalkBack enabled, confirm every gesture action is reachable through a focusable control.

@@ -4,13 +4,13 @@ Use this checklist to ensure a CSS Grid implementation is performant, accessible
 
 ## 1. Intrinsic Responsiveness
 - [ ] Does the grid use `auto-fit` or `auto-fill` where appropriate to reduce media query count?
-- [ ] Are `minmax()` values used to prevent content squishing or overflow?
+- [ ] Are `minmax()` values used to prevent content squishing or overflow, with a `min(<size>, 100%)` guard on the minimum (e.g., `minmax(min(300px, 100%), 1fr)`)?
 - [ ] Does the layout handle extremely small viewports (e.g., 320px) without horizontal scrolling?
 - [ ] Is `min-width: 0` applied to grid items containing overflowing content (like long strings or large images)?
 
 ## 2. Accessibility & Semantics
 - [ ] Does the visual order of elements match the DOM order?
-- [ ] If the `order` property is used, does it disrupt the logical tab sequence?
+- [ ] If `order`, explicit line placement, `grid-template-areas`, or `grid-auto-flow: dense` reorders items, does the logical tab sequence still make sense (WCAG 1.3.2, 2.4.3)?
 - [ ] Are named areas (`grid-template-areas`) used for clarity in complex layouts?
 - [ ] Are headings (`h1`-`h6`) in a logical order within the grid structure?
 

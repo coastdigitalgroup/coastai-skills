@@ -6,16 +6,18 @@
  * @param {Object} callbacks - Optional success and error callbacks.
  */
 async function copyToClipboard(text, { onSuccess, onError } = {}) {
-  // Check for Clipboard API support
+  // Check for Clipboard API support (undefined outside secure contexts).
+  // Call this synchronously from the click handler: awaiting other work
+  // first can use up the user activation in Safari.
   if (!navigator.clipboard) {
     console.error('Clipboard API not available');
     if (onError) onError('API_UNAVAILABLE');
     return;
   }
 
-  // Check for secure context (required by most browsers for Clipboard API)
+  // Check for secure context (HTTPS or localhost; required for the Clipboard API)
   if (!window.isSecureContext) {
-    console.error('Clipboard access requires a secure context (HTTPS)');
+    console.error('Clipboard access requires a secure context (HTTPS or localhost)');
     if (onError) onError('NOT_SECURE_CONTEXT');
     return;
   }

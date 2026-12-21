@@ -109,10 +109,14 @@ Control task lifecycle, cancel redundant operations, and escalate priority when 
 const controller = new TaskController({ priority: 'background' });
 
 // Schedule initial background search task
-const searchPromise = scheduler.postTask(
-  ({ signal }) => fetchAndRenderSearch(signal),
-  { signal: controller.signal }
-);
+// postTask calls the callback with no arguments; close over the signal instead
+const searchPromise = scheduler
+  .postTask(() => fetchAndRenderSearch(controller.signal), {
+    signal: controller.signal
+  })
+  .catch((err) => {
+    if (err.name !== 'AbortError') throw err; // aborts are expected
+  });
 
 // Escalation trigger: User clicks search input or submits query
 function onUserFocusSearch() {
@@ -142,7 +146,7 @@ function onNewQueryEntered() {
 
 ## Constraints
 
-- **Browser Support Requirements:** `scheduler.postTask` is supported natively in Chrome/Edge 94+, Firefox 101+ (flagged), and Safari 18.2+. `scheduler.yield()` is supported in Chrome/Edge 129+. Always provide graceful fallbacks using `MessageChannel` or `setTimeout` for unsupporting runtimes.
+- **Browser Support Requirements:** `scheduler.postTask` shipped in Chromium 94 and `scheduler.yield()` in Chromium 129; Firefox has since added support, and Safari had not shipped either at the time of writing. Feature-detect every call and provide fallbacks (`setTimeout` or `MessageChannel` for yielding and ordinary tasks; `requestIdleCallback` with a `setTimeout` fallback for background work). Confirm current support before dropping a fallback.
 - **Priority Inversion Avoidance:** Avoid queuing `user-blocking` tasks inside continuous loops, as this defeats scheduler priority queues and starves browser rendering.
 - **Abort Signal Rejection Handling:** Cancelled tasks throw an `AbortError`. Applications must handle rejected task promises (e.g., via `.catch()` or `try/catch`) to avoid unhandled promise rejections.
 - **Execution Overhead:** Avoid scheduling granular tasks that execute in under 0.1ms; overhead from task creation can outweigh benefits. Group micro-tasks into 5ms–10ms chunks before yielding.

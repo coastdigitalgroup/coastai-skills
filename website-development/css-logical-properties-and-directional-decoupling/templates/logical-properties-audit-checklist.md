@@ -83,12 +83,12 @@ Convert physical borders and corner radii:
 - [ ] Confirm avatar/thumbnail floating moves to the right side of content cards.
 - [ ] Confirm absolute badges and close buttons shift from top-right to top-left.
 - [ ] Confirm accent borders (e.g. `border-inline-start`) mirror to the right border in RTL.
-- [ ] Confirm directional icons (arrows, chevrons, pagination controls) flip horizontal orientation via `transform: scaleX(-1)`.
+- [ ] Confirm directional icons (arrows, chevrons, pagination controls) flip horizontal orientation via `transform: scaleX(-1)` (e.g., `.icon-chevron:dir(rtl)`), and that non-directional icons (checkmarks, clocks, media play buttons) are not mirrored.
 
 ### 3. Vertical Writing Mode Verification (`writing-mode: vertical-rl`)
 - [ ] Test section or container with `writing-mode: vertical-rl`.
 - [ ] Confirm `inline-size` governs vertical height and `block-size` governs horizontal width as expected.
-- [ ] Confirm scrollable containers utilize `overflow-inline: auto` without layout breakage.
+- [ ] Confirm scrollable containers scroll correctly. `overflow-inline`/`overflow-block` have limited engine support (Firefox only at the time of writing), so containers must keep physical `overflow-x`/`overflow-y` declarations as the baseline.
 
 ---
 

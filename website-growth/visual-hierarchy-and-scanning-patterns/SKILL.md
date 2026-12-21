@@ -109,9 +109,11 @@ Verify the new layout against the growth heuristics below.
 
 - **The "Rule of One":** Each screen-view (at the fold) should have exactly
   ONE primary visual focal point.
-- **Left-to-Right Priority:** In Western markets, place the most important
-  starting information (Logo/Value Prop) on the top-left and the final action
-  (CTA) on the bottom-right or center.
+- **Reading-Direction Priority:** In left-to-right languages, place the most
+  important starting information (Logo/Value Prop) on the top-left and the
+  final action (CTA) on the bottom-right or center. Mirror this for
+  right-to-left languages (Arabic, Hebrew) by using logical CSS properties
+  rather than fixed left/right positioning.
 - **The Isolation Effect:** An element that stands out from its peers (via
   color or size) will be remembered best. Use this for the "Recommended"
   pricing plan or the primary CTA.
@@ -122,8 +124,11 @@ Verify the new layout against the growth heuristics below.
 
 - **Brand Guidelines:** Visual hierarchy changes must respect the existing
   brand palette, typography, and logo usage.
-- **Accessibility (WCAG):** Increasing contrast for hierarchy must maintain
-  minimum contrast ratios (4.5:1 for normal text) for readability.
+- **Accessibility (WCAG):** De-emphasizing elements for hierarchy must not drop
+  below minimum contrast ratios: 4.5:1 for normal text, 3:1 for large text
+  (WCAG 1.4.3), and 3:1 for UI component boundaries and meaningful icons
+  (WCAG 1.4.11). Build hierarchy with size, weight, and space before lowering
+  contrast.
 - **Device Responsiveness:** The hierarchy must be re-validated for mobile,
   where the F-pattern often collapses into a simple vertical scan.
 

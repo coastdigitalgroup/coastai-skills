@@ -75,7 +75,8 @@ Within a subgrid container:
 
 ### 4. Padding, Borders, and Margins on Subgrid Elements
 - Padding, borders, and margins added to a subgrid container element are applied at the edges of the subgrid span.
-- The start and end track lines of the subgrid align with the content area of the subgrid element, expanding the parent track size if necessary to accommodate padding/border dimensions.
+- The start and end track lines of the subgrid align with the content area of the subgrid element: the browser adds the padding/border/margin to the subgrid's first and last tracks, expanding the parent track size if necessary. Alignment still holds across cards that share the same padding; cards with different padding values will misalign their first and last rows. (`box-sizing` has no effect on this.)
+- A subgrid cannot create implicit tracks. If it has more children than the tracks it spans, the extra children are placed in its last track and overlap, so the span must match the number of sections (keep it fixed at the maximum and leave empty tracks when a section is optional).
 
 ---
 

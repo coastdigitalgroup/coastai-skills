@@ -22,7 +22,7 @@ Use this checklist to audit, verify, and debug Long Animation Frames (LoAF) API 
   - [ ] `styleAndLayoutDuration` (`entry.duration - (entry.styleAndLayoutStart - entry.startTime)`)
 - [ ] **Script Attribution Parsing:**
   - [ ] Are `entry.scripts` array items iterated?
-  - [ ] Is `script.invokerType` (`user-callback`, `event-listener`, `promise-resolve`, `base-render`) checked?
+  - [ ] Is `script.invokerType` (`user-callback`, `event-listener`, `resolve-promise`, `classic-script`) checked?
   - [ ] Is `script.sourceURL` extracted and parsed?
   - [ ] Is `script.sourceFunctionName` handled with an `'(anonymous)'` fallback?
 - [ ] **Forced Synchronous Layout Detection:**

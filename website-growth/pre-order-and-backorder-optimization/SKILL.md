@@ -75,7 +75,7 @@ This skill eliminates pre-order friction by implementing transparent delivery wi
 ┌────────────────────────────────────────────────────────────────────────┐
 │                   5. Measurement & A/B Validation                      │
 │   Track Pre-Order Conversion Rate, Cancellation Rate, & Chargebacks    │
-└───────────────────────────────────┬────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Supply Chain & Delivery Timeline Audit
@@ -96,10 +96,10 @@ Select a payment mechanics model aligned with lead time and item price point.
 
 - **Model A: Pay Full Amount Upfront (Standard)**
   - *Best for:* Short lead times (<30 days), lower price points (<$150), and established brands with high trust.
-  - *UX Requirement:* Explicit visual callout stating *"Payment charged today. Guaranteed delivery window: Oct 15 – Oct 25."*
+  - *UX Requirement:* Explicit visual callout stating *"Payment charged today. Estimated delivery window: Oct 15 – Oct 25."*
 - **Model B: Pay on Fulfillment (Deferred Capture)**
   - *Best for:* Medium-to-long lead times (30–90 days) and high price points (>$250).
-  - *UX Requirement:* Card tokenized at checkout with $0 or nominal $1 auth; explicit disclaimer *"Your card will not be charged until your order ships."*
+  - *UX Requirement:* Card saved at checkout with a $0 verification (or the processor's setup flow, such as a Stripe SetupIntent), then charged as a merchant-initiated transaction at dispatch; explicit disclaimer *"Your card will not be charged until your order ships."* Plan for failed charges at dispatch (expired or replaced cards) with a payment-update email and a hold on shipment.
 - **Model C: Partial Deposit (20–30% Down)**
   - *Best for:* Custom, made-to-order, or high-value items (>$500) where capital is required for manufacturing.
   - *UX Requirement:* Clear breakdown: *"Pay $50 deposit today. Remaining $200 charged automatically upon dispatch."*
@@ -111,9 +111,10 @@ Design clear, reassuring, and accessible UI controls on PDPs and cart drawers.
 - **PDP Buy Box Elements:**
   - **Primary CTA Button:** Replace standard "Add to Cart" with specific, action-oriented copy: `"Pre-Order Now — Ships Oct 15"` or `"Reserve Batch #1"`. Never use generic "Submit" or ambiguous "Buy Now".
   - **Delivery Window Badge:** Position a high-contrast badge directly above or below the CTA:
-    - 📦 *"Pre-Order Item: Expected Dispatch Oct 15 – Oct 25"*
+    - *"Pre-Order Item: Expected Dispatch Oct 15 – Oct 25"*
   - **Batch Allocation Counter (Scarcity & Social Proof):**
-    - ⚡ *"Batch 1 Allocation: 82% Reserved (Only 18 spots remaining before Batch 2 pricing/timeline)"*
+    - *"Batch 1 Allocation: 82% Reserved (Only 18 spots remaining before Batch 2 pricing/timeline)"*
+    - Drive the counter from real reservation data; an invented or static counter is a deceptive scarcity claim (see `urgency-and-scarcity-optimization`).
 - **Cart Drawer & Checkout Transparency:**
   - Mark pre-order items with a prominent **[PRE-ORDER]** tag in line-item titles.
   - Display expected shipping date range next to the item thumbnail in the cart drawer and checkout order summary.
@@ -124,9 +125,9 @@ Design clear, reassuring, and accessible UI controls on PDPs and cart drawers.
 Eliminate buyer's remorse and prevent credit card disputes before they happen.
 
 - **The "3-Point Pre-Order Guarantee":** Place clear microcopy adjacent to the pre-order CTA:
-  - 🔒 **Price Lock:** *"Guaranteed lowest price — lock in launch discount today."*
-  - 🔄 **Easy Cancellation:** *"Change your mind? Cancel anytime in 1 click before shipment for a 100% full refund."*
-  - 📩 **Proactive Updates:** *"Bi-weekly status updates sent straight to your email."*
+  - **Price Lock:** *"Your price is locked at today's launch price."* (Do not promise "lowest price" unless you will honor it against every later discount.)
+  - **Easy Cancellation:** *"Change your mind? Cancel anytime in 1 click before shipment for a 100% full refund."*
+  - **Proactive Updates:** *"Bi-weekly status updates sent straight to your email."*
 - **Self-Serve Order Portal & Status Tracking:**
   - Provide a 1-click customer portal link in confirmation emails where buyers can update shipping addresses or cancel the order instantly without emailing support.
 
@@ -135,18 +136,18 @@ Eliminate buyer's remorse and prevent credit card disputes before they happen.
 Run controlled A/B tests to verify conversion lift and monitor guardrail metrics.
 
 - **Primary Success Metrics:** Pre-Order PDP Conversion Rate, Pre-Order Revenue, Pre-Order Checkout Completion Rate.
-- **Guardrail Metrics:** Pre-Order Cancellation Rate, Support Ticket Volume per 100 orders, Payment Chargeback/Dispute Rate (<0.5% target).
+- **Guardrail Metrics:** Pre-Order Cancellation Rate, Support Ticket Volume per 100 orders, Payment Chargeback/Dispute Rate (kept well below processor thresholds).
 
 ---
 
 ## Decision Rules
 
 ### 1. Payment Model Decision Matrix
-- **Rule:** If lead time is **under 30 days**, use **Pay Full Amount Upfront** with a 100% refund guarantee. If lead time is **30 to 90 days**, default to **Pay-on-Fulfillment** or **Deposit Model**. If lead time exceeds **90 days**, NEVER charge full price upfront unless required by custom production economics AND explicit FTC 30-day rule disclosures are accepted during checkout.
-- **Rationale:** Charging full price 90+ days in advance without deferred billing increases pre-order cancellation rates by over 40% and leads to severe payment processor chargeback flags.
+- **Rule:** If lead time is **under 30 days**, use **Pay Full Amount Upfront** with a 100% refund guarantee. If lead time is **30 to 90 days**, default to **Pay-on-Fulfillment** or **Deposit Model**. If lead time exceeds **90 days**, do not charge full price upfront unless custom production economics require it; in that case state the shipping date clearly before payment, have a reasonable basis for it, and offer cancellation with a full refund. A checkout checkbox does not waive the customer's rights under the FTC Mail, Internet, or Telephone Order Merchandise Rule.
+- **Rationale:** The longer money is held before delivery, the more time there is for delays, changed minds, and card replacements, which raises cancellation and dispute exposure; processors may also hold reserves against long-dated pre-order revenue.
 
 ### 2. Delivery Date Range Framing
-- **Rule:** Always present delivery timelines as a **10-to-14-day window** (e.g., *"Ships Oct 15 – Oct 28"*) rather than a single fixed date (e.g., *"Ships Oct 15"*) or vague timeframe (e.g., *"Fall 2024"*).
+- **Rule:** Always present delivery timelines as a **10-to-14-day window** (e.g., *"Ships Oct 15 – Oct 28"*) rather than a single fixed date (e.g., *"Ships Oct 15"*) or vague timeframe (e.g., *"Coming this fall"*).
 - **Rationale:** Single fixed dates create customer frustration if logistics shift by 24 hours. Vague terms ("Fall") trigger commitment hesitation. A bounded date window manages expectation while providing operational cushion.
 
 ### 3. Mixed-Cart Handling Rules
@@ -161,9 +162,9 @@ Run controlled A/B tests to verify conversion lift and monitor guardrail metrics
 
 ## Constraints
 
-- **FTC Mail, Internet, or Telephone Order Merchandise Rule (30-Day Rule):** In the United States, if a merchant accepts upfront payment without a stated shipping date, items must ship within 30 days. If delays occur, merchants MUST notify customers and offer a choice to consent to the delay or receive a prompt 100% refund.
-- **Payment Gateway Deferred Hold Policies:** Credit card authorization holds typically expire after 7 to 30 days depending on the card brand (Visa/Mastercard). Deferred billing requires tokenized vaulting or recurring billing processor support.
-- **Processor Risk Limits:** Payment processors (Stripe, Shopify Payments, PayPal) flag accounts with pre-order delivery windows exceeding 90 days if chargeback rates cross 0.75%.
+- **FTC Mail, Internet, or Telephone Order Merchandise Rule:** In the United States, a seller must have a reasonable basis for any shipping time it states, and must ship within 30 days when no time is stated. If it cannot ship on time, it must notify the customer and offer the choice to accept the delay or cancel for a prompt full refund. Confirm the current rule text and the equivalent rules in each other market (for example, EU and UK distance-selling withdrawal rights also apply to pre-orders).
+- **Payment Gateway Deferred Hold Policies:** Card authorization holds expire; for online card payments the default window is often about 7 days, with longer windows only for specific merchant categories or extended-authorization products. Confirm the window with your processor. Deferred billing beyond it requires a saved payment method and a new charge at dispatch.
+- **Processor Risk Limits:** Card network monitoring programs and processor risk teams set dispute-ratio thresholds, and some processors restrict long-dated pre-orders or hold reserves against them. Confirm current thresholds and pre-order terms with your processor before launch.
 
 ---
 
@@ -179,7 +180,7 @@ Run controlled A/B tests to verify conversion lift and monitor guardrail metrics
 
 | Failure Pattern | Mechanism | Impact | Correction |
 | :--- | :--- | :--- | :--- |
-| **The "Vague Date" Trap** | Using phrases like "Ships Soon" or "Coming Fall" on the CTA button. | Shoppers hesitate due to uncertainty; PDP conversion drops by 30–50%. | Display explicit 10-day estimated shipping windows (e.g., "Ships Nov 1 – Nov 10"). |
+| **The "Vague Date" Trap** | Using phrases like "Ships Soon" or "Coming Fall" on the CTA button. | Shoppers hesitate due to uncertainty and PDP conversion suffers. | Display explicit 10-day estimated shipping windows (e.g., "Ships Nov 1 – Nov 10"). |
 | **Silent Delay Ghosting** | Missing the promised dispatch date without notifying pre-order buyers. | Triggers panic, support ticket spikes, chargebacks, and brand reputation damage. | Trigger automated email/SMS delay alerts 5 days BEFORE the original window closes with revised dates and 1-click refund button. |
 | **Hidden Payment Terms** | Charging full price upfront without disclosing payment timing until checkout. | High checkout abandonment at the payment step. | Add explicit microcopy directly below the PDP button: "Full payment charged today. Ships Oct 15." |
 | **Mixed-Cart Friction** | Holding in-stock items until the pre-order item is ready without giving the buyer a choice. | Customer dissatisfaction and support complaints about "missing" items. | Offer split shipping options in the cart drawer with transparent cost breakdowns. |
@@ -193,16 +194,16 @@ Run controlled A/B tests to verify conversion lift and monitor guardrail metrics
 
 1. **Pre-Order PDP Conversion Rate:**
    - *Formula:* `(Completed Pre-Order Purchases / Unique Pre-Order PDP Views) * 100`
-   - *Target:* **+15% to +35% relative lift** over unoptimized pre-order PDP baselines.
+   - *Target:* A statistically significant lift over the pre-change baseline in an A/B test; set the minimum detectable effect before the test.
 2. **Pre-Order Cancellation Rate:**
    - *Formula:* `(Cancelled Pre-Orders / Total Pre-Orders Placed) * 100`
-   - *Target:* **< 8% total cancellations** (reduction of 25–50% from baseline).
+   - *Target:* A reduction from the baseline cancellation rate for comparable launches; track by lead-time bucket, since longer lead times cancel more.
 3. **Pre-Order Delivery Support Inquiries:**
    - *Formula:* `(Pre-Order Delivery Inquiry Tickets / Total Pre-Orders Placed) * 100`
-   - *Target:* **< 5 inquiry tickets per 100 pre-orders**.
+   - *Target:* Fewer tickets per 100 pre-orders than the baseline; a rise after a delay notice means the notice was unclear.
 4. **Chargeback / Payment Dispute Rate:**
    - *Formula:* `(Disputed Pre-Order Charges / Total Pre-Order Transactions) * 100`
-   - *Target:* **< 0.25%** (well within payment processor safety thresholds of 0.75%).
+   - *Target:* Well below your processor's and the card networks' current monitoring thresholds; confirm those thresholds with the processor.
 
 ### Verification Checklist
 

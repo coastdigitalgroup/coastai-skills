@@ -54,7 +54,11 @@
       }
 
       .option {
-        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+        min-height: 44px; /* Tap-friendly option rows */
+        padding: 0 0.5rem;
+        box-sizing: border-box;
         cursor: pointer;
       }
 
@@ -126,6 +130,7 @@
           this.listbox = document.getElementById(listboxId)
           this.status = document.getElementById(statusId)
           this.data = data
+          this.selectedValue = null
           this.highlightedIndex = -1
           this.filteredItems = []
 
@@ -135,23 +140,28 @@
         init() {
           this.input.addEventListener('input', () => this.onInput())
           this.input.addEventListener('keydown', (e) => this.onKeyDown(e))
-          this.input.addEventListener('blur', () => this.onBlur())
+          this.input.addEventListener('blur', () => this.closeListbox())
 
-          // Close on click outside
-          document.addEventListener('click', (e) => {
-            if (!this.input.parentElement.contains(e.target)) {
-              this.closeListbox()
-            }
-          })
+          // Keep focus on the input when an option is pressed, so the blur
+          // handler does not close the listbox before the click registers
+          this.listbox.addEventListener('mousedown', (e) => e.preventDefault())
+
         }
 
-        onInput() {
+        isOpen() {
+          return this.input.getAttribute('aria-expanded') === 'true'
+        }
+
+        filter() {
           const value = this.input.value.toLowerCase()
           this.filteredItems = this.data.filter((item) =>
             item.toLowerCase().includes(value)
           )
-
           this.renderListbox()
+        }
+
+        onInput() {
+          this.filter()
           this.openListbox()
           this.updateStatus()
         }
@@ -160,11 +170,25 @@
           switch (e.key) {
             case 'ArrowDown':
               e.preventDefault()
+              // Open the listbox first if it is closed, then move the highlight
+              if (!this.isOpen()) {
+                this.filter()
+                this.openListbox()
+                this.updateStatus()
+              }
               this.moveHighlight(1)
               break
             case 'ArrowUp':
               e.preventDefault()
-              this.moveHighlight(-1)
+              if (this.isOpen()) this.moveHighlight(-1)
+              break
+            case 'Home':
+            case 'End':
+              // Only while the listbox is open; otherwise Home/End move the text caret
+              if (this.isOpen() && this.filteredItems.length > 0) {
+                e.preventDefault()
+                this.setHighlight(e.key === 'Home' ? 0 : this.filteredItems.length - 1)
+              }
               break
             case 'Enter':
               if (this.highlightedIndex >= 0) {
@@ -173,22 +197,24 @@
               }
               break
             case 'Escape':
-              this.closeListbox()
+              // Close if open; if already closed, clear the input
+              if (this.isOpen()) {
+                this.closeListbox()
+              } else {
+                this.input.value = ''
+              }
               break
+            // Tab is not handled: focus leaves normally and blur closes the listbox
           }
-        }
-
-        onBlur() {
-          // Delay to allow click events on options
-          setTimeout(() => this.closeListbox(), 200)
         }
 
         renderListbox() {
           this.listbox.innerHTML = ''
           this.filteredItems.forEach((item, index) => {
             const li = document.createElement('li')
-            li.id = `opt-${index}`
-            li.role = 'option'
+            li.id = `${this.listbox.id}-opt-${index}`
+            li.setAttribute('role', 'option')
+            li.setAttribute('aria-selected', item === this.selectedValue ? 'true' : 'false')
             li.className = 'option'
             li.textContent = item
             li.addEventListener('click', () => this.selectItem(item))
@@ -199,10 +225,14 @@
 
         moveHighlight(delta) {
           if (this.filteredItems.length === 0) return
+          const start = this.highlightedIndex === -1 && delta < 0 ? 0 : this.highlightedIndex
+          this.setHighlight(
+            (start + delta + this.filteredItems.length) % this.filteredItems.length
+          )
+        }
 
-          this.highlightedIndex =
-            (this.highlightedIndex + delta + this.filteredItems.length) %
-            this.filteredItems.length
+        setHighlight(index) {
+          this.highlightedIndex = index
 
           // Update visual highlight
           const options = this.listbox.querySelectorAll('.option')
@@ -219,6 +249,7 @@
         }
 
         selectItem(item) {
+          this.selectedValue = item
           this.input.value = item
           this.closeListbox()
           this.input.focus()

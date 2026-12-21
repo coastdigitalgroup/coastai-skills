@@ -75,7 +75,7 @@ To ensure screen readers and assistive technologies accurately perceive pane bou
 
 ## 4. Touch Target & WCAG 2.1 AA Compliance Checklist
 
-- [ ] **Target Size (SC 2.5.8):** All clickable master list item rows, filter buttons, and detail header actions provide a minimum touch target area of **44x44px** on touchscreens.
+- [ ] **Target Size (SC 2.5.8):** All clickable master list item rows, filter buttons, and detail header actions provide at least **24x24px** (SC 2.5.8 AA minimum) and **44x44px** on touchscreens (matches SC 2.5.5 AAA; recommended).
 - [ ] **Focus Visible (SC 2.4.7):** Active focused list items feature a high-contrast focus ring (`outline: 2px solid var(--color-focus-ring)`) meeting a minimum 3:1 contrast ratio against the card surface.
 - [ ] **Color Contrast (SC 1.4.3):** Text snippet previews, timestamps, and status badges meet the minimum contrast ratio of **4.5:1** for normal body text and **3:1** for large headings/badges.
 - [ ] **Independent Scroll Containers:** Master and Detail panes use `overflow-y: auto` with locked outer wrapper height (`height: 100vh`), eliminating global page scrollbars.

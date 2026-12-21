@@ -87,7 +87,7 @@ Define how the segmented control scales down on small viewports:
 | :--- | :--- | :--- |
 | **Primary Function** | Edits a data property or filters a list inline. | Switches between distinct layout views or panels. |
 | **Form Integration** | Integrated inside a `<form>` or acts as an input. | Outside standard forms; manages layout view modes. |
-| **ARIA Role** | Parent: `role="radiogroup"`, Child: `role="radio"` with `aria-checked="true/false"`. | Parent: `role="tablist"`, Child: `role="tab"` with `aria-selected="true/false"`. |
+| **ARIA Role** | Prefer native `<fieldset>` + visually hidden `<input type="radio">` with styled `<label>`s (arrow keys and form submission come free). Custom equivalent: parent `role="radiogroup"`, child `role="radio"` with `aria-checked="true/false"`. | Parent: `role="tablist"`, Child: `role="tab"` with `aria-selected="true/false"`. |
 | **Keyboard Navigation**| Arrow keys move selection immediately; Tab exits group. | Arrow keys move focus immediately; Space/Enter activates. |
 
 ### Visual Layout: Fixed Equal-width vs. Auto Fluid-width
@@ -100,7 +100,7 @@ Define how the segmented control scales down on small viewports:
 - **Touch Target Dimensions:** Every individual segment must provide a minimum interactive area of **24x24px** (WCAG 2.2 SC 2.5.8), but a minimum height of **40px to 44px** is strongly recommended for seamless finger taps on mobile.
 - **Focus Indicators:** Keyboard focus must be clearly visible on the currently selected segment or active focus target. Ensure focus rings do not clip or hide behind adjacent segments.
 - **No Text Wrapping:** Segment text should be single-line and must never wrap to multiple lines inside a button. This breaks the vertical rhythm and causes visual overlap.
-- **Reduced Motion:** If animated sliding indicators are implemented, respect user OS preferences via `@media (prefers-reduced-motion: reduce)` by disabling the sliding sliding effect and instantly switching opacity or outline highlights instead.
+- **Reduced Motion:** If animated sliding indicators are implemented, respect user OS preferences via `@media (prefers-reduced-motion: reduce)` by disabling the sliding effect and instantly switching opacity or outline highlights instead.
 
 ## Common Failure Patterns
 

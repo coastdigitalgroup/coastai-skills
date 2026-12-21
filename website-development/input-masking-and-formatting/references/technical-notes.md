@@ -29,9 +29,10 @@ text selection (the cursor) to the end of the string. To prevent this:
 
 ## ARIA Coordination
 
-- **`aria-placeholder`:** Use this if you want to provide a format hint that
-  persists even if the standard `placeholder` is hidden or if you are using
-  a custom input element.
+- **`aria-placeholder`:** Only for custom ARIA textboxes (`role="textbox"` on a
+  non-input element). On a native `<input>`, use `placeholder` plus a visible
+  hint linked with `aria-describedby`; neither placeholder persists once the
+  user types.
 - **`aria-invalid`:** If a user types a character that the mask allows but the
   validation doesn't (e.g., an expired year in a date), toggle
   `aria-invalid="true"`.

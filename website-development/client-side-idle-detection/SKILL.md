@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Client-Side Idle Detection and Session Lifetime Management skill provides a high-performance, resilient, and accessible protocol for tracking user inactivity. In secure web portals, SaaS dashboards, and transactional checkouts, terminating inactive sessions is a core security compliance (e.g., PCI-DSS, HIPAA) and resource-saving requirement.
+The Client-Side Idle Detection and Session Lifetime Management skill provides a high-performance, resilient, and accessible protocol for tracking user inactivity. In secure web portals, SaaS dashboards, and transactional checkouts, terminating inactive sessions is commonly required by security frameworks (for example, PCI DSS idle re-authentication and HIPAA automatic-logoff safeguards; confirm the exact timeout your regime and auditor require) and saves server resources.
 
 This skill solves:
 1. **Performance Degradation:** Preventing UI jank and main thread bloat when capturing global user inputs (clicks, keypresses, scrolls, mouse movements).
@@ -43,7 +43,7 @@ This skill solves:
 1. **Optimized Activity Monitor:** A highly responsive JS controller tracking throttled, passive global events.
 2. **Absolute Timestamp State Engine:** Time-keeping logic based on real-time epoch comparison (`Date.now()`) instead of sequential incrementing.
 3. **Cross-Tab Synchronization Channel:** A BroadcastChannel API integration broadcasting and listening for activity updates across same-origin tabs.
-4. **WCAG-Compliant Warning Dialog:** An ARIA-decorated dialog with automated focus-trapping and periodic `aria-live` countdown assertions.
+4. **WCAG-Compliant Warning Dialog:** A native modal `<dialog>` (inert background, Escape handling) with periodic `aria-live` countdown announcements and at least 20 seconds to respond.
 
 ## Workflow
 
@@ -90,10 +90,10 @@ Register event listeners globally. To prevent scroll-blocking and main-thread la
 - If the current time has surpassed the expiration timestamp during background sleep, trigger immediate silent logout without presenting the modal to avoid "modal flashes" on long-dormant tabs.
 
 ### 5. Build the Accessible WCAG Warning Dialog
-Ensure absolute compliance with WCAG Success Criterion 2.2.1:
-- **ARIA Structure:** Give the dialog `role="alertdialog"` (for high-severity interruptions) or `role="dialog"` with `aria-modal="true"`.
+Ensure compliance with WCAG Success Criterion 2.2.1 (Timing Adjustable), which requires warning the user before time expires and giving them **at least 20 seconds** to extend with a simple action, so `warningDuration` must be 20 seconds or more:
+- **ARIA Structure:** Use a native `<dialog>` opened with `showModal()`, with `role="alertdialog"` added for high-severity interruptions (see `accessible-modal-dialog`).
 - **Labeling:** Link the header and descriptive text using `aria-labelledby` and `aria-describedby`.
-- **Focus Management:** On modal entry, immediately move focus to the "Extend Session" button (not the "Log Out" button) to prevent accidental keyboard submission. Trap keyboard focus inside the modal using a `keydown` loop.
+- **Focus Management:** Put `autofocus` on the "Extend Session" button (not the "Log Out" button) so `showModal()` focuses it and accidental keyboard activation is harmless. `showModal()` makes the background inert, so no manual focus-trap loop is needed.
 - **Aria-Live Updates:** Screen readers do not automatically announce visual countdown numbers. Define a visually hidden container with `aria-live="assertive"` or `aria-live="polite"`. To prevent screen reader spam, do not announce every single second. Update and assert the countdown text at logical intervals: every 15 seconds, and once per second during the final 10 seconds.
 - **Focus Restoration:** If the user clicks "Extend Session", hide the modal and restore focus to the trigger or pre-modal active element.
 
@@ -105,6 +105,9 @@ Ensure absolute compliance with WCAG Success Criterion 2.2.1:
 - **`role="alertdialog"` vs. `role="dialog"`:**
   - *`role="alertdialog"`:* Use when the timeout warning represents a critical security state requiring immediate remediation. Screen readers will immediately interrupt any other readouts.
   - *`role="dialog"`:* Use for standard, less disruptive inactivity indicators (e.g., dynamic page auto-saving notifications).
+- **DOM activity tracking vs. the Idle Detection API (`IdleDetector`):**
+  - Use DOM event tracking (this skill) for session timeouts. It works in every browser and only measures activity on your page, which is what a session timeout needs.
+  - `IdleDetector` reports system-wide idleness and screen lock, but it is Chromium-only and requires an explicit user permission prompt. Reserve it for apps such as chat presence that genuinely need OS-level idle state.
 - **Graceful Termination vs. Forced Redirect:**
   - Always prefer notifying the server API of client termination *before* redirecting. If the API call fails due to network outage, clear client tokens/cookies manually and enforce a redirection.
 
@@ -133,5 +136,5 @@ Ensure absolute compliance with WCAG Success Criterion 2.2.1:
 - [ ] **Performance Profile Check:** Run a Performance Panel trace while vigorously moving the mouse and scrolling. Ensure no "Long Tasks" are present and CPU usage from the idle tracking hooks is negligible.
 - [ ] **Background Suspension Simulation:** Set an idle timeout of 5 seconds. Open the tab, background it (switch tabs), wait 10 seconds, and switch back. Verify that the session is instantly recognized as expired on focus without a laggy countdown.
 - [ ] **Multi-Tab Synchronization Test:** Open Tab A and Tab B. Let both sit until 10 seconds before the warning threshold. Trigger activity in Tab A. Verify that Tab B's timer instantly resets and synchronization is complete.
-- [ ] **Accessibility (A11y) Tab and Focus Trap Audit:** Open the warning modal. Press `Tab` repeatedly. Verify that focus cycles exclusively between the "Extend Session" and "Logout Now" buttons and cannot escape to background links.
+- [ ] **Accessibility (A11y) Tab and Focus Trap Audit:** Open the warning modal. Press `Tab` repeatedly. Verify that focus moves only between the "Extend Session" and "Logout Now" buttons (and, with a native `<dialog>`, the browser's own controls) and never reaches background links.
 - [ ] **Screen Reader Announcement Check:** Turn on a screen reader (VoiceOver, NVDA). Verify that the warning modal reads its title and description, and that countdown announcements (via the `aria-live` region) are read correctly at defined intervals.

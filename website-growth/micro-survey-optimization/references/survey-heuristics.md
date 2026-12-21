@@ -19,8 +19,9 @@ of choices.
 ## 3. The Zeigarnik Effect
 People remember uncompleted or interrupted tasks better than completed ones.
 Once someone starts a survey, they have a psychological drive to finish it.
-- **Action:** Use a progress bar for 2+ step surveys. If they click the first
-  option, they are 90% likely to finish the second.
+- **Action:** Use a progress bar for 2+ step surveys. Respondents who answer the
+  first question usually go on to answer the second; check step-2 completion in
+  your survey tool.
 
 ## 4. The Sunk Cost Fallacy (Commitment & Consistency)
 Once a user has invested even 2 seconds in a survey, they are more likely to

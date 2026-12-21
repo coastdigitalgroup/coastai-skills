@@ -62,26 +62,63 @@ Look for "Long Tasks" caused by third-party domains.
 
 ### 2. Implement a Facade (Static Preview)
 
-- Create a `<div>` or `<button>` that matches the dimensions of the embed.
-- Use a high-quality thumbnail (e.g., YouTube's `img.youtube.com` assets).
-- Overlay a "Play" or "Interaction" icon to indicate it is interactive.
+- Create a `<button>` (or a link to the vendor page as a no-JS fallback) that
+  reserves the embed's box with `aspect-ratio` (for example `16 / 9`).
+- Use a self-hosted or vendor thumbnail (e.g., YouTube's `i.ytimg.com`
+  assets) with explicit `width`/`height` and `loading="lazy"` when below the fold.
+- Overlay a "Play" or "Interaction" icon to indicate it is interactive, and give
+  the button an accessible name that names the content ("Play video: Product
+  tour"), not just "Play".
 
 ### 3. Add Resource Hints
 
-Add `preconnect` tags for the third-party domain and its CDN to the `<head>`.
-This speeds up the eventual load when the user interacts.
+Warm the connection only when interaction looks likely. A `preconnect` in
+`<head>` for every embed opens sockets (and sends a request to the third party)
+even for users who never interact, which undoes part of the privacy benefit.
+Inject the hint on `pointerover` or `focusin` of the facade instead:
 
-```html
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
-<link rel="preconnect" href="https://googleads.g.doubleclick.net">
+```js
+facade.addEventListener('pointerover', warm, { once: true });
+facade.addEventListener('focusin', warm, { once: true });
+function warm() {
+  for (const href of ['https://www.youtube-nocookie.com', 'https://www.google.com']) {
+    const link = Object.assign(document.createElement('link'), { rel: 'preconnect', href });
+    document.head.append(link);
+  }
+}
 ```
+
+Use a static `<link rel="preconnect">` in `<head>` only when most visitors are
+expected to load the embed.
 
 ### 4. Implement the Swap Logic
 
 - **On Click:** Replace the facade with the actual `<iframe>` when the user
-  clicks the preview.
-- **On Scroll:** Use `IntersectionObserver` to start loading the script/iFrame
-  when the user is nearing the element (e.g., 400px away).
+  activates the preview. Request autoplay so one activation starts playback,
+  copy every vendor attribute, give the iframe a `title`, and move focus into
+  the new iframe so keyboard users do not lose their place:
+
+```js
+facade.addEventListener('click', () => {
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube-nocookie.com/embed/${facade.dataset.id}?autoplay=1`;
+  iframe.title = facade.dataset.title; // required accessible name
+  iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+  iframe.allowFullscreen = true;
+  iframe.width = facade.dataset.width;
+  iframe.height = facade.dataset.height;
+  facade.replaceWith(iframe);
+  iframe.focus();
+}, { once: true });
+```
+
+  Some mobile browsers still block autoplay, so the user may need a second tap
+  on the vendor player; do not treat that as a bug in the facade.
+- **On Scroll:** Use `IntersectionObserver` with a `rootMargin` (e.g., `400px`)
+  to start loading the script/iFrame shortly before the element is visible.
+- **Script widgets (chat):** On click, inject the vendor `<script>`, show a
+  loading state on the button, and open the widget through the vendor's API once
+  it reports ready, so the first click is not lost.
 
 ### 5. Prevent Layout Shift
 
@@ -94,15 +131,22 @@ Ensure the facade and the final embed have identical dimensions (`width` and
   (e.g., a chat bubble or a detailed map).
 - **Use "Scroll-to-Load" if:** The content is a natural part of the page flow
   but isn't immediately visible (e.g., a video halfway down an article).
-- **Use Native `loading="lazy"`:** On standard iFrames if browser support is
-  sufficient and the performance gain of a facade isn't required.
+- **Use Native `loading="lazy"`:** On iFrames below the fold when a facade is
+  not worth building. It is supported in all current major browsers, but it
+  only defers the load until the iframe nears the viewport; once loaded, the
+  full vendor payload still runs. Never use it on an above-the-fold embed.
 
 ## Constraints
 
 - **Accessibility:** Facades must be keyboard-accessible (use a `<button>` as
-  the container) and have appropriate `aria-label` text (e.g., "Play Video").
-- **Privacy:** Using facades can prevent third-party cookies from being set
-  until the user explicitly interacts, aiding in GDPR/CCPA compliance.
+  the container) with an accessible name that identifies the content, and the
+  loaded `<iframe>` must have a `title`.
+- **Privacy:** Facades stop requests, cookies, and storage access by the third
+  party until the user interacts, which reduces data shared on page load. A
+  click on "Play" is not by itself documented consent under GDPR or ePrivacy
+  rules; where a jurisdiction requires consent for the vendor's cookies, route
+  the facade through your consent management, and have counsel confirm the
+  approach. `youtube-nocookie.com` still sets storage once the video plays.
 
 ## Non-Goals
 
@@ -123,11 +167,15 @@ Ensure the facade and the final embed have identical dimensions (`width` and
 
 ## Validation Criteria
 
-- [ ] **Lighthouse Audit:** Run a report and check for "Reduce the impact of
-      third-party code" and "Total Blocking Time" improvements.
+- [ ] **Lighthouse Audit:** Run a report before and after and compare the
+      third-party summary (the "Third parties" insight in current Lighthouse)
+      and Total Blocking Time; confirm the vendor's bytes no longer appear
+      before interaction.
 - [ ] **Network Tab Check:** Verify that third-party scripts/iFrames are NOT
       downloaded until the trigger occurs.
-- [ ] **Keyboard Test:** Ensure you can "activate" the facade using only the
-      `Tab` and `Enter/Space` keys.
+- [ ] **Keyboard Test:** Ensure you can activate the facade using only the
+      `Tab` and `Enter`/`Space` keys, and that focus lands in the loaded embed.
+- [ ] **Screen Reader Check:** The facade announces as a button naming the
+      content, and the loaded iframe announces its `title`.
 - [ ] **CLS Check:** Use the "Layout Shift Regions" overlay in DevTools to
       ensure the swap is seamless.

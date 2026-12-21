@@ -29,8 +29,8 @@ blocking scripts to prevent visual "flicker" on page load.
   system is unnecessary overhead.
 - **Media-Only Dark Mode:** If you only want to support `prefers-color-scheme`
   without a manual toggle, a simpler CSS-only approach is preferred.
-- **Legacy Browser Support:** If you must support browsers that do not support
-  CSS Custom Properties (IE11), this modern approach will not work.
+- **Legacy Browser Support:** If you must support browsers without CSS Custom
+  Properties, this approach will not work.
 - For the dark theme's palette, elevation, and contrast design, use `dark-theme-design-system`.
 
 ## Inputs
@@ -64,7 +64,37 @@ fixed colors.
 ### 2. Implement System Preference Detection
 
 Use the `prefers-color-scheme` media query in CSS to provide a default
-experience without requiring JavaScript.
+experience without requiring JavaScript, and let an explicit `data-theme`
+attribute override it:
+
+```css
+:root {
+  color-scheme: light dark;
+  --bg-primary: #ffffff;
+  --text-primary: #1a1a1a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-primary: #121212;
+    --text-primary: #e6e6e6;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #121212;
+  --text-primary: #e6e6e6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+```
+
+Where the support matrix allows (Baseline since 2024), the `light-dark()`
+function removes the duplication: declare `--bg-primary: light-dark(#ffffff,
+#121212);` once and switch themes by changing only `color-scheme` on `:root`.
 
 ### 3. Build the "Anti-Flicker" Initialization
 
@@ -73,16 +103,59 @@ To avoid the Flash of Unstyled Theme (FOUT), you must place a script in the
 for a saved preference or system setting and applies the correct class or
 attribute to the `<html>` element immediately.
 
+```html
+<head>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme'); // 'light' | 'dark' | null
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {
+        /* Storage blocked: fall back to the CSS media query */
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+```
+
+Only an explicit choice is stored; "System" means no stored value, so the CSS
+media query keeps following the OS. If the preference lives in a cookie or
+database instead, render `data-theme` on the server and skip the script.
+
 ### 4. Implement Manual Toggle
 
-Provide a UI element that allows users to override the system setting. Save this
-preference to `localStorage`.
+Provide a UI element that allows users to override the system setting. Offer
+three choices (Light, Dark, System), for example as a radio group or a
+`<select>`, so users can return to following the OS. Save explicit choices to
+`localStorage` and remove the key for System.
+
+```javascript
+function setTheme(choice) { // 'light' | 'dark' | 'system'
+  if (choice === 'system') {
+    delete document.documentElement.dataset.theme;
+    localStorage.removeItem('theme');
+  } else {
+    document.documentElement.dataset.theme = choice;
+    localStorage.setItem('theme', choice);
+  }
+}
+```
+
+Because the System state is handled by the CSS media query, OS theme changes
+apply live with no JavaScript listener. Only add a
+`matchMedia('(prefers-color-scheme: dark)')` `change` listener if script must
+react too (for example, to redraw a canvas chart).
 
 ### 5. Coordinate with `color-scheme`
 
-Apply the CSS `color-scheme` property to the `:root` or `html` element. This
-tells the browser (and OS) which theme the page is using, affecting scrollbars,
-form controls, and system UIs.
+Apply the CSS `color-scheme` property to the `:root` or `html` element (as in
+step 2). This tells the browser which theme the page is using, affecting
+scrollbars, form controls, and the default canvas color. Also add
+`<meta name="color-scheme" content="light dark">` so the browser can paint
+the correct background before the stylesheet loads.
 
 ## Decision Rules
 
@@ -102,8 +175,10 @@ form controls, and system UIs.
 - **Performance:** Keep the initialization script extremely lightweight (< 1KB)
   as it blocks rendering.
 - **Image Handling:** Consider how images (especially diagrams or logos) appear
-  in dark mode. Use `filter: brightness(.8) contrast(1.2)` or the `<picture>`
-  element to swap assets.
+  in dark mode. Use `filter: brightness(.8) contrast(1.2)`, or swap assets with
+  the `<picture>` element. Note that `<source media="(prefers-color-scheme:
+  dark)">` follows only the OS setting, not a manual toggle; for toggled
+  themes, swap images via CSS or the `data-theme` attribute.
 
 ## Non-Goals
 
@@ -117,8 +192,9 @@ form controls, and system UIs.
   putting it at the bottom of the `<body>`.
 - **Hard-coded Colors:** Missing an element because it uses a hex code instead
   of a variable.
-- **Ignoring System Changes:** Not listening for changes to the system
-  preference while the user is on the page.
+- **Ignoring System Changes:** Copying the system preference into
+  `localStorage` or `data-theme` on first load, so the site stops following
+  the OS when it changes.
 - **Inaccessible Contrast:** Creating a "dark" theme that is just gray-on-gray
   with poor legibility.
 

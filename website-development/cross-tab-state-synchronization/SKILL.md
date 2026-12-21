@@ -31,7 +31,7 @@ It solves critical multi-tab web application problems including:
 ## When NOT to Use
 
 - **Cross-Origin Contexts:** Attempting to communicate between different origins (e.g., `app.example.com` and `store.anotherdomain.com`). `BroadcastChannel`, `localStorage`, and Web Locks are strictly bound by the Same-Origin Policy. Use `window.postMessage()` with explicit target origin validation for cross-origin iframe communication.
-- **High-Frequency Binary / Frame Data Streams:** Transmitting heavy binary blobs, video frame buffers, or 60fps animations across tabs. `BroadcastChannel` serializes messages via the Structured Clone Algorithm; high-rate streaming will freeze the main thread. Use Web Workers or SharedArrayBuffer instead.
+- **High-Frequency Binary / Frame Data Streams:** Transmitting heavy binary blobs, video frame buffers, or 60fps animations across tabs. `BroadcastChannel` serializes messages via the Structured Clone Algorithm; high-rate streaming will freeze the main thread. Use a `SharedWorker` that owns the data and serves each tab, or keep the work inside a single tab. (`SharedArrayBuffer` cannot be shared between separate tabs.)
 - **Server-Authoritative Real-Time Data:** Relying solely on client-side cross-tab messaging for critical financial transactions or inventory reservation without backend validation. Client state sync enhances UX, but the server remains the single source of truth.
 
 ---
@@ -67,12 +67,14 @@ class CrossTabBus {
     this.channelName = channelName;
     this.tabId = `tab_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`;
     this.listeners = new Set();
+    // Keep one bound reference so removeEventListener can find it later
+    this._onStorage = this._handleStorageEvent.bind(this);
 
     if (HAS_BROADCAST_CHANNEL) {
       this.channel = new BroadcastChannel(this.channelName);
       this.channel.onmessage = (event) => this._handleIncoming(event.data);
     } else {
-      window.addEventListener('storage', this._handleStorageEvent.bind(this));
+      window.addEventListener('storage', this._onStorage);
     }
   }
 
@@ -115,12 +117,13 @@ const message = {
 ### 3. Implement Single-Tab Leader Election (Web Locks API + Heartbeat Fallback)
 When multiple tabs are open, designate exactly one tab as the "Leader" to handle shared background operations (WebSocket connections, SSE streams, periodic polling).
 
-- Primary: Use `navigator.locks.request()` with `{ ifAvailable: true }` or a persistent async lock loop.
+- Primary: Call `navigator.locks.request()` without `ifAvailable`. Every tab queues on the same lock; the first holds it, the rest wait as followers, and when the leader tab closes or crashes the browser releases the lock and grants it to the next waiter automatically.
 - Fallback: Use `localStorage` timestamp heartbeats when `navigator.locks` is unavailable.
 
 ```javascript
 async function acquireLeaderRole(onLeaderStatusChange) {
   if ('locks' in navigator) {
+    onLeaderStatusChange(false); // Follower until the lock is granted
     navigator.locks.request('app_primary_leader_lock', async (lock) => {
       // Lock acquired — this tab is now the leader
       onLeaderStatusChange(true);
@@ -138,15 +141,22 @@ async function acquireLeaderRole(onLeaderStatusChange) {
 ```
 
 ### 4. Wire UI State Reconciliation & Teardown
-Bind UI components or state managers (e.g., Redux, Pinia, Zustand, dynamic DOM components) to cross-tab event listeners. Ensure proper unregistering of listeners and channel closure on tab unload to prevent memory leaks and dangling locks.
+Bind UI components or state managers (e.g., Redux, Pinia, Zustand, dynamic DOM components) to cross-tab event listeners. Unregister listeners and close the channel when the page is discarded, and re-open it if the page is restored from the back/forward cache.
 
 ```javascript
-// Unload cleanup
+// Teardown and bfcache-aware restore
 window.addEventListener('pagehide', () => {
-  if (this.channel) {
-    this.channel.close();
+  this.channel?.close();
+  this.channel = null;
+  window.removeEventListener('storage', this._onStorage);
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && HAS_BROADCAST_CHANNEL) {
+    this.channel = new BroadcastChannel(this.channelName);
+    this.channel.onmessage = (e) => this._handleIncoming(e.data);
+    // State may have changed while this tab was cached: re-read it from the source of truth
   }
-  window.removeEventListener('storage', this._handleStorageEvent);
 });
 ```
 
@@ -169,7 +179,7 @@ window.addEventListener('pagehide', () => {
 ## Constraints
 
 - **Same-Origin Boundary:** Strictly operates only within identical origin schemes (protocol + domain + port). Cross-subdomain or cross-domain communication cannot use this mechanism directly.
-- **Structured Clone Limitations:** Data payloads sent via `BroadcastChannel` must be serializable by the Structured Clone Algorithm. Functions, DOM nodes, Symbol instances, and non-serializable objects cannot be transmitted.
+- **Structured Clone Limitations:** Data payloads sent via `BroadcastChannel` must be serializable by the Structured Clone Algorithm. Functions, DOM nodes, and Symbols throw a `DataCloneError`; class instances arrive as plain objects without their prototype or methods. Cyclic references are supported.
 - **Browser Lifecycle & Background Throttling:** Background tabs in desktop browsers and background pages on iOS Safari/Chrome Android undergo heavy CPU and timer throttling. Leader election and heartbeats must account for delayed timer firing (e.g., using `Page Visibility API` state checks).
 - **Storage Quota & StorageEvent Quirks:** The `storage` event ONLY fires in other open tabs, NEVER in the tab that modified `localStorage`. Furthermore, frequent writes to `localStorage` write to physical disk/flash storage and can cause UI stutter if overused.
 
@@ -190,7 +200,7 @@ window.addEventListener('pagehide', () => {
 - **Relying on StorageEvent in the Sender Tab:** Expecting `window.addEventListener('storage')` to fire in the tab that wrote the value to `localStorage`. `storage` events ONLY fire in secondary tabs.
 - **Uncleaned Storage Garbage:** Writing temporary broadcast messages to `localStorage` without deleting or overwriting them, eventually filling the 5MB domain storage quota.
 - **Stale Leader Deadlocks:** Implementing custom leader election with `localStorage` without timeout expiration or `pagehide`/`beforeunload` teardown, leaving secondary tabs stuck in non-leader state when the leader tab crashes or is force-killed.
-- **Ignoring Structured Clone Errors:** Attempting to pass complex object graphs containing class instances, methods, or cyclic references through `BroadcastChannel.postMessage()`, causing uncaught `DataCloneError` exceptions.
+- **Ignoring Structured Clone Errors:** Passing objects that contain functions or DOM nodes through `BroadcastChannel.postMessage()`, causing uncaught `DataCloneError` exceptions, or sending class instances and expecting their methods to exist on the receiving side. Send plain data (DTOs) and rehydrate on receipt.
 
 ---
 
@@ -199,7 +209,7 @@ window.addEventListener('pagehide', () => {
 ### 1. Multi-Tab Manual Verification
 - [ ] Open two or more browser windows/tabs to the same origin URL.
 - [ ] Trigger an action in Tab A (e.g., click "Log Out" or "Add to Cart").
-- [ ] Confirm Tab B immediately updates its UI state (e.g., redirects to login or updates cart badge) within < 50ms.
+- [ ] Confirm Tab B updates its UI state (e.g., redirects to login or updates cart badge) without a reload, with no perceptible delay.
 - [ ] Verify Tab A does NOT process its own broadcast or trigger redundant UI state resets.
 
 ### 2. Leader Election Resilience Test

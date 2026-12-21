@@ -40,8 +40,8 @@ To lock the main screen bounds and delegate scrolling exclusively to specific ch
   overflow-y: auto;
   overflow-x: hidden;
 
-  /* Retain native inertia momentum scrolling on mobile Safari */
-  -webkit-overflow-scrolling: touch;
+  /* Keep scroll from chaining to the app shell at the pane's edges */
+  overscroll-behavior: contain;
 }
 ```
 

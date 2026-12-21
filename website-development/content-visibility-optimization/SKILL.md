@@ -89,7 +89,7 @@ Apply `content-visibility: auto` to major off-screen content wrappers. Always pa
 
 ### Step 3: Progressive Enhancement and `@supports` Guarding
 
-Guard `content-visibility` rules with `@supports` feature queries to ensure older browsers safely fallback to normal layout rendering without CSS syntax errors:
+Browsers that do not recognize `content-visibility` simply ignore the declaration, but they would still apply a bare `contain-intrinsic-size` without any skipping. Guard the pair with `@supports` so older browsers fall back to normal rendering with no placeholder sizing:
 
 ```css
 @supports (content-visibility: auto) {

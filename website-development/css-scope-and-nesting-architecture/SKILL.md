@@ -27,7 +27,7 @@ Historically, preventing CSS style leakage across components required CSS-in-JS 
 ## When NOT to Use
 
 - **Global Utility Classes:** Atomic CSS libraries or global helper classes (e.g., `.hidden`, `.flex`, `.text-center`) that must apply uniformly across all DOM subtrees regardless of scope boundaries.
-- **Legacy Browser Requirements Without Progressive Enhancement:** Applications strictly requiring legacy browser support (e.g., Safari < 17.4 or Chrome < 118) where `@scope` cannot be polyfilled efficiently without Shadow DOM or preprocessors.
+- **Legacy Browser Requirements Without Progressive Enhancement:** Applications strictly requiring legacy browser support (e.g., Safari < 17.4, Chrome < 118, or Firefox versions before `@scope` shipped there; confirm the current Firefox version) where `@scope` cannot be polyfilled efficiently without Shadow DOM or preprocessors.
 - **Global Theme Foundations:** CSS Custom Property definitions on `:root` or global reset stylesheets (`* { box-sizing: border-box; }`).
 
 ---
@@ -81,7 +81,7 @@ Use `@scope (<scoping-root>) to (<scoping-limit>)` to declare styles that apply 
 ```css
 /* Baseline / Fallback Styles */
 .media-card {
-  border: 1fr solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-radius: 0.5rem;
 }
 
@@ -188,25 +188,26 @@ Native @scope selects .light-sidebar color (#0f172a) due to scoping proximity!
 
 ### 5. Provide Fallbacks with `@supports`
 
-Maintain support for browsers lacking native `@scope` support while progressively enhancing modern browsers.
+Maintain support for browsers lacking native `@scope` support while progressively enhancing modern browsers. There is no reliable `@supports` test for an at-rule (`@supports (scope: ...)` is not valid and always fails), but browsers that do not understand `@scope` drop the whole block, so the fallback is plain cascade order: declare the descendant-selector fallback first, then the scoped rule.
 
 ```css
-/* Fallback using standard class scoping */
+/* Fallback using standard class scoping (applies everywhere) */
 .media-card .title {
   font-size: 1.25rem;
   color: #0f172a;
 }
 
-/* Progressive enhancement with native @scope */
-@supports (scope: (.test)) {
-  @scope (.media-card) to (.media-card__content) {
-    .title {
-      font-size: 1.25rem;
-      color: #0f172a;
-    }
+/* Supporting browsers additionally apply the donut boundary;
+   unsupporting browsers ignore this block */
+@scope (.media-card) to (.media-card__content) {
+  .title {
+    font-size: 1.25rem;
+    color: #0f172a;
   }
 }
 ```
+
+The descendant-selector fallback cannot express the donut limit, so in older browsers it also matches `.title` elements inside `.media-card__content`. Either give those nested widgets their own explicit styles, accept unscoped styling in older browsers, or gate the enhancement in JavaScript with `'CSSScopeRule' in window`.
 
 ---
 
@@ -225,10 +226,10 @@ Maintain support for browsers lacking native `@scope` support while progressivel
 
 ## Constraints
 
-- **Specificity Mechanics:** Specificity within `@scope` rules includes the specificity of the scoping root selector, UNLESS written with inline `<style @scope>` HTML elements or `:where()` wrapping.
-- **Nesting Specificity:** Native CSS Nesting evaluates `&` as if wrapped in `:is()`. Consequently, `& .child` matches the highest specificity of any compound selector in the parent rule.
+- **Specificity Mechanics:** The scoping root selector does NOT add specificity to rules inside `@scope`; `.title` inside `@scope (.media-card)` keeps the specificity of `.title` (0,1,0). Writing `:scope .title` adds (0,1,0) for `:scope`, and `& .title` adds the root selector's specificity (as with `:is()`). A prelude-less `@scope { }` inside an inline `<style>` element scopes rules to that element's parent.
+- **Nesting Specificity:** Native CSS Nesting evaluates `&` as if wrapped in `:is()`. Consequently, `& .child` takes the highest specificity of any selector in the parent rule's selector list (e.g., `#nav, .menu { & a {} }` gives every link ID-level specificity).
 - **DOM Proximity Priority:** Scope proximity takes precedence over declaration order when selectors have identical specificity.
-- **No Style Isolation from Above:** Native `@scope` prevents styles from leaking *out* of the scoping root, but it does NOT block global styles from leaking *in* (unlike Shadow DOM). Use CSS Cascade Layers (`@layer`) alongside `@scope` for full incoming/outgoing protection.
+- **No Style Isolation from Above:** Native `@scope` prevents styles from leaking *out* of the scoping root, but it does NOT block global styles or inherited properties from leaking *in* (unlike Shadow DOM). Use CSS Cascade Layers (`@layer`) alongside `@scope` to control which side wins conflicts; only Shadow DOM fully blocks incoming selectors.
 
 ---
 
@@ -242,10 +243,10 @@ Maintain support for browsers lacking native `@scope` support while progressivel
 
 ## Common Failure Patterns
 
-- **Over-Nesting (`> 3` Levels Deep):** Creating deeply nested CSS rules (`.a { & .b { & .c { & .d { ... } } } }`) which increases compiled selector length and degrades developer readability.
+- **Over-Nesting (`> 3` Levels Deep):** Creating deeply nested CSS rules (`.a { & .b { & .c { & .d { ... } } } }`) which raises specificity, couples styles tightly to DOM structure, and degrades readability.
 - **Forgetting Donut Limits on Slot Wrappers:** Defining `@scope (.modal)` without excluding `.modal-body-slot`, causing global paragraph or button styles inside the modal slot to inherit unintended modal-specific overrides.
 - **Confusing `:scope` with `&`:** Using `&` inside `@scope` when referring to the scoping root instead of `:scope`. (`:scope` specifically references the scoping root element).
-- **Broken Nesting Syntax with Type Selectors:** Writing `div { p { ... } }` without understanding browser parser differences across early CSS Nesting specification revisions (always test or use `& p` / direct element tags cleanly).
+- **Broken Nesting Syntax with Type Selectors:** Writing `div { p { ... } }` for browsers that only implemented the original nesting syntax (Chrome 112-119, Safari 16.5-17.1), which required nested selectors to start with a symbol. Current engines (Chrome 120+, Safari 17.2+, Firefox 117+) accept bare type selectors; use `& p` if those older versions are in scope.
 
 ---
 
@@ -254,5 +255,5 @@ Maintain support for browsers lacking native `@scope` support while progressivel
 - [ ] **Scope Leakage Test:** Inspect DOM elements outside `.scoping-root`. Confirm zero scoped properties are applied to external siblings or parents.
 - [ ] **Donut Boundary Audit:** Inspect child components located inside `.scoping-limit`. Verify they do NOT inherit styles declared in the parent's `@scope` block.
 - [ ] **Proximity Test:** Nest scoping roots (`.light-theme` inside `.dark-theme`). Confirm elements resolve styles matching their nearest scoping root.
-- [ ] **DevTools Inspection:** Open Browser DevTools (Chrome 118+, Safari 17.4+, Firefox 128+) and verify rules appear under `@scope` groupings in the Styles pane.
-- [ ] **Syntax & Validation Pass:** Validate CSS through `node scripts/check-skills.mjs` to confirm skill structural completeness.
+- [ ] **DevTools Inspection:** Open Browser DevTools in a browser that supports `@scope` (Chrome 118+, Safari 17.4+, or a current Firefox) and verify rules appear under `@scope` groupings in the Styles pane.
+- [ ] **Fallback Check:** In a browser without `@scope`, confirm the cascade fallback still styles the component acceptably.

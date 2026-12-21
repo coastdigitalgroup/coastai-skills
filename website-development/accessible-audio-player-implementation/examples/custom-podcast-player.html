@@ -194,7 +194,7 @@
       margin-bottom: 1rem;
     }
 
-    /* GOOD: Semantic button, clear interactive cursor, touch size is over 44x44px */
+    /* GOOD: Semantic button, clear interactive cursor, 48px touch target (above the 44px goal) */
     .good-btn {
       width: 48px;
       height: 48px;
@@ -323,8 +323,8 @@
     }
 
     .good-btn-mute {
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       background: transparent;
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -426,8 +426,9 @@
         <!-- GOOD: Wrapper has role="region" and aria-label description -->
         <div class="good-player" role="region" aria-label="Audio Player: Episode 143: Legacy Technical Debt">
 
-          <!-- Portable tiny silent WAV file data-URI to simulate a real audio track -->
-          <audio id="accessible-audio-media" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" preload="metadata"></audio>
+          <!-- Hidden native audio element. The demo script assigns a generated
+               10-second silent WAV as its src; in production, point src at the file. -->
+          <audio id="accessible-audio-media" preload="metadata"></audio>
 
           <div class="good-meta">
             <h3>Episode 143: Legacy Technical Debt</h3>
@@ -435,8 +436,8 @@
           </div>
 
           <div class="good-controls-row">
-            <!-- GOOD: Native button, explicit aria-label + state tracker -->
-            <button type="button" class="good-btn" id="acc-play-btn" aria-label="Play" aria-pressed="false">
+            <!-- GOOD: Native button; its label switches between "Play" and "Pause" (no aria-pressed) -->
+            <button type="button" class="good-btn" id="acc-play-btn" aria-label="Play">
               <!-- SVG Icons representing Play / Pause -->
               <svg id="svg-play" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5v14l11-7z"/>
@@ -453,12 +454,12 @@
               <label for="acc-timeline-slider" class="visually-hidden">Scrub timeline progress</label>
               <input type="range" class="good-slider" id="acc-timeline-slider" min="0" max="100" value="0" step="0.5">
 
-              <span class="good-time-display" id="acc-total-duration" aria-hidden="true">0:10</span>
+              <span class="good-time-display" id="acc-total-duration" aria-hidden="true">0:00</span>
             </div>
           </div>
 
           <div class="good-volume-wrapper">
-            <!-- GOOD: Mute button tracks state -->
+            <!-- GOOD: Toggle button: static "Mute" label + aria-pressed -->
             <button type="button" class="good-btn-mute" id="acc-mute-btn" aria-label="Mute" aria-pressed="false">
               <svg id="svg-volume" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
@@ -479,8 +480,8 @@
           <strong>Accomplishments:</strong>
           <ul>
             <li>Fully keyboard navigable using Standard Tab + Arrow keys.</li>
-            <li>Dynamic ARIA states (<code>aria-pressed</code>, labels) track media sync.</li>
-            <li>Screen readers hear clean sliders without continuous timing spam.</li>
+            <li>Play/Pause label and Mute <code>aria-pressed</code> state track native media events.</li>
+            <li>The timeline announces time via <code>aria-valuetext</code>, without continuous timing spam.</li>
           </ul>
         </div>
       </div>
@@ -491,7 +492,7 @@
     <div style="background-color: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem;">
       <h2 style="margin-top: 0; font-size: 1.25rem;">How to Test the Accessible Version:</h2>
       <ol style="margin-bottom: 0;">
-        <li><strong>Keyboard Test:</strong> Tap the <code>Tab</code> key. Notice the focus rings highlight our custom Play button. Pressing <code>Space</code> plays/pauses the audio.</li>
+        <li><strong>Keyboard Test:</strong> Tap the <code>Tab</code> key. Notice the focus rings highlight our custom Play button. Pressing <code>Space</code> or <code>Enter</code> activates it. With focus anywhere in the player, <code>K</code> toggles play/pause and <code>M</code> toggles mute.</li>
         <li><strong>Seek Test:</strong> Tab into the timeline slider. Use your <code>ArrowRight</code> or <code>ArrowLeft</code> keys to scrub forward and backward. Note that the custom slider thumbs move correctly and values update.</li>
         <li><strong>External Media Interaction Sync:</strong> Because we bind directly to the native audio element's <code>play</code>/<code>pause</code> events instead of click events alone, if you play/pause from your OS native controls, the visual button updates perfectly.</li>
       </ol>
@@ -551,8 +552,36 @@
       /* ==========================================================
          AFTER: ACCESSIBLE PLAYER CONTROLS (Best Practices)
          ========================================================== */
+
+      // Build a 10-second silent WAV in memory so the demo has a real,
+      // seekable track (real duration, timeupdate, ended) without a network file.
+      function createSilentWavUrl(seconds, sampleRate = 8000) {
+        const numSamples = seconds * sampleRate;
+        const buffer = new ArrayBuffer(44 + numSamples);
+        const view = new DataView(buffer);
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);         // fmt chunk size
+        view.setUint16(20, 1, true);          // PCM
+        view.setUint16(22, 1, true);          // mono
+        view.setUint32(24, sampleRate, true); // sample rate
+        view.setUint32(28, sampleRate, true); // byte rate (8-bit mono)
+        view.setUint16(32, 1, true);          // block align
+        view.setUint16(34, 8, true);          // bits per sample
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples, true);
+        new Uint8Array(buffer, 44).fill(128); // 8-bit PCM silence
+        return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+      }
+
       class AccessibleAudioPlayer {
         constructor(container) {
+          this.container = container;
           this.audio = container.querySelector('#accessible-audio-media');
           this.playBtn = container.querySelector('#acc-play-btn');
           this.muteBtn = container.querySelector('#acc-mute-btn');
@@ -567,21 +596,22 @@
           this.svgMuted = container.querySelector('#svg-muted');
 
           this.isSeeking = false;
-          // Set a mock duration since base64 wav files are 0-seconds but fully play/loop
-          this.mockDuration = 10;
 
           this.init();
         }
 
         init() {
-          // Bind media elements to native events for device-level synchronization
+          // Bind UI to native media events for device-level synchronization
+          // (headset buttons, lock screen, OS media keys)
           this.audio.addEventListener('play', () => this.handlePlay());
           this.audio.addEventListener('pause', () => this.handlePause());
           this.audio.addEventListener('timeupdate', () => this.handleTimeUpdate());
+          this.audio.addEventListener('durationchange', () => this.handleDurationChange());
+          this.audio.addEventListener('loadedmetadata', () => this.handleDurationChange());
           this.audio.addEventListener('volumechange', () => this.handleVolumeChange());
           this.audio.addEventListener('ended', () => this.handleEnded());
 
-          // Trigger manual interaction controls
+          // Manual interaction controls
           this.playBtn.addEventListener('click', () => this.togglePlay());
           this.muteBtn.addEventListener('click', () => this.toggleMute());
 
@@ -590,32 +620,49 @@
 
           this.volumeSlider.addEventListener('input', (e) => this.handleVolumeInput(e));
 
-          // Set initial duration
-          this.durationDisplay.textContent = this.formatTime(this.mockDuration);
-          this.timeline.max = this.mockDuration;
+          // Player-scoped hotkeys: K toggles play, M toggles mute.
+          // Space and arrows are left alone: they already operate the focused control.
+          this.container.addEventListener('keydown', (e) => this.handleKeyDown(e));
+
+          this.setupMediaSession();
+          this.handleDurationChange();
+          this.updateValueText(0);
+        }
+
+        setupMediaSession() {
+          if (!('mediaSession' in navigator)) return;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Episode 143: Legacy Technical Debt',
+            artist: 'The Engineering Lead Podcast'
+          });
+          navigator.mediaSession.setActionHandler('play', () => this.audio.play());
+          navigator.mediaSession.setActionHandler('pause', () => this.audio.pause());
+          navigator.mediaSession.setActionHandler('seekto', (details) => {
+            this.audio.currentTime = details.seekTime;
+          });
         }
 
         togglePlay() {
           if (this.audio.paused) {
-            // Trigger play
-            this.audio.play().catch(err => console.log("Autoplay block or missing media:", err));
+            this.audio.play().catch(err => console.warn('Playback blocked or media missing:', err));
           } else {
             this.audio.pause();
           }
         }
 
+        // Change the label only; never combine a changing label with aria-pressed
         handlePlay() {
-          this.playBtn.setAttribute('aria-pressed', 'true');
           this.playBtn.setAttribute('aria-label', 'Pause');
           this.svgPlay.style.display = 'none';
           this.svgPause.style.display = 'block';
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
         }
 
         handlePause() {
-          this.playBtn.setAttribute('aria-pressed', 'false');
           this.playBtn.setAttribute('aria-label', 'Play');
           this.svgPlay.style.display = 'block';
           this.svgPause.style.display = 'none';
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
         }
 
         toggleMute() {
@@ -630,10 +677,10 @@
           }
         }
 
+        // Static "Mute" label + aria-pressed (a toggle button), so the state reads "Mute, pressed"
         handleVolumeChange() {
           const isMuted = this.audio.muted || this.audio.volume === 0;
           this.muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
-          this.muteBtn.setAttribute('aria-label', isMuted ? 'Unmute' : 'Mute');
 
           if (isMuted) {
             this.svgVolume.style.display = 'none';
@@ -646,43 +693,73 @@
           }
         }
 
+        handleDurationChange() {
+          const duration = this.audio.duration;
+          const isValid = isFinite(duration) && duration > 0; // Never show NaN:NaN
+          this.durationDisplay.textContent = isValid ? this.formatTime(duration) : '0:00';
+          if (isValid) this.timeline.max = duration;
+        }
+
         handleSliderInput(e) {
+          // Visual feedback only while scrubbing; seek on change
           this.isSeeking = true;
-          this.currentTimeDisplay.textContent = this.formatTime(e.target.value);
+          const value = parseFloat(e.target.value);
+          this.currentTimeDisplay.textContent = this.formatTime(value);
+          this.updateValueText(value);
         }
 
         handleSliderChange(e) {
           this.isSeeking = false;
-          // Set current time (scale to standard duration checks)
-          const targetTime = parseFloat(e.target.value);
-          // In our tiny silent wave mock, the native track may be extremely short, so we simulate
-          this.audio.currentTime = targetTime % (this.audio.duration || 1);
+          this.audio.currentTime = parseFloat(e.target.value);
         }
 
         handleTimeUpdate() {
           if (this.isSeeking) return;
-
-          // Compute mock playback since base64 WAV file is 0.1s but loops via JS
-          let current = this.audio.currentTime;
-          if (!this.audio.paused) {
-            // Simulate progression
-            current = (current + Date.now() / 1000) % this.mockDuration;
-          } else {
-            current = parseFloat(this.timeline.value);
-          }
-
+          const current = this.audio.currentTime;
           this.timeline.value = current;
           this.currentTimeDisplay.textContent = this.formatTime(current);
+          this.updateValueText(current);
         }
 
         handleEnded() {
           this.handlePause();
           this.timeline.value = 0;
-          this.currentTimeDisplay.textContent = "0:00";
+          this.currentTimeDisplay.textContent = '0:00';
+          this.updateValueText(0);
+        }
+
+        handleKeyDown(e) {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const key = e.key.toLowerCase();
+          if (key === 'k') {
+            e.preventDefault();
+            this.togglePlay();
+          } else if (key === 'm') {
+            e.preventDefault();
+            this.toggleMute();
+          }
+        }
+
+        // Human-readable slider value, e.g. "3 seconds of 10 seconds"
+        updateValueText(seconds) {
+          const duration = isFinite(this.audio.duration) ? this.audio.duration : 0;
+          this.timeline.setAttribute(
+            'aria-valuetext',
+            `${this.spokenTime(seconds)} of ${this.spokenTime(duration)}`
+          );
+        }
+
+        spokenTime(total) {
+          const mins = Math.floor(total / 60);
+          const secs = Math.floor(total % 60);
+          const parts = [];
+          if (mins) parts.push(`${mins} ${mins === 1 ? 'minute' : 'minutes'}`);
+          parts.push(`${secs} ${secs === 1 ? 'second' : 'seconds'}`);
+          return parts.join(' ');
         }
 
         formatTime(seconds) {
-          if (isNaN(seconds) || !isFinite(seconds)) return "0:00";
+          if (isNaN(seconds) || !isFinite(seconds)) return '0:00';
           const mins = Math.floor(seconds / 60);
           const secs = Math.floor(seconds % 60);
           return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -691,6 +768,7 @@
 
       // Initialize after audio block
       const accessiblePlayerContainer = document.querySelector('.good-player');
+      accessiblePlayerContainer.querySelector('#accessible-audio-media').src = createSilentWavUrl(10);
       new AccessibleAudioPlayer(accessiblePlayerContainer);
 
     });

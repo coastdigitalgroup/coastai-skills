@@ -22,11 +22,15 @@
         gap: var(--carousel-gap);
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
         list-style: none;
         padding: 1rem 0;
         margin: 0;
-        -webkit-overflow-scrolling: touch;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .carousel-items {
+          scroll-behavior: smooth;
+        }
       }
 
       /* Hide scrollbar for cleaner look, but keep functionality */
@@ -48,7 +52,8 @@
         transition: opacity 0.3s;
       }
 
-      .carousel-item[aria-hidden='true'] {
+      /* Off-screen slides are inert: out of the tab order and accessibility tree */
+      .carousel-item[inert] {
         opacity: 0.3;
       }
 
@@ -68,8 +73,9 @@
         border-radius: 4px;
       }
 
-      .control-button:focus {
-        outline: 3px solid #ff0000;
+      .control-button:focus-visible {
+        outline: 3px solid #1e293b;
+        outline-offset: 2px;
       }
 
       .sr-only {
@@ -134,14 +140,20 @@
 
       <div class="carousel-controls">
         <button
+          type="button"
           class="control-button"
           id="prev-btn"
-          aria-label="Previous Slide"
+          aria-controls="carousel-items"
         >
-          Previous
+          Previous Slide
         </button>
-        <button class="control-button" id="next-btn" aria-label="Next Slide">
-          Next
+        <button
+          type="button"
+          class="control-button"
+          id="next-btn"
+          aria-controls="carousel-items"
+        >
+          Next Slide
         </button>
       </div>
     </section>
@@ -153,39 +165,46 @@
       const status = document.getElementById('carousel-status')
       const items = document.querySelectorAll('.carousel-item')
 
-      // Scroll to next/prev
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+      // Announce only after the user operates a control, not on load or passive scroll
+      let announceNext = false
+
+      // Scroll to next/prev (scroll snap aligns the result)
       const scrollCarousel = (direction) => {
-        const itemWidth = items[0].offsetWidth + 16 // width + gap
+        const gap = parseFloat(getComputedStyle(container).columnGap) || 0
+        const itemWidth = items[0].offsetWidth + gap
+        announceNext = true
         container.scrollBy({
           left: direction * itemWidth,
-          behavior: 'smooth'
+          behavior: reducedMotion.matches ? 'auto' : 'smooth'
         })
       }
 
       prevBtn.addEventListener('click', () => scrollCarousel(-1))
       nextBtn.addEventListener('click', () => scrollCarousel(1))
 
-      // Use IntersectionObserver to manage aria-hidden and focus
+      // Button-driven carousel: toggle `inert` so off-screen slides and all of
+      // their descendants leave the tab order and accessibility tree.
+      // (tabindex="-1" on links or aria-hidden alone does not do this reliably.)
       const observerOptions = {
         root: container,
-        threshold: 0.6
+        threshold: 0.5
       }
 
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const item = entry.target
-          const links = item.querySelectorAll('a, button')
 
           if (entry.isIntersecting) {
-            item.setAttribute('aria-hidden', 'false')
-            links.forEach((link) => link.removeAttribute('tabindex'))
+            item.inert = false
 
-            // Update live region status
-            const label = item.getAttribute('aria-label')
-            status.textContent = `Showing ${label}`
+            if (announceNext) {
+              status.textContent = `Slide ${item.getAttribute('aria-label')}`
+              announceNext = false
+            }
           } else {
-            item.setAttribute('aria-hidden', 'true')
-            links.forEach((link) => link.setAttribute('tabindex', '-1'))
+            item.inert = true
           }
         })
       }, observerOptions)

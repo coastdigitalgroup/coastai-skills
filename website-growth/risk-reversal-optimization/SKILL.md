@@ -75,7 +75,7 @@ Do not bury your guarantee in a "Shipping & Returns" page linked only in the foo
 
 - **Landing Page Hero / Header Banner:** High-level trust banner (e.g., "Free Shipping & 100-Day Home Trial").
 - **PDP Buy Box (Immediate Proximity to ATC):** Place a subtle badge or micro-copy directly below the primary "Add to Cart" button.
-  - *Example:* "🔒 100-Night Sleep Trial + 10-Year Warranty" or "📦 Free Returns & Exchanges" with an interactive tooltip explaining the policy in 1-2 sentences.
+  - *Example:* "100-Night Sleep Trial + 10-Year Warranty" or "Free Returns & Exchanges" with an interactive tooltip explaining the policy in 1-2 sentences.
 - **Cart Drawer:** Position a trust seal below the checkout button to maintain momentum.
   - *Example:* "30-Day Money-Back Guarantee | Secure Checkout"
 - **Checkout Payment Page:** Place a guarantee badge directly next to the billing form or order summary. This prevents "last-mile" abandonment.
@@ -100,7 +100,7 @@ Logistical margins must protect against guarantee abuse. Perform this breakeven 
 
 ## Decision Rules
 
-- **The Length-of-Window Paradox:** Counter-intuitively, **longer return windows (e.g., 60 or 90 days) lead to lower return rates** than shorter windows (e.g., 14 days). Short windows trigger urgent "decide now" behavior, making consumers return items to avoid getting stuck. Long windows leverage the *Endowment Effect*—the longer the product sits in their home, the more they feel ownership over it, and the less likely they are to return it.
+- **The Length-of-Window Paradox:** Published research on return-policy leniency has found that **longer return windows (e.g., 60 or 90 days) can reduce return rates** compared with short windows (e.g., 14 days). Short windows trigger urgent "decide now" behavior, making consumers return items to avoid getting stuck; long windows let the *Endowment Effect* build as the product sits in their home. The effect varies by category, so test a longer window on a segment and watch return rate and refund cost before rolling it out.
 - **The "No Fine Print" Rule:** Never place an asterisk next to your guarantee that links to a long list of exclusions. Exclusions in fine print destroy the trust that the guarantee was designed to build. If you must have exclusions, state them simply and clearly alongside the guarantee.
 - **Free Return Shipping Priority:** If selling size-dependent goods (shoes, clothing), free return shipping is a non-negotiable conversion factor. Factor the cost of return labels into the base pricing rather than charging the customer for returns.
 - **Visual Contrast Balance:** Guarantee badges should be visually cohesive with the brand's design system but possess high enough contrast (e.g., using a subtle background block or icon color) to catch the eye during a rapid scan of the PDP buy box.
@@ -109,8 +109,8 @@ Logistical margins must protect against guarantee abuse. Perform this breakeven 
 
 ## Constraints
 
-- **Local Consumer Protection Laws:** Ensure that any "Guarantee" or "Warranty" complies with regional laws (e.g., Magnuson-Moss Warranty Act in the US, Consumer Rights Act in the UK, EU return directives).
-- **Payment Processor Guidelines:** Refund processing windows must align with the payment gateway's structural capabilities (most gateways only allow refunds within 60 to 180 days of transaction).
+- **Local Consumer Protection Laws:** Ensure that any "Guarantee" or "Warranty" complies with regional laws (e.g., Magnuson-Moss Warranty Act in the US, Consumer Rights Act 2015 in the UK, and the EU Consumer Rights Directive 14-day withdrawal right plus the legal guarantee of conformity). A voluntary guarantee must not imply it replaces statutory rights. Confirm current rules for each market.
+- **Payment Processor Guidelines:** Gateways limit how long after a charge a refund can be sent back to the original card, and the limit varies by processor and payment method. Confirm it before promising a long window (e.g., a 100-night trial), and define how refunds are paid after the limit passes.
 - **Logistical Bandwidth:** Do not promise a "Return within 24 hours of delivery" if your warehouse takes 5 business days to open and audit return shipments.
 
 ## Non-Goals
@@ -134,7 +134,7 @@ Logistical margins must protect against guarantee abuse. Perform this breakeven 
 ## Validation Criteria
 
 - [ ] **Cart-to-Checkout Transition Rate:** Measure if placing a guarantee in the mini-cart increases the conversion of cart views into checkout starts.
-- [ ] **Checkout Completion Rate (CCR):** Measure checkout completion before and after placing a risk-reversal badge next to the credit card input fields. Target: **5% to 15%** relative lift.
+- [ ] **Checkout Completion Rate (CCR):** Measure checkout completion before and after placing a risk-reversal badge next to the credit card input fields. Record the baseline and confirm any lift with an A/B test.
 - [ ] **First-Time Buyer Conversion Rate:** Segment your conversion data by user type (new vs. returning) to verify if the guarantee specifically boosts conversion for new visitors.
 - [ ] **Return/Refund Rate Tracking:** Monitor return/refund rates weekly to ensure they remain within the acceptable breakeven thresholds calculated during planning.
 - [ ] **Qualitative Pre-Purchase Confidence Score:** Conduct unmoderated user testing asking: "On a scale of 1-5, how confident do you feel that you could get your money back if this product doesn't work for you?" Target: **>4.5**.

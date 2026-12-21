@@ -261,7 +261,7 @@ async function checkStorageQuota() {
 | **Filtering by Multiple Conditions** | Compound Index | `store.createIndex('by_type_date', ['type', 'date'])` |
 | **Array Property Matching (e.g., Tags)** | Multi-Entry Index | `store.createIndex('by_tags', 'tags', { multiEntry: true })` |
 | **Range Filter (e.g., Date between X and Y)** | `IDBKeyRange.bound` with Cursor | `IDBKeyRange.bound(startDate, endDate)` |
-| **Paginated Renders over 10,000+ Items** | Cursor with offset count / skip | `cursor.advance(skip)` & limit counter |
+| **Paginated Renders over 10,000+ Items** | Keyset pagination: resume after the last key of the previous page | `index.openCursor(IDBKeyRange.lowerBound(lastKey, true))` & limit counter (avoid `cursor.advance(skip)` for deep pages; it walks every skipped record) |
 | **High-Volume Batch Insert (e.g., 5,000 items)** | Single `readwrite` Transaction | Iterate `store.put()` inside one transaction block |
 | **Preventing Browser Eviction** | Persistent Storage API | `await navigator.storage.persist()` |
 
@@ -270,10 +270,10 @@ async function checkStorageQuota() {
 ## Constraints
 
 - **Transaction Scope & Timing:** You cannot perform external async tasks (like `fetch()` network requests or `setTimeout`) inside an active transaction. Doing so will cause the transaction to auto-commit before the async operation resolves, leading to `TransactionInactiveError`.
-- **Structured Clone Limitations:** IndexedDB can store primitives, plain objects, Arrays, Dates, RegExp, Maps, Sets, Blobs, Files, and ArrayBuffers. It **cannot** store Functions, DOM elements, Symbols, or class instances with non-clonable prototype chains.
+- **Structured Clone Limitations:** IndexedDB can store primitives, plain objects, Arrays, Dates, RegExp, Maps, Sets, Blobs, Files, and ArrayBuffers. It **cannot** store Functions, DOM nodes, or Symbols (the write throws `DataCloneError`). Class instances are stored as plain objects: the prototype and methods are lost, so rehydrate them after reading.
 - **Single-Origin Isolation:** IndexedDB databases are strictly bounded by protocol, domain, and port. Subdomains (e.g., `app.example.com` vs `api.example.com`) cannot access each other's databases.
 - **Browser Private Browsing Modes:** In private browsing modes (e.g., Firefox Private Browsing, Safari Incognito), IndexedDB may operate in an in-memory or ephemeral mode that is wiped when the window closes, or may reject `open()` requests.
-- **QuotaExceededError:** If the device disk is full or the origin quota limit is reached, `store.put()` or `store.add()` will throw a `QuotaExceededError` (DOMException).
+- **QuotaExceededError:** If the device disk is full or the origin quota limit is reached, the transaction aborts and `tx.error` (seen in `tx.onabort`) is a `QuotaExceededError` DOMException. It is usually not thrown synchronously from `put()`, so handle it on the transaction, not only in a `try...catch` around the call.
 
 ---
 
@@ -294,7 +294,7 @@ async function checkStorageQuota() {
 - **Loading Whole Store into Memory with `getAll()`:** Calling `store.getAll()` on a store containing 100,000 records or large binary Blobs, causing main-thread execution freezes and browser memory crashes.
   *Fix:* Use `openCursor()` with pagination limits or indexed key ranges.
 - **Uncaught `QuotaExceededError`:** Writing large dataset batches without monitoring storage quota or catching write errors, causing unhandled promise rejections that crash the client UI.
-  *Fix:* Wrap write calls in `try...catch` and monitor `navigator.storage.estimate()`.
+  *Fix:* Handle `tx.onabort` and check `tx.error.name === 'QuotaExceededError'`, surface a "storage full" message, and monitor `navigator.storage.estimate()` before large batches.
 - **Modifying Schema Outside `onupgradeneeded`:** Calling `createObjectStore` or `createIndex` inside normal runtime application code.
   *Fix:* Schema structural changes must only be executed within `onupgradeneeded`.
 

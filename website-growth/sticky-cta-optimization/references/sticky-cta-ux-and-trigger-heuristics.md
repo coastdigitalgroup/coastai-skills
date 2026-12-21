@@ -6,7 +6,7 @@ This reference guide details psychological triggers, ergonomic thumb-zone positi
 
 ## 1. Ergonomic Thumb-Zone & Viewport Spatial Rules
 
-Mobile devices are primarily held and operated with one hand (67% single-thumb usage according to Steven Hoober's mobile interaction research).
+Mobile devices are often held and operated with one hand: Steven Hoober's 2013 observational study found about half of phone interactions were one-handed, with most of the rest cradled or two-handed.
 
 ### Mobile Thumb-Zone Mapping
 

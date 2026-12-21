@@ -100,5 +100,5 @@ This example breaks down two realistic applications of the **Media Player UI Sys
 
 - [x] **WCAG SC 1.4.3 Contrast:** All text counters (`#F8FAFC`) and action icons maintain ≥ 7:1 contrast ratio against `#0F172A` background overlay.
 - [x] **WCAG SC 2.1.1 Keyboard Navigation:** Every player control button can be focused with `Tab` and activated with `Space`/`Enter`.
-- [x] **WCAG SC 2.5.8 Target Size:** All touch targets on mobile viewports satisfy minimum **44x44px** hit area.
+- [x] **WCAG SC 2.5.8 Target Size:** All targets meet the 24x24px AA minimum; touch targets on mobile viewports use a **44x44px** hit area (SC 2.5.5 AAA, recommended).
 - [x] **WCAG SC 4.1.3 Status Messages:** Play, pause, mute, and speed changes update an invisible `<div aria-live="polite">` region.

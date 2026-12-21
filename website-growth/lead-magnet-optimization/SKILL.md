@@ -101,8 +101,9 @@ Verify the proposed lead magnet against the growth heuristics below.
 
 ## Decision Rules
 
-- **The Rule of Specificity:** A lead magnet that solves one specific problem
-  perfectly will out-convert a comprehensive guide every time.
+- **The Rule of Specificity:** Default to a lead magnet that solves one specific
+  problem completely over a broad comprehensive guide; specific offers tend to
+  convert better, but test the two when the audience is research-oriented.
 - **The "Quick Win" Rule:** The user should be able to implement or learn
   something useful within 5-10 minutes.
 - **The Format Match:** Choose the format that requires the least effort for the
@@ -137,8 +138,9 @@ Verify the proposed lead magnet against the growth heuristics below.
 
 ## Validation Criteria
 
-- [ ] **Opt-in Conversion Rate (CVR):** (Leads / Visitors) * 100. Target: 5-15% for
-  targeted blog posts.
+- [ ] **Opt-in Conversion Rate (CVR):** (Leads / Visitors) * 100. Record the
+  baseline per traffic source and set a target from it; opt-in rates vary
+  widely by placement (inline, pop-up, dedicated landing page) and source.
 - [ ] **Consumption Rate:** Measure how many users actually click the link in the
   delivery email or download the file.
 - [ ] **Lead Quality:** Monitor how many of these leads progress to the next stage

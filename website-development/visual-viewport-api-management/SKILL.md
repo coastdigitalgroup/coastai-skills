@@ -55,16 +55,20 @@ It solves critical mobile web UX breakages caused by software virtual keyboards 
 ### 1. Configure Viewport Meta Tag and Widget Resizing Mode
 Modern mobile browsers support the `interactive-widget` key within the viewport meta tag to dictate how virtual keyboards alter the viewport:
 
-- `resizes-content`: Browser resizes the layout viewport when the keyboard opens (default on Android Chrome).
-- `overlays-content`: Browser overlays the keyboard on top of the layout viewport without changing layout viewport height (default on iOS Safari).
-- `resizes-visual`: Browser resizes only the visual viewport (leaving layout viewport unchanged).
+- `resizes-visual` (default in Chrome for Android since v108): Only the visual viewport shrinks; the layout viewport and `position: fixed; bottom: 0` stay where they were, behind the keyboard. Needs this skill's JavaScript controller.
+- `resizes-content`: The layout viewport (and the initial containing block) shrinks, so `bottom: 0` fixed elements and `dvh` units sit above the keyboard with no JavaScript. Chrome's pre-108 behavior.
+- `overlays-content`: Neither viewport resizes; the keyboard covers content. Pair with the VirtualKeyboard API (`navigator.virtualKeyboard`, `env(keyboard-inset-height)`, Chromium-only) if you need the keyboard geometry.
+
+`interactive-widget` is supported in Chromium and Firefox for Android; iOS Safari ignores it and behaves like `resizes-visual`, so the JavaScript path is still required there.
 
 ```html
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 ```
 
+(Include `viewport-fit=cover` only if you also handle `env(safe-area-inset-*)`.)
+
 ### 2. Instantiate Visual Viewport Event Listeners
-Listen to both `resize` and `scroll` events on `window.visualViewport` (not `window`).
+Listen to both `resize` and `scroll` events on `window.visualViewport` (not `window`). Both can fire many times per frame during pinch-zoom and keyboard animation, so coalesce updates into one `requestAnimationFrame` callback.
 
 ```javascript
 if ('visualViewport' in window) {
@@ -85,8 +89,13 @@ if ('visualViewport' in window) {
     document.documentElement.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
   };
 
-  vv.addEventListener('resize', updateViewportState);
-  vv.addEventListener('scroll', updateViewportState);
+  let frame = 0;
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateViewportState(); });
+  };
+
+  vv.addEventListener('resize', schedule);
+  vv.addEventListener('scroll', schedule);
   updateViewportState();
 }
 ```
@@ -126,7 +135,8 @@ const getKeyboardOffset = () => {
 ### 5. Prevent Scroll Bleed & Touch Stutter
 When the keyboard is visible, dragging on non-scrollable background areas can cause layout viewport shifting.
 
-- Bind `touchmove` preventDefault guards on modal backdrops or non-scrollable wrappers when `--keyboard-offset` > 0.
+- Apply `overscroll-behavior: contain` to scrollable sheets and chat logs so scroll chaining does not move the page behind them.
+- Only where that is not enough, bind non-passive `touchmove` listeners (`{ passive: false }`) that call `preventDefault()` on modal backdrops or non-scrollable wrappers while `--keyboard-offset` > 0. Remove them when the keyboard closes.
 - Ensure inputs use `scrollIntoView({ block: 'nearest', behavior: 'smooth' })` when focused if needed.
 
 ---
@@ -137,7 +147,7 @@ When the keyboard is visible, dragging on non-scrollable background areas can ca
 
 | Environment / Requirement | Strategy Choice | CSS Property Pattern | JS Event Listener Required? |
 | :--- | :--- | :--- | :--- |
-| **Android Chrome (default)** | `interactive-widget=resizes-content` | `position: fixed; bottom: 0;` | No (browser resizes layout natively). |
+| **Chromium / Firefox Android with opt-in** | `interactive-widget=resizes-content` | `position: fixed; bottom: 0;` | No in those browsers (layout viewport resizes); still Yes for iOS Safari. |
 | **iOS Safari / Mixed Mobile** | `window.visualViewport` Controller | `transform: translateY(calc(-1 * var(--keyboard-offset)))` | Yes (`resize` + `scroll` on `visualViewport`). |
 | **Pinch-Zoom Docked Overlay** | Visual Viewport Scale & Offset | `transform: scale(calc(1 / var(--vv-scale))) translate(...)` | Yes (listen to scale change). |
 | **Full-Screen Mobile Dialog** | Fixed Visual Height Container | `height: var(--vv-height, 100vh); top: var(--vv-top, 0px);` | Yes. |
@@ -147,8 +157,8 @@ When the keyboard is visible, dragging on non-scrollable background areas can ca
 ## Constraints
 
 - **Browser API Support:** `window.visualViewport` is supported in all modern browsers (Chrome 61+, Safari 13+, Firefox 91+). Provide feature detection check (`'visualViewport' in window`).
-- **iOS Safari Keystroke Delay:** iOS Safari fires `visualViewport` `resize` events with a slight delay relative to the keyboard animation curve. Use smooth CSS transitions (`100ms - 150ms`) on transformed elements to suppress jumpiness.
-- **Pinch-Zoom Distortions:** When `vv.scale > 1`, `fixed` elements scale relative to the visual frame. You must invert scale (`scale(1 / vv.scale)`) if fixed elements should maintain constant physical screen dimensions.
+- **Resize Event Timing:** iOS Safari can fire `visualViewport` `resize` late relative to the keyboard animation. A short CSS transition (`100ms - 150ms`) on the transformed element hides the lag; disable it under `prefers-reduced-motion: reduce`.
+- **Pinch-Zoom Distortions:** `position: fixed` elements are attached to the layout viewport, so when `vv.scale > 1` they are magnified with the page and can sit partly off the visible area. Counter-scaling with `scale(1 / vv.scale)` keeps them a constant physical size but defeats the user's zoom; reserve it for non-text chrome such as a close button, and never counter-scale text the user is trying to enlarge.
 - **Performance:** Avoid expensive layout recalculations (reading `offsetHeight`, `getBoundingClientRect`) inside raw `visualViewport` scroll listeners. Request animation frames (`requestAnimationFrame`) or CSS custom variable updates.
 
 ---
@@ -175,7 +185,7 @@ When the keyboard is visible, dragging on non-scrollable background areas can ca
 
 ### 1. Visual Viewport API Feature & Setup Check
 - [ ] Confirm `window.visualViewport` feature check exists before attaching listeners.
-- [ ] Confirm `<meta name="viewport">` contains `viewport-fit=cover` and optional `interactive-widget=resizes-visual`.
+- [ ] Confirm `<meta name="viewport">` declares the intended `interactive-widget` mode (and `viewport-fit=cover` only where safe-area insets are handled), and that it does not disable zoom (`user-scalable=no` or `maximum-scale=1`).
 - [ ] Verify `--keyboard-offset` and `--vv-height` CSS variables update dynamically in DOM inspector when virtual keyboard opens.
 
 ### 2. Device & Simulator Testing (iOS Safari & Android Chrome)

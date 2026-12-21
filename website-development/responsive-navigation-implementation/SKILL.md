@@ -62,8 +62,9 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
 
 ### 1. Establish Semantic Foundation
 
-- Wrap navigation in a `<nav>` element with an appropriate `aria-label` (e.g.,
-  "Main Navigation").
+- Wrap navigation in a `<nav>` element. If the page has more than one `<nav>`,
+  give each a short `aria-label` (e.g., "Main", "Footer"); screen readers
+  already add the word "navigation".
 - Use a `<ul>` for the list of links to provide "list" context to screen
   readers.
 - Identify the active page link and mark it with `aria-current="page"`.
@@ -79,7 +80,9 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
 - Use a `<button>` (not a link) for the menu toggle.
 - Add `aria-expanded="false"` (initially).
 - Link the button to the menu container using `aria-controls="menu-id"`.
-- Provide a clear label via `aria-label="Open Menu"` or hidden text.
+- Provide a stable label via visible text or `aria-label="Menu"`. Do not switch
+  the label between "Open menu" and "Close menu" while also toggling
+  `aria-expanded`; the state is already announced.
 
 ### 4. Build the Responsive Layout (CSS)
 
@@ -93,8 +96,10 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
 ### 5. Manage Menu State (JavaScript)
 
 - Toggle `aria-expanded="true/false"` on the button when clicked.
-- **Focus Trap:** When the mobile menu is open, ensure `Tab` only moves between
-  menu items and the close button.
+- **Background Isolation:** If the open mobile menu is a full-screen overlay,
+  keep focus inside it by setting `inert` on the page content behind it (or
+  build the overlay with `<dialog>` and `showModal()`). A menu that pushes
+  content down instead of covering it needs no trap.
 - **Esc Key:** Close the menu when the `Escape` key is pressed.
 - **Body Scroll:** Optionally prevent the background page from scrolling when
   the menu is active (`overflow: hidden` on `body`).
@@ -109,7 +114,10 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
 - Trigger dropdowns on `click` for reliable mobile and keyboard support; if
   hover is required for desktop, it must also respond to focus/click and use a
   slight close delay to prevent accidental dismissal.
-- Use `aria-haspopup="true"` and `aria-expanded` on the trigger.
+- Use `aria-expanded` and `aria-controls` on the trigger `<button>` (the
+  disclosure pattern). Do not add `aria-haspopup="true"` or `role="menu"`:
+  those announce an application menu with arrow-key behavior that site
+  navigation does not provide.
 - Ensure every dropdown can be closed with the `Esc` key.
 
 ## Decision Rules
@@ -134,8 +142,9 @@ horizontal layouts, ensuring accessibility (ARIA, focus management), performance
   or the close button.
 - **Visible Focus:** Every link and the toggle button must have a clear visual
   focus indicator.
-- **Click Target Size:** Ensure the hamburger button and all nav links meet the
-  44x44px minimum touch target size.
+- **Click Target Size:** Ensure the hamburger button and all nav links meet
+  WCAG 2.2 SC 2.5.8 (at least 24x24 CSS px or equivalent spacing); aim for
+  44x44px on touch layouts.
 
 ## Non-Goals
 

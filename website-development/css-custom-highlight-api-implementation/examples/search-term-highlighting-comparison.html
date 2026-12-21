@@ -52,9 +52,9 @@
     }
 
     ::highlight(search-active) {
-      background-color: #f97316;
+      background-color: #c2410c;
       color: #ffffff;
-      font-weight: bold;
+      /* font-weight is ignored inside ::highlight() */
     }
 
     /* Legacy DOM fallback styling */
@@ -66,7 +66,7 @@
     }
 
     mark.legacy-active {
-      background-color: #f97316;
+      background-color: #c2410c; /* orange-700: 4.5:1+ with white text */
       color: #ffffff;
       font-weight: bold;
     }
@@ -415,6 +415,8 @@
       if (isCustomHighlightSupported) {
         const activeRange = modernRanges[activeMatchIndex];
         const activeHighlight = new Highlight(activeRange);
+        // Paint above the overlapping 'search-match' highlight
+        activeHighlight.priority = 1;
         CSS.highlights.set('search-active', activeHighlight);
       }
 

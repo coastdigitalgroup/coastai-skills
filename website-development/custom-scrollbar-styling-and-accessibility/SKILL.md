@@ -42,7 +42,7 @@ The Custom Scrollbar Styling and Accessibility skill provides a standardized CSS
 
 ### 1. Establish Keyboard Discoverability & Semantics
 
-Native scrollable containers (e.g., `<div>` with `overflow: auto`) are not natively keyboard-focusable in standard browser implementations unless they contain focusable children. Ensure any scrollable element can be navigated and scrolled via Arrow keys, `PageUp`/`PageDown`, and `Home`/`End`.
+Firefox and Chromium (130+) make scroll containers without focusable children keyboard-focusable automatically, but Safari does not, and none of them give the region an accessible name. Add `tabindex="0"` plus a label so every engine lets users reach the region and scroll it via Arrow keys, `PageUp`/`PageDown`, and `Home`/`End`.
 
 ```html
 <!-- Accessible Scroll Region -->
@@ -58,7 +58,7 @@ Native scrollable containers (e.g., `<div>` with `overflow: auto`) are not nativ
 
 ### 2. Implement Standard W3C Scrollbar CSS
 
-Apply W3C standard CSS Scrollbars Module Level 1 properties. Standard properties take precedence in Firefox, Chrome 121+, Safari 17.4+, and Edge 121+.
+Apply W3C standard CSS Scrollbars Module Level 1 properties. Firefox and Chromium 121+ support both `scrollbar-width` and `scrollbar-color`; Safari supports `scrollbar-width` (from 18.2) but confirm its current `scrollbar-color` support before relying on it. In Chromium 121+, setting either standard property makes the browser ignore all `::-webkit-scrollbar` rules on that element.
 
 ```css
 .custom-scroll-container {
@@ -72,7 +72,7 @@ Apply W3C standard CSS Scrollbars Module Level 1 properties. Standard properties
 
 ### 3. Implement WebKit Legacy Fallbacks
 
-Provide legacy `::-webkit-scrollbar` pseudo-element rules for older WebKit/Blink browsers and granular width/radius styling requirements.
+Provide legacy `::-webkit-scrollbar` pseudo-element rules for Safari and older Chromium. If you need granular width/radius styling in current Chromium, you must omit the standard properties for Chromium (for example, by scoping them with `@supports not selector(::-webkit-scrollbar)`), because Chromium ignores the pseudo-elements whenever a standard property is set.
 
 ```css
 /* Legacy WebKit / Blink Engine Styling */
@@ -110,13 +110,13 @@ Custom scrollable regions must visibly indicate focus when navigated via keyboar
 
 ### 5. Add Forced Colors Mode (High Contrast) Overrides
 
-Windows High Contrast Mode overrides author-defined CSS background colors. Without explicit `forced-colors` rules, custom scrollbar thumbs or custom scroll tracks may render as invisible blocks.
+Windows High Contrast Mode overrides author-defined CSS colors. Browsers reset `scrollbar-color` to `auto` in forced colors mode, so standard-property scrollbars fall back to system scrollbars automatically, but `::-webkit-scrollbar` thumbs and tracks have their backgrounds forced and can render as invisible blocks without explicit rules.
 
 ```css
 @media (forced-colors: active) {
   .custom-scroll-container {
-    /* Restore system scrollbar colors or rely on system canvas borders */
-    scrollbar-color: ButtonText Canvas;
+    /* Ignored in forced colors mode (reset to auto); kept for clarity */
+    scrollbar-color: auto;
   }
 
   .custom-scroll-container::-webkit-scrollbar-thumb {
@@ -132,22 +132,22 @@ Windows High Contrast Mode overrides author-defined CSS background colors. Witho
 
 ## Decision Rules
 
-- **Standard vs Legacy Vendor Rules:** Always declare W3C standard `scrollbar-width` and `scrollbar-color` first, followed by `::-webkit-scrollbar` rules. Modern engines will utilize standard properties while legacy engines fall back to pseudo-elements without syntax collision.
+- **Standard vs Legacy Vendor Rules:** Declare the W3C standard `scrollbar-width` and `scrollbar-color` properties as the baseline and add `::-webkit-scrollbar` rules as the fallback. Current Chromium uses the standard properties and ignores the pseudo-elements when either is set; Safari and older Chromium use the pseudo-elements.
 - **Scrollbar Sizing (`thin` vs `auto` vs Custom px):**
-  - Use `scrollbar-width: auto` (12px - 16px) for primary document scrolling or containers intended for desktop touch/pointer manipulation.
-  - Use `scrollbar-width: thin` (8px) for compact UI regions like code blocks, sidebars, and dropdown lists.
+  - Use `scrollbar-width: auto` (the platform default width) for primary document scrolling or containers intended for desktop touch/pointer manipulation.
+  - Use `scrollbar-width: thin` (a narrower, platform-defined width) for compact UI regions like code blocks, sidebars, and dropdown lists.
   - Avoid custom pixel widths narrower than `6px` on mouse/pointer interfaces to prevent touch and motor precision failures.
 - **Thumb Contrast Requirements:**
   - Thumb color must maintain at least **3:1 contrast ratio** against the scrollbar track color (WCAG 2.1 SC 1.4.11 Non-text Contrast).
   - Thumb color must maintain at least **3:1 contrast ratio** against the adjacent element background color.
 - **Hover & Active States:**
-  - Provide a distinct visual change on `:hover` (e.g., darker or lighter shade with +1.5:1 contrast increment) and `:active` (dragging) states.
+  - Provide a clearly visible change on `:hover` (e.g., a noticeably darker or lighter shade) and `:active` (dragging) states in the `::-webkit-scrollbar-thumb` rules; the standard properties do not support state styling.
 
 ## Constraints
 
 - **Firefox Limitations:** Firefox strictly supports standard `scrollbar-width` (`auto`, `thin`, `none`) and `scrollbar-color`. It intentionally ignores `::-webkit-scrollbar` pseudo-elements and custom pixel widths or border-radii on scrollbars.
-- **Mobile Touch Overlay Behavior:** On iOS Safari and Android Chrome, native scrollbars behave as transient overlay indicators that fade automatically during touch scrolling. Forcing static custom scrollbars on mobile can interfere with native inertial scrolling (`-webkit-overflow-scrolling: touch`).
-- **Minimum Target Size:** Scrollbar thumbs must maintain a minimum grab length (32px minimum height/width) to allow reliable mouse drag interactions.
+- **Mobile Touch Overlay Behavior:** On iOS Safari and Android Chrome, native scrollbars behave as transient overlay indicators that fade automatically during touch scrolling. Mobile browsers largely ignore custom scrollbar styling, so do not rely on a styled scrollbar as the only cue that content scrolls on touch devices.
+- **Minimum Target Size:** Do not shrink custom thumbs below a comfortable grab size; keep the thumb at least 24 CSS px long (in line with WCAG 2.2 SC 2.5.8) by setting `min-height`/`min-width` on `::-webkit-scrollbar-thumb`, and never make the scrollbar the only way to scroll.
 
 ## Non-Goals
 
@@ -158,8 +158,8 @@ Windows High Contrast Mode overrides author-defined CSS background colors. Witho
 ## Common Failure Patterns
 
 - **Invisible Scroll Thumbs:** Setting thumb colors with identical or near-identical brightness to the track background (e.g., `#333` thumb on `#222` track), violating WCAG SC 1.4.11 and making scrolling impossible for low-vision users.
-- **Non-Focusable Overflow Containers:** Leaving scrollable `<div>` containers without `tabindex="0"`. Keyboard-only users are trapped and cannot scroll down to view hidden content.
-- **Broken High Contrast Mode:** Using custom background colors without `@media (forced-colors: active)` or `forced-color-adjust: none`, causing scrollbar controls to disappear entirely in Windows High Contrast Mode.
+- **Non-Focusable Overflow Containers:** Leaving scrollable `<div>` containers without `tabindex="0"`. In Safari (and older Chromium), keyboard-only users cannot reach the region to scroll it, so the hidden content is unreachable.
+- **Broken High Contrast Mode:** Styling `::-webkit-scrollbar` thumbs and tracks with background colors and no `@media (forced-colors: active)` overrides, causing the thumb to blend into the track in Windows High Contrast Mode.
 - **Tiny Hover Targets:** Making scrollbars 2px or 3px wide, causing mouse users with motor tremors or precision hardware to lose control during drag operations.
 - **Missing Focus Outlines:** Removing focus outlines with `outline: none` without providing a custom `:focus-visible` ring on the scroll region.
 

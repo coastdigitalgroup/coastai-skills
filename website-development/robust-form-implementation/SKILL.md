@@ -62,6 +62,10 @@ reliably.
 - **Grouping:** Use `<fieldset>` and `<legend>` for related groups (e.g., radio
   button sets, address sections).
 - **Instructions:** Link helper text to inputs using `aria-describedby`.
+- **Input Purpose:** Add `autocomplete` tokens (`name`, `email`, `tel`,
+  `street-address`, `postal-code`, `current-password`, `new-password`) to
+  fields that collect user data (WCAG SC 1.3.5 Identify Input Purpose), and
+  `inputmode` where the keyboard should differ from the type.
 
 ### 2. Implement Constraint Validation
 
@@ -69,7 +73,11 @@ reliably.
   (`required`, `pattern`, `minlength`).
 - Prevent the default browser validation bubbles if a custom UI is required
   using the `novalidate` attribute on the `<form>`.
-- Use the `invalid` event to trigger custom error displays.
+- With `novalidate`, the browser no longer validates on submit. In the
+  `submit` handler, call `form.checkValidity()`: it fires an `invalid` event on
+  each failing control (listen with `{ capture: true }` on the form), where you
+  render the message from `input.validationMessage` or your own copy. Call
+  `event.preventDefault()` on the submit when it returns `false`.
 
 ### 3. Handle Error Communication
 
@@ -81,8 +89,11 @@ reliably.
 
 ### 4. Manage Submission State
 
-- **Disable Submits:** Disable the submit button immediately upon click to
-  prevent double-submissions.
+- **Prevent Double Submits:** Guard the `submit` handler with an
+  `isSubmitting` flag and set `aria-disabled="true"` on the submit button while
+  the request is in flight. Avoid the native `disabled` attribute on the
+  button the user just activated: it drops keyboard focus to `<body>`.
+  Clear the flag and `aria-disabled` when the request settles.
 - **Visual Feedback:** Provide a loading indicator (e.g., a spinner or
   "Sending...") and ensure it's announced to screen readers using
   `aria-live="polite"`.
@@ -120,8 +131,8 @@ reliably.
   screen readers when the user focuses the input.
 - **Tab Order Issues:** Custom form elements (like stylized checkboxes) missing
   from the tab sequence.
-- **Double Submits:** Failing to disable the submit button during a slow network
-  request.
+- **Double Submits:** Failing to guard the submit handler during a slow network
+  request (or "fixing" it with `disabled`, which drops focus).
 - **Resetting Focus to Top:** Losing the user's place after an AJAX submission
   error.
 

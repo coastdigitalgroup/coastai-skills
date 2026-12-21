@@ -50,6 +50,6 @@ Scannability depends on constrained reading measures, clear font hierarchy, and 
 1. **Document Wrapper:** `<main class="changelog-feed">` or `<section aria-labelledby="changelog-heading">`.
 2. **Individual Release Entry:** Wrapped in an `<article aria-labelledby="entry-title-id">` tag to define independent, self-contained content units.
 3. **Machine-Readable Dates:** Publication dates must be enclosed in `<time datetime="YYYY-MM-DD">` elements (e.g., `<time datetime="2024-11-14">November 14, 2024</time>`).
-4. **Accessible Category Badges:** Badges must contain readable text and optional `aria-label` tags (e.g., `<span class="badge badge--new" aria-label="Category: New Feature">✨ New</span>`).
+4. **Accessible Category Badges:** Badges must contain readable text; add context with visually hidden text rather than `aria-label`, which screen readers ignore on a generic `<span>` (e.g., `<span class="badge badge--new"><span class="sr-only">Change type: </span>New</span>`).
 5. **Screen Reader Notification Badges:** In-app notification bell triggers must include screen reader text: `<span class="sr-only">2 unread product updates</span>`.
 6. **Focus Ring Affordance:** Interactive elements (filter pills, links, buttons) must display an unclipped focus indicator with at least 3:1 contrast against surrounding surfaces.

@@ -186,17 +186,34 @@
     }
 
     /* Accessible Context Menu Styles */
+    /* popover="manual": the UA hides it until showPopover() and renders it in the top layer */
     .context-menu {
-      position: absolute; /* Placed absolutely in the body */
-      z-index: 1000;
+      /* Override the UA popover centering; JS sets top/left from viewport coordinates */
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      color: var(--text-color);
       background-color: var(--menu-bg);
       border: 1px solid var(--menu-border);
       border-radius: 6px;
       box-shadow: var(--menu-shadow);
       min-width: 200px;
       padding: 4px 0;
-      display: none; /* Controlled via JS */
       user-select: none;
+    }
+
+    /* Suppress native text selection and the iOS long-press callout on triggers */
+    .file-card {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Tap-friendly rows on touch screens */
+    @media (pointer: coarse) {
+      .context-menu-item {
+        min-height: 44px;
+      }
     }
 
     .context-menu-list {
@@ -290,8 +307,10 @@
         border: 2px solid ButtonText;
       }
       .context-menu-item[tabindex="0"]:focus {
-        background-color: SelectedText;
-        color: SelectedTextText;
+        background-color: Highlight;
+        color: HighlightText;
+        outline: 2px solid CanvasText;
+        outline-offset: -2px;
       }
       .context-menu-separator {
         background-color: ButtonText;
@@ -317,8 +336,8 @@
     <ul>
       <li><strong>Mouse:</strong> Right-click anywhere inside any card to trigger the custom context menu.</li>
       <li><strong>Keyboard Navigation:</strong> Use <code>Tab</code> to focus a card, then press <code>Shift + F10</code> or the <code>Apps/Context Menu</code> key to launch the menu.</li>
-      <li><strong>Roving Focus:</strong> Navigate the open menu options using <code>ArrowUp</code> or <code>ArrowDown</code>. Press <code>Home</code>/<code>End</code> to jump directly. Note how standard page scrolling is suppressed!</li>
-      <li><strong>Dismissal:</strong> Press <code>Escape</code> or click anywhere outside to close the menu. Note that keyboard focus is automatically restored back to the active card!</li>
+      <li><strong>Roving Focus:</strong> Navigate the open menu options using <code>ArrowUp</code> or <code>ArrowDown</code>. Press <code>Home</code>/<code>End</code> to jump directly, or type a letter to jump to the matching item. Note how standard page scrolling is suppressed!</li>
+      <li><strong>Dismissal:</strong> Press <code>Escape</code> or <code>Tab</code> to close the menu and return focus to the active card, or click anywhere outside to close it.</li>
       <li><strong>Mobile Emulation:</strong> Hold your touch for <code>500ms</code> (Long-Press) on any card. Tap anywhere outside or scroll the page to dismiss.</li>
     </ul>
   </section>
@@ -333,7 +352,7 @@
       <span class="file-icon" aria-hidden="true">📄</span>
       <h3 class="file-name">Quarterly_Report_2024.pdf</h3>
       <p class="file-meta">PDF Document • 4.2 MB</p>
-      <button class="options-button" type="button" aria-label="More options for Quarterly_Report_2024.pdf">
+      <button class="options-button" type="button" aria-haspopup="menu" aria-label="More options for Quarterly_Report_2024.pdf">
         ⋮
       </button>
     </div>
@@ -343,7 +362,7 @@
       <span class="file-icon" aria-hidden="true">📁</span>
       <h3 class="file-name">Product_Catalog_Images</h3>
       <p class="file-meta">Folder • 142 items</p>
-      <button class="options-button" type="button" aria-label="More options for Product_Catalog_Images">
+      <button class="options-button" type="button" aria-haspopup="menu" aria-label="More options for Product_Catalog_Images">
         ⋮
       </button>
     </div>
@@ -353,7 +372,7 @@
       <span class="file-icon" aria-hidden="true">📊</span>
       <h3 class="file-name">User_Subscribers_Database.xlsx</h3>
       <p class="file-meta">Excel Spreadsheet • 12.8 MB</p>
-      <button class="options-button" type="button" aria-label="More options for User_Subscribers_Database.xlsx">
+      <button class="options-button" type="button" aria-haspopup="menu" aria-label="More options for User_Subscribers_Database.xlsx">
         ⋮
       </button>
     </div>
@@ -363,7 +382,7 @@
       <span class="file-icon" aria-hidden="true">🖼️</span>
       <h3 class="file-name">Website_Hero_Banner.png</h3>
       <p class="file-meta">PNG Image • 1.1 MB</p>
-      <button class="options-button" type="button" aria-label="More options for Website_Hero_Banner.png">
+      <button class="options-button" type="button" aria-haspopup="menu" aria-label="More options for Website_Hero_Banner.png">
         ⋮
       </button>
     </div>
@@ -378,7 +397,8 @@
 </div>
 
 <!-- Accessible Context Menu (Appended directly to body root to avoid overflow clipping) -->
-<div id="app-context-menu" class="context-menu" role="menu" aria-hidden="true">
+<!-- popover="manual" keeps it hidden (and its items unfocusable) until showPopover() -->
+<div id="app-context-menu" class="context-menu" role="menu" aria-label="File actions" popover="manual" tabindex="-1">
   <ul class="context-menu-list">
     <li role="presentation">
       <button type="button" role="menuitem" class="context-menu-item" data-action="open" tabindex="-1">
@@ -445,49 +465,51 @@
     srAnnouncements.textContent = message;
   }
 
-  // Position Calculator
+  // Position Calculator. Call after showPopover() so the menu can be measured.
+  // The popover is position: fixed, so use viewport coordinates; no scroll offsets.
   function calculateMenuPosition(x, y) {
-    menu.style.display = 'block'; // Make visible temporarily to calculate heights
     const menuWidth = menu.offsetWidth;
     const menuHeight = menu.offsetHeight;
 
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
 
-    const scrollX = window.scrollX || window.pageXOffset;
-    const scrollY = window.scrollY || window.pageYOffset;
+    let finalX = x;
+    let finalY = y;
 
-    let finalX = x + scrollX;
-    let finalY = y + scrollY;
-
-    // Boundary Check - Horizontal
+    // Boundary Check - Horizontal (flip left of the cursor, clamp to the edge)
     if (x + menuWidth > viewportWidth) {
-      finalX = (x - menuWidth) + scrollX;
-      if (finalX < 0) finalX = scrollX;
+      finalX = Math.max(0, x - menuWidth);
     }
 
-    // Boundary Check - Vertical
+    // Boundary Check - Vertical (flip above the cursor, clamp to the edge)
     if (y + menuHeight > viewportHeight) {
-      finalY = (y - menuHeight) + scrollY;
-      if (finalY < 0) finalY = scrollY;
+      finalY = Math.max(0, y - menuHeight);
     }
 
     return { x: finalX, y: finalY };
   }
 
+  function isMenuOpen() {
+    return menu.matches(':popover-open');
+  }
+
   // Open Context Menu Function
   function openContextMenu(clientX, clientY, cardElement) {
+    // Android fires contextmenu on long-press as well as our timer: do not open twice
+    if (isMenuOpen() && activeTriggerCard === cardElement) return;
+    if (isMenuOpen()) menu.hidePopover();
+
     activeTriggerCard = cardElement;
     const name = cardElement.getAttribute('data-name');
+    menu.setAttribute('aria-label', `Actions for ${name}`);
     log(`Requested context menu on "${name}"`);
 
-    // Calculate position
+    // Show first, then measure and place
+    menu.showPopover();
     const coords = calculateMenuPosition(clientX, clientY);
     menu.style.left = `${coords.x}px`;
     menu.style.top = `${coords.y}px`;
-
-    // Accessibility Show State
-    menu.setAttribute('aria-hidden', 'false');
 
     // Initialize key handlers for roving index
     if (rovingFocusInstance) {
@@ -497,20 +519,19 @@
   }
 
   // Close Context Menu Function
-  function closeContextMenu() {
-    if (menu.getAttribute('aria-hidden') === 'false') {
-      menu.style.display = 'none';
-      menu.setAttribute('aria-hidden', 'true');
-      if (rovingFocusInstance) {
-        rovingFocusInstance.destroy();
-        rovingFocusInstance = null;
-      }
-      if (activeTriggerCard) {
-        activeTriggerCard.focus(); // Focus restoration
-        log(`Dismissed menu. Focus restored to card.`);
-        activeTriggerCard = null;
-      }
+  function closeContextMenu({ restoreFocus = true } = {}) {
+    if (!isMenuOpen()) return;
+
+    menu.hidePopover();
+    if (rovingFocusInstance) {
+      rovingFocusInstance.destroy();
+      rovingFocusInstance = null;
     }
+    if (activeTriggerCard && restoreFocus) {
+      activeTriggerCard.focus(); // Focus restoration
+      log(`Dismissed menu. Focus restored to card.`);
+    }
+    activeTriggerCard = null;
   }
 
   // Roving Focus Class Controller
@@ -537,12 +558,10 @@
       // Bind Keydown on container
       this.menu.addEventListener('keydown', this.handleKeyDown);
 
-      // Instantly focus first item
-      setTimeout(() => {
-        this.items[0].focus();
-        const itemName = this.trigger.getAttribute('data-name');
-        log(`Menu opened. Screen reader focuses "${this.items[0].querySelector('.menuitem-label').textContent}" on context "${itemName}"`);
-      }, 50);
+      // Move focus to the first item (the popover is already shown)
+      this.items[0].focus();
+      const itemName = this.trigger.getAttribute('data-name');
+      log(`Menu opened. Screen reader focuses "${this.items[0].querySelector('.menuitem-label').textContent}" on context "${itemName}"`);
     }
 
     handleKeyDown(e) {
@@ -570,9 +589,29 @@
           closeContextMenu();
           break;
         case 'Tab':
-          // Confine focus inside menu
+          // Menus are not modal (WAI-ARIA APG): Tab closes the menu and focus returns to the trigger
           e.preventDefault();
+          closeContextMenu();
           break;
+        default:
+          // Type-ahead: focus the next item whose label starts with the typed character
+          if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            this.focusByChar(e.key);
+          }
+      }
+    }
+
+    focusByChar(char) {
+      const lower = char.toLowerCase();
+      for (let i = 1; i <= this.items.length; i++) {
+        const index = (this.currentIndex + i) % this.items.length;
+        const label = this.items[index].querySelector('.menuitem-label').textContent;
+        if (label.trim().toLowerCase().startsWith(lower)) {
+          this.items[this.currentIndex].setAttribute('tabindex', '-1');
+          this.currentIndex = index;
+          this.focusCurrentItem();
+          return;
+        }
       }
     }
 
@@ -621,8 +660,8 @@
 
       if (isKeyboard) {
         const rect = card.getBoundingClientRect();
-        posX = rect.left + 24;
-        posY = rect.bottom - 12;
+        posX = rect.left;
+        posY = rect.bottom;
       }
 
       openContextMenu(posX, posY, card);
@@ -633,7 +672,7 @@
       if (e.shiftKey && e.key === 'F10') {
         e.preventDefault();
         const rect = card.getBoundingClientRect();
-        openContextMenu(rect.left + 24, rect.bottom - 12, card);
+        openContextMenu(rect.left, rect.bottom, card);
       }
     });
 
@@ -645,17 +684,18 @@
       openContextMenu(rect.left, rect.bottom, card);
     });
 
-    // 4. Mobile Long-Press Emulation Setup
+    // 4. Mobile Long-Press Emulation Setup (iOS Safari does not fire contextmenu on long-press).
+    // preventDefault() inside the timer would do nothing (touchstart has already been
+    // dispatched); the .file-card CSS suppresses native selection and the callout instead.
     card.addEventListener('touchstart', (e) => {
       const touch = e.touches[0];
       touchStartCoords = { x: touch.clientX, y: touch.clientY };
 
       touchTimer = setTimeout(() => {
         // Long-press threshold reached
-        e.preventDefault();
         openContextMenu(touch.clientX, touch.clientY, card);
-      }, 550); // standard mobile touch delay
-    }, { passive: false });
+      }, 500);
+    }, { passive: true });
 
     card.addEventListener('touchmove', (e) => {
       if (!touchStartCoords) return;
@@ -684,14 +724,15 @@
   document.addEventListener('click', (e) => {
     // If click lies outside menu and is not on an active card trigger
     if (!menu.contains(e.target) && !e.target.closest('.file-card')) {
-      closeContextMenu();
+      // Leave focus wherever the user just clicked
+      closeContextMenu({ restoreFocus: false });
     }
   });
 
   document.addEventListener('contextmenu', (e) => {
     // If right-clicked outside active trigger regions, dismiss current custom context menu
     if (!e.target.closest('.file-card') && !menu.contains(e.target)) {
-      closeContextMenu();
+      closeContextMenu({ restoreFocus: false });
     }
   });
 

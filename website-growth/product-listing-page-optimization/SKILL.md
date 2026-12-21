@@ -66,8 +66,11 @@ conversion rates.
 
 Measure how many actions a user must take to find a specific product.
 
-- **The 3-Click Rule:** Can a user find a relevant product within 3 clicks from
-  the entry point?
+- **Path Length:** Count the clicks, filter selections, and scrolls needed to
+  reach a relevant product for the top 5 search terms and entry pages. Click
+  count alone is not the goal (users tolerate extra clicks when each one is
+  clearly right); flag steps where users hesitate, backtrack, or pogo-stick
+  between PLP and PDP in session recordings.
 - **Filter Visibility:** Are filters hidden behind a "Filter" button, or are the
   most important ones (Price, Size, Rating) visible immediately?
 - **Zero Results Path:** What happens when a user filters too deeply? Is there a
@@ -77,8 +80,11 @@ Measure how many actions a user must take to find a specific product.
 
 - **The "High-Intent" Facets:** Place the filters that matter most (e.g., "Size"
   for apparel, "Compatibility" for tech) at the very top.
-- **Faceted Search:** Ensure filters update the results in real-time (AJAX)
-  without a full page reload.
+- **Faceted Search:** Update results without a full page reload, write the
+  active filters to the URL (e.g., `?size=m&color=blue`) so the back button,
+  sharing, and reloads keep state, and announce the new result count in an
+  `aria-live="polite"` region. On mobile, apply filters from a drawer with an
+  explicit "Show 48 results" button rather than reloading on every tap.
 - **Smart Sorting:** Default to "Best Sellers" or "Top Rated" rather than
   alphabetical. Include a "New Arrivals" sort to reward repeat visitors.
 
@@ -87,8 +93,9 @@ Measure how many actions a user must take to find a specific product.
 Balance visual appeal with the data needed to make a "click" decision.
 
 - **Essential Data:** Title, Price, Star Rating, and "Hero" Image.
-- **Decision Triggers:** Show "Low Stock" badges, "Sustainable" labels, or
-  variant swatches (color/size) directly on the card.
+- **Decision Triggers:** Show "Low Stock" badges (driven by live inventory
+  only), substantiated "Sustainable" labels, or variant swatches (color/size)
+  directly on the card.
 - **Secondary Actions:** Include a "Quick Add" or "Quick View" button for
   standardized products to reduce the path to conversion.
 
@@ -137,12 +144,14 @@ Verify the proposed changes against the PLP growth heuristics.
 - **Information Overload:** Adding too many badges (New, Sale, Top Seller,
   Eco-friendly) to a single product card, creating visual noise.
 - **Pagination Friction:** Using standard pagination (1, 2, 3...) for large
-  catalogs on mobile instead of a "Load More" button.
+  catalogs on mobile instead of a "Load More" button. Whichever pattern is
+  used, back it with crawlable paginated URLs (`?page=2` links) and restore the
+  scroll position when the user returns from a PDP.
 
 ## Validation Criteria
 
-- [ ] **PDP Click-Through Rate (CTR):** (Product Clicks / PLP Views) \* 100. Target:
-  10-15% lift.
+- [ ] **PDP Click-Through Rate (CTR):** (Product Clicks / PLP Views) \* 100.
+  Record the baseline per category and confirm any lift with an A/B test.
 - [ ] **Add-to-Cart (ATC) from PLP:** If using "Quick Add," measure the increase in
   direct-to-cart conversions.
 - [ ] **Filter Engagement Rate:** Percentage of users who interact with at least one

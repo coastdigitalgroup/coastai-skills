@@ -5,7 +5,7 @@ Use this checklist to evaluate and optimize the social authentication experience
 ## 1. Provider Selection & Audience Match
 - [ ] **Audience Analysis:** Have you identified the top 2-3 platforms where your users already have active sessions (e.g., Google for Workspace users, GitHub for devs, Apple for iOS users)?
 - [ ] **Provider Pruning:** Are you limiting the number of providers to 3 or fewer to avoid choice paralysis?
-- [ ] **Mandatory Apple Auth:** If you have an iOS app and offer social auth, is "Sign in with Apple" implemented?
+- [ ] **Apple Guideline 4.8:** If you have an iOS app and offer third-party social login, is an equivalent privacy-focused option (usually Sign in with Apple) offered?
 - [ ] **SSO for Enterprise:** If targeting Enterprise, is there a clear "Single Sign-On" or "SAML" path distinct from consumer social login?
 
 ## 2. UI/UX & Visual Hierarchy

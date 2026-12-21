@@ -36,7 +36,7 @@ inputs and WCAG AA accessibility.
 
 - **Categorical or Discrete Non-Numeric Options:** When selecting from named options
   (e.g., "Basic", "Pro", "Enterprise" or sizes "S", "M", "L"); use
-  `segmented-control-system` or `radio-button-system` instead.
+  `segmented-control-system` or a radio group from `form-design-system` instead.
 - **Unbounded or Highly Precise Numerical Inputs:** When exact, floating-point
   precision is required (e.g., entering exact wire transfer amounts like
   `$1,245.87`); use standard text inputs with `numeric-input-and-stepper-system`.
@@ -118,7 +118,7 @@ Define high-contrast visual cues for every interaction phase:
 - **Hover:** Pointer cursor; thumb scales slightly (e.g., `transform: scale(1.1)`) or displays
   a subtle halo ring.
 - **Focus-Visible:** Prominent outer focus ring (minimum 2px width, 2px offset) surrounding
-  the active thumb handle. Must achieve 4.5:1 contrast against adjacent track and background.
+  the active thumb handle. Must achieve at least 3:1 contrast against adjacent track and background (SC 1.4.11).
 - **Active / Dragging:** Thumb scales up or changes fill color; tooltip becomes visible; cursor
   changes to `grabbing`.
 - **Disabled:** Muted track fill and thumb (minimum 30% opacity reduction), `cursor: not-allowed`,
@@ -146,7 +146,7 @@ Ensure complete WCAG AA compliance:
   - `aria-valuemin`: Minimum allowable value.
   - `aria-valuemax`: Maximum allowable value.
   - `aria-valuenow`: Current numeric value.
-  - `aria-valuetext`: Human-readable label (e.g., "$150 dollars", "50 Gigabytes").
+  - `aria-valuetext`: Human-readable value (e.g., "150 dollars", "50 gigabytes"); required whenever the raw number alone is ambiguous (currency, units, log scales where `aria-valuenow` is a position index).
   - `aria-label` or `aria-labelledby`: Expressive name (e.g., "Minimum price filter").
 - **Keyboard Navigation:**
   - `ArrowRight` / `ArrowUp`: Increase by 1 step.
@@ -175,10 +175,10 @@ Ensure complete WCAG AA compliance:
 
 - **Accessibility:** Must support standard keyboard navigation (`Arrows`, `PageUp/Down`, `Home`, `End`).
   Thumb and active track fill must achieve at least 3:1 contrast against inactive track/background;
-  focus indicator must achieve at least 4.5:1 contrast against adjacent surfaces.
+  focus indicator must achieve at least 3:1 contrast against adjacent surfaces (SC 1.4.11).
 - **Responsiveness:** Slider track container must span 100% width of its parent grid column or sidebar;
-  it must not overflow or rely on fixed pixel container widths. Touch handles must maintain full drag
-  sensitivity without triggering vertical page scrolling during horizontal dragging (`touch-action: pan-y`).
+  it must not overflow or rely on fixed pixel container widths. Set `touch-action: pan-y` on the
+  track so horizontal drags go to the slider while vertical swipes still scroll the page.
 - **High Contrast / Windows Forced Colors Mode:** Thumbs and track borders must utilize native CSS
   system colors (`ButtonText`, `Highlight`, `CanvasText`) or `currentColor` so they remain visible when
   custom backgrounds and shadows are stripped by OS high contrast modes.

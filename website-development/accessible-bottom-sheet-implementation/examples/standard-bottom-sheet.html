@@ -81,70 +81,91 @@
        Bottom Sheet Layout Styles
        ========================================================================== */
 
-    /* Scroll Lock Utilities */
-    body.is-scroll-locked {
+    /* Background scroll lock: showModal() makes the page inert but does not stop it scrolling */
+    html:has(dialog.sheet-panel[open]) {
       overflow: hidden;
-      touch-action: none; /* Prevents scroll elasticity on iOS Safari */
+      scrollbar-gutter: stable;
     }
 
-    /* Overlay Backdrop */
-    .sheet-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(15, 23, 42, 0.6);
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(2px);
-    }
-
-    .sheet-overlay.is-active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Sheet Container Panel */
+    /* Sheet Container Panel (native <dialog>) */
     .sheet-panel {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-height: 90dvh;
-      min-height: 250px;
+      /* Reset the UA dialog centering and pin to the bottom edge */
+      margin: auto 0 0;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      max-block-size: 90dvh;
+      min-block-size: 250px;
+      padding: 0;
+      border: 0;
+      color: inherit;
       background-color: #ffffff;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
+      border-start-start-radius: 20px;
+      border-start-end-radius: 20px;
       box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.1), 0 -8px 10px -6px rgba(0, 0, 0, 0.1);
-      z-index: 1001;
-      display: flex;
       flex-direction: column;
-      transform: translateY(100%);
-      transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
-      will-change: transform;
-      outline: none;
+      transform: translateY(var(--sheet-translate-y, 0px));
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Active Slate */
-    .sheet-overlay.is-active .sheet-panel {
-      transform: translateY(0%);
+    .sheet-panel[open] {
+      display: flex;
+    }
+
+    .sheet-panel::backdrop {
+      background-color: rgba(15, 23, 42, 0.6);
+      opacity: 0;
+    }
+
+    .sheet-panel[open]::backdrop {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .sheet-panel {
+        transition:
+          transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+          overlay 0.35s allow-discrete,
+          display 0.35s allow-discrete;
+      }
+
+      .sheet-panel::backdrop {
+        transition:
+          opacity 0.3s ease,
+          overlay 0.35s allow-discrete,
+          display 0.35s allow-discrete;
+      }
+
+      @starting-style {
+        .sheet-panel[open] {
+          transform: translateY(100%);
+        }
+
+        .sheet-panel[open]::backdrop {
+          opacity: 0;
+        }
+      }
+
+      .sheet-panel:not([open]) {
+        transform: translateY(100%);
+      }
+    }
+
+    /* While dragging, the panel tracks the finger 1:1 */
+    .sheet-panel.is-dragging {
+      transition: none;
     }
 
     /* Drag Handle Section */
     .sheet-drag-handle {
       width: 100%;
-      height: 32px;
+      min-height: 44px; /* Comfortable touch target for the drag gesture */
+      flex-shrink: 0;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: grab;
       touch-action: none; /* Absolute crucial: Stops native browser pull-to-refresh */
       user-select: none;
-      padding: 12px 0;
     }
 
     .sheet-drag-handle:active {
@@ -209,13 +230,17 @@
       flex-grow: 1;
       overflow-y: auto;
       overscroll-behavior: contain; /* Prevents scroll chaining to parent */
-      -webkit-overflow-scrolling: touch;
       padding: 24px;
     }
 
     /* Dummy Form Elements inside Content */
     .filter-group {
       margin-bottom: 20px;
+    }
+
+    fieldset.filter-group {
+      border: 0;
+      min-width: 0;
     }
 
     .filter-label {
@@ -280,7 +305,9 @@
 
     /* Fixed Actions Footer at bottom of sheet */
     .sheet-footer {
+      flex-shrink: 0;
       padding: 16px 24px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid #f1f5f9;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -317,38 +344,45 @@
       background-color: #1d4ed8;
     }
 
-    /* ==========================================================================
-       Desktop Adaptations (Responsive Breakpoint rules)
-       ========================================================================== */
     @media (min-width: 768px) {
-      /* On tablet and up, transform the sheet into a centered modal dialog */
+      /* On tablet and up, present the sheet as a centered modal dialog */
       .sheet-panel {
-        max-width: 500px;
-        min-height: auto;
+        margin: auto;
+        inline-size: min(100% - 32px, 500px);
+        min-block-size: auto;
         border-radius: 12px;
-        transform: translateY(50px) scale(0.95);
-        opacity: 0;
-        bottom: auto;
-        top: 50%;
-        left: 50%;
-        right: auto;
-        margin-left: -250px; /* Half of max-width to center precisely */
-        margin-top: -250px; /* Offset for vertical alignment */
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+        transform: none;
       }
 
-      .sheet-overlay.is-active .sheet-panel {
-        transform: translateY(-50%) scale(1);
-        opacity: 1;
-      }
-
-      /* Hide drag handle on desktop since no touch swiping occurs */
+      /* Hide drag handle on desktop; the close button is the dismiss control */
       .sheet-drag-handle {
         display: none;
       }
 
       .sheet-header {
         padding-top: 24px;
+      }
+    }
+
+    @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+      .sheet-panel {
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease,
+          overlay 0.2s allow-discrete,
+          display 0.2s allow-discrete;
+      }
+
+      @starting-style {
+        .sheet-panel[open] {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+      }
+
+      .sheet-panel:not([open]) {
+        opacity: 0;
+        transform: scale(0.95);
       }
     }
 
@@ -370,212 +404,186 @@
 
   <h1>Custom Responsive Bottom Sheet</h1>
   <p class="intro">
-    This fully-realized example demonstrates a gesture-dismissible mobile bottom sheet that seamlessly refactors into a centered modal on desktop. Features full focus trapping, scroll prevention, and PointerEvents tracking.
+    This example demonstrates a gesture-dismissible mobile bottom sheet built on the native <code>&lt;dialog&gt;</code> element. It becomes a centered modal on desktop. <code>showModal()</code> supplies focus containment, Escape handling, and an inert background; Pointer Events drive the drag-to-dismiss gesture.
   </p>
 
   <!-- Interactive Trigger -->
-  <button id="open-sheet-btn"
+  <button type="button"
+          id="open-sheet-btn"
           class="btn-trigger"
-          aria-haspopup="dialog"
-          aria-controls="bottom-sheet">
+          aria-haspopup="dialog">
     Configure Search Filters
   </button>
 
-  <!-- Bottom Sheet Overlay / Backdrop -->
-  <div id="bottom-sheet-overlay" class="sheet-overlay" aria-hidden="true">
+  <!-- Native modal dialog presented as a bottom sheet -->
+  <dialog id="bottom-sheet"
+          class="sheet-panel"
+          aria-labelledby="sheet-title"
+          aria-describedby="sheet-desc"
+          closedby="any">
 
-    <!-- Dynamic Interactive Sheet Dialog -->
-    <div id="bottom-sheet"
-         class="sheet-panel"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="sheet-title"
-         aria-describedby="sheet-desc"
-         tabindex="-1">
-
-      <!-- Gesture-Sensitive Drag Handle Bar -->
-      <div id="sheet-drag" class="sheet-drag-handle" aria-hidden="true">
-        <span class="sheet-drag-bar"></span>
-      </div>
-
-      <!-- Modal Header -->
-      <header class="sheet-header">
-        <div>
-          <h2 id="sheet-title" class="sheet-title">Filter Preferences</h2>
-          <!-- Accessible description for assistive technology -->
-          <p id="sheet-desc" class="sr-only">Customize product sorts, price limits, and categorization filters.</p>
-        </div>
-        <button id="sheet-close" type="button" class="sheet-close-btn" aria-label="Close sheet">&times;</button>
-      </header>
-
-      <!-- Interactive Content Area (Scrollable) -->
-      <div class="sheet-content">
-        <form id="filter-form" onsubmit="event.preventDefault();">
-
-          <!-- Filter 1: Dropdown Select -->
-          <div class="filter-group">
-            <label for="sort-select" class="filter-label">Sort Products By</label>
-            <select id="sort-select" class="select-input">
-              <option value="featured">Featured Picks</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="rating">Average Customer Rating</option>
-            </select>
-          </div>
-
-          <!-- Filter 2: Interactive Text Input -->
-          <div class="filter-group">
-            <label for="keyword-input" class="filter-label">Filter by Keyword</label>
-            <input id="keyword-input" type="text" class="text-input" placeholder="e.g., leather, wireless, eco-friendly">
-          </div>
-
-          <!-- Filter 3: Selection Grid Tiles -->
-          <div class="filter-group">
-            <span class="filter-label" id="categories-label">Target Categories</span>
-            <div class="options-grid" role="group" aria-labelledby="categories-label">
-              <label class="checkbox-tile">
-                <input type="checkbox" name="category" value="electronics">
-                <span>Electronics</span>
-              </label>
-              <label class="checkbox-tile">
-                <input type="checkbox" name="category" value="apparel">
-                <span>Apparel</span>
-              </label>
-              <label class="checkbox-tile">
-                <input type="checkbox" name="category" value="home">
-                <span>Home Goods</span>
-              </label>
-              <label class="checkbox-tile">
-                <input type="checkbox" name="category" value="outdoor">
-                <span>Outdoors</span>
-              </label>
-            </div>
-          </div>
-
-        </form>
-      </div>
-
-      <!-- Action Footer Buttons -->
-      <footer class="sheet-footer">
-        <button id="reset-btn" type="button" class="btn-secondary">Reset Filters</button>
-        <button id="apply-btn" type="button" class="btn-primary">Apply Filters</button>
-      </footer>
-
+    <!-- Gesture-Sensitive Drag Handle Bar (pointer-only affordance) -->
+    <div id="sheet-drag" class="sheet-drag-handle" aria-hidden="true">
+      <span class="sheet-drag-bar"></span>
     </div>
-  </div>
+
+    <!-- Modal Header -->
+    <header class="sheet-header">
+      <div>
+        <h2 id="sheet-title" class="sheet-title">Filter Preferences</h2>
+        <!-- Accessible description for assistive technology -->
+        <p id="sheet-desc" class="sr-only">Customize product sorts, price limits, and categorization filters.</p>
+      </div>
+      <!-- Visible close button: the single-pointer alternative to swipe-to-dismiss (WCAG 2.5.7) -->
+      <form method="dialog">
+        <button class="sheet-close-btn" value="cancel" aria-label="Close filters">&times;</button>
+      </form>
+    </header>
+
+    <!-- Interactive Content Area (Scrollable) -->
+    <div class="sheet-content">
+      <form id="filter-form" onsubmit="event.preventDefault();">
+
+        <!-- Filter 1: Dropdown Select (autofocus: receives focus when the sheet opens) -->
+        <div class="filter-group">
+          <label for="sort-select" class="filter-label">Sort Products By</label>
+          <select id="sort-select" class="select-input" autofocus>
+            <option value="featured">Featured Picks</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Average Customer Rating</option>
+          </select>
+        </div>
+
+        <!-- Filter 2: Interactive Text Input -->
+        <div class="filter-group">
+          <label for="keyword-input" class="filter-label">Filter by Keyword</label>
+          <input id="keyword-input" type="text" class="text-input" placeholder="e.g., leather, wireless, eco-friendly">
+        </div>
+
+        <!-- Filter 3: Selection Grid Tiles -->
+        <fieldset class="filter-group">
+          <legend class="filter-label">Target Categories</legend>
+          <div class="options-grid">
+            <label class="checkbox-tile">
+              <input type="checkbox" name="category" value="electronics">
+              <span>Electronics</span>
+            </label>
+            <label class="checkbox-tile">
+              <input type="checkbox" name="category" value="apparel">
+              <span>Apparel</span>
+            </label>
+            <label class="checkbox-tile">
+              <input type="checkbox" name="category" value="home">
+              <span>Home Goods</span>
+            </label>
+            <label class="checkbox-tile">
+              <input type="checkbox" name="category" value="outdoor">
+              <span>Outdoors</span>
+            </label>
+          </div>
+        </fieldset>
+
+      </form>
+    </div>
+
+    <!-- Action Footer Buttons -->
+    <footer class="sheet-footer">
+      <button id="reset-btn" type="button" class="btn-secondary">Reset Filters</button>
+      <button id="apply-btn" type="button" class="btn-primary">Apply Filters</button>
+    </footer>
+
+  </dialog>
 
   <script>
     /**
-     * Reusable, High-Fidelity, and Accessible BottomSheet Controller
+     * Accessible BottomSheet controller built on <dialog>.showModal().
+     * The browser handles focus containment, Escape, the inert background,
+     * and focus restoration; this class adds drag-to-dismiss.
      */
     class BottomSheet {
-      constructor({ overlayId, sheetId, dragHandleId, triggerId, closeBtnId, applyBtnId }) {
-        this.overlay = document.getElementById(overlayId);
+      constructor({ sheetId, dragHandleId, triggerId, applyBtnId, dismissThreshold = 0.3, velocityThreshold = 0.5 }) {
         this.sheet = document.getElementById(sheetId);
         this.dragHandle = document.getElementById(dragHandleId);
         this.trigger = document.getElementById(triggerId);
-        this.closeBtn = document.getElementById(closeBtnId);
         this.applyBtn = document.getElementById(applyBtnId);
+        this.dismissThreshold = dismissThreshold;
+        this.velocityThreshold = velocityThreshold;
+        this.desktopQuery = window.matchMedia('(min-width: 768px)');
 
-        // State Tracking
-        this.isActive = false;
-        this.startY = 0;
-        this.currentTranslateY = 0;
+        // Drag state
         this.isDragging = false;
-        this.previousFocusedElement = null;
+        this.startY = 0;
+        this.deltaY = 0;
+        this.lastY = 0;
+        this.lastTime = 0;
+        this.velocity = 0;
+        this.frame = 0;
 
-        // Keep binding scope intact
         this.handlePointerDown = this.handlePointerDown.bind(this);
         this.handlePointerMove = this.handlePointerMove.bind(this);
         this.handlePointerUp = this.handlePointerUp.bind(this);
-        this.handleKeyDown = this.handleKeyDown.bind(this);
-        this.trapFocus = this.trapFocus.bind(this);
-        this.handleResize = this.handleResize.bind(this);
 
         this.init();
       }
 
       init() {
-        // Accessibility / Aria Base Configurations
-        this.overlay.setAttribute('aria-hidden', 'true');
-
-        // Main action listeners
         this.trigger.addEventListener('click', () => this.open());
-        this.closeBtn.addEventListener('click', () => this.close());
-        this.applyBtn.addEventListener('click', () => this.close());
-        this.overlay.addEventListener('click', (e) => {
-          // Close sheet if clicking backdrop directly (and not sheet itself)
-          if (e.target === this.overlay) this.close();
+        this.applyBtn.addEventListener('click', () => this.close('apply'));
+
+        // Backdrop-tap fallback for browsers without closedby support
+        this.sheet.addEventListener('click', (e) => {
+          if ('closedBy' in HTMLDialogElement.prototype || e.target !== this.sheet) return;
+          const r = this.sheet.getBoundingClientRect();
+          const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          if (!inside) this.close();
         });
 
-        // Pointer event registration for drag mechanics
+        // Runs for every close path: close button, Escape, backdrop, swipe
+        this.sheet.addEventListener('close', () => {
+          this.endDrag();
+          this.sheet.style.setProperty('--sheet-translate-y', '0px');
+          // Recover focus if the browser could not restore it to the trigger
+          if (document.activeElement === document.body) this.trigger.focus();
+        });
+
         this.dragHandle.addEventListener('pointerdown', this.handlePointerDown);
 
-        // Key listenings
-        window.addEventListener('keydown', this.handleKeyDown);
-
-        // Resize updates to adjust desktop/mobile states
-        window.addEventListener('resize', this.handleResize);
+        this.desktopQuery.addEventListener('change', () => {
+          this.endDrag();
+          this.sheet.style.setProperty('--sheet-translate-y', '0px');
+        });
       }
 
       open() {
-        if (this.isActive) return;
-        this.isActive = true;
-
-        // Remember preceding focus target
-        this.previousFocusedElement = document.activeElement;
-
-        // Toggle active states
-        this.overlay.classList.add('is-active');
-        this.overlay.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('is-scroll-locked');
-
-        // Reset transforms
-        this.sheet.style.transform = '';
-
-        // Shift focus to the container sheet (or first action)
-        setTimeout(() => {
-          this.sheet.focus();
-        }, 50);
-
-        // Trap focus active
-        this.sheet.addEventListener('keydown', this.trapFocus);
+        if (this.sheet.open) return;
+        this.sheet.style.setProperty('--sheet-translate-y', '0px');
+        // Focus moves to the [autofocus] select; background becomes inert
+        this.sheet.showModal();
       }
 
-      close() {
-        if (!this.isActive) return;
-        this.isActive = false;
-
-        // Animate off-screen
-        this.overlay.classList.remove('is-active');
-        this.overlay.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('is-scroll-locked');
-
-        // Detach focus trapping
-        this.sheet.removeEventListener('keydown', this.trapFocus);
-
-        // Restore focus to original trigger target
-        if (this.previousFocusedElement) {
-          setTimeout(() => {
-            this.previousFocusedElement.focus();
-          }, 50);
-        }
+      close(returnValue) {
+        if (!this.sheet.open) return;
+        this.sheet.close(returnValue);
       }
 
       /* ==========================================================================
-         Pointer Drag Mechanics (Touch / Mouse Unification)
+         Pointer Drag Mechanics (Touch / Mouse / Stylus Unification)
          ========================================================================== */
       handlePointerDown(e) {
-        // Disable drag logic on desktop dimensions
-        if (window.innerWidth >= 768) return;
+        if (this.desktopQuery.matches) return; // No dragging on the desktop modal
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
 
         this.isDragging = true;
-        this.startY = e.clientY;
+        this.startY = this.lastY = e.clientY;
+        this.lastTime = e.timeStamp;
+        this.deltaY = 0;
+        this.velocity = 0;
 
-        // Capture all pointers directly on drag handle
+        // Capture the pointer so the drag survives leaving the handle
         this.dragHandle.setPointerCapture(e.pointerId);
+        this.sheet.classList.add('is-dragging');
 
-        this.sheet.style.transition = 'none'; // Instant responsive mapping
         this.dragHandle.addEventListener('pointermove', this.handlePointerMove);
         this.dragHandle.addEventListener('pointerup', this.handlePointerUp);
         this.dragHandle.addEventListener('pointercancel', this.handlePointerUp);
@@ -584,101 +592,63 @@
       handlePointerMove(e) {
         if (!this.isDragging) return;
 
-        const deltaY = e.clientY - this.startY;
+        const rawDelta = e.clientY - this.startY;
+        // Downward drags track 1:1; upward drags get heavy resistance
+        this.deltaY = rawDelta > 0 ? rawDelta : rawDelta * 0.15;
 
-        // Only allow downward dragging for swipe-dismiss
-        if (deltaY > 0) {
-          this.currentTranslateY = deltaY;
-          this.sheet.style.transform = `translateY(${deltaY}px)`;
-        } else {
-          // Slight resistance if dragging up past ceiling limit
-          const resistanceY = deltaY * 0.15;
-          this.sheet.style.transform = `translateY(${resistanceY}px)`;
+        const dt = e.timeStamp - this.lastTime;
+        if (dt > 0) this.velocity = (e.clientY - this.lastY) / dt;
+        this.lastY = e.clientY;
+        this.lastTime = e.timeStamp;
+
+        if (!this.frame) {
+          this.frame = requestAnimationFrame(() => {
+            this.frame = 0;
+            this.sheet.style.setProperty('--sheet-translate-y', `${this.deltaY}px`);
+          });
         }
       }
 
       handlePointerUp(e) {
         if (!this.isDragging) return;
+
+        // Dismiss past 30% of the panel height or on a fast downward flick
+        const shouldDismiss = e.type === 'pointerup' &&
+          (this.deltaY > this.sheet.offsetHeight * this.dismissThreshold ||
+           this.velocity > this.velocityThreshold);
+
+        if (this.dragHandle.hasPointerCapture(e.pointerId)) {
+          this.dragHandle.releasePointerCapture(e.pointerId);
+        }
+        this.endDrag();
+
+        if (shouldDismiss) {
+          this.close('cancel');
+        } else {
+          // Spring back into place with the CSS easing
+          this.sheet.style.setProperty('--sheet-translate-y', '0px');
+        }
+      }
+
+      endDrag() {
         this.isDragging = false;
-
-        this.dragHandle.releasePointerCapture(e.pointerId);
-
-        // Detach dynamic pointers
+        if (this.frame) {
+          cancelAnimationFrame(this.frame);
+          this.frame = 0;
+        }
+        this.sheet.classList.remove('is-dragging');
         this.dragHandle.removeEventListener('pointermove', this.handlePointerMove);
         this.dragHandle.removeEventListener('pointerup', this.handlePointerUp);
         this.dragHandle.removeEventListener('pointercancel', this.handlePointerUp);
-
-        // Reinstate smooth CSS transition
-        this.sheet.style.transition = '';
-
-        // If dragged more than 35% of the panel's visual height, dismiss
-        const sheetHeight = this.sheet.offsetHeight;
-        if (this.currentTranslateY > sheetHeight * 0.35) {
-          this.close();
-        } else {
-          // Snap back into place
-          this.sheet.style.transform = 'translateY(0%)';
-        }
-
-        this.currentTranslateY = 0;
-      }
-
-      /* ==========================================================================
-         Accessibility and Keydown Helpers
-         ========================================================================== */
-      handleKeyDown(e) {
-        if (!this.isActive) return;
-
-        // Escape Key dismisses sheet instantly
-        if (e.key === 'Escape' || e.key === 'Esc') {
-          e.preventDefault();
-          this.close();
-        }
-      }
-
-      trapFocus(e) {
-        if (e.key !== 'Tab') return;
-
-        // List of all focusable child elements inside sheet panel
-        const focusableElements = this.sheet.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          // If Shift + Tab, wrap backward from first to last
-          if (document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement.focus();
-          }
-        } else {
-          // If Tab, wrap forward from last to first
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
-          }
-        }
-      }
-
-      handleResize() {
-        // If window resized to desktop widths, reset custom offsets from mobile drags
-        if (window.innerWidth >= 768) {
-          this.sheet.style.transform = '';
-          this.sheet.style.transition = '';
-        }
       }
     }
 
     // Instantiate bottom sheet control system on DOM load
     document.addEventListener('DOMContentLoaded', () => {
-      const mySheet = new BottomSheet({
-        overlayId: 'bottom-sheet-overlay',
+      new BottomSheet({
         sheetId: 'bottom-sheet',
         dragHandleId: 'sheet-drag',
         triggerId: 'open-sheet-btn',
-        closeBtnId: 'sheet-close',
         applyBtnId: 'apply-btn'
       });
 

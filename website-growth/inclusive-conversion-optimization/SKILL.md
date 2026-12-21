@@ -17,7 +17,8 @@ traditional accessibility which focuses on compliance, this skill treats
 inclusivity as a growth engine. By optimizing for users with permanent
 disabilities, temporary impairments (e.g., a broken arm), or situational
 constraints (e.g., glare on a mobile screen or holding a baby), you improve
-the experience for 100% of users, leading to higher CVR and LTV.
+the experience for a much wider set of users than the disabled segment
+alone, with the aim of higher CVR and LTV.
 
 ## Use Cases
 
@@ -98,12 +99,21 @@ Categorize barriers found during the stress test:
 ### 4. Apply Inclusive Growth Fixes
 
 Prioritize changes that benefit the widest range of users:
-- **Form Clarity:** Use persistent labels and real-time, helpful error
-  messaging.
-- **Visual Robustness:** Increase contrast and font sizes to exceed minimums;
-  ensure CTAs are unmistakable.
+- **Form Clarity:** Use persistent visible `<label>` elements (not placeholder-only),
+  correct `autocomplete` tokens, and error messages tied to fields with
+  `aria-describedby` and `aria-invalid` that say how to fix the problem
+  (WCAG 3.3.1, 3.3.3). Do not make users re-enter information already given
+  in the same flow (3.3.7 Redundant Entry), and do not require memory or
+  puzzle tests to log in; allow paste and password managers (3.3.8
+  Accessible Authentication).
+- **Visual Robustness:** Meet or exceed 4.5:1 text contrast and 3:1 for UI
+  components and focus indicators (1.4.3, 1.4.11); keep the focus indicator
+  visible and not hidden behind sticky headers or cookie banners (2.4.7,
+  2.4.11); make targets at least 24x24 CSS px (2.5.8), and 44x44 for primary
+  mobile CTAs; ensure CTAs are unmistakable.
 - **Path Simplification:** Reduce the number of steps and choices to lower
-  cognitive load for everyone.
+  cognitive load for everyone, and let users pause or extend any time limit
+  (2.2.1).
 
 ### 5. Review Against Decision Rules
 
@@ -131,7 +141,10 @@ degrading the "standard" journey.
   third-party checkout) may require long-term engineering rather than
   short-term growth fixes.
 - **Legal Requirements:** While this skill focuses on growth, it must never
-  compromise baseline WCAG 2.1/2.2 AA compliance.
+  compromise baseline WCAG 2.2 AA conformance. Accessibility law applies to
+  many commercial sites (e.g., the European Accessibility Act for e-commerce
+  in the EU since June 2025, ADA Title III litigation in the US); confirm
+  current rules for each market.
 
 ## Non-Goals
 
@@ -155,7 +168,8 @@ degrading the "standard" journey.
 - [ ] **Conversion Rate (CVR) Lift:** Measure the increase in overall conversion
   as the reachable market expands.
 - [ ] **Success Rate by Segment:** Use tools like Fable or manual testing to
-  ensure 100% success rate for keyboard and screen-reader users.
+  confirm keyboard-only and screen-reader users can complete every critical
+  task (target: all of them, with no blocking issue left open).
 - [ ] **Time-to-Task Reduction:** Measure if the time to complete a purchase
   decreases for all users.
 - [ ] **Mobile Exit Rate:** Monitor if exit rates on high-distraction pages

@@ -28,7 +28,7 @@ Use this diagnostic checklist to audit CSS Scroll Snap implementations for layou
 
 ## 3. Touch Gesture & Mobile Viewport Audit
 
-- [ ] **iOS Safari Momentum Scrolling:** Confirm `-webkit-overflow-scrolling: touch` is set on the scroll container.
+- [ ] **iOS Safari Momentum Scrolling:** Confirm momentum scrolling works on a real iOS device. It is the default since iOS 13; do not add the obsolete `-webkit-overflow-scrolling: touch`.
 - [ ] **Overscroll Containment:** Verify `overscroll-behavior-x: contain` (or `overscroll-behavior-y: contain`) is enabled on nested scroll containers to prevent accidental parent page navigation or vertical pull-to-refresh.
 - [ ] **Touch Drag Alignment:** Swipe rapidly on a touch screen. Confirm cards lock cleanly into alignment without freezing halfway across container bounds.
 - [ ] **Snippet Visibility:** On mobile viewports, confirm cards leave a subtle trailing preview (e.g., card width `85%`) to signal to users that additional content is scrollable horizontally.

@@ -102,6 +102,6 @@ Background Color: `#0F172A` (Slate 900)
 ## 6. Mobile Viewport Adaptation (<768px)
 
 - **Sticky Header:** Header toolbar stays fixed at top of viewport during long code scroll.
-- **Scroll Containment:** Code container allows horizontal touch drag (`overflow-x: auto; -webkit-overflow-scrolling: touch;`).
+- **Scroll Containment:** Code container allows horizontal touch drag (`overflow-x: auto; overscroll-behavior-x: contain;`).
 - **Touch Targets:** Multi-file tab buttons and action triggers maintain a minimum tap target of **44x44px**.
 - **Wrap Toggle Option:** Users on narrow mobile phones can tap "Wrap" to toggle soft line wrapping, avoiding horizontal scrolling for long URLs or commands.

@@ -73,7 +73,9 @@ Determine how visual variables change per state:
 - **Active/Pressed:** Visual "compression" (e.g., slight darken or scale down)
   to indicate a successful click/tap.
 - **Disabled:** Reduced opacity and removal of interactive cues (cursor
-  changes).
+  changes). Use the native `disabled` attribute for form controls and
+  buttons; use `aria-disabled="true"` instead when the control must stay
+  focusable so a tooltip or helper text can explain why it is unavailable.
 - **Visited (Links):** A distinct color for navigated links (critical for
   content-heavy sites).
 
@@ -122,8 +124,10 @@ Define how the change happens:
   without providing a robust alternative.
 - **Responsiveness:** States must work on small screens without relying on mouse
   hover.
-- **Performance:** Avoid heavy box-shadows or complex filters on states that
-  trigger frequently (like hover) to prevent layout thrashing.
+- **Performance:** Avoid transitioning heavy box-shadows or complex filters on
+  states that trigger frequently (like hover); they force a repaint on every
+  frame. Transition `opacity` of a pre-rendered shadow layer or `transform`
+  instead.
 
 ## Common Failure Patterns
 
@@ -143,6 +147,6 @@ Define how the change happens:
       obscured by other content (WCAG 2.2 SC 2.4.11).
 - [ ] Touch targets meet at least 24x24px (WCAG 2.2 SC 2.5.8), 44x44px preferred.
 - [ ] No critical information is hidden behind a hover-only interaction.
-- [ ] Disabled states are visually distinct and have `pointer-events: none` (or
-      equivalent logic).
+- [ ] Disabled states are visually distinct and non-operable (native
+      `disabled`, or `aria-disabled="true"` with click handling blocked).
 - [ ] The system includes a clear transition/animation guideline for states.

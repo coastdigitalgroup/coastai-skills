@@ -128,6 +128,12 @@ Verify the proposed strategy against the conversion heuristics below.
   capabilities of the billing provider (Stripe, Chargebee, etc.).
 - **Subscription Transparency:** You must clearly state billing frequency,
   renewal terms, and cancellation policies to comply with legal requirements.
+  For trials that collect a card up front and convert to paid automatically,
+  US law (ROSCA and state automatic-renewal laws such as California's) requires
+  clear disclosure of the price and conversion date before signup and express
+  consent; some states also require a reminder before the trial converts and an
+  online cancellation path. The FTC's federal "click-to-cancel" rule was vacated
+  in July 2025 and is not binding. Confirm current rules for each market.
 - **Data Retention:** Clear communication is required regarding what happens to
   user data if they choose *not* to upgrade.
 
@@ -154,7 +160,9 @@ Verify the proposed strategy against the conversion heuristics below.
 ## Validation Criteria
 
 - [ ] **Trial-to-Paid Conversion Rate (TPCR):** (Paid Conversions / Total Trials)
-  * 100. Target: 5-15% lift.
+  * 100, by trial cohort. Record the baseline and confirm any lift with an A/B
+  test; also track first-month refunds and cancellations so a higher TPCR is not
+  bought with accidental conversions.
 - [ ] **Time-to-Upgrade:** Measure if users are upgrading *earlier* in the trial
   period.
 - [ ] **Expansion Revenue:** Measure if contextual triggers lead to more users

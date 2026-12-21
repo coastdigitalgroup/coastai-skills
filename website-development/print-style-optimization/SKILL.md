@@ -45,29 +45,34 @@ contrast, and handling URL visibility for printed links.
 ### 1. Identify Essential Content
 
 - Determine what the user actually wants to print (e.g., the article body).
-- Identify elements to hide: `nav`, `footer`, `sidebar`, `ad-units`, `buttons`.
+- Identify elements to hide, e.g. `nav`, `footer`, `aside`, `video`, `iframe`, `button`, `.ad-unit`, cookie banners, and sticky headers: `@media print { nav, aside, .ad-unit { display: none !important; } }`.
 
 ### 2. Apply Print Reset
 
 - Set background colors to white and text to black for maximum legibility and ink savings.
-- Use `color-adjust: exact` or `print-color-adjust: exact` only if background colors are critical (e.g., a color-coded chart).
-- Reset margins and widths to use the full page width.
+- Use `print-color-adjust: exact` (plus `-webkit-print-color-adjust: exact` for older WebKit) only if background colors are critical (e.g., a color-coded chart). The old `color-adjust` property is deprecated.
+- Reset margins and widths to use the full page width, and set page margins with `@page { margin: 2cm; }` (add `size: A4` or `size: letter` only if the document has a fixed target).
 
 ### 3. Handle Hyperlinks
 
 - Web links are useless on paper unless the URL is visible.
-- Use CSS `::after` content to append the `href` attribute to links.
+- Use CSS `::after` content to append the `href` attribute to external links only:
+  `a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }`.
+  Skip in-page (`#`) and `javascript:` links, and skip links whose text already is the URL.
 
 ### 4. Manage Page Breaks
 
 - Use `break-inside: avoid` on elements that shouldn't be split across pages (like images, tables, or blockquotes).
 - Use `break-before` or `break-after` to force sections to start on new pages.
 - Set `orphans` and `widows` properties to ensure at least 2-3 lines of text stay together.
+- Keep headings with the following content: `h2, h3 { break-after: avoid; }`.
+- Repeat table headers on each page with `thead { display: table-header-group; }` and avoid splitting rows with `tr { break-inside: avoid; }`.
 
 ### 5. Flatten Layouts
 
 - Remove complex multi-column layouts (Grid/Flexbox) that don't translate well to standard paper sizes.
 - Ensure images don't exceed the page width (`max-width: 100%`).
+- Lazy-loaded images that have not been scrolled into view may print blank. Before printing (in a `beforeprint` listener), set `loading="eager"` on them or swap any `data-src` into `src`.
 
 ### 6. Optimize Typography
 

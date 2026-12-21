@@ -133,6 +133,11 @@ Avoid technical jargon that alienates users:
   heavy assets that might fail to load if the system is already struggling.
 - **Branding:** Error pages should look like part of the site, not a generic
   browser or server default page.
+- **HTTP Status:** The page must be served with the matching status code
+  (`404`/`410` for missing pages, `403` for denied access, `500` for server
+  errors, `503` with a `Retry-After` header for maintenance). A styled error
+  page returned with `200` is a "soft 404" that search engines index and
+  monitoring misses.
 
 ## Common Failure Patterns
 
@@ -155,3 +160,4 @@ Avoid technical jargon that alienates users:
 - [ ] Connectivity shifts (Offline) are announced via ARIA live regions.
 - [ ] Visual styling remains consistent with the core brand/design system.
 - [ ] Maintenance pages provide an "Expected Return" or "Status Page" link.
+- [ ] Each error page returns its real HTTP status code (no `200` soft errors).

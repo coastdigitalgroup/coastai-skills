@@ -10,7 +10,7 @@ description:
 
 The Browse Abandonment Optimization skill provides a systematic framework for detecting, engaging, and recovering high-intent visitors who explore product detail pages (PDPs) or high-density category pages (PLPs) but leave without adding items to their cart or starting checkout.
 
-While cart abandonment optimization targets users who have already taken an explicit purchase step (Add to Cart), browse abandonment occurs much earlier in the funnel—where up to 85–90% of total site traffic drops off. Users spend significant time reading product descriptions, cycling through gallery images, checking sizing options, or comparing variants, yet bounce due to unanswered micro-objections, temporary price hesitation, or lack of session continuity. This skill captures high-intent browsing signals in real time to deliver non-intrusive contextual interventions, soft visual save triggers, and frictionless session re-engagement mechanisms that directly lift the Browse-to-Cart Conversion Rate (BTCR) and PDP Session Continuation Rate.
+While cart abandonment optimization targets users who have already taken an explicit purchase step (Add to Cart), browse abandonment occurs much earlier in the funnel, where most site traffic drops off (check your own PDP-to-cart rate to size the gap). Users spend significant time reading product descriptions, cycling through gallery images, checking sizing options, or comparing variants, yet bounce due to unanswered micro-objections, temporary price hesitation, or lack of session continuity. This skill captures high-intent browsing signals in real time to deliver non-intrusive contextual interventions, soft visual save triggers, and frictionless session re-engagement mechanisms aimed at raising the Browse-to-Cart Conversion Rate (BTCR) and PDP Session Continuation Rate.
 
 ## Use Cases
 
@@ -76,13 +76,13 @@ Do not treat all abandoning browsers equally. Categorize abandonment triggers in
 
 Deploy interventions tailored to the specific browse intent bucket without disrupting the primary browsing experience.
 - **For Multi-Tab Comparison Browsers (Tab Focus Loss):**
-  - Change favicon/title dynamic update: "👀 Still evaluating [Product Name]?" or "Don't lose your place in line!"
+  - Optionally update `document.title` while `visibilityState` is `hidden` (e.g., "Still comparing [Product Name]?") and restore the original title on `visibilitychange` back to `visible`. Do not use fake queue or urgency copy.
   - On tab refocussing, render a subtle top notification bar: "Saved your selected size [Medium] for 15 minutes."
 - **For Price & Shipping Hesitaters (Exit Trajectory / High Dwell):**
   - Show a non-blocking bottom slide-over card: "Get notified if [Product Name] drops in price or goes on sale + enjoy Free Returns." with 1-click email/SMS capture.
   - Or show an inline shipping calculator directly under the main CTA: "Orders ship tomorrow — Arrives by [Date] with Free Shipping."
 - **For Variant & Fit Hesitaters (Dwell on Size Selector >15s):**
-  - Trigger an inline micro-prompt right above the size selector: "Unsure about fit? 88% of buyers say this fits true to size. View 1-step sizing guide."
+  - Trigger an inline micro-prompt right above the size selector: "Unsure about fit? [N]% of reviewers say this fits true to size. View sizing guide." Use the figure only when it is computed from the product's actual review data; otherwise link the size guide without a statistic.
 - **For High-Intent Exit Vector (Cursor move to tab bar on Desktop / Rapid scroll-up on Mobile):**
   - Present a soft slide-up "Save Session" mini-drawer: "Browsing on the go? Email your current 3-item view history to finish on desktop."
 
@@ -122,9 +122,9 @@ Calculate a dynamic **Browse Intent Score (BIS)** based on user actions before f
 
 ## Constraints
 
-- **Zero Impact on Page Load Performance:** All browse intent tracking scripts and DOM observers must be non-blocking and execute asynchronously without delaying Largest Contentful Paint (LCP) or First Input Delay (FID).
+- **Zero Impact on Page Load Performance:** All browse intent tracking scripts and DOM observers must be non-blocking and execute asynchronously without delaying Largest Contentful Paint (LCP) or degrading Interaction to Next Paint (INP), which replaced FID as a Core Web Vital in March 2024. Use passive listeners and `IntersectionObserver` rather than scroll handlers.
 - **No Deceptive Urgency or Stock Claims:** Fake inventory counters ("Only 1 left in stock!") or artificial countdown timers on browse nudges strictly violate brand trust and consumer protection guidelines.
-- **Respect Privacy & Cookie Preferences:** Session tracking and email capture must comply with GDPR, CCPA, and cookie consent preferences.
+- **Respect Privacy & Cookie Preferences:** Behavioral tracking that stores or reads identifiers, and any email capture, must follow the consent platform's choices. Requirements differ by market (e.g., GDPR and ePrivacy in the EU, CCPA/CPRA in California); confirm current rules for each market and do not fire tracking before consent where it is required.
 
 ## Non-Goals
 
@@ -146,8 +146,8 @@ Calculate a dynamic **Browse Intent Score (BIS)** based on user actions before f
 
 ## Validation Criteria
 
-- [ ] **Browse-to-Cart Conversion Rate (BTCR):** Track (Users who click "Add to Cart" on PDP / Total PDP Visitors) * 100. Target: +15% to +30% relative lift.
-- [ ] **PDP Session Continuation Rate:** Percentage of PDP visitors who either add to cart or navigate to a secondary PDP/category page rather than bouncing. Target: >45%.
-- [ ] **Browse Recovery Prompt Engagement Rate:** (Clicks or email captures on browse nudge / Total nudge impressions) * 100. Target: >8%.
-- [ ] **Saved Session Return Rate:** Percentage of visitors who send themselves a session link or price drop alert and return within 7 days to complete a purchase. Target: >18%.
+- [ ] **Browse-to-Cart Conversion Rate (BTCR):** Track (Users who click "Add to Cart" on PDP / Total PDP Visitors) * 100. Target: a statistically significant relative lift versus control.
+- [ ] **PDP Session Continuation Rate:** Percentage of PDP visitors who either add to cart or navigate to a secondary PDP/category page rather than bouncing. Target: an increase over the control group.
+- [ ] **Browse Recovery Prompt Engagement Rate:** (Clicks or email captures on browse nudge / Total nudge impressions) * 100. Target: set from the first test's baseline; compare variants against each other.
+- [ ] **Saved Session Return Rate:** Percentage of visitors who send themselves a session link or price drop alert and return within 7 days to complete a purchase. Target: track against baseline and compare by capture type (email vs. price drop vs. SMS).
 - [ ] **Nudge Suppression Compliance:** 100% verification that users who add an item to cart or dismiss a prompt experience zero redundant popup interruptions.

@@ -76,13 +76,16 @@ Replace physical properties with their logical counterparts:
 - `border-top-left-radius` → `border-start-start-radius`
 - `left: 10px` → `inset-inline-start: 10px`
 - `text-align: left` → `text-align: start`
+- `float: left` → `float: inline-start`
 
 ### 4. Handle Bidirectional Icons
 
 - Identify icons that convey direction (e.g., arrows, progress bars, bicycle
   icons).
-- Use a CSS selector like `[dir="rtl"] .icon-arrow { transform: scaleX(-1); }`
-  or a logical property if applicable.
+- Use the `:dir()` pseudo-class, which matches the inherited direction even
+  inside components that do not carry a `dir` attribute themselves:
+  `.icon-arrow:dir(rtl) { transform: scaleX(-1); }`. The attribute selector
+  `[dir="rtl"] .icon-arrow` also works when `dir` is set on an ancestor.
 
 ### 5. Adjust Typography
 

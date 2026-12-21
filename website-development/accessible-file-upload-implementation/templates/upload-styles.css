@@ -32,7 +32,8 @@
   border: 0;
 }
 
-.sr-only-focusable:focus + .upload-trigger {
+/* The clipped input stays in the tab order; show its focus on the visible trigger */
+.sr-only-focusable:focus-visible + .upload-trigger {
   outline: 2px solid var(--upload-primary);
   outline-offset: 4px;
 }
@@ -87,6 +88,7 @@
   background: #fee2e2;
   color: #991b1b;
   border: none;
+  min-height: 24px; /* WCAG 2.2 SC 2.5.8 minimum target */
   padding: 0.25rem 0.5rem;
   border-radius: 0.25rem;
   font-size: 0.75rem;

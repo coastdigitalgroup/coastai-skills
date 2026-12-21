@@ -87,11 +87,13 @@ Assign colors to functional roles:
 Test pairings using WCAG formulas (1.4.3, 1.4.11):
 
 - **Normal Text:** 4.5:1 for AA, 7:1 for AAA.
-- **Large Text (>18pt):** 3:1 for AA, 4.5:1 for AAA.
+- **Large Text (at least 18pt / 24px regular, or 14pt / about 18.66px bold):**
+  3:1 for AA, 4.5:1 for AAA.
 - **UI Components/Icons:** 3:1 for AA (non-text contrast, 1.4.11).
-- **Focus Indicators:** 3:1 against adjacent colors, and the indicator must not
-  be hidden by sticky headers or other content (WCAG 2.2 SC 2.4.11, Focus Not
-  Obscured).
+- **Focus Indicators:** 3:1 against adjacent colors (1.4.11; SC 2.4.13 Focus
+  Appearance sets the stricter AAA bar), and the focused element must not be
+  hidden by sticky headers or other content (WCAG 2.2 SC 2.4.11, Focus Not
+  Obscured (Minimum)).
 
 ### 5. Create Pairing Rules
 

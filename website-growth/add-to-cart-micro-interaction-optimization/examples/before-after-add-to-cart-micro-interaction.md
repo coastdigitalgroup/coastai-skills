@@ -55,37 +55,42 @@ function submitCart() {
 <!-- Accessible, state-driven ATC Button with Optimistic UI -->
 <div class="atc-container" id="atcContainer">
   <button
+    type="button"
     class="btn-atc"
     id="addToCartBtn"
-    aria-live="polite"
-    aria-busy="false"
+    aria-disabled="false"
+    aria-describedby="atcErrorContainer"
     onclick="handleOptimisticATC(event)"
   >
     <span class="btn-text">ADD TO BAG - $78</span>
     <span class="btn-spinner" aria-hidden="true" style="display:none;"></span>
     <span class="btn-success-icon" aria-hidden="true" style="display:none;">✓</span>
   </button>
-  <div id="atcErrorContainer" class="atc-error-msg" role="alert" style="display:none;"></div>
+  <div id="atcErrorContainer" class="atc-error-msg" role="alert"></div>
+  <div id="atcStatus" class="visually-hidden" role="status"></div>
 </div>
 
 <script>
+let atcPending = false;
+
 async function handleOptimisticATC(e) {
+  if (atcPending) return; // In-flight guard: blocks mouse, touch, and keyboard repeats
   const btn = document.getElementById('addToCartBtn');
   const errorEl = document.getElementById('atcErrorContainer');
-  errorEl.style.display = 'none';
+  const statusEl = document.getElementById('atcStatus');
+  errorEl.innerText = '';
 
   // 1. Validation Check (Missing Variant)
   if (!window.selectedVariantId) {
     btn.classList.add('shake-anim');
     errorEl.innerText = "Please select a size to continue";
-    errorEl.style.display = 'block';
     setTimeout(() => btn.classList.remove('shake-anim'), 400);
     return;
   }
 
   // 2. IMMEDIATE OPTIMISTIC STATE (<30ms)
-  btn.disabled = true; // Lock out double-clicks
-  btn.setAttribute('aria-busy', 'true');
+  atcPending = true; // Lock out double-clicks without dropping keyboard focus
+  btn.setAttribute('aria-disabled', 'true');
   btn.querySelector('.btn-text').innerText = "ADDING...";
   btn.querySelector('.btn-spinner').style.display = 'inline-block';
 
@@ -96,7 +101,8 @@ async function handleOptimisticATC(e) {
     const response = await fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: window.selectedVariantId, quantity: 1 })
+      body: JSON.stringify({ id: window.selectedVariantId, quantity: 1 }),
+      signal: AbortSignal.timeout(10000) // Drop into the error state instead of spinning forever
     });
 
     if (!response.ok) throw new Error('Stock unavailable');
@@ -106,28 +112,28 @@ async function handleOptimisticATC(e) {
     btn.querySelector('.btn-success-icon').style.display = 'inline-block';
     btn.querySelector('.btn-text').innerText = "ADDED TO BAG!";
     btn.classList.add('btn-success-state');
+    statusEl.innerText = 'Item added to cart';
 
     // Automatically slide open the mini-cart drawer
     CartDrawer.open();
 
     // Reset button after 1,200ms
     setTimeout(() => {
-      btn.disabled = false;
-      btn.setAttribute('aria-busy', 'false');
+      atcPending = false;
+      btn.setAttribute('aria-disabled', 'false');
       btn.classList.remove('btn-success-state');
       btn.querySelector('.btn-success-icon').style.display = 'none';
       btn.querySelector('.btn-text').innerText = "ADD TO BAG - $78";
-    }, 1,200);
+    }, 1200);
 
   } catch (err) {
     // 4. ROLLBACK & ERROR STATE
     CartStore.rollbackIncrement(1);
-    btn.disabled = false;
-    btn.setAttribute('aria-busy', 'false');
+    atcPending = false;
+    btn.setAttribute('aria-disabled', 'false');
     btn.querySelector('.btn-spinner').style.display = 'none';
     btn.querySelector('.btn-text').innerText = "ADD TO BAG - $78";
     errorEl.innerText = err.message || "Could not add item. Please try again.";
-    errorEl.style.display = 'block';
   }
 }
 </script>

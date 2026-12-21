@@ -27,7 +27,7 @@ and viral growth.
 - **Lead Generation:** Moving a user from a whitepaper download to a demo
   request or webinar registration.
 - **Newsletter Subscriptions:** Prompting users to follow on social media or
-  whitelist the email address.
+  add the sender address to their contacts so the next email is not filtered.
 
 ## When NOT to Use
 
@@ -64,8 +64,10 @@ and viral growth.
 
 ### 1. Identify the "Momentum Window"
 
-Recognize that the user is in a state of high dopamine and trust. Map the
-immediate psychological state (e.g., Relief, Excitement, or Curiosity).
+Recognize that the user has just committed and is still on the page with their
+attention on your product. Map the immediate state for this conversion type
+(e.g., relief after a purchase, curiosity after a download, eagerness to start
+after a signup) and pick a next step that fits it.
 
 ### 2. Prioritize Secondary Actions
 

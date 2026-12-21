@@ -42,7 +42,7 @@ To optimize the section, FlowMetrics analyzed the past 60 days of live-chat logs
 1.  **Contract lock-in:** Buyers feared being trapped in an annual contract and wanted to know if they could cancel easily.
 2.  **Seat scaling cost:** Buyers were confused about what happened if they added or removed engineers mid-month.
 3.  **Data integration fear:** Teams used Jira and GitHub and wanted to know if historical data would sync automatically without manual rebuilding.
-4.  **Security validation:** Enterprise procurement managers wanted to know if FlowMetrics had SOC2 certification or data-isolation options.
+4.  **Security validation:** Enterprise procurement managers wanted to know if FlowMetrics had a SOC 2 report or data-isolation options.
 
 ---
 
@@ -63,9 +63,9 @@ Additionally, FlowMetrics added valid `FAQPage` JSON-LD schema to the head of th
 *   **Q: Does FlowMetrics sync with Jira and GitHub automatically?**
     *   *A:* **Yes. Setup takes under 5 minutes** via our native, one-click integrations. We automatically import your historical backlog and branch history without disrupting your current tickets.
     *   *Action CTA:* [Read our 3-step Integration Setup Guide →](/docs/jira-github-sync)
-*   **Q: Is FlowMetrics SOC2 compliant and secure?**
-    *   *A:* **Yes. We are SOC2 Type II certified** and encrypt all data in transit via TLS 1.3 and at rest via AES-256. We host all data on AWS and perform quarterly third-party penetration tests.
-    *   *Action CTA:* [Download our latest SOC2 Report & Security Specs →](/security)
+*   **Q: Does FlowMetrics have a SOC 2 report?**
+    *   *A:* **Yes. We complete an annual SOC 2 Type II audit** and encrypt all data in transit via TLS 1.3 and at rest via AES-256. We host all data on AWS and perform quarterly third-party penetration tests.
+    *   *Action CTA:* [Request our latest SOC 2 report & security specs →](/security)
 
 ---
 
@@ -78,10 +78,9 @@ FlowMetrics ran an A/B test over 30 days, comparing the original FAQ to the opti
 | **Pricing-to-Trial CVR** | 3.1% | **3.8%** | **+22.5% increase** in account signups |
 | **Pre-Sales Support Volume** | 120 chats / week | **72 chats / week** | **-40.0% decrease** in repetitive chat tickets |
 | **FAQ Expand Rate** | 8.2% | **24.5%** | **+198% increase** in visitor interaction |
-| **Organic CTR (Google SERP)** | 2.4% | **3.6%** | **+50.0% lift** due to rich snippet display |
 
 ### Why This Worked:
 1.  **Immediate Reassurance:** Prospects got direct, unambiguous answers instantly (complying with the 7-Word Rule) without digging through dense paragraphs.
 2.  **No Dead Ends:** Clicks on the contextual links inside the FAQ answers accounted for **14% of downstream traffic**, moving previously "stalled" users into high-intent product documentation and calculator pages.
 3.  **Anxiety Mitigation near the CTA:** Moving the FAQ block right next to the final pricing CTA acted as a "safety net," converting visitors at their peak moment of hesitation.
-4.  **Google Snippet Dominance:** The implementation of FAQPage JSON-LD schema triggered Google's rich snippets, expanding FlowMetrics' organic SERP real estate by **35%**, directly driving higher-intent organic traffic to the pricing page.
+4.  **Search Expectations Kept Realistic:** FlowMetrics added `FAQPage` markup for completeness, but as a commercial site it is not eligible for Google's FAQ rich results (limited since August 2023 to authoritative government and health sites), so no organic CTR lift was attributed to it.

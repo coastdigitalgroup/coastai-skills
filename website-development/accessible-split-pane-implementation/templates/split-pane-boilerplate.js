@@ -1,6 +1,10 @@
 /**
  * AccessibleSplitter - A modular vanilla JavaScript controller for resizable layouts.
- * Conforms fully to W3C WAI-ARIA separator patterns for keyboard & touch accessibility.
+ * Follows the WAI-ARIA APG Window Splitter pattern for keyboard & touch accessibility.
+ *
+ * WCAG 2.2 SC 2.5.7 (Dragging Movements) needs a single-pointer alternative:
+ * keyboard support does not count. Wire a visible button to toggleCollapse()
+ * (or to updateSize() with preset values) next to the splitter.
  */
 export class AccessibleSplitter {
   /**
@@ -115,7 +119,9 @@ export class AccessibleSplitter {
     }
 
     // Clean up temporary capture overrides
-    this.splitter.releasePointerCapture(e.pointerId);
+    if (this.splitter.hasPointerCapture(e.pointerId)) {
+      this.splitter.releasePointerCapture(e.pointerId);
+    }
     document.body.style.userSelect = '';
     document.body.style.webkitUserSelect = '';
     document.body.style.cursor = '';
@@ -160,9 +166,11 @@ export class AccessibleSplitter {
         handled = true;
         break;
       case 'Enter':
+        // toggleCollapse sets the size itself; returning here stops the
+        // updateSize(nextValue) below from undoing the toggle.
+        e.preventDefault();
         this.toggleCollapse();
-        handled = true;
-        break;
+        return;
     }
 
     if (handled) {
@@ -172,7 +180,7 @@ export class AccessibleSplitter {
   }
 
   /**
-   * Double-clicking or Enter-key toggles collapsing a pane to its min limit.
+   * Enter (or a visible collapse button) toggles collapsing a pane to its min limit.
    */
   toggleCollapse() {
     if (this.currentVal > this.minVal) {

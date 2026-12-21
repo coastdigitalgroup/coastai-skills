@@ -190,7 +190,7 @@
       <span class="badge before">Before: Unmanaged & Leaking</span>
       <h2>Unmanaged Listener Antipattern</h2>
       <p style="font-size: 0.875rem; color: var(--text-muted);">
-        Attaches individual event listeners to every list item, binds non-passive window scroll listeners, and leaves listeners active when re-rendered or destroyed.
+        Attaches individual event listeners to every list item, binds window scroll listeners on every render, and leaves listeners active when re-rendered or destroyed.
       </p>
 
       <div class="controls">
@@ -215,7 +215,7 @@
       <span class="badge after">After: Managed & Leak-Free</span>
       <h2>AbortController & Delegation Pattern</h2>
       <p style="font-size: 0.875rem; color: var(--text-muted);">
-        Uses 1 delegated listener on parent container via <code>Element.closest()</code>, passive scroll listeners, and <code>AbortController</code> for 1-call teardown on unmount.
+        Uses 1 delegated listener on parent container via <code>Element.closest()</code>, signal-bound global listeners, and <code>AbortController</code> for 1-call teardown on unmount.
       </p>
 
       <div class="controls">
@@ -259,9 +259,9 @@
       const list = document.getElementById('before-item-list');
       list.innerHTML = '';
 
-      // Non-passive scroll handler attached directly on window every time render is called
+      // Scroll handler attached directly on window every time render is called
       const scrollHandler = function() {
-        // Heavy non-passive handler
+        // Handler work runs once per accumulated copy
       };
       window.addEventListener('scroll', scrollHandler); // Leaked! No teardown!
       beforeGlobalScrollCount++;
@@ -364,10 +364,11 @@
           }
         }, { signal });
 
-        // 2. Passive scroll listener
+        // 2. Global scroll listener bound to the signal (scroll is not
+        //    cancelable, so passive is not needed; keep the handler cheap)
         window.addEventListener('scroll', () => {
-          // Passive scroll handler
-        }, { passive: true, signal });
+          // Lightweight scroll handler
+        }, { signal });
 
         // 3. Global keydown handler
         document.addEventListener('keydown', (e) => {

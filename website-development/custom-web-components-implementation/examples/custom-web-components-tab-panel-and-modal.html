@@ -368,7 +368,7 @@
           <div class="backdrop" part="backdrop">
             <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
               <header class="header">
-                <h2 id="modal-title" class="title">${this.getAttribute('heading') || 'Modal'}</h2>
+                <h2 id="modal-title" class="title">Modal</h2>
                 <button type="button" class="close-btn" id="close-x" aria-label="Close modal">&times;</button>
               </header>
               <div class="body">
@@ -385,6 +385,11 @@
       connectedCallback() {
         this._abortController = new AbortController();
         const { signal } = this._abortController;
+
+        // Attributes are read here, not in the constructor, where they may not exist yet
+        // (attributeChangedCallback also handles later 'heading' changes).
+        const title = this.shadowRoot.querySelector('#modal-title');
+        if (title && this.hasAttribute('heading')) title.textContent = this.getAttribute('heading');
 
         const closeX = this.shadowRoot.querySelector('#close-x');
         const backdrop = this.shadowRoot.querySelector('.backdrop');

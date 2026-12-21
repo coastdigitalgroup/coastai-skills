@@ -101,8 +101,10 @@ Map the transition from Desktop to Mobile:
 
 - **The Sitemap Rule:** If the site has more than 15 pages, use a multi-column
   "Fat Footer" to aid discovery.
-- **External Links:** Social media and external resources should open in new
-  tabs (`target="_blank"`) to keep users on your site.
+- **External Links:** Open links in the same tab by default; users can choose
+  a new tab themselves. If a link must open a new tab (`target="_blank"`),
+  say so in the link text or an icon with accessible text ("opens in a new
+  tab") so the context change is not a surprise.
 - **Copyright Placement:** Always place the copyright and legal links at the
   absolute bottom (the "Sub-footer").
 - **CTA Priority:** If the footer includes a newsletter signup, it should be the
@@ -115,8 +117,12 @@ Map the transition from Desktop to Mobile:
   cookie banners (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
 - **Responsiveness:** Columns must not overflow or become too narrow
   (min-width).
-- **Legality:** Must include mandatory links required by local regulations
-  (GDPR, CCPA, etc.).
+- **Legality:** Include the links your markets require, and confirm current
+  rules for each market with counsel. Common examples: a privacy notice link;
+  a cookie or consent settings link where consent is collected; a "Do Not
+  Sell or Share My Personal Information" (or equivalent opt-out) link where
+  California privacy law applies; a legal notice (Impressum) in Germany and
+  Austria.
 
 ## Common Failure Patterns
 

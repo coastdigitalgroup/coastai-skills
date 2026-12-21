@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Hero Section Optimization skill provides a systematic framework for improving the most critical part of a webpage: the "above-the-fold" content. It focuses on aligning messaging with user intent, reducing cognitive friction, and ensuring a clear path to action. By optimizing the headline, subheadline, visual assets, and Call-to-Action (CTA), this skill directly improves measurable outcomes like conversion rates and session duration.
+The Hero Section Optimization skill provides a systematic framework for improving the most critical part of a webpage: the "above-the-fold" content. It focuses on aligning messaging with user intent, reducing cognitive friction, and ensuring a clear path to action. By optimizing the headline, subheadline, visual assets, and Call-to-Action (CTA), this skill targets measurable outcomes like CTA click-through, conversion rate, and bounce rate.
 
 ## Use Cases
 
@@ -64,9 +64,12 @@ Distill the core offering into a "What's in it for me?" (WIIFM) statement for th
 
 ### 4. Optimize Visual Hierarchy
 
-- Ensure the CTA is the most visually prominent element.
+- Ensure the CTA is the most visually prominent element, and that it is a real `<a>` (navigation) or `<button>` (action) with its benefit text as the accessible name.
 - Use images that show the product in action or the *result* of using it (social proof or aspirational).
-- Ensure high contrast between text and background.
+- Ensure text meets 4.5:1 contrast against the background (3:1 for large text); over photos, add a solid or gradient scrim rather than relying on the image being dark enough at every crop.
+- Keep exactly one `<h1>` (the headline) on the page.
+- Treat the hero image as the likely Largest Contentful Paint element: serve it with `fetchpriority="high"`, never `loading="lazy"`, responsive `srcset`/`sizes`, and explicit `width`/`height` (or `aspect-ratio`) to avoid layout shift.
+- Background video must be muted, have a visible pause control (WCAG 2.2.2 for motion over 5 seconds), and fall back to a poster image under `prefers-reduced-motion: reduce`.
 
 ### 5. Review Against Decision Rules
 
@@ -77,7 +80,7 @@ Verify that the new design follows the growth heuristics defined below.
 - **One Goal:** Every hero section must have exactly ONE primary CTA. Secondary CTAs (like "Learn More") should be visually less prominent.
 - **Clarity > Creativity:** If a headline is "clever" but doesn't explain what the product does in 5 seconds, discard it.
 - **Above the Fold:** The Headline, Subheadline, and Primary CTA must be visible on standard mobile and desktop viewports without scrolling.
-- **Social Proof:** If space permits, include a small "trust signal" (e.g., "Joined by 10k+ users" or a 5-star rating) near the CTA.
+- **Social Proof:** If space permits, include a small "trust signal" (e.g., "Joined by [actual count]+ users" or the real average rating with review count) near the CTA. Use only current, verifiable figures.
 
 ## Constraints
 

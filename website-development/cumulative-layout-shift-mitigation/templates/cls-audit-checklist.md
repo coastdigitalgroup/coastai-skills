@@ -5,6 +5,7 @@ Use this template to audit and fix Cumulative Layout Shift (CLS) issues on a per
 ## 1. Detection
 - [ ] **Desktop Score:** (Target < 0.1) Current: _______
 - [ ] **Mobile Score:** (Target < 0.1) Current: _______
+- [ ] **Field Data:** CLS at the 75th percentile from CrUX or RUM (Lighthouse measures only shifts during load) Current: _______
 - [ ] **Chrome DevTools Rendering Tab:** "Layout Shift Regions" enabled?
 - [ ] **Performance Panel:** Layout Shift events identified and mapped to DOM elements?
 
@@ -21,12 +22,14 @@ Use this template to audit and fix Cumulative Layout Shift (CLS) issues on a per
 - [ ] Do you have a strategy for "No-Fill" ad states (keep the gap)?
 
 ## 4. Typography & Fonts
-- [ ] Is `font-display: swap` used in `@font-face`?
+- [ ] Is `font-display` chosen deliberately (`swap` with metric-matched fallbacks, or `optional` for zero-shift body text)?
+- [ ] Are the one or two critical font files preloaded (`<link rel="preload" as="font" type="font/woff2" crossorigin>`)?
 - [ ] Have fallback font metrics been adjusted using `size-adjust` and `ascent-override`?
 - [ ] Is the primary layout CSS loaded early to prevent FOUC (Flash of Unstyled Content)?
 
 ## 5. UI Transitions & Interaction
 - [ ] Are all programmatic layout changes triggered by user interaction?
+- [ ] Are animations that move content using `transform` rather than `top`, `margin`, or `height`?
 - [ ] Are "Success/Error" messages injected into the DOM within 500ms of the trigger?
 - [ ] If using Skeleton Screens, do they accurately match the final component's height?
 

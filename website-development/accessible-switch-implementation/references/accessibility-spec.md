@@ -6,8 +6,8 @@ This reference document outlines the core accessibility standards, browser/assis
 
 ## 1. Semantic Markup & ARIA Properties
 
-### The `role="switch"` Landmark
-The ARIA `switch` role indicates a binary state (On or Off) that takes immediate effect when selected. It inherits from `role="checkbox"`, but differs in how it communicates intent:
+### The `role="switch"` Widget Role
+The ARIA `switch` role (a widget role, not a landmark) indicates a binary state (On or Off) that takes immediate effect when selected. It inherits from `role="checkbox"`, but differs in how it communicates intent:
 - A **checkbox** implies selection of an option which will be submitted *later* as part of a form batch.
 - A **switch** implies action that takes place *immediately* (e.g., turning on Bluetooth or switching a page layout).
 
@@ -24,7 +24,7 @@ The ARIA `switch` role indicates a binary state (On or Off) that takes immediate
 
 ## 2. Keyboard Interaction Model
 
-A fully accessible switch must respond to both mouse and keyboard events. The tab focus and activation keycodes must follow native expectations:
+A fully accessible switch must respond to both mouse and keyboard events. Tab focus and activation keys must follow native expectations:
 
 | Action | Key | Expected Behavior |
 |---|---|---|
@@ -37,9 +37,9 @@ A fully accessible switch must respond to both mouse and keyboard events. The ta
 
 ---
 
-## 3. Contrast Requirements (WCAG 2.1 & 2.2)
+## 3. Contrast Requirements (WCAG 2.2)
 
-To satisfy **WCAG 2.1 Success Criterion 1.4.3 (Contrast - Minimum)** and **1.4.11 (Non-text Contrast)**, the visual elements of the switch must meet specific ratios:
+To satisfy **WCAG 2.2 Success Criterion 1.4.3 (Contrast - Minimum)** and **1.4.11 (Non-text Contrast)**, the visual elements of the switch must meet specific ratios:
 
 ```text
     Label Text (Push Notifications) -----> Min 4.5:1 Contrast (AA)
@@ -59,15 +59,17 @@ To satisfy **WCAG 2.1 Success Criterion 1.4.3 (Contrast - Minimum)** and **1.4.1
 ## 4. Touch Targets & Spacing (WCAG 2.2 Success Criterion 2.5.8)
 
 In modern web layouts, tap targets must be easy to activate for users with limited motor control.
-- **Minimum Interactive Target Size:** The touch target must be at least **44x44 CSS pixels** (WCAG 2.1 AAA, WCAG 2.2 AA pointer target spacing rules).
-- **Remediation Tip:** Since a styled switch track is typically narrow (e.g., 48x24px), use an invisible CSS pseudo-element (`::after`) or padding wrapper to inflate the clickable target box to at least 44x44px. This maintains the clean, compact visual design while satisfying the tap-target requirements.
+- **Minimum Interactive Target Size:** The target must be at least **24x24 CSS pixels** (WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA). Aim for **44x44 CSS pixels** on touch layouts (SC 2.5.5 Target Size (Enhanced), Level AAA).
+- **Remediation Tip:** Since a styled switch track is typically compact (e.g., 48x24px), inflate the clickable box toward 44x44px. For a `<button>` switch, an absolutely positioned `::after` on the button works because the pseudo-element is part of the button. For a checkbox switch, enlarge the invisible input itself (for example `inset: -10px`); a pseudo-element on a wrapper is not part of the input and does not toggle it. An associated `<label>` also enlarges the effective target.
 
 ---
 
 ## 5. Screen Reader Speech Profiles
 
-How different screen readers announce `role="switch"`:
+Typical announcements for `role="switch"` (exact wording varies by screen reader version, browser, and verbosity settings, so verify with the tools your users run):
 
-- **VoiceOver (macOS / iOS):** *"Push notifications, switch, off"* (when toggled: *"Push notifications, switch, on"*).
-- **NVDA (Windows):** *"Push notifications, switch, not checked"* (when toggled: *"Push notifications, switch, checked"*).
-- **JAWS (Windows):** *"Push notifications, button switch, off"* (when toggled: *"Push notifications, button switch, on"*).
+- **VoiceOver (macOS / iOS):** *"Push notifications, off, switch"* (when toggled: *"on"*).
+- **NVDA (Windows):** *"Push notifications, switch, off"* (when toggled: *"on"*).
+- **JAWS (Windows):** announces the name, a switch or toggle role, and an on/off state.
+
+If a screen reader announces "checkbox, checked" instead, check that `role="switch"` is actually present on the focused element.

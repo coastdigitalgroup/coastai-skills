@@ -11,7 +11,7 @@ class ClientSideImageCompressor {
    * @param {number} [options.quality=0.82] Floating-point value between 0.1 and 1.0 (JPEG/WebP)
    * @param {string} [options.mimeType='image/webp'] The target export format
    * @param {boolean} [options.keepAspectRatio=true] Preserve original aspect ratio during scaling
-   * @param {boolean} [options.useOffscreenCanvas=true] Attempt to utilize OffscreenCanvas if supported
+   * @param {boolean} [options.useOffscreenCanvas=true] Use OffscreenCanvas when supported (required inside a Web Worker)
    */
   constructor(options = {}) {
     this.maxWidth = options.maxWidth || 1200;
@@ -23,37 +23,56 @@ class ClientSideImageCompressor {
   }
 
   /**
-   * Processes a user-selected File object and returns compressed data
-   * @param {File} file The raw input file from file picker or drag-and-drop
+   * Processes a user-selected File object and returns compressed data.
+   *
+   * Note: OffscreenCanvas on the main thread does not by itself move work off
+   * the main thread. For true offloading, run this class inside a Web Worker
+   * (post the File to the worker; a File is cloned by reference, not copied).
+   * It only touches `document` when OffscreenCanvas is unavailable.
+   *
+   * @param {File|Blob} file The raw input file from file picker or drag-and-drop
    * @returns {Promise<{blob: Blob, originalSize: number, compressedSize: number, originalResolution: string, compressedResolution: string, duration: number}>}
    */
   async compress(file) {
     const startTime = performance.now();
 
-    if (!file || !(file instanceof File)) {
-      throw new Error('Invalid input: A valid File object is required.');
+    if (!file || !(file instanceof Blob)) {
+      throw new Error('Invalid input: A valid File or Blob object is required.');
     }
 
-    if (!file.type.startsWith('image/')) {
-      throw new Error(`Invalid format: File type '${file.type}' is not a supported raster image.`);
+    // Allowlist compressible raster types by MIME type (not file extension).
+    // SVG, GIF (animation would be lost), PDF, and other types bypass the compressor.
+    if (!ClientSideImageCompressor.SUPPORTED_INPUT_TYPES.includes(file.type)) {
+      throw new Error(`Unsupported format: Compression is not supported for '${file.type || 'unknown'}'.`);
     }
 
-    // Do not apply lossy compression on SVG, PDF, or GIF files
-    if (file.type === 'image/gif' || file.type.includes('svg') || file.type.includes('pdf')) {
-      throw new Error(`Unsupported format: Compression is not supported for ${file.type}.`);
-    }
+    const source = await this._decode(file);
 
-    // Attempt OffscreenCanvas if supported & requested
-    if (this.useOffscreenCanvas && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined') {
-      try {
-        return await this._compressWithWorkerOrOffscreen(file, startTime);
-      } catch (err) {
-        console.warn('OffscreenCanvas processing failed, falling back to standard canvas:', err);
+    try {
+      const { width: targetWidth, height: targetHeight } = this._calculateDimensions(source.width, source.height);
+      const canvas = this._drawScaled(source.image, source.width, source.height, targetWidth, targetHeight);
+
+      let blob = await this._encode(canvas, this.mimeType);
+
+      // A browser that cannot encode the requested type silently returns PNG.
+      // Check blob.type and fall back to JPEG instead of uploading a large PNG.
+      if (blob.type !== this.mimeType) {
+        blob = await this._encode(canvas, 'image/jpeg');
       }
-    }
 
-    // Fall back to standard DOM Canvas
-    return await this._compressWithStandardCanvas(file, startTime);
+      this._release(canvas);
+
+      return {
+        blob,
+        originalSize: file.size,
+        compressedSize: blob.size,
+        originalResolution: `${source.width}px x ${source.height}px`,
+        compressedResolution: `${targetWidth}px x ${targetHeight}px`,
+        duration: Math.round(performance.now() - startTime)
+      };
+    } finally {
+      source.close();
+    }
   }
 
   /**
@@ -66,166 +85,153 @@ class ClientSideImageCompressor {
 
     if (this.keepAspectRatio) {
       if (width > this.maxWidth || height > this.maxHeight) {
-        const ratio = width / height;
-        if (ratio > 1) {
-          targetWidth = this.maxWidth;
-          targetHeight = Math.round(this.maxWidth / ratio);
-        } else {
-          targetHeight = this.maxHeight;
-          targetWidth = Math.round(this.maxHeight * ratio);
-        }
+        // Scale by whichever bound is tighter so both limits are respected
+        const scale = Math.min(this.maxWidth / width, this.maxHeight / height);
+        targetWidth = Math.round(width * scale);
+        targetHeight = Math.round(height * scale);
       }
     } else {
       targetWidth = Math.min(width, this.maxWidth);
       targetHeight = Math.min(height, this.maxHeight);
     }
 
-    // Safety limit to avoid iOS Safari Canvas memory allocation thresholds (max 4096px)
-    const CANVAS_MAX_CEILING = 4096;
-    if (targetWidth > CANVAS_MAX_CEILING || targetHeight > CANVAS_MAX_CEILING) {
-      const reductionRatio = Math.max(targetWidth / CANVAS_MAX_CEILING, targetHeight / CANVAS_MAX_CEILING);
-      targetWidth = Math.round(targetWidth / reductionRatio);
-      targetHeight = Math.round(targetHeight / reductionRatio);
-    }
-
-    return { width: targetWidth, height: targetHeight };
+    return this._clampToCeiling(Math.max(1, targetWidth), Math.max(1, targetHeight));
   }
 
   /**
-   * Performance-optimized compression using modern OffscreenCanvas
+   * Keep every canvas under a conservative size ceiling. iOS Safari limits total
+   * canvas area (about 16.7 million pixels) and fails silently past it.
    * @private
    */
-  async _compressWithWorkerOrOffscreen(file, startTime) {
-    const imageBitmap = await createImageBitmap(file);
-    const originalWidth = imageBitmap.width;
-    const originalHeight = imageBitmap.height;
+  _clampToCeiling(width, height) {
+    const ceiling = ClientSideImageCompressor.CANVAS_MAX_CEILING;
+    if (width > ceiling || height > ceiling) {
+      const scale = Math.min(ceiling / width, ceiling / height);
+      return { width: Math.round(width * scale), height: Math.round(height * scale) };
+    }
+    return { width, height };
+  }
 
-    const { width: targetWidth, height: targetHeight } = this._calculateDimensions(originalWidth, originalHeight);
-
-    const offscreen = new OffscreenCanvas(targetWidth, targetHeight);
-    const ctx = offscreen.getContext('2d');
-
-    if (!ctx) {
-      imageBitmap.close();
-      throw new Error('Could not retrieve 2D context from OffscreenCanvas.');
+  /**
+   * Decode the file. createImageBitmap decodes asynchronously and applies EXIF
+   * orientation by default in current engines; an <img> is the fallback.
+   * @private
+   */
+  async _decode(file) {
+    if (typeof createImageBitmap !== 'undefined') {
+      const bitmap = await createImageBitmap(file);
+      return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
     }
 
-    // Multi-pass step-down downsampling for high-quality antialiasing
-    if (originalWidth / targetWidth >= 2) {
-      const intermediateWidth = Math.round(originalWidth / 2);
-      const intermediateHeight = Math.round(originalHeight / 2);
-      const intermediateCanvas = new OffscreenCanvas(intermediateWidth, intermediateHeight);
-      const intermediateCtx = intermediateCanvas.getContext('2d');
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { image: img, width: img.naturalWidth, height: img.naturalHeight, close: () => {} };
+    } catch (err) {
+      throw new Error('Could not decode the source file as an image.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
 
-      if (intermediateCtx) {
-        intermediateCtx.drawImage(imageBitmap, 0, 0, intermediateWidth, intermediateHeight);
-        ctx.drawImage(intermediateCanvas, 0, 0, targetWidth, targetHeight);
-      } else {
-        ctx.drawImage(imageBitmap, 0, 0, targetWidth, targetHeight);
+  /** @private */
+  _createCanvas(width, height) {
+    if (this.useOffscreenCanvas && typeof OffscreenCanvas !== 'undefined') {
+      return new OffscreenCanvas(width, height);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+
+  /** @private */
+  _getContext(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not retrieve a 2D canvas context.');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    return ctx;
+  }
+
+  /** Free a canvas's backing store promptly. @private */
+  _release(canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+
+  /**
+   * Step-down downsampling: when the ratio is 2x or more, halve the image in
+   * passes until it is within 2x of the target, then draw the final size.
+   * A single large drawImage downscale aliases (jagged edges, shimmering text).
+   * @private
+   */
+  _drawScaled(source, sourceWidth, sourceHeight, targetWidth, targetHeight) {
+    let current = source;
+    let currentWidth = sourceWidth;
+    let currentHeight = sourceHeight;
+
+    while (Math.min(currentWidth / targetWidth, currentHeight / targetHeight) >= 2) {
+      const step = this._clampToCeiling(
+        Math.max(targetWidth, Math.round(currentWidth / 2)),
+        Math.max(targetHeight, Math.round(currentHeight / 2))
+      );
+      const stepCanvas = this._createCanvas(step.width, step.height);
+      this._getContext(stepCanvas).drawImage(current, 0, 0, step.width, step.height);
+
+      if (current !== source) this._release(current);
+      current = stepCanvas;
+      currentWidth = step.width;
+      currentHeight = step.height;
+    }
+
+    const output = this._createCanvas(targetWidth, targetHeight);
+    this._getContext(output).drawImage(current, 0, 0, targetWidth, targetHeight);
+    if (current !== source) this._release(current);
+
+    return output;
+  }
+
+  /**
+   * Encode the canvas. JPEG has no alpha channel, so transparent pixels are
+   * flattened onto white instead of turning black.
+   * @private
+   */
+  async _encode(canvas, type) {
+    let target = canvas;
+
+    if (type === 'image/jpeg') {
+      target = this._createCanvas(canvas.width, canvas.height);
+      const ctx = this._getContext(target);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, target.width, target.height);
+      ctx.drawImage(canvas, 0, 0);
+    }
+
+    const quality = type === 'image/png' ? undefined : this.quality;
+
+    try {
+      if (typeof target.convertToBlob === 'function') {
+        return await target.convertToBlob({ type, quality });
       }
-    } else {
-      ctx.drawImage(imageBitmap, 0, 0, targetWidth, targetHeight);
+
+      return await new Promise((resolve, reject) => {
+        target.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error('Canvas toBlob extraction failed.'))),
+          type,
+          quality
+        );
+      });
+    } finally {
+      if (target !== canvas) this._release(target);
     }
-
-    imageBitmap.close();
-
-    const blob = await offscreen.convertToBlob({
-      type: this.mimeType,
-      quality: this.mimeType === 'image/png' ? undefined : this.quality
-    });
-
-    const duration = Math.round(performance.now() - startTime);
-
-    return {
-      blob,
-      originalSize: file.size,
-      compressedSize: blob.size,
-      originalResolution: `${originalWidth}px x ${originalHeight}px`,
-      compressedResolution: `${targetWidth}px x ${targetHeight}px`,
-      duration
-    };
-  }
-
-  /**
-   * Standard client-side HTML5 Canvas fallback pipeline
-   * @private
-   */
-  _compressWithStandardCanvas(file, startTime) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = (event) => {
-        const img = new Image();
-        img.src = event.target.result;
-
-        img.onload = () => {
-          const originalWidth = img.naturalWidth;
-          const originalHeight = img.naturalHeight;
-
-          const { width: targetWidth, height: targetHeight } = this._calculateDimensions(originalWidth, originalHeight);
-
-          const canvas = document.createElement('canvas');
-          canvas.width = targetWidth;
-          canvas.height = targetHeight;
-          const ctx = canvas.getContext('2d');
-
-          if (!ctx) {
-            reject(new Error('Could not retrieve 2D context from standard HTML5 canvas.'));
-            return;
-          }
-
-          // Step-down pass to avoid aliased jagged edges
-          if (originalWidth / targetWidth >= 2) {
-            const stepCanvas = document.createElement('canvas');
-            stepCanvas.width = originalWidth / 2;
-            stepCanvas.height = originalHeight / 2;
-            const stepCtx = stepCanvas.getContext('2d');
-            if (stepCtx) {
-              stepCtx.drawImage(img, 0, 0, stepCanvas.width, stepCanvas.height);
-              ctx.drawImage(stepCanvas, 0, 0, targetWidth, targetHeight);
-            } else {
-              ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-            }
-          } else {
-            ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-          }
-
-          canvas.toBlob(
-            (blob) => {
-              if (!blob) {
-                reject(new Error('Canvas toBlob extraction failed.'));
-                return;
-              }
-
-              const duration = Math.round(performance.now() - startTime);
-
-              resolve({
-                blob,
-                originalSize: file.size,
-                compressedSize: blob.size,
-                originalResolution: `${originalWidth}px x ${originalHeight}px`,
-                compressedResolution: `${targetWidth}px x ${targetHeight}px`,
-                duration
-              });
-            },
-            this.mimeType,
-            this.mimeType === 'image/png' ? undefined : this.quality
-          );
-        };
-
-        img.onerror = () => {
-          reject(new Error('Could not load the parsed source file as an Image object.'));
-        };
-      };
-
-      reader.onerror = () => {
-        reject(new Error('FileReader failed to read the source file.'));
-      };
-
-      reader.readAsDataURL(file);
-    });
   }
 }
+
+ClientSideImageCompressor.SUPPORTED_INPUT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+ClientSideImageCompressor.CANVAS_MAX_CEILING = 4096;
 
 // Export for ES modules or global window binding
 if (typeof module !== 'undefined' && module.exports) {
@@ -233,5 +239,6 @@ if (typeof module !== 'undefined' && module.exports) {
 } else if (typeof define === 'function' && define.amd) {
   define(() => ClientSideImageCompressor);
 } else {
-  window.ClientSideImageCompressor = ClientSideImageCompressor;
+  // globalThis works on the main thread and inside a Web Worker
+  globalThis.ClientSideImageCompressor = ClientSideImageCompressor;
 }

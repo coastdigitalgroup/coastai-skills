@@ -4,12 +4,14 @@ Choosing the right storage mechanism depends on the data's size, persistence req
 
 | Feature | Cookies | LocalStorage | SessionStorage | IndexedDB |
 | :--- | :--- | :--- | :--- | :--- |
-| **Capacity** | ~4KB | ~5MB - 10MB | ~5MB | Unlimited (approx. 80% of disk) |
-| **Persistence** | Expires as set | Forever | Until tab is closed | Forever |
-| **Access** | Client & Server | Client only | Client only | Client only |
+| **Capacity** | ~4KB per cookie | ~5MB per origin (varies by browser) | ~5MB per origin | Large, quota-managed: a share of available disk that varies by browser (check `navigator.storage.estimate()`) |
+| **Persistence** | Expires as set | Until cleared or evicted | Until the tab is closed | Until cleared or evicted |
+| **Access** | Client & Server (`HttpOnly` cookies are server only) | Client only | Client only | Client only (also Workers) |
 | **Complexity** | Low | Low | Low | High |
-| **Browser Support** | All | Modern (IE8+) | Modern (IE8+) | Modern (IE10+) |
-| **Synchronous** | Yes | Yes | Yes | No (Asynchronous) |
+| **Browser Support** | Universal | Universal | Universal | Universal |
+| **Synchronous** | Yes (`document.cookie`) | Yes | Yes | No (Asynchronous) |
+
+"Until cleared or evicted" is not forever: browsers may evict best-effort storage under disk pressure, Safari's tracking prevention can delete script-writable storage for sites without user interaction for several days, and users can clear site data at any time. Call `navigator.storage.persist()` for data the user cannot afford to lose, and treat all client storage as a cache.
 
 ## Security Considerations
 
@@ -33,4 +35,4 @@ Users can easily modify data in client-side storage via the browser's DevTools.
 1.  **Main Thread Blocking:** `localStorage` and `sessionStorage` are synchronous. Writing or reading large chunks of data (e.g., a 2MB JSON string) will block the UI and cause visible stuttering (jank).
 2.  **Serialization Overhead:** `JSON.stringify` and `JSON.parse` are expensive for large objects. Avoid frequent reads/writes of large structures.
 3.  **IO Latency:** Disk access is significantly slower than memory access. Cache frequently used values in application memory and only sync to storage when necessary.
-4.  **IndexedDB for Blobs:** If you need to store large images or files, use `IndexedDB`. It handles binary data efficiently and does not block the main thread.
+4.  **IndexedDB for Blobs:** If you need to store large images or files, use `IndexedDB`. It stores `Blob`s natively (no base64 string inflation) and its I/O is asynchronous. Structured cloning of the value still happens on the calling thread, so very large object graphs can still cause jank; move heavy writes into a Web Worker if needed.

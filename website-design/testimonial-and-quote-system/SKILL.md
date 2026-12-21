@@ -96,7 +96,7 @@ Based on information density and visual priority, select one of the following la
 ### 3. Establish Typographic Hierarchy
 To ensure scannability (as users scan before they read):
 - **Quote Styling:** Avoid styling the entire quote in a thin, light-gray italic font. Italicizing blocks of text longer than a few words reduces readability. Instead, use a regular font style with a slightly larger size (`--font-size-lg`) or an expressive display serif typeface, and set it in a high-contrast neutral color.
-- **Direct Quote Indication:** Use CSS pseudo-elements (`::before`/`::after`) to render decorative quotation marks, or position a large, low-opacity background quote mark behind the block. Do not hardcode literal `"` marks in the text to avoid screen readers double-announcing them.
+- **Direct Quote Indication:** Render decorative quotation marks as a background SVG, an `aria-hidden="true"` `<span>`, or a pseudo-element with empty alternative text (`content: "\201C" / "";`). Plain pseudo-element text (`content: "\201C"`) is still read by many screen readers, and `aria-hidden` cannot be applied to a pseudo-element. Do not hardcode oversized decorative `"` glyphs in the quote text itself.
 - **Citation Contrast:** The author's name should be bolded (`font-weight: 600`), and their role/company should be styled in a muted secondary color (`color: var(--text-muted)`) with a smaller font size (`--font-size-sm`).
 
 ### 4. Integrate Trust and Verification Indicators
@@ -112,7 +112,7 @@ Configure fluid resizing and stacking rules:
 - **Carousel Controls (If Used):** Carousel slider patterns must support standard touch gestures, keyboard arrows (`Left`/`Right`), and contain highly visible pause/play controls if auto-playing (strongly discouraged).
 
 ### 6. Ensure WCAG AA Accessibility
-- **Semantic Structure:** Always wrap the entire component in a `<figure>` element. Wrap the quote text in a `<blockquote>` and the citation in a `<figcaption>` containing a `<cite>` for the author's title or company.
+- **Semantic Structure:** Always wrap the entire component in a `<figure>` element. Wrap the quote text in a `<blockquote>` and the attribution in a `<figcaption>`. Put the person's name and role as plain text; reserve `<cite>` for the title of a cited work (e.g., the case study or review platform page), per the HTML spec.
 - **Color Contrast:** Test all elements. Quote text and author citations must maintain at least a **4.5:1** contrast ratio. Decorative elements (like huge background quotation marks) must have low contrast or be hidden from assistive tech with `aria-hidden="true"`.
 - **Keyboard & Focus:** If the testimonials live in a tabbed panel or slider, all control indicators (dots, arrows) must have highly visible `:focus-visible` outlines and meet touch target minimums.
 
@@ -139,10 +139,11 @@ Configure fluid resizing and stacking rules:
 ## Constraints
 
 - **Accessibility:**
-  - Semantic markup: `<figure>`, `<blockquote>`, `<figcaption>`, `<cite>`.
+  - Semantic markup: `<figure>`, `<blockquote>`, `<figcaption>` (`<cite>` only for work titles).
   - Contrast: Minimum 4.5:1 contrast on all readable text.
-  - Screen readers: Decorative quote pseudo-elements hidden via CSS or `aria-hidden="true"`.
+  - Screen readers: Decorative quote marks silenced via empty CSS alt text (`content: "\201C" / ""`), a background image, or an `aria-hidden="true"` element.
   - Focus: Focus must never be trapped or obscured in sliders.
+- **Authenticity (Legal):** Publish only genuine testimonials from real customers, with their permission, and disclose material connections (free product, payment, employment). Endorsement and fake-review rules apply in many markets (for example, US FTC rules on consumer reviews and testimonials, and EU consumer protection law); confirm current rules for each market before publishing.
 - **Responsiveness:**
   - Absolute mobile container width constraint: Never exceed `100vw`.
   - Touch targets for slider controls: Minimum 24x24px (WCAG 2.2 SC 2.5.8), preferred 44x44px.
@@ -155,7 +156,7 @@ Configure fluid resizing and stacking rules:
 
 ## Common Failure Patterns
 
-- **The "Wall of Italics" Mistake:** Italics reduce reading speed and increase cognitive load. Setting a 100-word quote entirely in italicized, low-contrast gray text ensures users will skip it entirely.
+- **The "Wall of Italics" Mistake:** Long runs of italics are harder to read than roman text. Setting a 100-word quote entirely in italicized, low-contrast gray text makes it likely to be skipped and may fail contrast.
 - **Anonymity and Stock Elements:** Quotes attributed to "John D." or accompanied by obvious stock photos of smiling models look fake and severely damage site credibility.
 - **The "Over-Decorative" Trap:** Making CSS quotation marks so large and high-contrast that they obscure the first or last letters of the actual quote, or overlap with the speaker's avatar on mobile viewports.
 - **Horizontal Scrolling Lock:** Forcing mobile users to swipe horizontally to read testimonials without a visual indicator of overflow (e.g., peeking cards) or accessible fallback bullet indicators.
@@ -169,6 +170,6 @@ Configure fluid resizing and stacking rules:
 - [ ] **Contrast Verification:** The quote text, speaker name, and speaker title all have a contrast ratio of at least 4.5:1.
 - [ ] **Responsive Transition:** Spotlight layouts stack vertically on viewports `< 768px`, and multi-column grids collapse to 1 column.
 - [ ] **Typography Readability:** The quote body text is set in a normal/roman font-style, avoiding long blocks of italics.
-- [ ] **No Hardcoded Quote Characters:** Quotation marks are rendered using decorative CSS background patterns or pseudo-elements (`::before`/`::after`) with `content: ""` and styling, or hidden from screen readers.
+- [ ] **No Announced Decorative Quote Marks:** Decorative quotation marks are background images, `aria-hidden` elements, or pseudo-elements with empty alternative text, so screen readers do not read them.
 - [ ] **Proportional Spacing:** Spacing between the quote body and the citation block uses a consistent relative variable (e.g., `margin-top: var(--space-m)`).
 - [ ] **Visual Authenticity:** Attribution includes verifiable credentials (full name, title, company, or logo) and avoids placeholder graphics.

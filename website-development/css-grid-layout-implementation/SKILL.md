@@ -115,11 +115,13 @@ for readable, maintainable structures.
 
 ## Constraints
 
-- **Accessibility:** Never use Grid `order` to move critical content in a way
-  that breaks the logical tab sequence. The visual order should generally
-  match the DOM order.
-- **Subgrid Support:** `subgrid` is widely supported in modern browsers but
-  check requirements for older versions (e.g., Safari < 16).
+- **Accessibility:** Never use the `order` property, explicit line placement,
+  `grid-template-areas`, or `grid-auto-flow: dense` to move critical content
+  in a way that breaks the logical tab sequence (WCAG 1.3.2, 2.4.3). The
+  visual order should generally match the DOM order.
+- **Subgrid Support:** `subgrid` shipped in Firefox 71, Safari 16, and
+  Chromium 117; provide a non-subgrid fallback only if you must support
+  browsers older than those.
 - **Performance:** Avoid creating an excessive number of grid tracks (e.g., a
   100x100 grid) as it can impact layout calculation time.
 
@@ -132,7 +134,11 @@ for readable, maintainable structures.
 ## Common Failure Patterns
 
 - **Over-reliance on Breakpoints:** Creating 10 different media queries for a
-  grid that could have been handled with `minmax(300px, 1fr)`.
+  grid that could have been handled with
+  `repeat(auto-fit, minmax(min(300px, 100%), 1fr))`.
+- **Minimum Wider Than the Viewport:** Using `minmax(300px, 1fr)` without the
+  `min(300px, 100%)` guard, so on screens narrower than 300px plus padding
+  the single column overflows horizontally.
 - **The "Broken Subgrid":** Forgetting that `subgrid` requires the nested item
   to also be a `display: grid` container.
 - **Keyboard Confusion:** Moving a "Submit" button to the top of the grid

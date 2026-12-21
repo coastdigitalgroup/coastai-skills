@@ -40,13 +40,17 @@ When a modal closes, it is removed from the top layer. The CSS `overlay` propert
 - `overlay: auto`: Element is in the top-layer stack.
 - `overlay: none`: Element is removed from top-layer.
 - **With `overlay 0.3s allow-discrete`:** The element remains in the top-layer stack (`overlay: auto`) until the 100% mark of the exit transition, preventing other elements from rendering over it mid-exit animation.
+- `overlay` is Chromium-only at the time of writing (confirm current Firefox and Safari support). Elsewhere the element leaves the top layer immediately on close, so the exit animation may end abruptly; entry animations still work.
+
+#### D. Where the `transition` Must Be Declared
+An exit transition uses the transition defined for the state being transitioned *to*. Declare `transition` on the closed (base) selector, not only on `dialog[open]` / `.is-open`, or entry animates but exit is instant. `@starting-style` adds no specificity, so place it after the open-state rule (or nest it inside that rule).
 
 ---
 
 ## Performance & Optimization Rules
 
 1. **Composite-Thread Animation Targets:**
-   - Always animate GPU-composited properties (`opacity`, `transform`, `filter`) alongside discrete property transitions.
+   - Prefer properties that usually avoid layout (`opacity`, `transform`, `filter`) alongside discrete property transitions.
    - Avoid animating continuous layout properties like `height` or `width` from `0px` to `auto` directly; prefer `grid-template-rows: 0fr` to `1fr` or `transform: scaleY()` to prevent main-thread layout thrashing during exit transitions.
 
 2. **`prefers-reduced-motion` Safety:**
@@ -58,10 +62,10 @@ When a modal closes, it is removed from the top layer. The CSS `overlay` propert
 
 ---
 
-## Engine Compatibility Matrix (as of 2024/2025)
+## Engine Compatibility Matrix
 
 | Feature | Chromium (Chrome/Edge) | Gecko (Firefox) | WebKit (Safari) |
 | :--- | :--- | :--- | :--- |
 | `transition-behavior: allow-discrete` | Version 117+ | Version 129+ | Version 17.4+ |
-| `@starting-style` | Version 117+ | Version 129+ | Version 17.4+ |
-| `overlay` Transition | Version 117+ | Version 129+ | Version 17.4+ |
+| `@starting-style` | Version 117+ | Version 129+ | Version 17.5+ |
+| `overlay` Transition | Version 117+ | Not supported at the time of writing (check current data) | Not supported at the time of writing (check current data) |

@@ -39,7 +39,7 @@ Do **NOT** use Form-Associated Custom Elements in the following scenarios:
 - **Non-Interactive UI Components:** Structural containers, layout cards, modals, tooltips, accordions, or navigation menus that do not submit data to a form.
 - **Standard Native Inputs with Minor CSS Styling:** If native `<input type="checkbox">`, `<input type="radio">`, or `<select>` can achieve the target design using standard CSS (`appearance: none`, accent colors, custom pseudos), use native HTML controls instead.
 - **Read-Only Data Display Components:** Badges, avatars, status indicators, or statistical displays.
-- **Legacy Browser Support without Polyfills:** Environments targeting Internet Explorer 11 or legacy WebKit engines without an `ElementInternals` polyfill (`element-internals-polyfill`).
+- **Pre-2023 WebKit Targets:** Environments that must support Safari earlier than 16.4 (the first Safari with form-associated custom elements) and cannot load a polyfill such as the `element-internals-polyfill` npm package. Use a native control wrapped in a styled component instead.
 
 ---
 
@@ -148,8 +148,11 @@ Implement all 4 native form lifecycle hooks:
 3. `formStateRestoreCallback(state, mode)`: Restore component value during browser session restore or autocomplete fill (`mode === 'restore'` or `'autocomplete'`).
 4. `formAssociatedCallback(form)`: React when the control is attached to or detached from a parent `<form>`.
 
-### Step 6: Configure Label & Focus Delegation
-Ensure clicking a connected `<label for="id">` focuses the component by delegating focus or assigning `tabindex="0"` to the host or internal control.
+### Step 6: Configure Label, Focus Delegation, and Semantics
+- A form-associated custom element is labelable, so `<label for="id">` and wrapping `<label>` elements associate with the host and appear in `element.labels`.
+- Make the host focusable: either `this.attachShadow({ mode: 'open', delegatesFocus: true })` so focus and label clicks land on the first focusable control in the shadow root, or set `tabindex="0"` on the host when the host itself is the interactive surface.
+- Expose semantics on the host through ElementInternals ARIA reflection instead of sprouting attributes on the light DOM: `this.#internals.role = 'slider'`, `this.#internals.ariaValueNow = String(value)`, `this.#internals.ariaDisabled = String(disabled)`. Keep these in sync inside `#updateValue()` and `formDisabledCallback()`.
+- Use `this.#internals.states.add('checked')` (custom state, styled with `:state(checked)`) for visual state that CSS needs to target.
 
 ---
 
@@ -169,7 +172,7 @@ Ensure clicking a connected `<label for="id">` focuses the component by delegati
 
 1. **Browser Support:** Native support available in Chrome 77+, Firefox 93+, Safari 16.4+, Edge 77+. For legacy browsers, `element-internals-polyfill` must be loaded.
 2. **Shadow DOM Focus Anchor:** When passing an anchor element to `setValidity(flags, message, anchor)`, the anchor MUST be a descendant node within the element's Shadow DOM.
-3. **Property vs. Attribute Names:** Custom element class MUST define `static formAssociated = true` before instantiation; setting it dynamically on an instance or after element registration has no effect.
+3. **Static Declaration Timing:** Custom element class MUST define `static formAssociated = true` before instantiation; setting it dynamically on an instance or after element registration has no effect.
 4. **Form Property Mirroring:** standard form methods (`checkValidity()`, `reportValidity()`) called on the host custom element MUST delegate directly to `this.#internals.checkValidity()` and `this.#internals.reportValidity()`.
 
 ---
@@ -185,12 +188,12 @@ Ensure clicking a connected `<label for="id">` focuses the component by delegati
 ## Common Failure Patterns
 
 ### 1. Forgetting `static formAssociated = true`
-- **Symptom:** `this.attachInternals()` throws a `DOMException: Failed to execute 'attachInternals' on 'Element': The result of CustomElementRegistry.get() is not form-associated`.
+- **Symptom:** `attachInternals()` succeeds (internals are also used for ARIA), but `setFormValue()` and `setValidity()` throw a `NotSupportedError` DOMException stating the element is not form-associated, and the value never appears in `FormData`.
 - **Cause:** `formAssociated` flag missing or set to `false`.
 - **Fix:** Declare `static formAssociated = true;` as a static class property.
 
 ### 2. Passing Invalid Anchor to `setValidity()`
-- **Symptom:** Browser throws `TypeError: Failed to execute 'setValidity' on 'ElementInternals': The anchor element is not a shadow root descendant`.
+- **Symptom:** `setValidity()` throws a `NotFoundError` DOMException because the anchor is not a shadow-including descendant of the host.
 - **Cause:** Anchor node is outside the element's Shadow DOM (or is null/undefined).
 - **Fix:** Query an actual child element inside `this.shadowRoot` to pass as the 3rd parameter.
 
@@ -232,5 +235,6 @@ Ensure clicking a connected `<label for="id">` focuses the component by delegati
    - Toggle the `disabled` attribute on an enclosing `<fieldset>`.
    - Confirm the custom element's interactive states, ARIA attributes, and pointer events are disabled.
 
-5. **Verify Automated Schema:**
-   - Run `node scripts/check-skills.mjs` to ensure zero schema errors.
+5. **Verify Labels and Accessibility Tree:**
+   - Click the associated `<label>` and confirm focus lands on the component's interactive control.
+   - Inspect the host in the DevTools Accessibility pane and confirm the role, accessible name (from the label), value, and invalid state are exposed.

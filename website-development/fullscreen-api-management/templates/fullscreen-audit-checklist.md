@@ -25,7 +25,7 @@ This audit checklist evaluates frontend web application full-screen implementati
 
 ## 3. Cross-Browser & Mobile Safari (iOS) Compatibility
 
-- [ ] **Vendor Prefix Fallbacks:** Does the implementation support `webkitRequestFullscreen`, `mozRequestFullScreen`, and `msRequestFullscreen` for legacy browsers?
+- [ ] **Vendor Prefix Fallbacks:** Does the implementation fall back to `webkitRequestFullscreen` for older Safari? (`moz` and `ms` prefixes are no longer needed.)
 - [ ] **iOS Safari iPhone Fallback:** Does the code detect iOS iPhone limitations on arbitrary `<div>` elements and gracefully utilize `video.webkitSetPresentationMode('fullscreen')` or `webkitEnterFullscreen()`?
 - [ ] **Document-Level State Monitoring:** Are `fullscreenchange` and `fullscreenerror` event listeners attached to `document` rather than individual sub-elements?
 - [ ] **Single Element Tracking:** Does state tracking verify whether `document.fullscreenElement` matches the specific managed container?

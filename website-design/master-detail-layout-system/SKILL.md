@@ -14,7 +14,7 @@ The Master-Detail Layout System (also known as Split-Pane or List-Detail UI) pro
 
 Master-detail patterns are foundational to high-efficiency web productivity applications, such as email clients, customer support helpdesks, CRM deal viewers, code review platforms, audit logs, and cloud resource consoles.
 
-Designing an effective Master-Detail interface requires establishing precise spatial proportions, independent vertical containment (preventing global page scrolling), clear visual selection states, seamless multi-pane synchronization, and fluid mobile viewport transitions from side-by-side split view to single-pane back-stack navigation, all while strictly adhering to WCAG 2.1 AA accessibility guidelines for focus management and keyboard navigation.
+Designing an effective Master-Detail interface requires establishing precise spatial proportions, independent vertical containment (preventing global page scrolling), clear visual selection states, seamless multi-pane synchronization, and fluid mobile viewport transitions from side-by-side split view to single-pane back-stack navigation, all while strictly adhering to WCAG 2.2 AA accessibility guidelines for focus management and keyboard navigation.
 
 ## Use Cases
 
@@ -53,7 +53,7 @@ Designing an effective Master-Detail interface requires establishing precise spa
 
 ### 1. Establish the Dual-Pane Canvas Container
 Construct the outer master-detail wrapper within the application shell (`dashboard-layout-system`):
-- **Container Viewport Locking:** Set the outer wrapper to `display: flex; height: 100vh; max-height: 100vh; overflow: hidden;` (or fit inside the parent dashboard content area) to lock the overall layout height and eliminate browser-level window scrolling.
+- **Container Viewport Locking:** Set the outer wrapper to `display: flex; height: 100dvh; overflow: hidden;` (or fit inside the parent dashboard content area) to lock the overall layout height and eliminate browser-level window scrolling.
 - **Split Ratio Column Grid:** Define the split-pane proportion using CSS Grid or Flexbox:
   - *Fixed Master Pattern (Recommended for Inboxes/CRMs):* `grid-template-columns: minmax(300px, 380px) 1fr;` (Master pane stays at a comfortable scanning width between 300px and 380px; Detail pane consumes all remaining horizontal space).
   - *Proportional Split Pattern:* `grid-template-columns: 35% 65%;` or `40% 60%` for dense inspection tools.
@@ -62,11 +62,11 @@ Construct the outer master-detail wrapper within the application shell (`dashboa
 ### 2. Design the Master List Pane Structure
 The Master pane serves as the fast-scanning index for the record collection:
 - **Sticky Header Region:** Position a fixed search and filter control bar at the top of the Master pane (`flex-shrink: 0; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-card)`). Include a quick search field (`search-interface-system`), filter chips, and bulk action triggers.
-- **Independent Scrollable Item List:** Wrap the list items in a container with `flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;` (`role="list"` or `role="listbox"`).
+- **Independent Scrollable Item List:** Wrap the list items in a container with `flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;` (`role="list"` or `role="listbox"`).
 - **Master Item Card Anatomy:**
   1. **Top Row:** Primary Identifier / Author (`font-weight: 600; font-size: 0.875rem; color: var(--text-primary)`), Status Pill/Badge, and Timestamp (`font-size: 0.75rem; color: var(--text-muted)`).
-  2. **Middle Row:** Item Subject or Title (`font-weight: 500; font-size: 0.875rem; color: var(--text-primary); text-truncate: 1 line`).
-  3. **Bottom Row:** Snippet or Preview Text (`font-size: 0.8125rem; color: var(--text-secondary); line-clamp: 2`), Tags/Category, and Assignee Avatar (`user-avatar-system`).
+  2. **Middle Row:** Item Subject or Title (`font-weight: 500; font-size: 0.875rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
+  3. **Bottom Row:** Snippet or Preview Text (`font-size: 0.8125rem; color: var(--text-secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden`), Tags/Category, and Assignee Avatar (`user-avatar-system`).
 - **State Styling Rules:**
   - *Unread / Unprocessed State:* Bold title text with a subtle visual cue (e.g., 8x8px primary accent dot on the left).
   - *Hover State:* Background highlight (`background: var(--surface-hover); cursor: pointer`).
@@ -102,7 +102,7 @@ On screens narrower than `768px` (or `1024px` for dense apps), displaying side-b
   - Keep keyboard focus inside the master list if the user is rapidly scanning with Arrow keys (`Up` / `Down`).
   - Update the Detail pane DOM asynchronously and announce record loading via an `aria-live="polite"` status region: *"Loaded ticket #1042: Payment processing error"*.
   - When the user presses `Enter` or `Tab` from a selected list item, seamlessly move focus to the Detail pane's primary action or header H1 (`tabindex="-1"`).
-- **Mobile Viewport Focus Trap & Restoration:** When switching to Detail view on mobile, automatically move focus to the Mobile Back Button or Detail Header. When returning to Master view, restore focus to the master item that was previously active.
+- **Mobile Viewport Focus Move & Restoration:** When switching to Detail view on mobile, automatically move focus to the Mobile Back Button or Detail Header. When returning to Master view, restore focus to the master item that was previously active.
 
 ---
 
@@ -125,12 +125,12 @@ On screens narrower than `768px` (or `1024px` for dense apps), displaying side-b
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA):**
+- **Accessibility (WCAG 2.2 AA):**
   - **SC 2.1.1 Keyboard:** Users must be able to scroll master items, select records, navigate into the detail workspace, trigger actions, and return to the master list using keyboard controls alone.
-  - **SC 2.4.7 Focus Visible:** Active and focused master items must feature an unclipped focus ring meeting a minimum 3:1 contrast ratio against the background.
+  - **SC 2.4.7 Focus Visible:** Active and focused master items must feature an unclipped focus ring (use an inset `outline-offset` so pane `overflow` does not clip it); target at least 3:1 contrast against adjacent colors (SC 1.4.11 Non-text Contrast).
   - **SC 4.1.2 Name, Role, Value:** Master items must explicitly communicate their active/selected state to assistive technology via `aria-selected="true"` or `aria-current="true"`.
   - **SC 2.5.8 Target Size:** Tap targets on master list items and detail action buttons must provide a minimum target area of **24x24px** (44x44px preferred on mobile touch displays).
-- **Layout Containment & CLS:** The master and detail panes must both specify `overflow-y: auto` with locked container height (`100%` / `100vh`) to prevent whole-page layout shifts or double scrollbars.
+- **Layout Containment & CLS:** The master and detail panes must both specify `overflow-y: auto` with locked container height (`100%` / `100dvh`) and `min-height: 0` on flex/grid children to prevent whole-page layout shifts or double scrollbars.
 - **State Synchronization:** Master item list state (read/unread status, assigned tags, star/flag status) must immediately mirror edits made inside the Detail pane workspace without requiring page reloads.
 
 ---
@@ -141,13 +141,13 @@ On screens narrower than `768px` (or `1024px` for dense apps), displaying side-b
 - **Cramped Mobile Split View:** Attempting to compress side-by-side master and detail panes onto a 375px mobile screen, forcing master list titles and detail text into unreadable 2-word vertical columns.
 - **Unannounced Detail Updates:** Asynchronously replacing detail pane content when a master item is clicked without notifying screen reader users via `aria-live` or focus updates, leaving visually impaired users unaware that the view changed.
 - **Lost Focus Position on Mobile Back:** Switching to the detail view on mobile and then returning to the master list without restoring focus to the previously active master item, resetting focus back to the top of the page.
-- **Missing Selection Cues:** Relying solely on subtle color changes (e.g., light gray vs slightly lighter gray) to indicate the active master item, violating WCAG AA color contrast guidelines.
+- **Missing Selection Cues:** Relying solely on subtle color changes (e.g., light gray vs slightly lighter gray) to indicate the active master item, failing SC 1.4.1 Use of Color and SC 1.4.11 Non-text Contrast; pair the color change with the accent strip and `aria-selected`.
 
 ---
 
 ## Validation Criteria
 
-- [ ] Outer container is viewport-locked (`height: 100vh` / `height: 100%`) with independent vertical scrollbars on master and detail panes.
+- [ ] Outer container is viewport-locked (`height: 100dvh` / `height: 100%`) with independent vertical scrollbars on master and detail panes.
 - [ ] Master item cards feature high-contrast selection indicators (`aria-selected="true"`, active background, accent border strip).
 - [ ] Detail pane displays a clear sticky action bar and an accessible empty state when no master record is selected.
 - [ ] Responsive design transitions seamlessly from dual-pane split view on desktop to single-pane back-stack view on mobile (<768px).

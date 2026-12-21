@@ -23,7 +23,7 @@ Understanding the exact sequence of browser font discovery is critical for diagn
 ### Key Insight
 Declarative CSS `@font-face` rules are **lazy**. Browsers do NOT initiate font binary network fetches when CSS is parsed. A font request is only dispatched when the layout engine proves that a visible DOM element uses that specific `font-family`.
 
-Programmatic font loading via `new FontFace()` or `document.fonts.load()` bypasses layout discovery and initiates the network fetch **immediately**.
+Programmatic font loading bypasses layout discovery: `document.fonts.load()` and `fontFace.load()` initiate the network fetch **immediately**. Note that `new FontFace(family, 'url(...)')` alone does not fetch anything; the download starts when `load()` is called or when the font is used. (A `FontFace` constructed from an `ArrayBuffer` starts loading at construction.)
 
 ---
 
@@ -57,9 +57,16 @@ To prevent Cumulative Layout Shift (CLS) when custom fonts swap in, align fallba
 - **`line-gap-override`:** Specifies the recommended line gap.
 
 ### Formula & Approximations
-$$\text{ascent-override} = \frac{\text{Custom Font Ascent}}{\text{Fallback Font Ascent}} \times 100\%$$
+The overrides are percentages of the used font size, and `size-adjust` also scales them, so derive them from the custom font's own metrics:
+
+$$\text{size-adjust} = \frac{\text{Custom Font average glyph width}}{\text{Fallback Font average glyph width}} \times 100\%$$
+
+$$\text{ascent-override} = \frac{\text{Custom Font Ascent} / \text{Custom Font unitsPerEm}}{\text{size-adjust}}$$
+
+(`descent-override` and `line-gap-override` follow the same pattern.) Tools such as Capsize or Fontaine compute these values for you.
 
 ```css
+/* Values are illustrative; derive them from the real font's metrics */
 @font-face {
   font-family: 'AlignedFallback';
   src: local('Arial');
@@ -96,7 +103,7 @@ ctx.fillText('Hello World', 10, 50);
 | `document.fonts` (`FontFaceSet`) | 35+ | 41+ | 10+ | 10+ |
 | `FontFace` Constructor | 35+ | 41+ | 10+ | 10+ |
 | `font-display` Descriptor | 60+ | 58+ | 11.1+ | 11.1+ |
-| Metric Overrides (`ascent-override`) | 87+ | 89+ | 16.4+ | 16.4+ |
+| Metric Overrides (`ascent-override`) | 87+ | 89+ | Check current support data | Check current support data |
 
 ### CORS Enforcement
 Custom fonts fetched via `FontFace` or `document.fonts.load()` across origins must return `Access-Control-Allow-Origin` headers. Failing CORS results in immediate promise rejection with a `DOMException` (NetworkError).

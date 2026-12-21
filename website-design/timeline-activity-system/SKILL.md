@@ -116,8 +116,10 @@ Apply `visual-hierarchy-system` to the content adjacent to each node:
 ## Constraints
 
 - **Accessibility:** Timelines must be navigable as a list (`<ul>` or `<ol>`).
-  Nodes containing icons must have `aria-label` or hidden text for screen
-  readers. Wrap timestamps in a `<time datetime="...">` element so relative
+  Nodes whose icons carry meaning (e.g., a check for "Completed") must have
+  visually hidden text for screen readers; mark purely decorative icons
+  `aria-hidden="true"`. Avoid `aria-label` on plain `<span>`/`<div>` nodes,
+  which many screen readers ignore. Wrap timestamps in a `<time datetime="...">` element so relative
   labels ("2 hours ago") remain machine-readable. For live-updating activity
   feeds, add new entries inside an `aria-live="polite"` region (not the whole
   list) so screen reader users hear new events without losing their place.

@@ -57,13 +57,15 @@ A custom context menu is not just a styled `<div>`. It is a semantic menu patter
 
 - Use a wrapper with `role="menu"`.
 - Use a `<ul>` containing `<li>` elements, where each interactive trigger has `role="menuitem"`.
-- Keep the menu hidden in the DOM via `aria-hidden="true"`, `display: none`, or the native `popover` attribute, then toggle states dynamically.
+- Keep the menu hidden with the native `popover="manual"` attribute (preferred; opens in the top layer) or the `hidden` attribute, then toggle states dynamically. Do not rely on `aria-hidden="true"` alone; it leaves the items focusable.
+- Give the menu an accessible name with `aria-label` (e.g. "Actions for report.pdf") so screen readers announce what it acts on.
 
 ```html
 <div id="app-context-menu"
      class="context-menu"
      role="menu"
-     aria-hidden="true"
+     aria-label="File actions"
+     popover="manual"
      tabindex="-1">
   <ul class="context-menu-list">
     <li role="presentation">
@@ -141,45 +143,42 @@ targetElement.addEventListener('contextmenu', (e) => {
 If a user right-clicks near the bottom-right of the screen, the custom menu will overflow off-screen, creating layout bugs and clipping interactive options. The script must calculate available space before positioning.
 
 ```javascript
+// Call after menuElement.showPopover() so the menu has layout and can be measured.
+// The popover is position: fixed, so coordinates are viewport-relative (clientX/clientY);
+// do not add scroll offsets.
 function calculatePosition(x, y, menuElement) {
-  // Briefly make menu visible but offscreen or transparent to get dimensions
-  menuElement.style.display = 'block';
   const menuWidth = menuElement.offsetWidth;
   const menuHeight = menuElement.offsetHeight;
 
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
 
-  // Account for scroll offsets
-  const scrollX = window.scrollX || window.pageXOffset;
-  const scrollY = window.scrollY || window.pageYOffset;
-
-  let finalX = x + scrollX;
-  let finalY = y + scrollY;
+  let finalX = x;
+  let finalY = y;
 
   // Viewport Collision: Horizontal Boundary
   if (x + menuWidth > viewportWidth) {
-    finalX = (x - menuWidth) + scrollX;
-    // Safety check in case it now clips the left edge
-    if (finalX < 0) finalX = scrollX;
+    // Flip to the left of the cursor, clamped to the left edge
+    finalX = Math.max(0, x - menuWidth);
   }
 
   // Viewport Collision: Vertical Boundary
   if (y + menuHeight > viewportHeight) {
-    finalY = (y - menuHeight) + scrollY;
-    // Safety check in case it now clips the top edge
-    if (finalY < 0) finalY = scrollY;
+    // Flip above the cursor, clamped to the top edge
+    finalY = Math.max(0, y - menuHeight);
   }
 
   return { x: finalX, y: finalY };
 }
+// Then: menuElement.style.left = `${pos.x}px`; menuElement.style.top = `${pos.y}px`;
 ```
 
 ```css
 .context-menu {
-  position: absolute;
-  z-index: 1000; /* Ensure overlay floats on top of other elements */
-  display: none; /* Control display state through JS */
+  /* Override the UA popover centering; JS sets top/left */
+  position: fixed;
+  inset: auto;
+  margin: 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -192,10 +191,12 @@ function calculatePosition(x, y, menuElement) {
 
 ### 4. Implement Roving Tabindex & Focus Control
 
-Once open, the context menu must trap focus and follow standard WAI-ARIA Menu keyboard rules:
+Once open, the context menu follows the WAI-ARIA APG Menu keyboard rules. A menu is not a modal: it does not trap focus.
 - **Focus the First Item:** When the menu is opened, instantly move keyboard focus to the first active `.context-menu-item`.
-- **Roving Tabindex:** Maintain focus within the menu using Arrow keys. The container itself should not receive focus.
+- **Roving Tabindex:** Move focus between items with Arrow keys, wrapping at the ends. The container itself should not receive focus.
 - **Escape Close:** Pressing `Escape` closes the menu and restores focus back to the target element that opened the menu.
+- **Tab Close:** Pressing `Tab` closes the menu and returns focus to the target element; do not block it.
+- **Type-ahead:** Pressing a printable character moves focus to the next item whose label starts with that character.
 - **Close on Out-Click:** Clicking anywhere outside the menu must close it.
 
 ```javascript
@@ -243,9 +244,27 @@ class RovingFocusMenu {
         this.close();
         break;
       case 'Tab':
-        // Tab is explicitly blocked to keep focus confined inside the overlay
+        // Menus are not modal: Tab closes the menu and focus returns to the target
         e.preventDefault();
+        this.close();
         break;
+      default:
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          this.focusByChar(e.key);
+        }
+    }
+  }
+
+  focusByChar(char) {
+    const lower = char.toLowerCase();
+    for (let i = 1; i <= this.items.length; i++) {
+      const index = (this.currentIndex + i) % this.items.length;
+      if (this.items[index].textContent.trim().toLowerCase().startsWith(lower)) {
+        this.items[this.currentIndex].setAttribute('tabindex', '-1');
+        this.currentIndex = index;
+        this.focusCurrentItem();
+        return;
+      }
     }
   }
 
@@ -263,8 +282,7 @@ class RovingFocusMenu {
 
   close() {
     this.menu.removeEventListener('keydown', this.handleKeyDown);
-    this.menu.style.display = 'none';
-    this.menu.setAttribute('aria-hidden', 'true');
+    this.menu.hidePopover(); // or set the `hidden` attribute for the non-popover fallback
     this.trigger.focus(); // Focus Restoration
   }
 }
@@ -274,8 +292,8 @@ class RovingFocusMenu {
 
 ### 5. Handle Mobile Touch Screens (Long-Press Emulation)
 
-Mobile viewports do not have a right-click. Mobile users expect context menus to trigger on a "long-press" (holding their finger down on an element for ~500ms).
-- **Prevent Native Interactions:** When long-pressing, prevent native text selection or callouts.
+Mobile viewports do not have a right-click. Mobile users expect context menus to trigger on a "long-press" (holding their finger down on an element for ~500ms). Android browsers already fire `contextmenu` on long-press, so the handler from step 2 covers them; iOS Safari does not, so add a timer-based fallback and guard against opening twice.
+- **Prevent Native Interactions:** Apply `-webkit-touch-callout: none; user-select: none;` in CSS to the trigger targets. Calling `preventDefault()` from inside a timer has no effect because the `touchstart` event has already been dispatched.
 - **Simulate coordinates:** Trigger the context menu based on the `touch` coordinates.
 - **Scroll Detection:** If the user scrolls their finger, cancel the timer so the menu does not trigger during standard page scrolling.
 
@@ -291,10 +309,12 @@ function setupTouchEvents(element) {
 
     // Setup timer to trigger context menu after 500ms
     touchTimer = setTimeout(() => {
-      e.preventDefault(); // Prevent standard browser select magnifier
-      openContextMenu(touch.clientX, touch.clientY, element);
+      // Skip if the native contextmenu event (Android) already opened it
+      if (!isContextMenuOpen()) {
+        openContextMenu(touch.clientX, touch.clientY, element);
+      }
     }, 500);
-  }, { passive: false });
+  }, { passive: true });
 
   element.addEventListener('touchmove', (e) => {
     if (!lastTouchStart) return;
@@ -323,10 +343,10 @@ function setupTouchEvents(element) {
 
 | Implementation Pattern | Native `<div popover>` Pattern | JS Managed absolute position overlay |
 | :--- | :--- | :--- |
-| **Use case** | Best when building on modern browsers with native rendering support. | Best when support for legacy browsers is mandatory, or when positioning needs complex animation libraries. |
+| **Use case** | Default. The Popover API is supported in all current major browsers. | Only when the support matrix includes browsers without popover (Safari before 17, Firefox before 125). |
 | **DOM overhead** | Extremely light. Utilizes browser native top-layer stacking context. | Standard. Needs careful handling of `z-index` stacking context issues. |
-| **Pros** | Automatically places menu in the top-layer, bypassing parent `overflow: hidden` bugs. | Fully custom control over CSS transforms and precise placement heuristics. |
-| **Cons** | Requires polyfills for older browser support (e.g. Safari < 17). | Prone to being cropped if parent containers use `overflow: hidden` or absolute transforms. |
+| **Pros** | Automatically places menu in the top-layer, bypassing parent `overflow: hidden` bugs. | Works in older engines. |
+| **Cons** | Position still comes from the JS coordinate calculation (cursor position is not an element anchor), so set `position: fixed` with `top`/`left` and clear the UA popover `inset`/`margin`. | Prone to being cropped if parent containers use `overflow: hidden` or absolute transforms. |
 
 ### Roving Tabindex vs. Aria-ActiveDescendant
 
@@ -338,7 +358,7 @@ function setupTouchEvents(element) {
 ## Constraints
 
 - **Z-Index Stacking Issues:** A context menu must not be trapped beneath other absolute overlays or dialogs. If the parent container has `overflow: hidden`, a custom absolutely positioned context menu *will be clipped*.
-  - *Mitigation:* Always append the context menu `<div>` directly to the `<body>` element, or use the HTML native `popover` API to promote it directly into the browser's native **Top Layer**.
+  - *Mitigation:* Use the HTML native `popover` API to promote it into the browser's **Top Layer**, or, in the legacy fallback, append the menu directly to `<body>`.
 - **Touch Target Sizing:** Mobile items must be at least **44x44px** in height. Compact desktop style context menus with 24px rows must scale up to be tap-friendly when mobile touch triggers are detected.
 - **Forced Colors Mode:** Windows Contrast Mode overrides standard color mappings. You must utilize CSS properties like `outline` and native system colors (e.g. `SelectedText`, `ButtonText`) to ensure elements remain distinct.
 - **Page Scrolling Suppression:** When the menu is active, keyboard arrow keys must not scroll the background page. You must intercept keydowns (`ArrowUp`, `ArrowDown`) and call `e.preventDefault()`.
@@ -357,8 +377,8 @@ function setupTouchEvents(element) {
 
 - **The Overflow Crop:** Appending the context menu directly inside an item card that has `overflow: hidden` on its CSS. When right-clicked near the border, the menu gets cut off and becomes unusable.
 - **Double Menus (Missing `preventDefault`):** Forgetting to stop the native context menu event. Right-clicking displays both your custom overlay and the standard browser menu stacked on top of it.
-- **Keyboard Trap:** Forgetting to handle the `Tab` or `Escape` key inside the menu, locking keyboard users into the menu with no way to close it without refreshing.
-- **Flickering Placement:** Computing positions inside a container layout without adding the page scroll values (`window.scrollY`), leading to menus rendering in the wrong location when the page is scrolled down.
+- **Keyboard Trap:** Blocking `Tab` or forgetting to handle `Escape` inside the menu, locking keyboard users into the menu with no way to close it without refreshing.
+- **Flickering Placement:** Mixing coordinate systems: using viewport `clientX`/`clientY` with an `absolute` menu (which needs page coordinates including `window.scrollY`), or adding scroll offsets to a `fixed`/popover menu. Either way the menu renders in the wrong place once the page is scrolled.
 - **Text Selection Highlight on Hold:** Mobile users holding down to trigger the menu get the native iOS/Android text selector highlight instead of a clean, responsive popup.
 
 ---
@@ -367,7 +387,7 @@ function setupTouchEvents(element) {
 
 - [ ] **Context Menu Suppression Check:** Right-click inside the trigger area. Verify that the native system menu is fully blocked and ONLY the custom context menu is displayed.
 - [ ] **Keyboard Invocation Check:** Select the target element and press `Shift + F10` or the `Context Menu` key. Ensure the context menu opens correctly anchored at the bottom-left corner of the element, not at `(0,0)`.
-- [ ] **Roving Keyboard Focus Test:** Open the menu and press `ArrowDown` and `ArrowUp`. Verify focus moves cleanly between options, that the container stops background scrolling, and that `Tab` is blocked.
+- [ ] **Roving Keyboard Focus Test:** Open the menu and press `ArrowDown` and `ArrowUp`. Verify focus moves cleanly between options and wraps at the ends, that the container stops background scrolling, and that `Tab` closes the menu and returns focus to the target.
 - [ ] **Focus Restoration Check:** Focus an option, then press `Escape`. Confirm that the menu collapses and keyboard focus is returned exactly back to the element that was right-clicked.
 - [ ] **Out-Of-Bounds Position Test:** Right-click at the very bottom-right corner of the window. Verify that the menu relocates its anchor coordinates to render entirely within the screen boundaries.
 - [ ] **Mobile Long-Press Test:** Open the page on a mobile device or toggle the mobile emulator in Chrome DevTools. Perform a 500ms long-press. Ensure the menu triggers without opening native text selectors, and verify that finger scrolling cancels the trigger cleanly.

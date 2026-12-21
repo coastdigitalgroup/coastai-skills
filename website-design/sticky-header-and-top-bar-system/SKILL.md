@@ -67,7 +67,7 @@ Enhance header ergonomics as the user scrolls down the page:
 - **Shrink-on-Scroll Transition:**
   - Default state (at top): Header height `80px`, logo height `40px`, padding `1.25rem 2rem`.
   - Scrolled state (`.is-scrolled`): Header height `60px`, logo height `30px`, padding `0.75rem 2rem`.
-  - Smooth animation: Use hardware-accelerated CSS transitions (`transition: padding 0.25s ease, height 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;`).
+  - Smooth animation: `height` and `padding` transitions are not compositor-only; they re-run layout every frame and, on a `position: sticky` header, shift the page content below. Either keep the header's outer box at a fixed height and shrink only its inner content with `transform: scale()` / `translate()` on the logo and nav row, or accept a one-time height change and update `--header-height` once (no per-frame transition). Transition `background-color` and `box-shadow` freely.
 - **Dynamic Hide/Reveal (Smart Header):**
   - Scrolling Down (`scrollY > lastScrollY && scrollY > 150px`): Apply `transform: translateY(-100%);` to slide the header offscreen, maximizing reading viewport.
   - Scrolling Up (`scrollY < lastScrollY`): Apply `transform: translateY(0);` to immediately reveal navigation.
@@ -79,16 +79,17 @@ Enhance header ergonomics as the user scrolls down the page:
 Mobile viewports (`< 768px`) have severely constrained vertical space:
 - **Mobile Header Height Ceiling:** Cap mobile sticky header height at **56px–64px** maximum to avoid consuming >10% of mobile screen height.
 - **Mobile Tier Reduction:** Hide secondary Utility Bars on mobile, transferring utility links into the collapsible Mobile Navigation Drawer.
-- **Announcement Bar Consolidation:** Compress announcement text to concise micro-copy or auto-rotating ticker, or keep static above the sticky main header.
+- **Announcement Bar Consolidation:** Compress announcement text to concise micro-copy, or keep it static above the sticky main header. If messages auto-rotate for more than 5 seconds, provide a visible pause control (WCAG SC 2.2.2) and stop rotation on hover and focus.
 
 ### 5. Enforce WCAG AA Accessibility & Focus Management
 - **Skip to Main Content Link:** Provide a top-level skip link as the very first focusable element (`<a href="#main-content" class="skip-link">Skip to main content</a>`). When focused via `Tab`, position it visibly over the sticky header (`top: 1rem; left: 1rem; z-index: 9999;`).
-- **Anchor Target Scroll Margin (`scroll-margin-top`):** Prevent sticky headers from overlapping headings when users click internal anchor links or table-of-contents items:
+- **Scroll Offset Compensation (`scroll-padding-top`):** Prevent sticky headers from overlapping headings when users click internal anchor links or table-of-contents items, and keep keyboard-focused elements clear of the header when the browser scrolls them into view:
   ```css
-  :target, [id] {
-    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
   }
   ```
+  Use per-element `scroll-margin-top` only for targets that need a different offset.
 - **Keyboard Navigation & Dropdowns:** Ensure all header dropdowns (mega-menus, account menus, mobile hamburger toggle) are fully operable via `Tab`, `Enter`, `Space`, and `Escape`.
 - **Prefers-Reduced-Motion:** Respect user motion preferences by disabling sliding transforms and layout transitions:
   ```css
@@ -115,7 +116,9 @@ Maintain strict z-index orchestration across the global design system:
 
 ```text
 z-index: 10000; -> Skip to Content Link (when focused)
-z-index: 9000;  -> Modal Dialogs / Lightboxes
+z-index: 9000;  -> Modal Dialogs / Lightboxes (only for custom overlays; native
+                   <dialog>.showModal() and popovers render in the top layer
+                   above every z-index)
 z-index: 8000;  -> Mobile Nav Drawer / Overlay
 z-index: 7000;  -> Global Toast & Notification Banners
 z-index: 1000;  -> Sticky / Fixed Top Header Stack
@@ -129,10 +132,11 @@ z-index: 1;     -> Stacking Context Content Cards
 
 - **Accessibility (WCAG 2.1 AA):**
   - **SC 2.4.1 Bypass Blocks:** Must include a visible Skip to Main Content link preceding the header navigation.
-  - **SC 1.4.3 Contrast:** Header text, icons, and menu triggers must satisfy minimum **4.5:1** contrast ratio in both scrolled and unscrolled header states.
+  - **SC 1.4.3 / 1.4.11 Contrast:** Header text must satisfy **4.5:1** and icons and menu triggers **3:1**, in both scrolled and unscrolled header states.
   - **SC 2.4.7 Focus Visible:** Focus indicators must remain fully visible and unclipped when tabbing through sticky header elements over any background color.
+  - **SC 2.4.11 Focus Not Obscured (Minimum, WCAG 2.2):** Focused content below the header must not be fully hidden by it; `scroll-padding-top` handles this for scroll-into-view.
 - **Performance & Rendering:**
-  - Scroll listeners must be throttled or bound via `requestAnimationFrame` or `IntersectionObserver` to avoid forced synchronous layout thrashing during scroll events.
+  - Scroll listeners must be registered with `{ passive: true }` and throttled via `requestAnimationFrame`, or replaced by an `IntersectionObserver` on a sentinel element at the scroll threshold, to avoid forced synchronous layout thrashing during scroll events.
   - Blur filters (`backdrop-filter`) must be scoped carefully and tested for GPU lag on lower-power mobile devices.
 - **Viewport Layout Protection:** Sticky headers on mobile devices must never exceed **64px** in height or **15%** of visual viewport height when sticky.
 
@@ -152,8 +156,8 @@ z-index: 1;     -> Stacking Context Content Cards
 
 - [ ] Header container uses semantic `<header role="banner">` with sub-navigation enclosed in `<nav aria-label="...">`.
 - [ ] Skip to Main Content link is present, reachable as first keyboard tab target, and visibly positions over sticky header when focused.
-- [ ] Internal anchor link target elements set `scroll-margin-top` equal to or exceeding max sticky header height.
+- [ ] `scroll-padding-top` on `html` (or `scroll-margin-top` on targets) equals or exceeds the max sticky header height.
 - [ ] Mobile sticky header height does not exceed 64px, with secondary top bars collapsed into the mobile drawer.
 - [ ] Scroll state transitions (shrink or hide/reveal) use hardware-accelerated CSS properties (`transform`, `opacity`) and throttle scroll calculations.
-- [ ] Text and icon contrast across transparent, scrolled, or blurred glass states satisfies WCAG AA (≥4.5:1 ratio).
+- [ ] Text (≥4.5:1) and icon (≥3:1) contrast across transparent, scrolled, or blurred glass states satisfies WCAG AA.
 - [ ] Z-index layering adheres to system scale (Header at `z-index: 1000`, below Modals and Drawers).

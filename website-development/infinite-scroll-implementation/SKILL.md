@@ -77,7 +77,9 @@ accessibility (ensuring screen readers are notified of new content), and UX
 ### 3. Setup the Intersection Observer (for Infinite Scroll)
 
 - Create a "Sentinel" element at the bottom of the list.
-- Observe the sentinel; when it enters the viewport, trigger the next fetch.
+- Observe the sentinel with a bottom `rootMargin` (e.g., `'0px 0px 800px 0px'`)
+  so the next page starts loading about one viewport before the user reaches
+  the end; when `entry.isIntersecting` is true, trigger the next fetch.
 - Disconnect or unobserve the sentinel while a fetch is in progress to prevent
   duplicate requests.
 
@@ -86,6 +88,10 @@ accessibility (ensuring screen readers are notified of new content), and UX
 - **Announcement:** Use a container with `aria-live="polite"` to announce when
   new items are added (e.g., "Loading more items..." followed by "10 more items
   added").
+- **Feed Semantics (infinite scroll):** Wrap the list in `role="feed"` with
+  `aria-busy="true"` while a page is loading and `aria-busy="false"` after
+  items are appended. Each item is an `<article>` with `aria-posinset` and
+  `aria-setsize` (`-1` when the total is unknown).
 - **Focus:** If using a "Load More" button, ensure focus returns to the first
   newly added item or remains on the button (depending on the UX flow).
 - **Keyboard:** Ensure the "Load More" button is in the standard tab order.
@@ -123,7 +129,10 @@ accessibility (ensuring screen readers are notified of new content), and UX
 - **URL Sync:** Optionally update the URL (e.g., `?page=3`) so the state can be
   shared.
 - **SEO:** Ensure the first "page" of content is in the initial HTML so
-  crawlers can see it. Use `<link rel="next">` if appropriate.
+  crawlers can see it. Crawlers do not scroll or click "Load More", so also
+  expose each page at its own URL (`?page=2`) linked with a real
+  `<a href="?page=2">`. Google no longer uses `<link rel="next">` as an
+  indexing signal.
 
 ## Non-Goals
 

@@ -36,7 +36,9 @@ export class MutationObserverManager {
     this.unobserve(target);
 
     const observer = new MutationObserver((mutationsList, obs) => {
-      // Recursion Guard: Prevent re-entrant loops when callbacks mutate observed nodes
+      // Note: records caused by the callback's own writes arrive in a NEW
+      // callback after this one returns, so a flag alone cannot stop loops.
+      // takeRecords() below discards them instead.
       if (this.isProcessing) return;
 
       if (this.batchWithRaf) {
@@ -55,6 +57,7 @@ export class MutationObserverManager {
         try {
           this.isProcessing = true;
           callback(mutationsList, obs);
+          obs.takeRecords(); // drop records produced by the callback's own writes
         } finally {
           this.isProcessing = false;
         }
@@ -100,6 +103,7 @@ export class MutationObserverManager {
         const reg = this.registrations.get(target);
         if (reg && mutations.length > 0) {
           reg.callback(mutations, reg.observer);
+          reg.observer.takeRecords(); // drop records produced by the callback's own writes
         }
       }
     } finally {

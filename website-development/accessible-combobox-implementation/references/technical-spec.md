@@ -4,8 +4,8 @@
 
 | Element     | Role                              | Attributes                                                                     |
 | :---------- | :-------------------------------- | :----------------------------------------------------------------------------- |
-| **Wrapper** | `combobox` (ARIA 1.2)             | `aria-expanded`, `aria-owns` (fallback)                                        |
-| **Input**   | `combobox` (ARIA 1.2 alternative) | `aria-autocomplete`, `aria-controls`, `aria-activedescendant`, `aria-expanded` |
+| **Input**   | `combobox` (ARIA 1.2)             | `aria-autocomplete`, `aria-controls`, `aria-activedescendant`, `aria-expanded` |
+| **Wrapper** | none                              | Layout only. The ARIA 1.1 pattern (`role="combobox"` + `aria-owns` on a wrapper) is deprecated and poorly supported. |
 | **Listbox** | `listbox`                         | `aria-labelledby`, `id`                                                        |
 | **Option**  | `option`                          | `aria-selected`, `id`                                                          |
 | **Status**  | (none)                            | `aria-live="polite"`                                                           |
@@ -18,10 +18,10 @@ Following the WAI-ARIA Authoring Practices for Combobox:
 | :-------------------- | :------------------------------------------------------------------------------------------------- |
 | `ArrowDown`           | If closed, opens the listbox and highlights the first option. If open, highlights the next option. |
 | `ArrowUp`             | Highlights the previous option. If at the first option, may loop to the last or clear highlight.   |
-| `Enter`               | Selects the highlighted option, closes the listbox, and moves focus back to/stays on input.        |
+| `Enter`               | Selects the highlighted option, closes the listbox; focus stays on the input.                      |
 | `Escape`              | Closes the listbox. If the listbox is already closed, may clear the input content.                 |
 | `Tab`                 | Closes the listbox and moves focus to the next focusable element.                                  |
-| `Home` / `End`        | Moves highlight to the first or last option in the list.                                           |
+| `Home` / `End`        | Editable combobox: moves the text caret (APG default); some implementations move the highlight to the first/last option while the listbox is open. Select-only combobox: highlights the first/last option. |
 | `PageUp` / `PageDown` | (Optional) Moves highlight by a set number of items (e.g., 10).                                    |
 
 ## State Management Rules

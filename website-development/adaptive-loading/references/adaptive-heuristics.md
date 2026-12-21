@@ -1,6 +1,6 @@
 # Adaptive Loading Heuristics & Device Tier Specifications
 
-This reference document provides technical specifications, browser API details, and performance correlation data for implementing Adaptive Loading on websites.
+This reference document provides technical specifications, browser API details, and the Core Web Vitals each adaptation affects when implementing Adaptive Loading on websites.
 
 ---
 
@@ -73,9 +73,9 @@ Because several adaptive loading APIs are non-standard or exclusive to Chromium,
 | API / Feature | Chromium (Chrome, Edge, Opera, Brave) | Mozilla Firefox | Apple Safari (iOS & macOS) | Safe Fallback Value |
 | :--- | :--- | :--- | :--- | :--- |
 | **`navigator.connection`** | Full Support (Includes `effectiveType`, `saveData`, `rtt`, `downlink`) | No Support (Returns `undefined`) | No Support (Returns `undefined`) | Fall back to standard `4g` profile; assume data-saver is `false`. |
-| **`navigator.deviceMemory`**| Full Support (Capped at `8` to prevent fingerprinting) | No Support (Returns `undefined`) | No Support (Returns `undefined`) | Fall back to `8` or `null`. Treat device as high-tier unless media queries say otherwise. |
-| **`navigator.hardwareConcurrency`**| Full Support | Full Support | Full Support (May return lower count on low-power modes) | Fall back to `4` cores. |
-| **`(prefers-reduced-data)`**| Experimental (Requires flag in some versions) | Support | Support (Since iOS 15 / macOS Monterey) | Fall back to `false` if unsupported. |
+| **`navigator.deviceMemory`**| Supported (coarse power-of-2 buckets clamped to a fixed range, to limit fingerprinting) | No Support (Returns `undefined`) | No Support (Returns `undefined`) | Fall back to `8` or `null`. Treat device as high-tier unless media queries say otherwise. |
+| **`navigator.hardwareConcurrency`**| Full Support | Full Support (may be clamped) | Full Support (may be clamped to a lower value than the real core count) | Fall back to `4` cores. |
+| **`(prefers-reduced-data)`**| Experimental, behind a flag; not enabled by default | Not supported | Not supported | Evaluates `false` everywhere by default today. Query it for forward compatibility, but rely on `saveData`. |
 | **`(prefers-reduced-motion)`**| Full Support | Full Support | Full Support | Fall back to `false`. |
 
 ---
@@ -85,14 +85,14 @@ Because several adaptive loading APIs are non-standard or exclusive to Chromium,
 Adaptive Loading directly affects critical Core Web Vitals (CWV) metrics, particularly for users on mobile hardware or poor cell networks.
 
 ### Largest Contentful Paint (LCP)
-- **How it's improved:** By dynamically swapping a background hero video with a lightweight CSS-background poster image, you save several megabytes of bandwidth during the initial render phase. This lets the browser load the main hero content and LCP image instantly without competing for network socket slots.
-- **Target Impact:** Bypassing video loops can reduce LCP on 3G connections by **60% to 80%** (saving multiple seconds of visual load time).
+- **How it's improved:** By dynamically swapping a background hero video with a lightweight poster image, you avoid downloading the video during the initial render phase. The main hero content and LCP image then load without competing with the video for bandwidth.
+- **Target Impact:** On slow connections, skipping the video can cut LCP substantially, since a hero video is often the largest asset on the page. Measure the change with field data and throttled lab runs; the size of the gain depends on your assets.
 
 ### Interaction to Next Paint (INP) & Total Blocking Time (TBT)
 - **How it's improved:** If the device has low memory (< 2GB) or fewer CPU cores (< 2), skipping WebGL canvas scene rendering, particle calculations, or heavy DOM manipulations prevents the main thread from locking up.
-- **Target Impact:** Avoids "Long Tasks" (any JS task exceeding 50ms) during user click or scroll interactions. Reduces TBT to < 200ms and preserves INP within the "Good" range (< 200ms), even under 6x CPU throttling emulation.
+- **Target Impact:** Reduces "Long Tasks" (any task exceeding 50ms) during user click or scroll interactions, which lowers TBT and helps keep INP within the "Good" range (200ms or less). Verify under CPU throttling emulation and with field INP data.
 
 ### Cumulative Layout Shift (CLS)
 - **How it's improved:** Swapping elements can cause layout shifts if the container sizes are not matched. When using adaptive component rendering:
   1. Define explicit layout wrappers with `aspect-ratio` or defined `width` and `height`.
-  2. Maintain identical container dimensions regardless of whether it renders a video or a static poster, ensuring a CLS score of exactly **0.00**.
+  2. Maintain identical container dimensions regardless of whether it renders a video or a static poster, so the swap itself causes no layout shift.

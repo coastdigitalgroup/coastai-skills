@@ -16,7 +16,7 @@ ensuring that the expectations set by a traffic source (the "Ad") are perfectly
 met by the destination page (the "Landing Page"). This "Scent of Information" is
 critical for reducing bounce rates and maintaining user momentum. When a user
 clicks an ad, they have a specific goal or expectation; if the landing page
-fails to validate that expectation within 3 seconds, they will leave.
+does not confirm that expectation in the first screen, many will leave.
 
 ## Use Cases
 

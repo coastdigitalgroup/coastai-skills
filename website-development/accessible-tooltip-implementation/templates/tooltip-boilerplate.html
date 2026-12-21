@@ -2,6 +2,8 @@
   Accessible Tooltip Boilerplate
   Trigger: Use aria-describedby for extra info or aria-label for icon buttons.
   Tooltip: Use role="tooltip" and a unique ID.
+  CSS shows the tooltip on hover and focus; the small script adds the Escape
+  dismissal that WCAG 2.2 SC 1.4.13 requires (CSS alone cannot do it).
 -->
 
 <div class="tooltip-wrapper">
@@ -31,12 +33,30 @@
   }
 
   /*
-    Hovering the wrapper or the content keeps it visible (WCAG 2.2 SC 1.4.13).
+    Hovering the wrapper (which contains the tooltip) keeps it visible while the
+    pointer moves onto the tooltip (WCAG 2.2 SC 1.4.13 Hoverable). Leave no gap
+    between trigger and tooltip, or bridge it, so the hover is not lost.
   */
-  .tooltip-wrapper:hover .tooltip-content,
-  .tooltip-content:hover,
-  .tooltip-trigger:focus + .tooltip-content {
+  .tooltip-wrapper:not(.is-dismissed):hover .tooltip-content,
+  .tooltip-wrapper:not(.is-dismissed) .tooltip-trigger:focus + .tooltip-content {
     display: block;
     /* Add positioning styles here */
   }
 </style>
+
+<script>
+  // Escape dismisses the tooltip without moving hover or focus (SC 1.4.13 Dismissible).
+  // It reappears the next time the trigger is hovered or focused.
+  document.querySelectorAll('.tooltip-wrapper').forEach((wrapper) => {
+    const reset = () => wrapper.classList.remove('is-dismissed')
+    wrapper.addEventListener('mouseenter', reset)
+    wrapper.querySelector('.tooltip-trigger').addEventListener('focus', reset)
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    document.querySelectorAll('.tooltip-wrapper').forEach((wrapper) => {
+      wrapper.classList.add('is-dismissed')
+    })
+  })
+</script>

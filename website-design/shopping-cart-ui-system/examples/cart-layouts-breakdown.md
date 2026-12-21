@@ -75,7 +75,7 @@ body.cart-open {
   flex-grow: 1;
   overflow-y: auto; /* Independent scrolling */
   padding: var(--space-m) var(--space-l);
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* Part C: Fixed Footer */

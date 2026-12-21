@@ -11,12 +11,12 @@ description:
 
 The Event Listener Lifecycle Management skill provides a production-grade
 framework for attaching, delegating, optimizing, and tearing down DOM event
-listeners in frontend applications. Unmanaged event listeners are a leading cause
+listeners in frontend applications. Unmanaged event listeners are a common cause
 of browser memory leaks, detached DOM retainers, duplicate event execution, and
 main-thread scroll jank. This skill establishes deterministic patterns using
 `AbortController` signals, event delegation via `Element.closest()`, passive
-listeners, and `WeakMap` scoping to guarantee leak-free, high-performance DOM
-interactions.
+listeners, and `WeakMap` scoping to keep listener lifetimes tied to the
+components that own them.
 
 ## Use Cases
 
@@ -26,8 +26,8 @@ interactions.
 - **High-Density Lists & Data Grids:** Replacing hundreds of individual element
   click/hover handlers with a single delegated event listener on a parent
   container.
-- **Scroll & Touch Interactions:** Eliminating scroll lag on document/window
-  scroll or touch drag handlers using `{ passive: true }`.
+- **Scroll & Touch Interactions:** Eliminating scroll lag caused by `wheel`,
+  `touchstart`, and `touchmove` handlers using `{ passive: true }`.
 - **Transient Interaction States:** Attaching temporary `pointermove` or `pointerup`
   drag listeners that self-terminate upon drag completion without manual
   `removeEventListener` bookkeeping.
@@ -122,14 +122,17 @@ listContainer.addEventListener('click', (event) => {
 
 ### 3. Configure Passive Listeners for Touch & Scroll
 
-For `scroll`, `wheel`, `touchstart`, and `touchmove` listeners that do not invoke
+For `wheel`, `touchstart`, and `touchmove` listeners that do not invoke
 `event.preventDefault()`, explicitly declare `{ passive: true }`. This enables the
 browser's compositor thread to scroll immediately without waiting for main-thread
-JavaScript execution.
+JavaScript execution. (Browsers already treat these listeners as passive by
+default when they are attached to `window`, `document`, or `body`; declare it
+anyway for clarity and for listeners on other elements. `scroll` events cannot be
+cancelled, so `passive` makes no difference for them.)
 
 ```javascript
-window.addEventListener('scroll', () => {
-  updateScrollProgress();
+carousel.addEventListener('touchmove', (event) => {
+  trackSwipe(event);
 }, { passive: true, signal: controller.signal });
 ```
 
@@ -142,7 +145,7 @@ when `pointerup` or `pointercancel` fires.
 ```javascript
 element.addEventListener('pointerdown', (startEvent) => {
   const dragController = new AbortController();
-  const { signal } = dragController.signal;
+  const { signal } = dragController;
 
   const onPointerMove = (moveEvent) => {
     // Process drag movement...
@@ -185,19 +188,22 @@ function bindItemState(element, state) {
     are prohibited.
 - **Event Delegation vs. Direct Listeners:**
   - **Use Delegation:** Whenever rendering lists, tables, dynamic menus, or elements
-    added/removed at runtime. Rule of thumb: >5 repeating elements warrants delegation.
+    added/removed at runtime, especially when items repeat or are re-rendered often.
   - **Use Direct Listeners:** For unique, top-level structural elements (e.g. a modal
     trigger button or global search input).
 - **`passive: true` vs Default:**
-  - **Use `passive: true`:** For all `scroll`, `wheel`, `touchstart`, `touchmove`
+  - **Use `passive: true`:** For all `wheel`, `touchstart`, `touchmove`
     listeners where `event.preventDefault()` is NOT called.
   - **Omit `passive`:** Only when `event.preventDefault()` MUST be called (e.g. custom
-    swipe gestures overriding native page scroll or drag-and-drop file drop zones).
+    swipe gestures overriding native page scroll). On `window`, `document`, or
+    `body`, you must pass `{ passive: false }` explicitly, because those targets
+    default to passive for touch and wheel events.
 
 ## Constraints
 
-- **Signal Invariance:** An `AbortSignal` can only transition from unmanaged to aborted
-  once. Re-initializing a destroyed component requires instantiating a new
+- **Signal Invariance:** An `AbortSignal` can only transition from not-aborted to
+  aborted once, and listeners added with an already-aborted signal are never
+  attached. Re-initializing a destroyed component requires instantiating a new
   `AbortController`.
 - **Delegation Scope Boundary:** When using `Element.closest()`, always ensure the
   matched element resides within the container (`container.contains(target)`) to prevent
@@ -221,14 +227,14 @@ function bindItemState(element, state) {
   holding a closure reference to a deleted DOM node, preventing GC and leaking the entire
   sub-tree.
 - **Duplicate Handler Stack:** Re-calling `addEventListener` inside a render or update
-  loop without tearing down the previous listener, resulting in exponential handler
-  invocations.
+  loop without tearing down the previous listener, so each render adds another
+  copy and a single event runs the handler many times.
 - **Inline Function Un-removability:** Attempting to call `removeEventListener('click', () => {...})`
   with a new anonymous function expression, which silently fails because function references
   differ.
 - **Scroll Jank via Non-Passive Handlers:** Attaching a `touchmove` or `wheel` listener
-  without `{ passive: true }`, forcing browser thread synchronization and causing dropped
-  frames during page scrolling.
+  to a scrollable element without `{ passive: true }`, forcing the compositor to wait
+  for the main thread and causing dropped frames during scrolling.
 - **Leaked Temporary Drag Listeners:** Registering `mousemove` or `pointermove` on `window`
   during `mousedown` without cleaning them up on `mouseup` or when drag leaves window boundaries.
 

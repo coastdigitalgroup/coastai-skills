@@ -75,8 +75,8 @@ CSS Logical Properties operate relative to two flow axes rather than physical sc
 | `float: right;` | `float: inline-end;` |
 | `clear: left;` | `clear: inline-start;` |
 | `clear: right;` | `clear: inline-end;` |
-| `overflow-x: auto;` | `overflow-inline: auto;` |
-| `overflow-y: hidden;` | `overflow-block: hidden;` |
+| `overflow-x: auto;` | `overflow-inline: auto;` (limited engine support, Firefox only at the time of writing: keep `overflow-x` as the baseline) |
+| `overflow-y: hidden;` | `overflow-block: hidden;` (same caveat: keep `overflow-y` as the baseline) |
 
 ---
 
@@ -97,9 +97,9 @@ In responsive layouts, standard physical viewport units (`vw`, `vh`) have logica
 2. **Never Mix Physical and Logical Properties on the Same Axis:**
    Mixing `margin-left: 1rem;` and `margin-inline-start: 2rem;` causes specificity and cascade confusion across different browser engines.
 3. **Use CSS Transforms for Directional Icons:**
-   Logical properties adjust box model positions, but SVG icon graphics (like arrows or back chevrons) require explicit mirroring in RTL:
+   Logical properties adjust box model positions, but SVG icon graphics (like arrows or back chevrons) require explicit mirroring in RTL. Use `:dir(rtl)`, which follows the element's resolved direction (including nested `dir="ltr"` islands), and do not mirror icons that are not directional (checkmarks, clocks, media play buttons):
    ```css
-   [dir="rtl"] .icon-arrow {
+   .icon-arrow:dir(rtl) {
      transform: scaleX(-1);
    }
    ```

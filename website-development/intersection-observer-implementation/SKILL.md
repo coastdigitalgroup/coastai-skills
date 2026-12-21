@@ -8,7 +8,7 @@ description:
 
 ## Purpose
 
-The IntersectionObserver Implementation skill provides a production-grade framework for detecting, measuring, and acting on the spatial intersection of DOM elements relative to a top-level viewport or ancestor scroll container. Replacing costly synchronous `scroll` and `resize` event listeners (which call `getBoundingClientRect()` on the main thread and trigger severe layout thrashing), `IntersectionObserver` delivers asynchronous, compositor-driven visibility tracking. This skill establishes resilient architectural patterns for configuring `root`, `rootMargin`, and `threshold` options, building high-throughput singleton observer pools, managing dynamic target lifecycles with `WeakMap` and `AbortSignal`, avoiding sub-pixel threshold misses, and handling fallback behaviors gracefully.
+The IntersectionObserver Implementation skill provides a production-grade framework for detecting, measuring, and acting on the spatial intersection of DOM elements relative to a top-level viewport or ancestor scroll container. Replacing costly synchronous `scroll` and `resize` event listeners (which call `getBoundingClientRect()` on the main thread and trigger severe layout thrashing), `IntersectionObserver` delivers asynchronous visibility tracking that the browser computes once per rendering update, without forcing synchronous layout from script. This skill establishes resilient architectural patterns for configuring `root`, `rootMargin`, and `threshold` options, building high-throughput singleton observer pools, managing dynamic target lifecycles with `WeakMap` and `AbortSignal`, avoiding sub-pixel threshold misses, and handling fallback behaviors gracefully.
 
 ## Use Cases
 
@@ -37,7 +37,7 @@ The IntersectionObserver Implementation skill provides a production-grade framew
 
 ## Outputs
 
-1. **Compositor-Scheduled Visibility Callbacks:** Execution of visibility handlers outside the synchronous layout phase, preventing main-thread scroll jank.
+1. **Asynchronously Scheduled Visibility Callbacks:** Visibility handlers run after the browser's own intersection computation, so script never forces a layout read per scroll event.
 2. **Normalized `IntersectionObserverEntry` Datasets:** Direct access to `isIntersecting`, `intersectionRatio`, `boundingClientRect`, `rootBounds`, and `intersectionRect`.
 3. **Singleton Observer Registry:** A shared, memory-optimized observer pool grouping targets by identical `{ root, rootMargin, threshold }` key signatures.
 4. **Deterministic Teardown & Clean Lifecycle:** Zero-leak target unobservation and observer instance cleanup tied to component unmounting or DOM removal.
@@ -49,7 +49,7 @@ The IntersectionObserver Implementation skill provides a production-grade framew
 Determine whether observation is relative to the top-level window viewport or a custom scrollable container.
 
 - **Window Viewport (Default):** Set `root: null`. Ensure the target is a descendant of the document.
-- **Custom Container:** Pass an `HTMLElement` reference. **Crucial:** The root element MUST be an ancestor of the target element, and MUST have CSS scroll overflow (`overflow: auto`, `overflow: scroll`, or `overflow-y: auto`).
+- **Custom Container:** Pass an `HTMLElement` reference. **Crucial:** The root element MUST be an ancestor of the target element. It is normally the scroll container (`overflow: auto` or `scroll`); if it does not clip, intersection is measured against its border box, which rarely matches the intent.
 
 ```javascript
 // Validating custom root ancestry
@@ -172,7 +172,7 @@ intersectionPool.observe(
 
 ### 5. Provide Graceful Fallbacks for Legacy Environments
 
-While `IntersectionObserver` is supported in all modern browsers (97%+ global support), fallback logic ensures content accessibility in constrained webview environments or old browsers.
+`IntersectionObserver` has been supported in every major browser since 2019, so a fallback is only needed for unusual embedded webviews. Keep it simple: treat the target as visible so content is never withheld.
 
 ```javascript
 function observeWithFallback(target, callback, options = {}) {
@@ -215,7 +215,7 @@ function observeWithFallback(target, callback, options = {}) {
 ## Constraints
 
 - **Ancestor Containment Rule:** An element set as `root` MUST be an ancestor of all observed `target` elements. If the target is not in the DOM hierarchy of the root element, zero intersections will be recorded.
-- **Scroll Container CSS:** If a custom `root` element lacks `overflow: scroll`, `overflow: auto`, or `position: relative/absolute/fixed` clip bounds, intersection calculations will fall back unexpectedly or evaluate against document bounds.
+- **Scroll Container CSS:** If a custom `root` element does not clip its content (`overflow: visible`), intersection is computed against the root's border box rather than a visible scrollport, so targets that overflow it still report as outside even when visible on screen.
 - **Sub-Pixel Threshold Precision:** Never rely on exact floats like `entry.intersectionRatio === 1.0` to detect 100% visibility. Modern display DPI scaling often yields maximum ratios of `0.998` or `0.999`. Use `entry.intersectionRatio >= 0.99` or check `entry.isIntersecting`.
 - **Display `none` Behavior:** When an observed element or any of its parent containers receives CSS `display: none`, `isIntersecting` immediately transitions to `false` and `intersectionRatio` becomes `0`.
 - **Initial Notification Execution:** `IntersectionObserver` ALWAYS executes its callback asynchronously once immediately after `observe(target)` is called, reporting the target's current initial intersection state. Handlers must account for this initial call.
@@ -228,10 +228,10 @@ function observeWithFallback(target, callback, options = {}) {
 
 ## Common Failure Patterns
 
-- **Syntax Error in `rootMargin`:** Writing `rootMargin: '100px'` without specifying all four margins or omitting units (e.g. `'100'`). `rootMargin` requires valid CSS margin format with explicit units (`'100px 0px 100px 0px'` or `'100px'`).
+- **Syntax Error in `rootMargin`:** Omitting units (e.g. `'100'`) or using units other than `px` and `%` (e.g. `'10rem'`), which makes the constructor throw a `SyntaxError`. One to four values are all valid (`'100px'`, `'100px 0px'`, `'100px 0px 100px 0px'`).
 - **Target Not Descendant of Custom Root:** Registering a target with `{ root: myDiv }` when `myDiv` is not an ancestor of `target`. The observer will never trigger `isIntersecting = true`.
 - **Memory Leaks in Single Page Applications:** Calling `observer.observe(target)` inside React `useEffect`, Vue `onMounted`, or Svelte `onMount` without returning an unobserve cleanup function. The DOM elements remain referenced in memory.
-- **Creating One Observer per Target:** Instantiating `new IntersectionObserver()` inside a loop for 500 list items instead of using a single pooled instance. This creates severe memory footprint overhead and background thread starvation.
+- **Creating One Observer per Target:** Instantiating `new IntersectionObserver()` inside a loop for 500 list items instead of using a single pooled instance. This multiplies per-observer bookkeeping and callback invocations; one observer with many targets batches them into a single callback.
 - **Using `intersectionRatio > 0` Instead of `isIntersecting`:** Writing `if (entry.intersectionRatio > 0)` which breaks on zero-height elements or sub-pixel edge boundaries where `intersectionRatio` evaluates to `0` even when intersecting.
 
 ## Validation Criteria

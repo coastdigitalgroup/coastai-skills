@@ -124,7 +124,11 @@ Ensure the optimization balances helpfulness with privacy and performance.
 - **Privacy Compliance:** Persistence strategies must comply with GDPR, CCPA,
   and other privacy regulations regarding tracking and data storage.
 - **Browser Limitations:** Strategies must account for "Incognito" modes and
-  browser-level cookie blocking (e.g., ITP/ETP).
+  browser-level tracking prevention (Safari ITP, Firefox ETP). Safari deletes
+  script-writable storage (`localStorage`, IndexedDB, cookies set from
+  JavaScript) after 7 days without a user interaction on the site, so store
+  carts and saved progress server-side against a first-party, server-set
+  cookie or an account where continuity must last longer.
 - **No Logged-In Requirement:** The goal of this skill is to optimize the
   *anonymous* returner experience before they have committed to an account.
 
@@ -149,7 +153,8 @@ Ensure the optimization balances helpfulness with privacy and performance.
 ## Validation Criteria
 
 - [ ] **Return Visitor Conversion Rate (RVCR):** Measure the percentage of
-  returning users who convert. Target: 10-20% relative lift.
+  returning users who convert. Record the baseline and confirm any lift with an
+  A/B test.
 - [ ] **Time to Convert:** Measure the average number of sessions or days
   until conversion. Goal: Decrease.
 - [ ] **Cart Persistence Rate:** The percentage of users who return to find

@@ -81,5 +81,5 @@ section[id] {
 - [ ] **Landmark Hierarchy (SC 1.3.1):** The outer container is wrapped in `<header role="banner">` and inner sub-navigations use `<nav aria-label="...">` with distinct label names (e.g., `aria-label="Main Navigation"`, `aria-label="Utility Links"`).
 - [ ] **Color Contrast (SC 1.4.3):** All header navigation text, icon triggers, and CTA buttons meet minimum **4.5:1** contrast against both un-scrolled and scrolled glass surface colors.
 - [ ] **Focus Visibility (SC 2.4.7):** All focus indicators are unclipped by container `overflow` rules, displaying at least **3:1** contrast against the background surface.
-- [ ] **Target Size (SC 2.5.8):** All interactive links, buttons, and mobile menu toggles satisfy minimum **44x44px** touch target sizes.
+- [ ] **Target Size (SC 2.5.8):** All interactive links, buttons, and mobile menu toggles meet the 24x24px AA minimum, with **44x44px** touch targets on mobile (SC 2.5.5 AAA, recommended).
 - [ ] **Reduced Motion Support (SC 2.3.3):** All slide animations and height transitions are disabled when `@media (prefers-reduced-motion: reduce)` is detected.

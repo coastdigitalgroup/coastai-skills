@@ -11,7 +11,7 @@ The CSS Relational Selector (`:has()`) Implementation skill provides a standardi
 
 Historically referred to as the "parent selector," `:has()` elevates CSS from a top-down descendant filter into a bidirectional DOM query engine. Prior to `:has()`, developers had to listen for DOM events (`focus`, `input`, `hover`, `click`, `change`, `MutationObserver`) in JavaScript and manually sync state classes (`.has-error`, `.is-selected`, `.menu-open`) onto parent or wrapper elements. This introduced state synchronization bugs, unnecessary JS bundle size, layout thrashing, and fragile component coupling.
 
-With `:has()`, parent and sibling element layout, visual themes, focus rings, validation highlights, and interactive states are managed declaratively in pure CSS, ensuring instantaneous response, zero JS runtime overhead, and resilience against asynchronous state drift.
+With `:has()`, parent and sibling element layout, visual themes, focus rings, validation highlights, and interactive states are managed declaratively in CSS, with no event listeners to keep in sync and no risk of a state class drifting out of step with the real element state.
 
 ---
 
@@ -30,7 +30,7 @@ With `:has()`, parent and sibling element layout, visual themes, focus rings, va
 
 - **Frequent High-Frequency DOM Mutations in Unscoped Ancestors:** Avoid applying un-scoped `:has()` selectors on broad root elements (e.g., `* :has(...)` or `body :has(...)`) in pages with high-frequency DOM manipulation, fast scrolling lists, or live WebGL/Canvas updates due to style invalidation costs.
 - **Complex Sequential Logic Requiring Data Processing:** Business logic involving arithmetic operations, external API state checking, or time-based triggers should remain in JavaScript.
-- **Legacy Engine Support Targets (< Safari 15.4 / Chrome 105):** Applications requiring strict zero-polyfill support for browsers released prior to 2022 (though browser support is now >93% globally across modern browsers).
+- **Legacy Engine Support Targets (< Safari 15.4 / Chrome 105):** Applications that must support browsers released before Firefox 121 (December 2023), where `:has()` rules are dropped entirely; there is no practical polyfill.
 - **Styling Cross-Shadow DOM Boundaries:** `:has()` cannot cross Shadow DOM encapsulation boundaries to query elements inside nested web component shadow roots.
 
 ---
@@ -144,11 +144,11 @@ Enhance relational queries by combining `:has()` with other functional pseudo-cl
 
 ## Constraints
 
-- **Browser Support:** Supported across Chromium 105+, Safari 15.4+, Firefox 121+ (93%+ global reach). Always test progressive enhancement or feature queries when targeting legacy embedded browsers.
+- **Browser Support:** Supported across Chromium 105+, Safari 15.4+, and Firefox 121+. When older embedded browsers are in scope, gate enhancements with `@supports selector(:has(*))` and keep the base state usable without them.
 - **Specificity Rule:** The specificity of `:has()` is calculated based on its **most specific argument** inside the pseudo-class list.
   - Example: `.card:has(#id)` has specificity `(1, 1, 0)`.
   - To prevent specificity inflation, use `:where()` inside `:has()` if needed: `.card:has(:where(#id))`.
-- **Invalidation Performance:** Do not nest `:has()` inside `:has()` (e.g., `:has(:has(...))`), as engine implementations disallow or severely penalize nested relational queries.
+- **No Nesting or Pseudo-Elements:** `:has()` cannot be nested inside another `:has()` (e.g., `:has(:has(...))`) and cannot contain pseudo-elements; the specification makes both invalid, and because `:has()` uses an unforgiving selector list, the whole rule is dropped.
 
 ---
 
@@ -177,7 +177,7 @@ Enhance relational queries by combining `:has()` with other functional pseudo-cl
 
 ### 2. Performance & Invalidation Audit
 - [ ] Open Chrome DevTools **Performance** panel, start recording, and perform rapid DOM interactions.
-- [ ] Check **Recalculate Style** duration. Confirm style recalculation time remains under 2ms per frame.
+- [ ] Check **Recalculate Style** duration and the number of elements affected. Set a budget for your target device (for example, a few milliseconds per interaction) and investigate any `:has()` rule that makes recalculation scale with page size.
 
 ### 3. Accessibility & Focus Test
 - [ ] Navigate the page using Keyboard (`Tab`, `Shift+Tab`, `Space`, `Enter`). Confirm `:focus-visible` styling is correctly detected by `:has()`.

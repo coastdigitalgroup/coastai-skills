@@ -79,7 +79,7 @@ New Total: $112.00
 
 ### 3. Gateway Data Sync & Address Callback Fixes
 - Re-configured the Stripe Payment Request API and PayPal SDK payloads to explicitly mark `requestShipping: true` and `requestPayerPhone: true`.
-- Implemented real-time rate updates via the `onshippingaddressselected` event listener, dynamically fetching local shipping taxes and carrier rates based on the zip code selected inside the Apple Pay / Google Pay native sheet.
+- Implemented real-time rate updates via the Payment Request API `shippingaddresschange` event (Apple Pay JS: `onshippingcontactselected`), dynamically fetching local shipping taxes and carrier rates based on the zip code selected inside the Apple Pay / Google Pay native sheet.
 
 ---
 

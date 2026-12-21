@@ -8,7 +8,7 @@ description:
 
 ## Purpose
 
-The ABM Personalization & Landing Page Optimization skill provides a systematic framework for customizing B2B web experiences for high-value target accounts. Generic "one-size-fits-all" landing pages suffer from high bounce rates and low demo-to-sales ratios when dealing with enterprise buyers, who expect immediate relevance. By dynamically adapting messaging, company logos, industry-specific pain points, and social proof based on visitor identity (via IP lookup, UTM campaigns, or personalized referral links), this skill directly increases B2B Form Completion Rates (FCR) and enterprise pipeline velocity.
+The ABM Personalization & Landing Page Optimization skill provides a systematic framework for customizing B2B web experiences for high-value target accounts. Generic "one-size-fits-all" landing pages suffer from high bounce rates and low demo-to-sales ratios when dealing with enterprise buyers, who expect immediate relevance. By dynamically adapting messaging, company logos, industry-specific pain points, and social proof based on visitor identity (via IP lookup, UTM campaigns, or personalized referral links), this skill aims to raise B2B Form Completion Rates (FCR) and enterprise pipeline velocity for target accounts.
 
 ## Use Cases
 
@@ -27,7 +27,7 @@ The ABM Personalization & Landing Page Optimization skill provides a systematic 
 ## Inputs
 
 1. **Target Account List (TAL):** Selected companies categorized by industry, size (revenue/employees), tech stack, and key pain points.
-2. **Firmographic IP Enrichment Provider:** Integration with reverse-IP lookup tools (e.g., 6sense, Clearbit, Demandbase, Kickfire) or custom landing page query parameters.
+2. **Firmographic IP Enrichment Provider:** Integration with reverse-IP lookup tools (e.g., 6sense, Demandbase, HubSpot Breeze Intelligence (formerly Clearbit), ZoomInfo) or custom landing page query parameters.
 3. **Primary Enterprise Objection Map:** Documented reasons why these specific key accounts hesitate to buy (e.g., "Is it secure?", "Does it integrate with our system?").
 4. **Existing Creative and Proof Assets:** Industry-specific case studies, testimonials, partner logos, and vertical-specific product screenshots.
 
@@ -68,22 +68,22 @@ Enterprise buyers are highly unlikely to purchase directly online; they require 
 
 ### 5. Establish Fallbacks & Privacy Guardrails
 Always plan for when enrichment data is missing, inaccurate, or restricted.
-- **The "Silent Default":** If the IP lookup is slow (>300ms) or returns anonymous data, instantly load a clean, highly optimized generic page to avoid Cumulative Layout Shift (CLS).
+- **The "Silent Default":** If the IP lookup is slow (>300ms) or returns anonymous data, render the generic page and do not swap content in later; a late swap causes flicker and Cumulative Layout Shift (CLS).
 - **Personalization Masking:** Never display raw code variables like `{{company}}` if the data fails to load; use safe fallback strings (e.g., "your team").
 - **Reverse-IP Accuracy Checks:** Regularly review analytics to ensure company name matching doesn't incorrectly identify residential ISPs or mobile networks (e.g., showing "Welcome, Comcast Customer").
 
 ## Decision Rules
 
-- **The Speed-First Rule:** Personalization scripts must run asynchronously and execute in under 300ms. If the enrichment API takes longer, immediately load the default fallback page.
+- **The Speed-First Rule:** Prefer server-side or edge personalization (the HTML arrives already personalized). If personalization must run client-side, set a hard timeout (around 300ms) and, if the enrichment API has not answered, keep the default page for the rest of that view.
 - **Subtlety Over Creepiness:** Avoid hyper-intrusive personalization that erodes trust. (e.g., do not say "We see you are browsing from your office in Austin on a Tuesday." Instead, use "The Enterprise solution for Austin's retail innovators").
 - **Social Proof Relevance > Logo Fame:** A lesser-known logo *in the visitor's exact vertical* builds more credibility than a massive, famous logo from an unrelated industry.
 - **The "Champion Enablement" Priority:** Always provide a secondary, easily shareable asset (e.g., "Get the 1-Page CFO Pitch Kit") directly below the primary CTA to help your visitor advocate internally.
 
 ## Constraints
 
-- **Enrichment Match Rates:** IP enrichment match rates typically range from 30% to 60%; 40% of visitors will inevitably see the fallback experience.
+- **Enrichment Match Rates:** Reverse-IP enrichment identifies only part of the traffic (remote workers on home ISPs, VPNs, and mobile networks usually do not resolve to a company). Measure the vendor's actual match rate on your traffic before the build, and design the fallback as a first-class experience, because a large share of visitors will see it.
 - **Data Latency:** Dynamic changes must occur before the first paint to prevent page flickering, requiring robust edge-caching or fast client-side scripts.
-- **Compliance (GDPR/CCPA):** Personalization based on corporate IP addresses is generally compliant, but check and align with localized data privacy policies.
+- **Privacy Compliance:** Do not assume IP-based personalization is exempt. Under GDPR an IP address can be personal data, and client-side enrichment scripts may need consent under ePrivacy cookie rules; US state privacy laws (CCPA/CPRA and others) have their own notice and opt-out duties. Confirm the lawful basis and consent requirements with counsel for each market, and gate enrichment scripts behind the consent platform where required.
 
 ## Non-Goals
 

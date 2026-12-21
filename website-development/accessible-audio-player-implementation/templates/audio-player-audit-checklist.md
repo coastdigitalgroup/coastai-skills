@@ -1,6 +1,6 @@
 # Custom Audio Player Audit Checklist
 
-Use this checklist to audit custom media players for WCAG 2.1 AA accessibility compliance and performance regressions.
+Use this checklist to audit custom media players for WCAG 2.2 AA accessibility conformance and performance regressions.
 
 ---
 
@@ -23,16 +23,17 @@ Use this checklist to audit custom media players for WCAG 2.1 AA accessibility c
   - `End` (snap to end)
   - `PageUp` (increment by larger step)
   - `PageDown` (decrement by larger step)
-- [ ] **Context-Bounded Shortcuts:** If global media keyboard shortcuts are implemented (e.g., `Space` to toggle play), are they properly scoped so they only fire when focus is within the player container? (Ensuring keyboard inputs don't intercept typing inside textboxes or search fields).
+- [ ] **Context-Bounded Shortcuts:** If media hotkeys are implemented (e.g., `K` to toggle play, `M` to toggle mute, checked via `event.key`), are they scoped so they only fire when focus is within the player container, and do they leave `Space` and arrow keys alone while a button or range input has focus? (Those keys already activate or adjust the focused control; hotkeys must never intercept typing in text fields.)
 - [ ] **Tab Trapping:** Is the player keyboard focus loop un-blocked? (Tabbing after the volume slider should let focus continue onto the rest of the web page rather than looping infinitely inside the media player).
 
 ---
 
 ## 3. Screen Reader & ARIA State Management
-- [ ] **Aria-Pressed States:** Do the Play/Pause and Mute toggle buttons employ `aria-pressed="true"` when active/muted, and `aria-pressed="false"` when inactive?
-- [ ] **Live Labels:** Do buttons dynamically toggle their `aria-label` values when clicked? (e.g. Play button announces "Play" when paused, and "Pause" when playing).
+- [ ] **Play/Pause Label:** Does the Play/Pause button switch its `aria-label` ("Play" when paused, "Pause" when playing) and carry no `aria-pressed`? (Changing the label and using `aria-pressed` together produces contradictory output such as "Pause, pressed".)
+- [ ] **Mute Toggle State:** Does the Mute button keep a static `aria-label="Mute"` and toggle `aria-pressed="true"` / `"false"`?
 - [ ] **Screen Reader Silence:** Does the ticking current time stamp container lack `aria-live` or `role="status"` attributes? (Ensure screen readers are not continuously flooded with time ticking announcements every single second).
-- [ ] **Slider Announcements:** Does tabbing into the timeline slider cause screen readers to read the slider's semantic state and current value (e.g., "Seek progress slider, 45 percent")?
+- [ ] **Slider Announcements:** Does the timeline slider set `aria-valuetext` on each `timeupdate`, so screen readers announce elapsed and total time (e.g., "Seek audio progress, slider, 3 minutes 12 seconds of 24 minutes 15 seconds") instead of a raw number or percentage?
+- [ ] **Media Session:** Are `navigator.mediaSession` action handlers (`play`, `pause`, `seekto`) and `metadata` registered so lock-screen and hardware controls drive the same `<audio>` element?
 
 ---
 
@@ -45,7 +46,7 @@ Use this checklist to audit custom media players for WCAG 2.1 AA accessibility c
 ---
 
 ## 5. Visual Rendering & Performance Tuning
-- [ ] **Minimum Touch Targets:** Are all interactive control elements designed with a minimum clickable hitting zone of `44px` by `44px`?
+- [ ] **Minimum Touch Targets:** Are all interactive controls at least 24x24 CSS px (WCAG 2.2 SC 2.5.8, AA), with primary controls targeting `44px` by `44px` on touch devices?
 - [ ] **Layout Preservation (CLS):** Does the loading phase of the media metadata avoid shifting nearby layout positions (CLS = 0)?
 - [ ] **Hover/Pointer Indicators:** Do all interactive elements display an explicit cursor style change (e.g., `cursor: pointer`) when hovered?
-- [ ] **High Contrast System Support:** When the system's Force Colors/High Contrast setting is toggled, remain all controls, icons, and focus outlines clearly distinguishable?
+- [ ] **High Contrast System Support:** When the system's Force Colors/High Contrast setting is toggled, do all controls, icons, and focus outlines remain clearly distinguishable?

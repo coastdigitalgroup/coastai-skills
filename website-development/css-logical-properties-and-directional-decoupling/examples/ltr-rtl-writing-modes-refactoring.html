@@ -202,8 +202,8 @@
       transition: transform 0.3s;
     }
 
-    /* Directional Icon Flip Helper for RTL */
-    [dir="rtl"] .action-icon--directional {
+    /* Directional Icon Flip Helper for RTL (:dir() follows the resolved direction) */
+    .action-icon--directional:dir(rtl) {
       transform: scaleX(-1);
     }
 

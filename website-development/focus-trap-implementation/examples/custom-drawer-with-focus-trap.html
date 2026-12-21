@@ -368,7 +368,7 @@
         'object',
         'embed',
         '[tabindex]:not([tabindex^="-"]):not([disabled])',
-        '[contenteditable]'
+        '[contenteditable]:not([contenteditable="false"])'
       ].join(',');
 
       constructor(container, options = {}) {
@@ -532,14 +532,14 @@
         // Callback to close the overlay visual state
         overlayTrapped.classList.remove('is-active');
         overlayTrapped.setAttribute('aria-hidden', 'true');
-        mainContent.removeAttribute('aria-hidden'); // Restore background access
+        mainContent.inert = false; // Restore background access
       }
     });
 
     function openTrapped() {
       overlayTrapped.classList.add('is-active');
       overlayTrapped.removeAttribute('aria-hidden');
-      mainContent.setAttribute('aria-hidden', 'true'); // Hide background from assistive tech
+      mainContent.inert = true; // Block focus, clicks, and assistive tech in the background
 
       // Activate the trap!
       drawerTrap.activate();

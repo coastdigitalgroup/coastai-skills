@@ -137,9 +137,9 @@ Ensure complete accessibility across keyboard, touch, and screen reader input me
   - Enclose the entire process section in a `<section aria-labelledby="process-heading">` container.
   - Structure sequential static steps using an ordered list (`<ol class="process-steps">` and `<li>`).
 - **Interactive Step Switcher Semantics (Pattern 3):**
-  - Implement step buttons as a semantic tablist (`role="tablist"` or button list) with `aria-selected="true/false"` and `aria-controls="panel-id"`.
-  - Display panel wrapper must feature `role="tabpanel"` and `id="panel-id"`.
-  - When the active step changes, announce the step title and update preview to screen readers using `aria-live="polite"`.
+  - Implement step buttons as a tablist: `role="tablist"` on the list, `role="tab"` with `aria-selected="true/false"` and `aria-controls="panel-id"` on each button, roving `tabindex` (`0` on the active tab, `-1` on the rest).
+  - Display panel wrapper must feature `role="tabpanel"`, `id="panel-id"`, and `aria-labelledby` pointing at its tab.
+  - Do not add an `aria-live` region on top of the tab pattern: the selected tab's name is already announced, and a live region doubles the announcement. Use `aria-live="polite"` only if the preview auto-advances without user action (and give auto-advance a pause control, SC 2.2.2).
 - **Keyboard Navigation Protocol:**
   - `Tab` / `Shift+Tab`: Focuses through interactive step triggers, CTAs, and media links sequentially.
   - `Arrow Left` / `Arrow Right` (or `Arrow Up` / `Arrow Down`): Moves focus between step tabs in interactive switchers.
@@ -180,7 +180,7 @@ Row 2: [Badge] -> [Title] -> [Copy] -> [Media]
   - **SC 1.4.3 Contrast:** Step numbers, titles, body text, and interactive tab labels must satisfy at least **4.5:1** contrast ratio against surrounding surfaces.
   - **SC 1.4.11 Non-Text Contrast:** Step badges, connector tracks, and focus indicators must achieve at least **3:1** contrast against page backgrounds.
   - **SC 2.1.1 Keyboard Accessibility:** Every interactive step trigger, tab control, and embedded CTA must be 100% operable via keyboard alone.
-  - **SC 2.5.8 Target Size:** Interactive step tabs and node triggers must provide a touch target of at least **44x44px** (or 24x24px with surrounding spacing).
+  - **SC 2.5.8 Target Size:** Interactive step tabs and node triggers must provide a target of at least **24x24px** (or 24px spacing); size them at **44x44px** for touch (SC 2.5.5, AAA, recommended).
 - **Responsive Stacking Safety:**
   - Process sections MUST NOT trigger horizontal scrolling or text clipping at any viewport width down to **320px**.
 - **Media Asset Containment:**
@@ -193,7 +193,7 @@ Row 2: [Badge] -> [Title] -> [Copy] -> [Media]
 - **The Floating Disconnected Steps Anti-Pattern:** Rendering step numbers with wide random gaps and no visual connectors or shared alignment, making steps appear as isolated cards rather than a coherent process.
 - **The Mobile Zig-Zag Flip Trap:** Failing to normalize layout order on mobile viewports, causing alternating rows to stack as `Copy -> Media -> Media -> Copy`, creating a confusing double-image stack.
 - **Unannounced Tab Switching:** Building interactive step switchers with generic `<div>` click handlers, making the step switcher invisible and non-functional for keyboard and screen reader users.
-- **Low-Contrast Step Badges:** Rendering soft gray step numbers (`#CBD5E1`) on white backgrounds, violating WCAG AA non-text contrast rules and making step ordering unreadable.
+- **Low-Contrast Step Badges:** Rendering soft gray step numbers (`#CBD5E1`) on white backgrounds, failing SC 1.4.3 text contrast (and SC 1.4.11 for badge outlines) and making step ordering unreadable.
 - **Excessive Copy Wall:** Writing 150+ words of dense body text per step, defeating the purpose of a scannable visual process section.
 - **Broken Connector Lines on Mobile:** Leaving desktop horizontal absolute-positioned connector lines active on mobile viewports, resulting in lines slashing across text blocks.
 
@@ -206,5 +206,5 @@ Row 2: [Badge] -> [Title] -> [Copy] -> [Media]
 - [ ] Horizontal connector tracks hide cleanly or adapt smoothly on mobile viewports (< 768px) without horizontal page overflow.
 - [ ] Mobile responsive stacking maintains a uniform vertical reading sequence across all steps (Badge -> Title -> Body -> Media).
 - [ ] Interactive step switchers utilize semantic tablist/tab panel ARIA attributes or button triggers with `aria-selected` / `aria-current` state management.
-- [ ] All interactive step controls provide at least 44x44px touch targets and visible 2px focus indicators during keyboard navigation.
+- [ ] All interactive step controls provide at least 24x24px targets (44x44px on touch) and visible 2px focus indicators during keyboard navigation.
 - [ ] Copy per step is concise (under 50 words) with clear `<h3>`/`<h4>` semantic heading hierarchy.

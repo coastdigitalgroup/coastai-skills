@@ -70,10 +70,11 @@ standards and provide a robust user experience.
 - **Touch:** Tooltips on touch devices usually require a "tap to toggle"
   behavior or are better replaced by persistent text.
 
-### 3. Handle Content Persistence (WCAG 2.2 SC 1.4.13)
+### 3. Handle Content Persistence (WCAG SC 1.4.13 Content on Hover or Focus)
 
 - **Dismissible:** Provide a way to dismiss the tooltip without moving focus
-  (usually via the `Escape` key).
+  or the pointer (usually a `keydown` listener on `document` that hides the
+  tooltip on `Escape`).
 - **Hoverable:** Ensure the user can move the mouse pointer _over_ the tooltip
   content itself without it disappearing.
 - **Persistent:** The tooltip should remain visible until the hover/focus
@@ -84,22 +85,27 @@ standards and provide a robust user experience.
 - **CSS Anchoring:** For simple layouts, use absolute positioning relative to a
   `position: relative` parent.
 - **Dynamic Positioning:** For complex layouts (scrollable containers, edge
-  detection), use a library like Floating UI or the native CSS Anchor
-  Positioning API (`anchor()`, `position-anchor`). Anchor Positioning reached
-  Baseline in 2026 (Chrome 125+, Firefox 132+, Safari 18.2+), though automatic
-  edge-flipping via `@position-try` requires Safari 18.4+. Provide a Floating
-  UI fallback if you must support older Safari.
+  detection), use the native CSS Anchor Positioning API (`position-anchor`,
+  `position-area`, `position-try-fallbacks: flip-block`) or a library like
+  Floating UI. Anchor positioning shipped in Chromium 125 and Safari 26;
+  confirm current Firefox and Baseline status against your support matrix
+  and keep a Floating UI fallback (behind `@supports (anchor-name: --a)`) if
+  any target browser lacks it.
 - **Safety:** Ensure the tooltip doesn't get cut off by `overflow: hidden` on
-  parent containers.
+  parent containers. Rendering the tooltip with `popover="manual"` and
+  `showPopover()`/`hidePopover()` puts it in the top layer, which escapes
+  overflow clipping and `z-index` stacking.
 
 ## Decision Rules
 
 - **aria-label vs aria-describedby:** Use `aria-label` (on the trigger) if the
   tooltip is the _only_ label for an icon. Use `aria-describedby` if the trigger
   already has a label and the tooltip provides _extra_ info.
-- **CSS-only vs JS-enhanced:** Use CSS-only for simple text tooltips with fixed
-  positions. Use JS for tooltips that need edge detection or "hover-over-content"
-  persistence.
+- **CSS-only vs JS-enhanced:** CSS (`:hover`, `:focus-visible`, anchor
+  positioning) can handle showing and positioning, but CSS alone cannot
+  dismiss on `Escape`, which SC 1.4.13 requires. Always add at least a small
+  JS `Escape` handler; add more JS only for edge detection where anchor
+  positioning is unavailable.
 - **Delay:** Add a short delay (e.g., 300ms) before showing on hover to prevent
   "flicker" during rapid mouse movement.
 

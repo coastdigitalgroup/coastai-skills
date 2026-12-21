@@ -97,8 +97,10 @@ Divide actions into priority tiers:
 
 ### 5. Define Sticky & Scroll Behavior
 
-- **Fixed Header:** Keep the page header visible if actions (like "Save") are
-  needed frequently while scrolling.
+- **Fixed Header:** Keep the page header visible with `position: sticky; top: 0`
+  if actions (like "Save") are needed frequently while scrolling. Set
+  `scroll-padding-top` on `html` to the header's height so anchor jumps and
+  keyboard focus are not hidden underneath it (WCAG 2.2 SC 2.4.11).
 - **Condensing Header:** Shrink the header height or hide breadcrumbs as the
   user scrolls down to maximize content space.
 
@@ -116,12 +118,17 @@ Divide actions into priority tiers:
 ## Constraints
 
 - **Accessibility:** Header titles must use `<h1>`. Breadcrumbs must use `<nav>`
-  with `aria-label="Breadcrumb"`.
+  with `aria-label="Breadcrumb"`, an ordered list of links, and
+  `aria-current="page"` on the final item.
 - **Contrast:** Status badges and actions must meet WCAG AA contrast
   requirements. Action buttons must meet WCAG 2.2 SC 2.5.8 target size
   (minimum 24x24px, 44x44px preferred on mobile sticky bars).
-- **Responsiveness:** Headers must handle long titles gracefully (truncation vs.
-  wrapping).
+- **Responsiveness:** Let long `<h1>` titles wrap (`overflow-wrap: anywhere`
+  for unbroken strings, `text-wrap: balance` for short multi-line titles).
+  Truncate only secondary metadata or breadcrumbs, and when you truncate,
+  keep the full text available (e.g., the full breadcrumb label in the link
+  text, not only in `title`). Below the action-row breakpoint, stack actions
+  under the title instead of letting them overlap it.
 
 ## Common Failure Patterns
 

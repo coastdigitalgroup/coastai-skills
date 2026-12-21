@@ -7,6 +7,10 @@
  * 1. Root container must have [role="tree"]
  * 2. Nodes must have [role="treeitem"]
  * 3. Collapsible branches must have [aria-expanded="true|false"] and contain a [role="group"] container.
+ *
+ * The controller sets the `hidden` attribute on the [role="group"] of every
+ * collapsed branch, so closed subtrees are removed from rendering, keyboard
+ * focus, and the accessibility tree without extra CSS.
  */
 export class AccessibleTreeView {
   /**
@@ -54,6 +58,11 @@ export class AccessibleTreeView {
       if (!hasActive) {
         allItems[0].setAttribute('tabindex', '0');
       }
+
+      // Sync group visibility with each branch's initial aria-expanded
+      allItems.filter((item) => this.isBranch(item)).forEach((item) => {
+        this.setExpanded(item, item.getAttribute('aria-expanded') === 'true', false);
+      });
     }
 
     // 3. Attach keyboard and click listeners (using delegation on root container)
@@ -119,12 +128,22 @@ export class AccessibleTreeView {
    */
   toggleBranch(item) {
     if (!this.isBranch(item)) return;
-
     const isExpanded = item.getAttribute('aria-expanded') === 'true';
-    const nextState = !isExpanded;
-    item.setAttribute('aria-expanded', String(nextState));
+    this.setExpanded(item, !isExpanded);
+  }
 
-    if (this.onToggleCallback) {
+  /**
+   * Sets a branch's expanded state and hides or shows its child group
+   * @param {HTMLElement} item
+   * @param {boolean} nextState
+   * @param {boolean} [notify=true] - Whether to fire onToggle
+   */
+  setExpanded(item, nextState, notify = true) {
+    item.setAttribute('aria-expanded', String(nextState));
+    const group = item.querySelector(':scope > [role="group"]');
+    if (group) group.hidden = !nextState;
+
+    if (notify && this.onToggleCallback) {
       this.onToggleCallback({
         element: item,
         expanded: nextState,
@@ -252,6 +271,8 @@ export class AccessibleTreeView {
       case 'Enter':
       case ' ':
         this.selectItem(item);
+        // For folders, the default action also toggles the expanded state
+        if (this.isBranch(item)) this.toggleBranch(item);
         break;
 
       case 'Home':
@@ -267,16 +288,13 @@ export class AccessibleTreeView {
         break;
 
       case '*':
-        // Asterisk: Expand active node and all siblings at same level
-        if (this.isBranch(item)) {
-          const depthClass = this.getDepth(item);
-          const allSiblingNodes = this.tree.querySelectorAll(`[role="treeitem"]`);
-          allSiblingNodes.forEach(sibling => {
-            if (this.isBranch(sibling) && this.getDepth(sibling) === depthClass) {
-              sibling.setAttribute('aria-expanded', 'true');
-            }
-          });
-        }
+        // Asterisk: expand all sibling branches at the focused node's level
+        // (the treeitems in the same parent group or root list)
+        Array.from(item.parentElement.children).forEach(sibling => {
+          if (sibling.getAttribute('role') === 'treeitem' && this.isBranch(sibling)) {
+            this.setExpanded(sibling, true);
+          }
+        });
         break;
 
       default:

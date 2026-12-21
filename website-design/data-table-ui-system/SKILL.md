@@ -86,7 +86,9 @@ Use zebra-striping or subtle borders to separate rows and reduce "line skipping.
 ### 4. Design for Interactive Data
 
 Define how users manipulate the data:
-- **Sorting:** Add indicators (chevrons) to headers that support sorting.
+- **Sorting:** Make each sortable header's label a `<button>` inside the `<th>`,
+  show a direction indicator (chevron), and set `aria-sort="ascending"` or
+  `"descending"` on the currently sorted `<th>` only.
 - **Row States:** Define Hover, Selected, and Focused states for rows.
 - **Bulk Actions:** If needed, add a checkbox column on the far left.
 
@@ -102,8 +104,9 @@ Handle edge cases in data length:
 
 - **The Scannability Rule:** The first column should always be the most
   important identifier (e.g., Name, ID) to serve as an anchor for the row.
-- **Number Alignment:** If comparing values is the primary task, use
-  monospaced fonts for numbers to keep digits perfectly aligned.
+- **Number Alignment:** If comparing values is the primary task, set
+  `font-variant-numeric: tabular-nums` so digits share a fixed width and
+  stay aligned without switching to a monospaced typeface.
 - **Zebra-Striping vs. Borders:** Use zebra-striping for very wide tables to
   help the eye track horizontally; use borders for shorter, simpler tables.
 - **Action Placement:** Group actions together in the final column or use a

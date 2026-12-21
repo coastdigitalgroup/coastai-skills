@@ -83,13 +83,16 @@ For each piece of content, determine what the reader wants to do *next*.
 
 ### 3. Implement the "In-Flow" Triggers
 
-Integrate CTAs where the reader's interest is peaked.
+Integrate CTAs where the reader's interest is piqued.
 - **Anchor Text CTAs:** Use natural, descriptive links within paragraphs (e.g.,
   "If you're struggling with [Problem], you might find our [Guide] helpful").
 - **Visual "Pattern Breaks":** Insert a distinct block (different background
   color or border) after a key insight that offers a related resource.
 - **The "Slide-In" or "After-Scroll" Trigger:** Show a small, non-intrusive prompt
-  after the user has scrolled 50-70% of the page.
+  after the user has scrolled 50-70% of the page (detect with an
+  `IntersectionObserver` sentinel, not a scroll handler). It must not move
+  focus or cover body text, must have a labeled close `<button>`, and must stay
+  dismissed for the session once closed.
 
 ### 4. Optimize CTA Copy (Micro-Matching)
 
@@ -106,8 +109,8 @@ Verify that the CTAs are helpful rather than disruptive.
 
 - **The 300-Word Rule:** For every 300-500 words of informational content,
   include at least one contextual CTA.
-- **Relevance over Volume:** A single, perfectly matched inline CTA will
-  outperform five generic "Buy Now" buttons.
+- **Relevance over Volume:** A single, well-matched inline CTA usually
+  outperforms several generic "Buy Now" buttons; test before adding more.
 - **Mobile First:** Ensure inline visual CTAs don't break the vertical rhythm
   on small screens.
 - **Natural Language Links:** Anchor text should describe the *value* of the
@@ -147,7 +150,8 @@ Verify that the CTAs are helpful rather than disruptive.
 ## Validation Criteria
 
 - [ ] **Click-Through Rate (CTR):** Measure the percentage of readers who click
-  a contextual CTA. Target: 1-3% for informational pages.
+  a contextual CTA. Target: an increase over the page's
+  pre-change baseline; compare CTR by placement (inline, block, slide-in).
 - [ ] **Scroll Depth to Conversion:** Track if users convert after engaging with
   mid-page CTAs vs. end-of-page CTAs.
 - [ ] **Conversion Quality:** Measure the "Lead-to-Opportunity" rate of leads

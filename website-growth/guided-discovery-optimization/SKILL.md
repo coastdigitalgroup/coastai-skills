@@ -15,7 +15,7 @@ designing and refining interactive experiences—such as product finders,
 recommendation quizzes, and solution builders. It aims to solve "Choice
 Paralysis" by replacing a complex manual search/filter process with a
 structured, conversational sequence that matches user needs to the right
-outcome. This skill directly improves conversion rates, average order value
+outcome. This skill aims to raise conversion rates, average order value
 (AOV), and lead quality by reducing cognitive load and building user
 confidence.
 
@@ -110,13 +110,17 @@ Verify the proposed discovery engine against the heuristics below.
 
 ## Decision Rules
 
-- **The Easy Start:** The first question must have a 95%+ completion rate. If
-  users drop off at step 1, the question is too hard or intrusive.
+- **The Easy Start:** The first question should have the highest completion
+  rate of any step. If step 1 shows a large drop-off relative to later steps,
+  the question is too hard or intrusive.
 - **Value Exchange:** If you ask for an email, it must be *after* providing
   initial value or as a way to "save these results." Never block the first
   question with a lead form.
 - **Visual Answers:** Use images or icons for answers whenever possible to
-  reduce reading time and cognitive load.
+  reduce reading time and cognitive load, always with a visible text label.
+  Mark each question up as a `<fieldset>` with the question in its `<legend>`
+  and answers as native radio buttons (or checkboxes for multi-select), and
+  move focus to the next question's legend or heading after each step.
 - **The Progress Rule:** Always show a progress bar or "Step X of Y" to manage
   user expectations.
 
@@ -147,7 +151,8 @@ Verify the proposed discovery engine against the heuristics below.
 
 ## Validation Criteria
 
-- [ ] **Completion Rate:** (Quiz Finished / Quiz Started) * 100. Target: >70%.
+- [ ] **Completion Rate:** (Quiz Finished / Quiz Started) * 100. Target: an
+  increase over baseline; fix the step with the largest drop first.
 - [ ] **Conversion from Results:** Percentage of users who land on the results page
   and then Add to Cart or Sign Up.
 - [ ] **AOV Lift:** Compare the average order value of "Quiz Users" vs. "Organic

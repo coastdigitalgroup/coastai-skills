@@ -93,7 +93,7 @@ Place internal child elements inside the subgrid container. By default, direct c
 ```
 
 ### 4. Manage Gaps and Padding Optics
-Be aware that subgrid child containers inherit the parent's `gap`. If padding is added to `.card`, the padding boundary extends outside the track lines unless managed carefully with `box-sizing` or explicit margin adjustments.
+Be aware that subgrid child containers inherit the parent's `gap`. If padding, border, or margin is added to `.card`, the browser adds that space to the subgrid's first and last tracks, so the outer tracks grow by the padding amount and the alignment still holds across cards that share the same padding. Cards with different padding values will misalign their first and last rows.
 
 ```css
 .card {
@@ -150,10 +150,10 @@ Wrap subgrid-specific rules inside `@supports (grid-template-rows: subgrid)` or 
 
 ## Constraints
 
-- **Track Span Requirement:** A subgrid container *must* explicitly span two or more tracks in the parent grid (`grid-row: span N` or `grid-column: X / Y`). If a child only spans 1 track, subgrid has no additional tracks to inherit along that axis.
+- **Track Span Requirement:** A subgrid container must explicitly span as many parent tracks as it has child rows or columns (`grid-row: span N` or `grid-column: X / Y`). A grid item spans one track by default, and a subgrid cannot create implicit tracks, so any extra children are placed in its last track and overlap.
 - **Browser Support:** Native CSS Subgrid is supported in all major evergreen browsers (Firefox 71+, Safari 16.0+, Chrome 117+, Edge 117+). Progressive enhancement (`@supports`) must be provided for older clients.
 - **Named Line Scoping:** Named grid lines defined in the parent grid are inherited by the subgrid, but local named lines defined within the subgrid take precedence within the subgrid context.
-- **Fragmented Track Allocation:** When auto-placement is used on a parent grid with subgrid items, parent auto-rows must be sized to accommodate subgrid track spans without collapsing.
+- **Span Must Match Content:** When the number of sections per card varies (an optional badge, a missing price), keep the span fixed at the maximum and leave empty tracks, or assign explicit `grid-row` lines, so every card occupies the same parent tracks.
 
 ---
 
@@ -168,7 +168,7 @@ Wrap subgrid-specific rules inside `@supports (grid-template-rows: subgrid)` or 
 ## Common Failure Patterns
 
 - **Missing `span N` on Subgrid Container:** Defining `grid-template-rows: subgrid` on a child without specifying `grid-row: span 4`, causing the child to collapse into a single track where subgrid cannot function.
-- **Parent Auto-Row Collapsing:** Failing to set explicit auto-row sizes or track definitions on the parent grid, leading to zero-height subgrid tracks.
+- **Mismatched Span Counts:** Giving some cards `grid-row: span 4` and others `span 3` (or letting an optional section shift the remaining ones), so cards stop sharing the same parent tracks and alignment breaks.
 - **Forgetting `@supports` Fallback:** Relying exclusively on `subgrid` syntax without providing a Flexbox fallback, causing broken card layouts in legacy browser engines.
 - **Subgrid Gap Inheritance Shift:** Expecting subgrid containers to ignore parent gap settings. Subgrid inherits parent gap values unless explicitly overridden (`row-gap: 0.5rem`).
 - **DOM Reordering Accessibility Mismatch:** Arbitrarily placing subgrid child elements using `grid-row: 4` or `grid-row: 1` in ways that contradict the logical reading and focus order (`DOM order`) for screen readers and keyboard users.

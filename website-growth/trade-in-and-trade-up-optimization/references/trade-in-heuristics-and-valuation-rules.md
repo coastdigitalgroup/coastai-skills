@@ -54,17 +54,17 @@ To prevent customer dissatisfaction caused by post-inspection price downgrades, 
 ## Part 3: Reverse Logistics & Fraud Prevention Rules
 
 ### 1. Instant Credit Hold vs. Deferred Refund Mechanics
-When allowing instant net pricing at checkout, protect against non-return fraud using automated credit card holds:
+When allowing instant net pricing at checkout, protect against non-return fraud with a saved payment method and an agreed charge-back of the credit. A card authorization hold expires long before a 14 to 21 day trade-in window closes (often after about 7 days for online card payments), so it cannot be relied on here:
 
 - **Step 1:** Charge the net amount (`$499.00`) to the customer's credit card.
-- **Step 2:** Place a temporary pre-authorization hold for the trade-in amount (`$450.00`) on the customer's payment method.
+- **Step 2:** Save the payment method at checkout with explicit, disclosed consent to charge the trade-in credit (`$450.00`) later if the device is not received or fails inspection.
 - **Step 3:** Send automated SMS/Email reminders on Days 5, 10, and 12 following delivery of the new item.
-- **Step 4:** Upon warehouse scan and inspection approval of the old unit within 14 days, release the `$450.00` hold automatically. If the unit is not shipped within 21 days, charge the $450 hold to close the balance.
+- **Step 4:** On warehouse scan and inspection approval of the old unit, close the trade-in with no further charge. If the unit is not shipped within 21 days, notify the customer and then charge the $450 credit as a merchant-initiated transaction under the consent from Step 2.
 
-### 2. Military-Grade Certified Data Wipe Guarantee
-- **Rule:** Every trade-in program involving digital storage (phones, laptops, tablets, smartwatches) must include automated certified data wiping (e.g., Blancco, WhiteCanyon, or DoD 5220.22-M standards).
-- **UX Callout:** Display a lock icon and microcopy in the valuation modal and cart drawer:
-  - 🔒 *"Certified Data Wipe Included: All devices undergo NIST 800-88 compliant hardware data erasure upon receipt."*
+### 2. Certified Data Erasure Guarantee
+- **Rule:** Every trade-in program involving digital storage (phones, laptops, tablets, smartwatches) must include certified data erasure that follows NIST SP 800-88 (for example, using Blancco or WhiteCanyon tools). DoD 5220.22-M overwriting is an outdated reference and is not suited to flash storage.
+- **UX Callout:** Display a lock icon and microcopy in the valuation modal and cart drawer, only if the process meets the stated standard:
+  - *"Certified Data Wipe Included: All devices undergo NIST 800-88 compliant hardware data erasure upon receipt."*
 
 ### 3. Inspection Proof & Dispute Resolution
 - **Rule:** If a warehouse technician determines that a received device is in a lower condition tier than quoted (e.g., quoted as "Flawless" but received with a deep screen crack), the inspection system must automatically generate 2 high-resolution photos highlighting the defect.

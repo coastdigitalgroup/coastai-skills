@@ -82,6 +82,33 @@ Identify a logical starting point for the new view—typically the primary `<h1>
   it's not an interactive element, but ensure interactive elements still show
   focus.
 
+```javascript
+// Run once per route change, after the new view has rendered
+function onRouteRendered(pageTitle) {
+  document.title = `${pageTitle} | Site Name`;
+
+  const announcer = document.getElementById('route-announcer'); // persistent, visually hidden, aria-live="polite"
+  announcer.textContent = ''; // clear so a repeated title is announced again
+  setTimeout(() => { announcer.textContent = `Navigated to ${pageTitle}`; }, 100);
+
+  window.scrollTo(0, 0);
+
+  const heading = document.querySelector('main h1');
+  if (heading) {
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  } else {
+    const main = document.querySelector('main');
+    main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+  }
+}
+```
+
+If focusing the heading already announces the page reliably in your tested
+screen readers, drop the live-region step to avoid the duplicate announcement
+described below.
+
 ### 5. Verify Content Visibility
 Ensure that the element receiving focus is not hidden or obscured by a sticky
 header (use `scroll-margin-top` if necessary).
@@ -124,13 +151,15 @@ header (use `scroll-margin-top` if necessary).
 - **The "Silent Change":** The URL changes and the content swaps, but a screen
   reader user has no idea anything happened because focus stayed on the old
   link or moved to the `body`.
-- **Focusing the Footer:** When the link that was clicked is removed from the
-  DOM, many browsers reset focus to the `body` or the very first element in the
-  footer, forcing the user to tab through the whole page again.
+- **Focus Lost to `body`:** When the link that was clicked is removed from the
+  DOM, focus falls back to `body`. Depending on the browser, the next `Tab`
+  then starts from the top of the document or from wherever the removed link
+  used to be, so the user lands somewhere unpredictable.
 - **Ignoring Scroll Position:** Leaving the user at the bottom of the page
   (where they clicked "Next") when the new content is at the top.
 - **Missing `tabindex="-1"`:** Trying to focus a `<div>` or `<h1>` without
-  setting `tabindex`, which fails in most browsers.
+  setting `tabindex`, which silently does nothing because those elements are
+  not focusable.
 - **Duplicate Announcements:** The screen reader announcing the page title twice
   because both the `aria-live` region and the focused `<h1>` fired.
 

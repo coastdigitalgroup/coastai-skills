@@ -16,7 +16,7 @@ transitional state between "Shopping" and "Buying." While the product page
 generates intent and the checkout closes the deal, the cart is where users
 validate their choices, calculate total costs, and overcome final hesitations.
 By optimizing the cart for transparency, speed, and reassurance, this skill
-directly improves the Checkout Start Rate and reduces Cart Abandonment.
+targets a higher Checkout Start Rate and lower Cart Abandonment.
 
 ## Use Cases
 
@@ -60,7 +60,8 @@ directly improves the Checkout Start Rate and reduces Cart Abandonment.
 ## Workflow
 
 ### 1. Audit for "Total Cost" Transparency
-The #1 reason for cart abandonment is unexpected costs at checkout.
+Extra costs revealed late (shipping, tax, fees) are consistently the top
+abandonment reason in Baymard Institute's checkout surveys.
 - **Shipping Calculator:** Provide a "Zip Code" estimator so users don't have
   to start checkout to see shipping costs.
 - **Progress Bars:** Show "You are $X away from Free Shipping" to encourage
@@ -79,8 +80,11 @@ Make it effortless to move from the cart to the checkout.
 
 ### 3. Streamline Cart Management
 Allow users to modify their intent without leaving the funnel.
-- **Easy Quantity Adjustment:** Use simple +/- buttons rather than dropdowns
-  or manual text inputs.
+- **Easy Quantity Adjustment:** Use +/- `<button>` controls with accessible
+  names that include the product (e.g., `aria-label="Increase quantity of
+  Linen Shirt"`) around a numeric input (`inputmode="numeric"`) so large
+  quantities can still be typed. Announce the updated line total and cart
+  subtotal through a `role="status"` region.
 - **"Save for Later":** Provide a way to move items to a wishlist to prevent
   users from deleting items they might buy later.
 - **Undo Actions:** If a user removes an item, show a temporary "Undo" or
@@ -146,8 +150,8 @@ Verify that the cart serves as a facilitator, not a roadblock.
 
 ## Validation Criteria
 
-- [ ] **Checkout Start Rate:** (Checkout Starts / Add to Carts) * 100. Target
-  improvement: 10-20%.
+- [ ] **Checkout Start Rate:** (Checkout Starts / Add to Carts) * 100. Target:
+  a statistically significant improvement over the pre-change baseline.
 - [ ] **AOV Lift:** Measure if "Free Shipping" progress bars increase the
   average order value.
 - [ ] **Cart Abandonment Rate:** The percentage of users who add items but never

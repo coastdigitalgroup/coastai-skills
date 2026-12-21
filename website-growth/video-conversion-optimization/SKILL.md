@@ -119,8 +119,8 @@ Verify the strategy against the video conversion heuristics.
 - **The "Silent-Start" Rule:** Assume the user has the sound off. The first 10
   seconds must be visually engaging and should include captions or text
   overlays.
-- **Thumbnail > Title:** The thumbnail is the primary driver of play rate. Focus
-  70% of packaging effort on the visual.
+- **Thumbnail > Title:** On-page, the thumbnail (poster image) is usually the
+  main driver of play rate, so test thumbnails before titles.
 - **Contextual Alignment:** If the video is on a Pricing page, it should focus
   on "Value/ROI." If it's on a Homepage, it should focus on "Discovery."
 - **The One-Goal CTA:** A video should only have ONE primary call to action.
@@ -131,8 +131,8 @@ Verify the strategy against the video conversion heuristics.
 ## Constraints
 
 - **Source Quality Ceiling:** Video optimization cannot compensate for fundamentally poor production quality — low-resolution or poorly lit source footage limits achievable results.
-- **Autoplay Restrictions:** iOS and Android restrict autoplay for videos with audio; muted autoplay is the only reliable cross-platform option for background or hero video.
-- **Accessibility Requirement:** Videos with spoken dialogue require captions or a transcript to meet WCAG 2.1 AA standards.
+- **Autoplay Restrictions:** Mobile and desktop browsers block autoplay with sound unless the user has interacted with the site; muted autoplay (`<video autoplay muted playsinline loop>`) is the only reliable cross-browser option for background or hero video. Autoplaying video that runs longer than 5 seconds needs a visible pause control (WCAG 2.2.2), and should not autoplay when `prefers-reduced-motion: reduce` is set.
+- **Accessibility Requirement:** Prerecorded video with speech needs synchronized captions (WCAG 2.2 SC 1.2.2, Level A); a transcript alone does not satisfy it. At Level AA, information shown only visually also needs audio description (SC 1.2.5). Provide a transcript as well for search and skimming.
 
 ## Non-Goals
 
@@ -155,11 +155,13 @@ Verify the strategy against the video conversion heuristics.
 
 ## Validation Criteria
 
-- [ ] **Play Rate Lift:** (Video Plays / Page Views). Target: 10-25% increase by
-  optimizing thumbnails.
+- [ ] **Play Rate Lift:** (Video Plays / Page Views). Record the baseline and
+  A/B test thumbnail variants against it.
 - [ ] **Average Watch Time (AWT):** Measure if re-hooking the intro keeps users
   watching for longer.
 - [ ] **Video-Assisted Conversion Rate:** The CVR of users who watched the video vs.
-  those who did not.
+  those who did not. Watchers self-select (they were already more interested),
+  so confirm the video's causal effect with an A/B test of the page with and
+  without it.
 - [ ] **Drop-off Rate Reduction:** Decreasing the percentage of users who leave in
   the first 5-10 seconds.

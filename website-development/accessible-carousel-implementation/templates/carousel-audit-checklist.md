@@ -16,23 +16,28 @@ standards.
 
 - [ ] All controls (Next/Prev, Dots) are keyboard focusable (`<button>` or
       `tabindex="0"`).
-- [ ] Interactive elements _inside_ off-screen slides are NOT focusable
-      (`tabindex="-1"`).
+- [ ] Button-driven carousels (one slide at a time): off-screen slides carry
+      the `inert` attribute, so nothing inside them is focusable. Free-scrolling
+      scroll-snap carousels leave slides reachable (tabbing scrolls them into
+      view).
 - [ ] The carousel can be operated entirely with the keyboard.
 - [ ] Focus indicators are clearly visible on all controls.
 
 ## 3. Motion & Auto-play
 
-- [ ] If the carousel auto-plays, there is a visible **Pause** button.
+- [ ] If the carousel auto-plays, there is a visible **Pause** button, placed
+      first in the carousel's tab order (WCAG 2.2.2 Pause, Stop, Hide).
 - [ ] Auto-play stops on `mouseenter` (hover) and `focusin` (keyboard focus).
 - [ ] Auto-play remains stopped while focus is inside the carousel.
 - [ ] The carousel respects `prefers-reduced-motion: reduce`.
 
 ## 4. Screen Reader Support
 
-- [ ] A live region (`aria-live="polite"`) announces slide changes.
-- [ ] Off-screen slides are hidden from screen readers (`aria-hidden="true"` or
-      `display: none`).
+- [ ] A live region (`aria-live="polite"`) announces slide changes after user
+      interaction, and is set to `aria-live="off"` while auto-play runs.
+- [ ] In button-driven carousels, off-screen slides are hidden from screen
+      readers via `inert` (not `aria-hidden` alone, which leaves children
+      tabbable).
 - [ ] Controls describe their action (e.g., "Next Slide" instead of just
       "Next").
 

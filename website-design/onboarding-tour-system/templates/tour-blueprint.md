@@ -49,7 +49,7 @@ This semantic structure ensures screen readers can process the modal nature of t
   style="z-index: var(--z-tour-backdrop);">
 </div>
 
-<!-- Tour Card Container -->
+<!-- Tour Card Container (interactive step: non-modal; informational steps use <dialog> + showModal()) -->
 <div
   class="tour-card"
   role="dialog"

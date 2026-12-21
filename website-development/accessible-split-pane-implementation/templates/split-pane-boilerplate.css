@@ -15,7 +15,7 @@
   --splitter-bg: #e2e8f0;
   --splitter-bg-hover: #3b82f6;
   --splitter-bg-active: #2563eb;
-  --splitter-focus-ring: #bfdbfe;
+  --splitter-focus-ring: #1d4ed8;
 }
 
 /* Vertical Split - Left/Right Columns */
@@ -58,6 +58,17 @@
   transition: background-color 0.15s ease-in-out;
 }
 
+/* Widen the pointer hit area to at least 24px (WCAG 2.2 SC 2.5.8) without widening the visible bar */
+.split-pane-splitter::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.split-pane-container.is-horizontal > .split-pane-splitter::before {
+  inset: -8px 0;
+}
+
 .split-pane-container.is-vertical > .split-pane-splitter {
   cursor: col-resize;
   width: var(--splitter-thickness);
@@ -74,17 +85,19 @@
   background-color: var(--splitter-bg-hover);
 }
 
-/* 4. Focus Ring Styling (Essential WCAG AA Compliance) */
+/* 4. Focus Ring Styling (WCAG 2.4.7 Focus Visible).
+   Use outline: box-shadow is removed in forced colors mode. */
 .split-pane-splitter:focus-visible {
-  outline: none;
+  outline: 3px solid var(--splitter-focus-ring);
+  outline-offset: 2px;
   background-color: var(--splitter-bg-active);
-  box-shadow: 0 0 0 3px var(--splitter-focus-ring);
   z-index: 20;
 }
 
 /* 5. Dragging Isolation Safeguard */
-/* If either pane contains an <iframe>, add this class to the container during drag
-   to overlay a transparent mask, preventing the iframe from capturing pointer events */
+/* If a pane contains an <iframe>, place a .split-pane-pane-mask element inside that
+   (position: relative) pane. The JS adds .is-dragging-layout to the container during
+   drag, which shows the mask so the iframe cannot capture pointer events */
 .split-pane-pane-mask {
   display: none;
   position: absolute;
@@ -138,7 +151,7 @@
     border: 1px solid ButtonText;
   }
   .split-pane-splitter:focus-visible {
-    outline: 2px dashed SelectedText;
+    outline: 3px solid Highlight;
     outline-offset: 2px;
   }
 }

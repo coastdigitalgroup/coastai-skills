@@ -1,6 +1,11 @@
 /* ==========================================================================
    CSS Masking & Clipping Production Utility Library
-   https://github.com/website-development/css-masking-and-clipping-implementation
+
+   The -webkit-mask-* declarations below are legacy fallbacks, needed only
+   when the support matrix includes Chromium before 120 or Safari before 15.4.
+   Unprefixed mask-* works in all current engines; delete the -webkit- lines
+   if those older versions are out of scope. When kept, they must come before
+   the standard declarations (as they do here).
    ========================================================================== */
 
 :root {

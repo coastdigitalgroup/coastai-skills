@@ -12,7 +12,7 @@ description:
 
 The FAQ Section Optimization skill provides a rigorous framework for transforming passive, generic, or self-serving FAQ blocks into active conversion engines. On key conversion pages (pricing, product pages, checkouts, landing pages), users who scroll to the FAQ are demonstrating high interest paired with high hesitation—they have unresolved Fears, Uncertainties, and Doubts (FUDs).
 
-This skill optimizes the structural layout, copy-level directness ("the 7-word rule"), accessibility, contextual routing pathways, and search engine visibility (via structured JSON-LD schema) of FAQs. It directly improves **Conversion Rate (CVR)**, **Average Order Value (AOV)**, **Organic Click-Through Rate (CTR)**, and reduces **Pre-Sales Support Ticket Volume**.
+This skill optimizes the structural layout, copy-level directness ("the 7-word rule"), accessibility, contextual routing pathways, and search engine visibility (via structured JSON-LD schema) of FAQs. It targets **Conversion Rate (CVR)** and **Pre-Sales Support Ticket Volume**, and supports organic search by answering real queries in crawlable text.
 
 ## Use Cases
 
@@ -41,7 +41,7 @@ This skill optimizes the structural layout, copy-level directness ("the 7-word r
 1. **Objection-Driven FAQ Audit:** Gap analysis of existing FAQs against actual customer objections and support trends.
 2. **"Objective-Driven" FAQ Copy Spec:** Drafted questions and answers refined for scannability, clarity, and directness.
 3. **Contextual Routing Map:** Design specifications for integrating text links, dynamic help tools, or micro-CTAs within the FAQ answers.
-4. **Structured JSON-LD Schema:** Valid, copy-ready code block to inject the optimized FAQ content into search engines for enhanced SERP real estate.
+4. **Structured JSON-LD Schema (where eligible):** Valid, copy-ready `FAQPage` markup, with a note on whether the site is eligible for FAQ rich results (see Step 5).
 5. **Analytics Event-Tracking Plan:** Specifications for capturing accordion-level interaction events to track user anxiety signals.
 
 ## Workflow
@@ -74,16 +74,16 @@ Apply the **Direct-to-CTA Copywriting Model** to every chosen FAQ.
 Ensure the FAQ section is extremely easy to read, navigate, and interact with across all devices.
 - **The Accordion Pattern:** Use expandable accordion headers to conserve vertical space, prevent page-scrolling fatigue, and make scanning rapid.
 - **Keyboard & Screen Reader Accessibility:**
-  - Ensure headers are semantic `<button>` elements.
-  - Implement proper ARIA attributes (`aria-expanded="true/false"`, `aria-controls="panel-id"`, `role="region"`).
-  - Enable keyboard navigation (Tab to focus, Space or Enter to expand/collapse).
+  - Simplest option: native `<details>`/`<summary>` elements, which are keyboard operable and announce expanded state without ARIA; add the same `name` attribute to each `<details>` only if one-open-at-a-time behavior is wanted.
+  - Custom option: wrap each question in a heading (e.g., `<h3>`) containing a `<button>` with `aria-expanded="true/false"` and `aria-controls="panel-id"`; give panels `role="region"` with `aria-labelledby` only when there are few of them (about six or fewer), to avoid landmark clutter.
+  - Enable keyboard navigation (Tab to focus, Space or Enter to expand/collapse), and keep answer text in the DOM (hidden, not lazy-loaded) so in-page find and search engines can read it.
 - **Layout Position (Proximity Rule):** Place the FAQ section in the lower third of the page, serving as a "safety net" immediately preceding or surrounding the final bottom-of-page CTA.
 
 ### 5. SEO Schema Integration
 
-Translate your approved FAQ copy into structured metadata.
-- Generate a valid `FAQPage` JSON-LD schema containing the exact questions and answers.
-- Inject this schema into the page's `<head>` to enable Google to display rich snippets, enhancing your organic Search Engine Result Page (SERP) real estate and increasing CTR.
+Translate your approved FAQ copy into structured metadata, with realistic expectations.
+- Generate a valid `FAQPage` JSON-LD block containing the exact visible questions and answers (never questions that are not on the page).
+- Since August 2023, Google shows FAQ rich results only for well-known, authoritative government and health sites; most commercial sites will not get the expandable snippet. The markup is harmless and other search and AI systems may read it, but do not promise a CTR lift from it. The bigger SEO value is clear, crawlable question-and-answer text that matches real queries.
 
 ### 6. Intent-Capture Event Tracking
 
@@ -129,7 +129,7 @@ Treat FAQ interactions as behavioral analytics.
 - **The Paragraph Trap (Walls of Text):** Writing 200+ word essays as answers. If an answer requires extensive explanation, provide a 40-word summary in the FAQ and link out to a dedicated documentation or policy page.
 - **The Dead-End Answer:** Providing a complete answer but offering no follow-up link or pathway, breaking the user's scanning momentum and leading them to exit the site.
 - **Keyboard Trap / Accessibility Failure:** Implementing accordions using custom `div` structures with click listeners but no keyboard focus or ARIA attributes, blocking screen readers and keyboard-only users.
-- **Vague & Evasive Language:** Using marketing fluff (e.g., *"We offer world-class, premium security measures"* ) instead of clear, concrete specifications (e.g., *"We are SOC2 Type II certified and host our servers on AWS"* ).
+- **Vague & Evasive Language:** Using marketing fluff (e.g., *"We offer world-class, premium security measures"* ) instead of clear, concrete specifications (e.g., *"We complete an annual SOC 2 Type II audit and host our servers on AWS"* ).
 
 ---
 
@@ -138,4 +138,4 @@ Treat FAQ interactions as behavioral analytics.
 - [ ] **Adjacent CTA Conversion Lift:** Measure the increase in clicks and completions of the primary conversion CTA directly following the FAQ section after optimizing the FAQ content.
 - [ ] **Pre-Sales Support Query Reduction:** Track the volume of pre-sales support tickets, emails, or live-chat queries regarding topics answered in the new FAQ. A drop indicates the site is successfully self-serving answers.
 - [ ] **FAQ Accordion Engagement Rate:** Track click-expand actions. An optimal FAQ section sees high click rates on 2-3 key questions, proving users are actively seeking out reassurance.
-- [ ] **Organic CTR Lift (Google Search Console):** Monitor impressions, average position, and CTR on pages containing the new FAQ schema. An increase in CTR validates that search engines are recognizing and displaying the rich snippet.
+- [ ] **Organic Performance (Google Search Console):** Monitor impressions, queries, and CTR on pages with the new FAQ content. Look for new long-tail question queries the page now ranks for; do not expect FAQ rich results unless the site is an eligible government or health authority. Validate the markup with the Rich Results Test or Schema Markup Validator.

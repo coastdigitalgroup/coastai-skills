@@ -137,8 +137,7 @@ export class DynamicTextTruncator {
   _applyExpand() {
     this.content.classList.add(this.config.expandedClass);
 
-    // Update ARIA attributes
-    this.content.setAttribute('aria-expanded', 'true');
+    // Update ARIA state (aria-expanded belongs on the button only)
     this.trigger.setAttribute('aria-expanded', 'true');
 
     // Update trigger text safely
@@ -159,8 +158,7 @@ export class DynamicTextTruncator {
   _applyCollapse() {
     this.content.classList.remove(this.config.expandedClass);
 
-    // Update ARIA attributes
-    this.content.setAttribute('aria-expanded', 'false');
+    // Update ARIA state (aria-expanded belongs on the button only)
     this.trigger.setAttribute('aria-expanded', 'false');
 
     // Update trigger text safely
@@ -175,7 +173,8 @@ export class DynamicTextTruncator {
 
     // Prevent losing scroll placement context when content collapses upward
     if (this.config.scrollOnCollapse) {
-      this.container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
     }
   }
 

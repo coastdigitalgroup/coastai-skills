@@ -79,6 +79,11 @@ Apply the "Display Typography" rules:
   color or smaller weight to ensure it doesn't compete.
 - **The Unit:** Symbols (%, $) should be slightly smaller than the number to
   prevent them from "breaking" the eye's focus on the value.
+- **Figure Alignment:** Set `font-variant-numeric: tabular-nums` on values that
+  update live or sit in aligned grids so digits do not shift width as they
+  change. Format numbers with `Intl.NumberFormat` (including
+  `notation: "compact"` for "12.4K") so separators and units follow the
+  user's locale.
 
 ### 3. Provide Trend and Comparison Context
 
@@ -123,9 +128,13 @@ Metrics are rarely shown in isolation. Group them using `responsive-grid-system`
 
 ## Constraints
 
-- **Accessibility:** Use `aria-label` to provide the full context (e.g.,
-  "Revenue: 12,000 dollars, up 5% from last month"). Ensure color contrast for
-  trend indicators meets WCAG AA (4.5:1).
+- **Accessibility:** Make the full context available as text (e.g.,
+  "Revenue: 12,000 dollars, up 5% from last month"): keep the label and
+  comparison period visible, and give arrow glyphs a visually hidden text
+  equivalent ("up", "down"). Do not rely on `aria-label` on a plain `<div>` or
+  `<span>`; it is not supported on generic elements and many screen readers
+  ignore it. Trend text must meet 4.5:1 contrast (SC 1.4.3); arrow icons need
+  at least 3:1 (SC 1.4.11).
 - **Responsiveness:** Metric values must never overflow their containers. Use
   fluid typography (CSS `clamp()`) or "shrink-to-fit" logic for very large
   numbers.
@@ -153,4 +162,4 @@ Metrics are rarely shown in isolation. Group them using `responsive-grid-system`
 - [ ] Comparison context (e.g., timeframe) is explicitly stated.
 - [ ] Semantic colors (Green/Red) are used only for valued changes.
 - [ ] Grid layout maintains readability on mobile (no overflows).
-- [ ] Accessibility: full context is available to screen readers via ARIA.
+- [ ] Accessibility: full context (label, value, direction, period) is available to screen readers as text, not only via `aria-label` on generic elements.

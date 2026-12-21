@@ -48,10 +48,10 @@ An iPad Pro with a paired Bluetooth Apple Magic Trackpad:
 | **Tablet (iPad / Galaxy Tab - Touch Only)** | `coarse` | `none` | `coarse` | `none` |
 | **Tablet + Bluetooth Mouse / Magic Keyboard** | `coarse` / `fine`* | `none` / `hover`* | `fine` | `hover` |
 | **Touchscreen Laptop (e.g., Surface Laptop + Trackpad)** | `fine` | `hover` | `coarse`, `fine` | `hover` |
-| **Stylus Tablet (Wacom / Apple Pencil with Hover)** | `fine` | `hover` | `fine` | `hover` |
-| **Smart TV / Gaming Console (Remote / D-Pad)** | `none` | `none` | `none` | `none` |
+| **Stylus-First Device (stylus as primary input)** | Varies (`fine` or `coarse`) | Varies | `fine` | Varies |
+| **Smart TV / Gaming Console (Remote / D-Pad)** | Varies (often `none`) | Varies (often `none`) | Varies | Varies |
 
-*\*Note: OS heuristics vary when switching dynamically between touch and trackpad input.*
+*\*Note: OS heuristics vary when switching dynamically between touch and trackpad input. Stylus, TV, and console browsers report inconsistent values; verify on the target hardware rather than relying on this table. A touch-first tablet with a stylus (for example, iPad with Apple Pencil) still reports its primary pointer as `coarse`.*
 
 ---
 
@@ -60,13 +60,15 @@ An iPad Pro with a paired Bluetooth Apple Magic Trackpad:
 | WCAG Success Criterion | Level | Minimum Dimensions | Rule & Exception Details |
 | :--- | :--- | :--- | :--- |
 | **SC 2.5.8 Target Size (Minimum)** | AA | **24px x 24px** | Target must be at least 24x24 CSS pixels unless undersized target has at least 24px offset circle from adjacent targets, or target is inline within text sentence. |
-| **SC 2.5.5 Target Size (Enhanced)** | AAA | **44px x 44px** | Target size for touch inputs should be at least 44x44 CSS pixels. |
+| **SC 2.5.5 Target Size (Enhanced)** | AAA | **44px x 44px** | Target size for all pointer inputs (not only touch) should be at least 44x44 CSS pixels, with exceptions for equivalent targets, inline targets, user-agent controls, and essential presentation. |
 
 ### Best Practice Protocol for `@media (pointer: coarse)`
 When `pointer: coarse` is active (finger navigation):
 1. **Button & Input Minimum Dimensions:** Set `min-height: 44px` and `min-width: 44px`.
 2. **Hitbox Expansion via Pseudo-Elements:** If visual element must remain small (e.g., a 16px close icon), expand the click region using `::before` or `::after`:
 ```css
+/* For every pointer type, a 16px target still needs either a 24px hitbox or
+   enough spacing for the SC 2.5.8 24px-circle exception */
 .close-icon-btn {
   position: relative;
   width: 16px;

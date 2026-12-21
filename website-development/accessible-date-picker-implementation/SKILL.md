@@ -10,11 +10,11 @@ description:
 
 ## Purpose
 
-The Accessible Date Picker Implementation skill provides a technical protocol for building, auditing, and debugging custom calendar date pickers. Because native `<input type="date">` elements vary widely in visual appearance, browser support, and accessibility features, developers often implement custom date pickers. However, custom date pickers are notoriously difficult to make accessible and are frequently completely unusable for keyboard-only and screen-reader users.
+The Accessible Date Picker Implementation skill provides a technical protocol for building, auditing, and debugging custom calendar date pickers. Because native `<input type="date">` elements vary widely in visual appearance and cannot express rules such as blocked weekends, developers often implement custom date pickers. However, custom date pickers are notoriously difficult to make accessible and are frequently completely unusable for keyboard-only and screen-reader users.
 
 This skill solves:
 1. **Semantic Structure:** Designing a grid layout (`role="grid"`, `role="row"`, `role="gridcell"`) that screen readers can correctly interpret as a calendar.
-2. **Focus Management and Trapping:** Trapping focus inside the calendar dialog when it is opened and restoring focus to the trigger button when it is dismissed.
+2. **Focus Management:** Keeping focus inside the calendar dialog while it is open (natively, via `showModal()`) and restoring focus to the trigger button when it is dismissed.
 3. **Advanced Keyboard Navigation:** Implementing standard keystrokes to let users navigate day-by-day, week-by-week, month-by-month, and year-by-year inside the calendar grid.
 4. **Input Synchronization:** Maintaining real-time bidirectional synchronization between a standard, maskable text input (for manual entry) and the visual calendar overlay.
 5. **Mobile Touch Target Optimization:** Adapting the grid to meet minimum sizing standards for touch interactions without sacrificing semantic grid behavior.
@@ -47,7 +47,7 @@ This skill solves:
 
 1. **Semantic HTML Grid Structure:** A table or CSS-grid container marked with proper roles (`grid`, `row`, `columnheader`, `gridcell`, `button`) that maps days of the week and dates.
 2. **Keyboard-Navigable Controller:** A reusable vanilla JavaScript controller class (`AccessibleDatePicker`) managing focus state, calendar matrix generation, and active selection.
-3. **Focus Trap State Engine:** Utility logic to trap focus inside the calendar dialog (cycling between month navigation buttons and the calendar grid cells).
+3. **Modal Dialog Wiring:** A `<dialog>` opened with `showModal()` so focus stays inside the calendar (month navigation buttons and grid) and Escape closes it.
 4. **Dynamic Screen Reader Announcer:** Event-driven updates to day-button `aria-labels` representing dates in fully spoken formats (e.g., "Monday, October 16, 2023").
 
 ---
@@ -83,14 +83,11 @@ The HTML structure must separate the text input field from the calendar overlay,
     Use MM/DD/YYYY format. You can also open the calendar with the Choose date button and navigate it using arrow keys.
   </span>
 
-  <!-- Calendar Dialog (Initially Hidden) -->
-  <div
+  <!-- Calendar Dialog: native <dialog>, opened with showModal() -->
+  <dialog
     id="calendar-dialog"
     class="calendar-dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Calendar date selector"
-    hidden
+    aria-label="Choose departure date"
   >
     <!-- Live region for screen reader announcements on navigation -->
     <div class="visually-hidden" aria-live="polite" id="calendar-live-region"></div>
@@ -98,7 +95,7 @@ The HTML structure must separate the text input field from the calendar overlay,
     <!-- Calendar Controls -->
     <div class="calendar-header">
       <button type="button" class="btn-prev-month" aria-label="Previous month">‹</button>
-      <h2 id="calendar-month-year" aria-live="assertive" aria-atomic="true">October 2023</h2>
+      <h2 id="calendar-month-year" aria-live="polite" aria-atomic="true">October 2023</h2>
       <button type="button" class="btn-next-month" aria-label="Next month">›</button>
     </div>
 
@@ -119,17 +116,17 @@ The HTML structure must separate the text input field from the calendar overlay,
         <!-- Rendered dynamically by Javascript -->
       </tbody>
     </table>
-  </div>
+  </dialog>
 </div>
 ```
 
-### 2. Implement the Focus Trap & Roving Tabindex
+### 2. Implement Modal Behavior & Roving Tabindex
 
 To satisfy WCAG requirements:
-- **Toggling Overlay:** When the calendar dialog is opened, set `aria-expanded="true"` on the toggle button, remove the `hidden` attribute from the dialog, and focus the currently selected date (or today's date if empty).
+- **Toggling Overlay:** When the calendar opens, call `dialog.showModal()`, set `aria-expanded="true"` on the toggle button, then focus the currently selected date (or today's date if empty).
 - **Roving Tabindex:** Only **one** day inside the calendar grid should be focusable (`tabindex="0"`) at any given time. All other day buttons must have `tabindex="-1"`. This allows screen reader and keyboard users to enter the grid via `Tab`, navigate around using arrow keys without tabbing through 31 separate cells, and leave the grid via `Tab`.
-- **Keyboard Trap:** Listen for the `keydown` event on the dialog. Prevent focus from leaving the dialog container. Tabbing past the last interactive element (Next Month button or focused day) wraps focus back to the first interactive element (Previous Month button).
-- **Dismissal:** Pressing `Escape` or selecting a date must immediately hide the dialog, set `aria-expanded="false"`, and restore focus to the toggle button.
+- **Focus Containment:** `showModal()` makes the rest of the page inert, so `Tab` cannot reach background content and no manual Tab-wrapping script is needed (see `accessible-modal-dialog`). Only a custom `role="dialog"` fallback needs a hand-written trap.
+- **Dismissal:** Pressing `Escape` (handled natively via the dialog's `cancel` event) or selecting a date must close the dialog, set `aria-expanded="false"` in the `close` handler, and restore focus to the toggle button.
 
 ### 3. Master the Keyboard Navigation Logic
 
@@ -202,10 +199,11 @@ function handleGridKeyDown(event, currentDate) {
 
 ### 4. Spoken Context for Screen Readers
 
-A bare number like "16" lacks sufficient descriptive context when read aloud by screen readers. Every selectable day button must be styled with dynamic labels.
-- Set `aria-label` to the full formatted date name: `<button tabindex="-1" role="gridcell" aria-label="Monday, October 16, 2023">16</button>`.
-- Set `aria-selected="true"` only on the button that matches the input's current active date.
-- For disabled dates (out of range or holidays), set `aria-disabled="true"` or `disabled` and ensure the `aria-label` announces "Unavailable" or "Disabled" (e.g., "Saturday, October 14, 2023, Unavailable").
+A bare number like "16" lacks sufficient descriptive context when read aloud by screen readers. Every selectable day button must carry a full spoken label.
+- Render each day as `<td><button type="button" tabindex="-1" aria-label="Monday, October 16, 2023">16</button></td>`. The `<td>` keeps its implicit `gridcell` role; never put `role="gridcell"` on the button, which strips its button semantics.
+- Set `aria-selected="true"` on the `<td>` that matches the input's current date (`aria-selected` is not valid on a button), and `aria-current="date"` on today's button.
+- For disabled dates (out of range or holidays), use `aria-disabled="true"`, not the `disabled` attribute, so arrow keys can still land on the date and the user hears why it cannot be chosen; append "unavailable" to the `aria-label` (e.g., "Saturday, October 14, 2023, unavailable") and ignore activation in the click/Enter handler.
+- Generate labels with `Intl.DateTimeFormat(locale, { dateStyle: 'full' })` rather than hand-built strings, and take the first day of the week from the locale.
 
 ### 5. Input Synchronization and Robust Parsing
 
@@ -231,7 +229,7 @@ Manual typing must never go out of sync with the visual calendar.
 
 - **Accessibility Rules:**
   - Standard buttons (`<button type="button">`) must be used inside cells to trigger selection. Divs with clicks will be skipped by keyboards and speech command tools.
-  - The calendar container must use `role="dialog"` or `role="grid"` combined with `aria-modal="true"`.
+  - The calendar container must be a modal dialog (`<dialog>` opened with `showModal()`, or `role="dialog"` with `aria-modal="true"`) containing a `role="grid"` table. `aria-modal` is not valid on a grid.
   - Contrasts for grid cells, active focus states, and calendar header navigation elements must meet a minimum ratio of 4.5:1.
 - **Pointer Targets:** Grid cells must maintain a minimum bounding size of `44px x 44px` (or `40px` with generous margins) on mobile viewports to prevent click/tap collisions.
 - **Form Submission:** Ensure toggle buttons inside forms have `type="button"` explicitly set. A button without a type defaults to `type="submit"`, causing the form to submit whenever a user tries to open the calendar!

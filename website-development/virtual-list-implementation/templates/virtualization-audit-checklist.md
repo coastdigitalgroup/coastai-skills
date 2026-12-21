@@ -7,7 +7,7 @@ Use this checklist to audit any virtualized list or grid implementation to ensur
 ## 1. Performance & Rendering Pipeline
 - [ ] **Constant DOM Node Count:** In the DevTools **Elements** panel, verify that the total count of rendered list-item elements remains constant while scrolling from top to bottom (only item properties or innerHTML change).
 - [ ] **GPU Compositor Elevation:** Ensure active virtual items utilize `transform: translateY()` or `transform: translate3d()` for positioning instead of traditional `top`/`left` properties.
-- [ ] **will-change Hints:** Verify that virtual items have `will-change: transform` declared in CSS to minimize browser repaint cycles.
+- [ ] **will-change Hints:** Verify `will-change: transform` is limited to the translated content container (if used at all), not declared on every virtual item.
 - [ ] **Layout Containment:** Confirm the scrollable viewport container has `contain: layout size style` or `contain: content` declared to avoid global reflows when items update.
 - [ ] **Coalesced DOM Updates:** Verify that scroll event triggers are throttled and batch-written inside `requestAnimationFrame()` calls rather than running layout-thrashing code immediately.
 - [ ] **Passive Event Listeners:** Confirm that the scroll event listener is registered as `passive`:
@@ -40,6 +40,6 @@ Use this checklist to audit any virtualized list or grid implementation to ensur
 ---
 
 ## 4. Mobile & Touch Integration
-- [ ] **Touch Inertia:** Confirm local scroll containers have `-webkit-overflow-scrolling: touch` declared to ensure fluid inertial scrolling on iOS devices.
+- [ ] **Touch Inertia:** Confirm inertial scrolling works on a real iOS device; no `-webkit-overflow-scrolling` declaration is needed on iOS 13+.
 - [ ] **Dynamic Virtual Height Resize:** On mobile browsers, test scrolling with virtual keyboards popping up. Verify the container recalculates its active heights correctly.
 - [ ] **Minimum Touch Targets:** Verify interactive elements within virtualized items are at least 44x44px (WCAG 2.1 Pointer Target Spacing).

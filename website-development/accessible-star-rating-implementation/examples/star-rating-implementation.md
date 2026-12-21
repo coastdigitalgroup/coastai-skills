@@ -51,12 +51,13 @@ We fill every label that has a checked input as a subsequent sibling (via `~`) o
   gap: 4px;
 }
 
-/* Hide radio but keep it accessible */
+/* Hide radio but keep it accessible (never display: none) */
 .star-group input {
   position: absolute;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
 }
 
 .star-group label {
@@ -91,14 +92,16 @@ We fill every label that has a checked input as a subsequent sibling (via `~`) o
   stroke: #d97706;
 }
 
-/* ACCESSIBLE FOCUS */
-.star-group input:focus-visible + label {
-  outline: 2px solid #2563eb;
-  outline-offset: 4px;
+/* ACCESSIBLE FOCUS: the input follows its label, so `input + label` would
+   target the NEXT star. Draw the ring on the label that precedes the focused input. */
+.star-group label:has(+ input:focus-visible) {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
 }
 ```
 
 ### Key Benefits
 1.  **Correct Keyboard Nav:** Right Arrow increases the rating, Left Arrow decreases it.
 2.  **No "Hack" Layouts:** No `row-reverse` required.
-3.  **High Contrast:** Uses colors that meet WCAG AA requirements for non-text contrast.
+3.  **High Contrast:** Uses colors that meet the WCAG 2.2 SC 1.4.11 Non-text Contrast minimum of 3:1, and filled stars differ from empty ones by shape (solid vs. outline), not by color alone.
+4.  **No Extra Announcements:** Screen readers already announce the checked radio and its position ("3 Stars, radio button, checked, 3 of 5"), so no `aria-live` region is needed.

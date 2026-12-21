@@ -25,7 +25,7 @@ Use this audit checklist when implementing, reviewing, or debugging custom web f
 
 - [ ] **Fallback Font Metric Overrides:** Are fallback `@font-face` declarations configured with `size-adjust`, `ascent-override`, `descent-override`, and `line-gap-override` to match custom font metrics?
 - [ ] **Root State Markers:** Does the application toggle CSS classes on `<html>` or `<body>` (`.fonts-loading`, `.fonts-loaded`, `.fonts-failed`) to control style transitions?
-- [ ] **Flash of Invisible Text (FOIT) Avoidance:** Is `font-display: swap` set on custom font declarations to guarantee text remains readable during initial download?
+- [ ] **Flash of Invisible Text (FOIT) Avoidance:** Is `font-display` chosen deliberately so text stays readable during download: `swap` (with a metric-matched fallback, since the late swap shifts layout) or `optional` (no late swap, the zero-shift choice for body text)?
 
 ---
 

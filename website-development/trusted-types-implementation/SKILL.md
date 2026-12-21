@@ -1,6 +1,6 @@
 ---
 name: trusted-types-implementation
-description: Secure web applications against DOM-based Cross-Site Scripting (DOM XSS) using W3C Trusted Types API, Content Security Policy (CSP) rules, policy sanitization wrappers, and fallback polyfills.
+description: Secure web applications against DOM-based Cross-Site Scripting (DOM XSS) using the W3C Trusted Types API, Content Security Policy (CSP) enforcement, sanitizing policies, and feature-detected fallbacks for browsers without support.
 ---
 
 # Trusted Types Implementation
@@ -11,7 +11,7 @@ The Trusted Types Implementation skill provides a technical protocol, client-sid
 
 DOM XSS occurs when user-controlled data reaches dangerous DOM "sinks" (such as `element.innerHTML`, `element.outerHTML`, `document.write()`, `script.src`, or `eval()`) without proper sanitization. The W3C Trusted Types API locks down these injection sinks at the browser engine level, requiring strings to be wrapped in typed objects (`TrustedHTML`, `TrustedScript`, `TrustedScriptURL`) created through explicit, auditable security policies.
 
-This skill enables frontend developers to enforce Trusted Types policies, configure Content Security Policy (CSP) response headers, integrate sanitization libraries like DOMPurify, handle legacy third-party script sinks, and implement polyfills for cross-browser resilience.
+This skill enables frontend developers to enforce Trusted Types policies, configure Content Security Policy (CSP) response headers, integrate sanitization libraries like DOMPurify, handle legacy third-party script sinks, and degrade safely in browsers without Trusted Types.
 
 ---
 
@@ -35,10 +35,10 @@ This skill enables frontend developers to enforce Trusted Types policies, config
 
 ## Inputs
 
-1. **DOM Sink Inventory:** An audit of all assignments to sensitive DOM properties (`innerHTML`, `outerHTML`, `src`, `href`, `insertAdjacentHTML`).
+1. **DOM Sink Inventory:** An audit of all assignments to sensitive DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `iframe.srcdoc`, `script.src`, `script.text`, `new Worker()`, string `setTimeout`, `javascript:` URLs).
 2. **CSP Header Configuration:** HTTP response headers controlling policy execution, such as `Content-Security-Policy: require-trusted-types-for 'script'; trusted-types default app-policy;`.
 3. **Sanitization Engine:** A trusted client-side sanitization library (e.g., DOMPurify) or custom policy rules.
-4. **Browser Runtime Context:** Window context supporting `window.trustedTypes` or a polyfill runtime (`trusted-types/dist/es6/index.js`).
+4. **Browser Runtime Context:** Whether target browsers expose `window.trustedTypes`, and whether a fallback (a no-op "tinyfill" or the W3C `trusted-types` npm polyfill) is needed.
 
 ---
 
@@ -47,7 +47,7 @@ This skill enables frontend developers to enforce Trusted Types policies, config
 1. **Trusted Types Policy Registry:** Modular JavaScript policy manager registering policies (`trustedTypes.createPolicy(...)`) for HTML, Script, and ScriptURL sanitization.
 2. **Typed DOM Sink Assignments:** Safe DOM mutations replacing raw strings with `policy.createHTML()`, `policy.createScript()`, or `policy.createScriptURL()`.
 3. **Default Policy Fallback:** A safety net `default` policy for catching un-migrated third-party DOM sink mutations or legacy code.
-4. **Polyfilled Browser Fallback:** Cross-browser support layer ensuring non-supporting browsers fall back smoothly without breaking functionality.
+4. **Feature-Detected Fallback:** Code paths that still run the sanitizer in browsers without Trusted Types, so protection does not silently disappear where enforcement is unavailable.
 
 ---
 
@@ -55,18 +55,21 @@ This skill enables frontend developers to enforce Trusted Types policies, config
 
 ### 1. Identify and Categorize DOM Injection Sinks
 Map all codebase locations where string values are passed into DOM sinks:
-- **`TrustedHTML` Sinks:** `element.innerHTML`, `element.outerHTML`, `element.insertAdjacentHTML`, `document.write()`, `document.writeln()`, `shadowRoot.innerHTML`.
-- **`TrustedScript` Sinks:** `<script>` element text, `eval()`, `setTimeout(string)`, `setInterval(string)`, `new Function(string)`.
-- **`TrustedScriptURL` Sinks:** `HTMLScriptElement.src`, `Worker.src`, `SharedWorker.src`, `ServiceWorkerContainer.register()`.
+- **`TrustedHTML` Sinks:** `element.innerHTML`, `element.outerHTML`, `element.insertAdjacentHTML()`, `iframe.srcdoc`, `document.write()`, `document.writeln()`, `shadowRoot.innerHTML`, `DOMParser.parseFromString()`, `Range.createContextualFragment()`, `setHTMLUnsafe()`.
+- **`TrustedScript` Sinks:** `<script>` element `text`/`textContent`/`innerText`, inline event-handler attributes set via `setAttribute('on…')`, `eval()`, `setTimeout(string)`, `setInterval(string)`, `new Function(string)`, and navigation to `javascript:` URLs (blocked unless a `default` policy's `createScript` allows them).
+- **`TrustedScriptURL` Sinks:** `HTMLScriptElement.src`, `new Worker(url)`, `new SharedWorker(url)`, `importScripts()`, `ServiceWorkerContainer.register()`.
+
+Where supported, `element.setHTML()` from the HTML Sanitizer API is a safe sink that sanitizes internally and does not require a `TrustedHTML` value; check current support before relying on it.
 
 ### 2. Configure Content Security Policy (CSP)
 Enable Trusted Types enforcement at the HTTP response header level:
 ```http
 Content-Security-Policy: require-trusted-types-for 'script'; trusted-types app-html-policy app-script-policy default;
 ```
-For testing without breaking production, use report-only mode:
+For testing without breaking production, use report-only mode first and fix every reported violation before enforcing. `report-uri` is deprecated in favor of `report-to` with a `Reporting-Endpoints` header; send both during the transition:
 ```http
-Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types app-html-policy default; report-uri /api/csp-report;
+Reporting-Endpoints: csp="/api/csp-report"
+Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types app-html-policy app-script-policy default; report-to csp; report-uri /api/csp-report;
 ```
 
 ### 3. Build and Register Trusted Types Policies
@@ -101,13 +104,16 @@ Refactor raw string assignments to use the registered policies:
 // BEFORE (Vulnerable to DOM XSS)
 container.innerHTML = userInput;
 
-// AFTER (Secure with Trusted Types)
-const safeHTML = htmlPolicy.createHTML(userInput);
-container.innerHTML = safeHTML;
+// AFTER (Secure with Trusted Types; still sanitized where Trusted Types is unavailable)
+container.innerHTML = htmlPolicy
+  ? htmlPolicy.createHTML(userInput)
+  : DOMPurify.sanitize(userInput);
 ```
 
+Prefer non-sink APIs where no markup is needed: `textContent`, `createElement`, and `setAttribute` for non-event attributes never require a policy.
+
 ### 5. Establish a `default` Policy Fallback
-Create a `default` policy to handle legacy scripts or vendor libraries that perform un-wrapped string assignments.
+Create a `default` policy to handle legacy scripts or vendor libraries that perform un-wrapped string assignments. Each callback also receives the sink name (e.g. `'Element innerHTML'`) as its third argument, which makes violation logging actionable. Treat the `default` policy as a migration aid, not the end state.
 
 ```javascript
 if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
@@ -140,9 +146,9 @@ if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
 
 ## Constraints
 
-- **Browser Support:** Native support in Chromium browsers (Chrome, Edge, Opera 83+). Safari and Firefox require a lightweight polyfill (e.g., `trusted-types` npm package) to prevent `TypeError` when accessing `window.trustedTypes`.
+- **Browser Support:** Chromium has supported Trusted Types since Chrome 83; Safari (26+) and Firefox shipped support in 2025 releases. Verify current support for your audience. Always feature-detect (`window.trustedTypes?.createPolicy`) so older browsers do not throw, and keep sanitizing in those browsers because they do not enforce the CSP directive.
 - **Policy Creation Limits:** CSP `trusted-types` directives limit which policy names can be created. Attempting to create an unlisted policy throws a `TypeError`.
-- **Performance Overhead:** Ensure policy callbacks (especially `DOMPurify.sanitize`) execute in under 1ms for frequent DOM updates. Avoid re-sanitizing static HTML strings.
+- **Performance Overhead:** Sanitization cost grows with input size; profile policy callbacks (especially `DOMPurify.sanitize`) on hot paths, avoid re-sanitizing static HTML strings, and prefer `textContent` or DOM construction for frequent updates.
 
 ---
 
@@ -178,6 +184,9 @@ if (window.trustedTypes && !window.trustedTypes.defaultPolicy) {
 - Pass an unauthorized external domain URL to `scriptUrlPolicy.createScriptURL('https://evil.com/payload.js')`.
 - Verify the policy throws a `TypeError` and prevents script element creation.
 
-### 4. Polyfill Verification
-- Test in Firefox or Safari with the Trusted Types polyfill loaded.
-- Verify `window.trustedTypes` exists, policies build properly, and DOM assignments operate seamlessly without exceptions.
+### 4. Fallback Verification
+- Test in a browser without Trusted Types (or with `window.trustedTypes` deleted in a test harness).
+- Verify no exceptions are thrown and that the `<img src=x onerror=alert(1)>` payload is still neutralized by the sanitizer fallback.
+
+### 5. Report-Only Rollout Check
+- Run the report-only header in production traffic and confirm the violation reports reach zero (or only known, triaged sinks) before switching to the enforcing header.

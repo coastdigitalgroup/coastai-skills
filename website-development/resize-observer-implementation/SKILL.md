@@ -96,7 +96,7 @@ function getElementDimensions(entry, boxType = 'border-box') {
 
 ### 3. Batch Callback Execution with `requestAnimationFrame`
 
-To avoid triggering `ResizeObserver loop completed with undelivered notifications` errors, **never mutate the observed element's style or dimensions synchronously inside the observer callback**. Always schedule DOM mutations in a `requestAnimationFrame()` frame boundary.
+To avoid triggering `ResizeObserver loop completed with undelivered notifications` errors, **never mutate the observed element's style or dimensions synchronously inside the observer callback**. Always schedule DOM mutations in a `requestAnimationFrame()` frame boundary. The trade-off is that the mutation lands one frame later; if that causes a visible flash, mutate synchronously but only when the computed value actually changed, so the second notification is a no-op.
 
 ```javascript
 let rafId = null;
@@ -179,7 +179,7 @@ export const resizeManager = new SharedResizeObserver();
 
 ### 5. Render Crisp Canvas Graphics via Device Pixel Scaling
 
-When rendering graphics on `<canvas>`, match the internal canvas pixel buffer directly to physical device pixels using `'device-pixel-content-box'`. Fall back to `window.devicePixelRatio` if the box option is unsupported.
+When rendering graphics on `<canvas>`, match the internal canvas pixel buffer directly to physical device pixels using `'device-pixel-content-box'`. Fall back to `window.devicePixelRatio` if the box option is unsupported. Safari did not support this box value at the time of writing, and `observe()` throws a `TypeError` for an unknown `box` value, so wrap the call in `try...catch` and retry with `{ box: 'content-box' }`.
 
 ```javascript
 function observeCanvasSharpness(canvasElement, renderFn, signal) {
@@ -235,7 +235,7 @@ function observeCanvasSharpness(canvasElement, renderFn, signal) {
 
 ## Common Failure Patterns
 
-- **The Infinite Resize Loop Error:** Changing inline styles on the observed element in response to resize events without wrapping mutations in `requestAnimationFrame()` or adding dimension checks, causing `ResizeObserver loop limit exceeded`.
+- **The Infinite Resize Loop Error:** Changing inline styles on the observed element in response to resize events without wrapping mutations in `requestAnimationFrame()` or adding dimension checks, causing the `ResizeObserver loop completed with undelivered notifications` error (older Chrome reported it as `ResizeObserver loop limit exceeded`).
 - **Blurry Canvas Graphics:** Setting `<canvas>` width/height attributes equal to CSS logical pixels (`rect.width`) instead of device pixels (`rect.width * devicePixelRatio` or `devicePixelContentBoxSize`), resulting in fuzzy graphics on Retina/High-DPI displays.
 - **Memory Leaks from Abandoned Observers:** Calling `observer.observe(element)` in Single Page Applications (React, Vue, Svelte) without invoking `observer.unobserve(element)` or `observer.disconnect()` when components unmount.
 - **Reading Deprecated Scalar Properties:** Accessing `entry.contentBoxSize.inlineSize` instead of `entry.contentBoxSize[0].inlineSize`, causing `undefined` evaluation on modern Chrome, Firefox, and Safari engines.
@@ -245,6 +245,6 @@ function observeCanvasSharpness(canvasElement, renderFn, signal) {
 
 - [ ] **Loop Error Inspection:** Open browser DevTools Console during rapid window resizing or component expansion and confirm zero `ResizeObserver loop completed with undelivered notifications` or `ResizeObserver loop limit exceeded` warnings appear.
 - [ ] **Frame-Batch Verification:** Record a Performance profile in Chrome DevTools during layout resizing. Confirm that `ResizeObserver` callbacks do not trigger layout thrashing (interleaved recalculate style / layout tasks in the same frame).
-- [ ] **Teardown Verification:** Unmount or remove observed elements from the DOM and inspect `resizeManager.callbacks` or call `getEventListeners` in DevTools to confirm no stale references persist.
+- [ ] **Teardown Verification:** Mount and unmount the observing component repeatedly, take a Memory heap snapshot, and filter for "Detached" elements to confirm no unmounted targets or their callbacks are retained.
 - [ ] **HiDPI Sharpness Verification:** Test `<canvas>` rendering on a display with `devicePixelRatio > 1` (e.g. 2x Retina). Verify that canvas lines and text render crisp without sub-pixel blur.
 - [ ] **Display Hidden Resilience:** Toggle CSS `display: none` on the observed element and confirm the callback handles `0x0` dimensions without throwing runtime exceptions.

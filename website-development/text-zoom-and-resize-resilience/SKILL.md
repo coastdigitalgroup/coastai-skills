@@ -1,7 +1,7 @@
 ---
 name: text-zoom-and-resize-resilience
 description:
-  Build, audit, and debug frontend web layouts to ensure absolute visual resilience to browser page zooming (up to 400%) and system default text resizing (up to 200%) in compliance with WCAG 2.1 AA.
+  Build, audit, and debug web layouts so they survive browser page zoom (up to 400%) and default text-size changes (up to 200%) without clipping, overlap, or horizontal scrolling, meeting WCAG 2.2 AA 1.4.4, 1.4.10, and 1.4.12.
 ---
 
 # Text Zoom and Resize Resilience
@@ -10,7 +10,7 @@ description:
 
 The Text Zoom and Resize Resilience skill provides a comprehensive technical protocol, standard patterns, and debugging guidelines for building layouts that withstand browser page zooming (up to 400%) and system/browser default font resizing (up to 200%).
 
-This is critical for complying with **WCAG 2.1 AA Success Criterion 1.4.4 (Resize Text)** and **Success Criterion 1.4.10 (Reflow)**. The core engineering problem is preventing layout breakage, visual overlap, truncation (unreadable clipped text), and double-scrollbars when text size increases independently of the viewport, or when the entire page is reflowed at high zoom levels.
+This is critical for complying with **WCAG 2.2 Success Criterion 1.4.4 Resize Text (AA)**, **1.4.10 Reflow (AA)**, and **1.4.12 Text Spacing (AA)**. The core engineering problem is preventing layout breakage, visual overlap, truncation (unreadable clipped text), and double-scrollbars when text size increases independently of the viewport, or when the entire page is reflowed at high zoom levels.
 
 ---
 
@@ -27,8 +27,8 @@ This is critical for complying with **WCAG 2.1 AA Success Criterion 1.4.4 (Resiz
 ## When NOT to Use
 
 - **Images of Text (Logos / Diagrams):** While images of text are generally discouraged by WCAG, they do not reflow; instead, they scale proportionally. Use SVG or high-density raster images instead of styling HTML layout constraints.
-- **Canvas-based Interactive Graphics / WebGL / Games:** Canvas-based rendering handles scaling differently, and standard CSS text-zoom constraints do not apply. Accessibility is handled through off-screen fallbacks or standard canvas aria landmarks.
-- **Video Players and Audio Controllers:** Native media elements are excluded from some of the text-resize reflow rules, provided they have alternative accessible controls or responsive media controls.
+- **Canvas-based Interactive Graphics / WebGL / Games:** Canvas text does not respond to CSS text sizing. Accessibility is handled through DOM-based fallback content and HTML overlays for any UI text, which this skill does still cover.
+- **Captions and Images of Text:** WCAG 1.4.4 exempts captions and images of text from the 200% requirement. Custom media-player controls built in HTML are not exempt and must still resize and reflow.
 
 ---
 
@@ -98,9 +98,9 @@ Breakpoints written in `px` do not scale with text-only resizing, meaning that a
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA 1.4.4):** Users must be able to resize text up to 200% without loss of content or functionality, and without horizontal scrolling on a 320px screen equivalent (Reflow 1.4.10).
+- **Accessibility (WCAG 2.2 AA):** Text must resize up to 200% without loss of content or functionality (1.4.4); content must reflow at a 320 CSS px wide viewport without two-dimensional scrolling, except content that needs a two-dimensional layout such as maps, data tables, and diagrams (1.4.10); and nothing may break when users override line height to 1.5, paragraph spacing to 2em, letter spacing to 0.12em, and word spacing to 0.16em (1.4.12).
 - **No Text Truncation:** Text must never be truncated via `text-overflow: ellipsis` or clipped by `overflow: hidden` unless there is an accessible way to reveal the full content (e.g., an expandable disclosure toggle).
-- **Browser Compatibility:** Standard CSS variables and grid-auto layouts work across all modern evergreen browsers. `scrollbar-width` and standard scroll behaviors should be verified across Chromium, Safari, and Firefox.
+- **Browser Differences:** Chromium and Safari scale `em`/`rem` media queries from the user's default font size; Firefox "Zoom Text Only" and Safari text-size settings change text without changing CSS pixel width, so verify in Chromium, Firefox, and Safari.
 
 ---
 
@@ -118,14 +118,15 @@ Breakpoints written in `px` do not scale with text-only resizing, meaning that a
 - **The Visual Overlap:** Using hardcoded container heights (`height: 300px`) combined with `position: absolute` elements. When text scales up, sentences spill out of their containing box and overlay adjacent items.
 - **The "Desktop Trap" under Zoom:** Media queries declared in `px` instead of `em`. When a user scales text up, the page layout does not shift to a tablet/mobile column layout, causing text to squish into microscopic, unreadable columns.
 - **The Infinite Horizontal Scrollbar:** Setting fixed container widths on inner layout blocks. At 400% zoom, the horizontal scrollbar triggers, violating WCAG Reflow guidelines which mandate vertical-only scrolling at that zoom level.
-- **Unitless 100% clamp override:** Writing dynamic clamps such as `font-size: clamp(12px, 4vw, 24px)`. These static pixels and pure viewport factors completely ignore browser text size adjustments.
+- **Pixel-and-Viewport Clamp:** Writing clamps such as `font-size: clamp(12px, 4vw, 24px)`. Neither `px` nor `vw` responds to the browser's default font-size setting, so text never grows for users who rely on it.
+- **Fixed-Height Text Spacing Failure:** Buttons or badges with a fixed `height` and `overflow: hidden` clip their labels when a user stylesheet applies the 1.4.12 spacing overrides.
 
 ---
 
 ## Validation Criteria
 
 ### 1. Browser Font Size Scale Test (System Resize)
-- [ ] In Google Chrome, go to **Settings > Appearance > Font Size** and set it to "Very Large" (or customize custom font size to `32px` - equivalent to 200%).
+- [ ] In Google Chrome, go to **Settings > Appearance > Customize fonts** and set the font size to `32` (200% of the 16px default). The "Very Large" preset is only 24px (150%) and is not a 200% test.
 - [ ] Open the page in a new window at **100% page zoom**.
 - [ ] Verify that all text has enlarged to twice its size, but layouts remain perfectly aligned, with zero text clipping, overlapping, or truncation.
 - [ ] Confirm no horizontal scrollbar was introduced on standard desktop screen sizes.
@@ -135,7 +136,11 @@ Breakpoints written in `px` do not scale with text-only resizing, meaning that a
 - [ ] Use `Cmd +` (or `Ctrl +`) to zoom the page scale up to **400%**.
 - [ ] This mimics a viewport of **320px** wide at 100%.
 - [ ] Verify that the page reflows entirely into a single vertical column.
-- [ ] Verify that all content remains readable and accessible without requiring horizontal scrolling (except for images, maps, or complex tables which are naturally exempt).
+- [ ] Verify that all content remains readable and accessible without requiring horizontal scrolling (except content that needs a two-dimensional layout, such as maps, data tables, and diagrams).
+
+### Text Spacing Test (1.4.12)
+- [ ] Inject a user stylesheet (DevTools or a text-spacing bookmarklet) setting `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`.
+- [ ] Confirm no text is clipped, overlapped, or hidden in buttons, navigation, cards, and form fields.
 
 ### 3. Code Quality Inspection
 - [ ] Search the stylesheet for hardcoded container height rules (`height: Xpx`). Confirm they are replaced with `min-height` or deleted entirely.

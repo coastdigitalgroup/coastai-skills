@@ -184,11 +184,15 @@ Ensure media queries and container queries use inline/block terminology, and han
   }
 }
 
-/* Logical Overflow */
+/* Logical Overflow: overflow-inline/overflow-block have limited engine
+   support (Firefox only at the time of writing), so declare the physical
+   properties first as the working baseline */
 .scrollable-tabs {
-  overflow-inline: auto; /* Replaces overflow-x in horizontal modes */
-  overflow-block: hidden; /* Replaces overflow-y in horizontal modes */
-  scroll-padding-inline-start: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overflow-inline: auto;
+  overflow-block: hidden;
+  scroll-padding-inline-start: 1rem; /* Widely supported */
 }
 ```
 
@@ -235,7 +239,7 @@ Ensure media queries and container queries use inline/block terminology, and han
 - **Mixing 4-Value Physical Shorthand with Logical Intent:** Writing `margin: 10px 0 20px 15px;` expecting logical behavior. 4-value `margin`, `padding`, and `border-color` shorthands ALWAYS follow physical clock directions (`top right bottom left`). Use explicit logical properties (`margin-block-start`, `margin-inline-end`, etc.) or 2-value logical shorthands (`margin-inline`, `margin-block`).
 - **Confusing `start` and `left` in Text Alignment:** Using `text-align: left` inside an Arabic (`dir="rtl"`) container, causing text to detach from the right border and stick awkwardly to the left margin.
 - **Misassembling Logical Border Radius:** Writing `border-top-start-radius` (invalid syntax) instead of `border-start-start-radius` (correct specification syntax).
-- **Physical Arrow / Icon Rotation Bugs:** Flipping text direction with `dir="rtl"` but forgetting to rotate directionally dependent icons (e.g., back arrows, chevron icons) using CSS transforms (`transform: scaleX(-1)`).
+- **Physical Arrow / Icon Rotation Bugs:** Flipping text direction with `dir="rtl"` but forgetting to mirror directionally dependent icons (e.g., back arrows, chevron icons), for example with `.icon-chevron:dir(rtl) { transform: scaleX(-1); }`. Do not mirror icons that are not directional (checkmarks, clocks, media play buttons).
 - **Hardcoding `width: 100vw` or `height: 100vh`:** Hardcoding `100vw` / `100vh` instead of `100vi` (viewport inline size) / `100vb` (viewport block size) when building layouts designed for vertical writing modes.
 
 ---
@@ -245,5 +249,5 @@ Ensure media queries and container queries use inline/block terminology, and han
 - [ ] **RTL Direction Toggle Test:** Add `dir="rtl"` to the root `<html>` or test container. Verify that margins, paddings, borders, text alignments, and absolute positions mirror cleanly without manual `[dir="rtl"]` overrides.
 - [ ] **Vertical Writing Mode Test:** Apply `writing-mode: vertical-rl` to a test section. Confirm `inline-size` controls vertical height and `block-size` controls horizontal width as specified by CSS Writing Modes.
 - [ ] **Physical Anti-Pattern Audit:** Scan CSS files for hardcoded `margin-left`, `margin-right`, `padding-left`, `padding-right`, `border-left`, `border-right`, `top`, `bottom`, `left`, `right`, `width`, `height`, `text-align: left`, and `text-align: right`.
-- [ ] **Logical Shorthand Inspection:** Verify all shorthand rules (`padding-inline`, `margin-block`, `inset`) use valid 1 or 2 value syntax.
-- [ ] **Validation Script Pass:** Run `node scripts/check-skills.mjs` to verify folder naming, frontmatter structure, and formatting integrity.
+- [ ] **Logical Shorthand Inspection:** Verify all logical shorthand rules (`padding-inline`, `margin-block`, `inset-inline`, `inset-block`) use valid 1 or 2 value syntax.
+- [ ] **Lint Enforcement:** Enable a stylelint rule (for example `stylelint-use-logical`) so new physical properties are flagged in code review.

@@ -34,7 +34,7 @@
       background-color: var(--bg-hover);
     }
 
-    .upload-container:focus-within {
+    .upload-container:has(.file-input:focus-visible) {
       outline: 2px solid var(--primary-color);
       outline-offset: 4px;
     }
@@ -142,11 +142,12 @@
   <p>Select or drag and drop images to preview your profile pictures.</p>
 
   <div id="drop-zone" class="upload-container">
-    <input type="file" id="file-upload" class="file-input" accept="image/*" multiple>
+    <!-- Visually clipped but still focusable; the container shows its focus ring -->
+    <input type="file" id="file-upload" class="file-input" accept="image/png, image/jpeg" multiple aria-describedby="file-types">
     <label for="file-upload" class="upload-label">
       <span>Click to upload</span> or drag and drop
     </label>
-    <p class="file-types">PNG, JPG up to 5MB</p>
+    <p class="file-types" id="file-types">PNG, JPG up to 5MB</p>
   </div>
 
   <!-- ARIA Live Region for Status Updates -->
@@ -204,20 +205,29 @@
       handleFiles(this.files);
     });
 
+    const ALLOWED_TYPES = ['image/png', 'image/jpeg'];
+
     function handleFiles(files) {
-      [...files].forEach(uploadFile);
+      // One combined announcement: separate writes would overwrite each other
+      const messages = [...files].map(addFile);
+      const hasError = messages.some(m => m.startsWith('Error'));
+      // Dropped files bypass `accept`, so validate here (and again on the server)
+      if (hasError) {
+        fileInput.setAttribute('aria-invalid', 'true');
+      } else {
+        fileInput.removeAttribute('aria-invalid');
+      }
+      announceStatus(messages.join(' '), hasError);
     }
 
-    function uploadFile(file) {
-      // Simple validation
-      if (!file.type.startsWith('image/')) {
-        announceStatus(`Error: ${file.name} is not an image.`, true);
-        return;
+    function addFile(file) {
+      // Validate against the same allow-list the hint describes
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        return `Error: ${file.name} is not a PNG or JPG image.`;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        announceStatus(`Error: ${file.name} is too large (max 5MB).`, true);
-        return;
+        return `Error: ${file.name} is too large (max 5MB).`;
       }
 
       const objectURL = URL.createObjectURL(file);
@@ -235,21 +245,27 @@
       info.textContent = file.name;
 
       const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
       removeBtn.className = 'remove-btn';
       removeBtn.innerHTML = '&times;';
       removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
-      removeBtn.onclick = () => {
+      removeBtn.addEventListener('click', () => {
+        // Move focus to a neighbor's remove button, or back to the input
+        const neighbor = listItem.nextElementSibling || listItem.previousElementSibling;
+        const nextFocus = neighbor ? neighbor.querySelector('.remove-btn') : fileInput;
+
         listItem.remove();
         URL.revokeObjectURL(objectURL);
+        nextFocus.focus();
         announceStatus(`${file.name} removed.`);
-      };
+      });
 
       listItem.appendChild(img);
       listItem.appendChild(info);
       listItem.appendChild(removeBtn);
       fileList.appendChild(listItem);
 
-      announceStatus(`${file.name} uploaded successfully.`);
+      return `${file.name} added.`;
     }
 
     function announceStatus(message, isError = false) {

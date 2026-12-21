@@ -95,7 +95,11 @@ Map the key benefits to the sections.
 Ensure a user can understand the core value by reading ONLY the headlines.
 
 - Use **Descriptive Headlines:** Instead of "Our Features," use "Save 10 Hours a
-  Week with Automated Reporting."
+  Week with Automated Reporting" (only with a figure you can substantiate).
+- Use **Real Heading Structure:** One `<h1>` (the hero headline), one `<h2>` per
+  section, `<h3>` for items inside a section, with no skipped levels; screen
+  reader users skim the page through this outline the same way sighted users
+  skim the headlines.
 - Use the **Z-Pattern or F-Pattern:** Align key information where eyes naturally
   land.
 - **Visual Breaks:** Use images, icons, or background color shifts to signal a

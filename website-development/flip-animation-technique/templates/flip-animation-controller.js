@@ -98,10 +98,10 @@ class FlipController {
       // Container FLIP transform keyframes
       const cardKeyframes = [
         {
-          transform: `translate3d(${deltaX}px, ${deltaY}px, 0px) scale(${scaleX}, ${scaleY})`
+          transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`
         },
         {
-          transform: 'translate3d(0px, 0px, 0px) scale(1, 1)'
+          transform: 'translate(0px, 0px) scale(1, 1)'
         }
       ];
 
@@ -110,8 +110,11 @@ class FlipController {
 
       const anim = el.animate(cardKeyframes, {
         duration,
-        easing,
-        fill: 'both'
+        easing
+        // No fill mode: the first keyframe applies immediately because this
+        // runs before the next paint, and the element returns to its natural
+        // styles when the animation ends (filled animations would pile up and
+        // override later transform changes).
       });
 
       // Inverse scale children if container resized to prevent content distortion
@@ -127,16 +130,13 @@ class FlipController {
             { transform: 'scale(1, 1)' }
           ], {
             duration,
-            easing,
-            fill: 'both'
+            easing
           });
         }
       }
 
-      // Cleanup animation object upon finish to prevent memory overhead
-      const animPromise = anim.finished.then(() => {
-        anim.cancel();
-      }).catch(() => {});
+      // Resolve when finished (or when cancelled by an interrupting run)
+      const animPromise = anim.finished.catch(() => {});
 
       animations.push(animPromise);
     }

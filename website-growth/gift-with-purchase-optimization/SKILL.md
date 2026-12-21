@@ -11,9 +11,9 @@ description:
 
 The Gift-With-Purchase (GWP) Optimization skill provides a systematic framework for auditing, designing, and executing free gift promotions on direct-to-consumer (DTC) and e-commerce websites.
 
-Offering a "free gift" is one of the most powerful psychological triggers in consumer psychology, leveraging the principle of reciprocity and the "zero-price effect" (where consumers disproportionately overvalue a free item compared to a discounted one). However, poorly structured GWP offers lead to severe margin erosion, logistical stockout issues, and coupon-abuse loops.
+Offering a "free gift" is a strong incentive because it draws on reciprocity and the "zero-price effect" (research by Shampanier, Mazar, and Ariely found consumers disproportionately prefer a free item over a discounted one). However, poorly structured GWP offers lead to severe margin erosion, logistical stockout issues, and coupon-abuse loops.
 
-This skill provides the exact mathematical calculations and user experience protocols needed to determine the optimal spend threshold, design dynamic cart and product-page touchpoints, prevent promotion abuse, and implement real-time inventory safeguards. It directly improves Average Order Value (AOV), Direct-to-Cart Conversion Rate (CVR), Customer Lifetime Value (CLV), and inventory turnover.
+This skill provides the exact mathematical calculations and user experience protocols needed to determine the optimal spend threshold, design dynamic cart and product-page touchpoints, prevent promotion abuse, and implement real-time inventory safeguards. It targets Average Order Value (AOV), Direct-to-Cart Conversion Rate (CVR), Customer Lifetime Value (CLV), and inventory turnover.
 
 ## Use Cases
 
@@ -53,7 +53,7 @@ This skill provides the exact mathematical calculations and user experience prot
 Never select a spend threshold or gift item based on intuition. You must ensure the gross margin on the incremental cart value more than covers the COGS of the gift and any fulfillment surcharges.
 
 - **Establish the AOV / MOV Baseline:** Calculate the mean (AOV) and median (MOV) order values. Median is crucial because high-value outliers can artificially skew the AOV upward.
-- **Apply the 25% to 40% GWP Stretch Rule:** Because a free physical gift is a much stronger incentive than free shipping, the spend threshold ($T_{gwp}$) must be set higher to stretch the customer's cart value further.
+- **Apply the 25% to 40% GWP Stretch Heuristic:** A desirable free gift can justify a larger stretch than a free shipping threshold, so a common starting point sets the spend threshold ($T_{gwp}$) higher. Treat the range as the first test cell, not a proven optimum.
   - *Formula:* $T_{gwp} = \text{MOV} \times 1.25$ to $1.40$ (rounded to the nearest psychological anchor, e.g., if MOV is $60, set threshold to $75 or $80).
 - **Calculate the Gift Value Ratio:** The retail value of the gift ($V_{gift}$) must feel substantial to motivate the shopper, but its cost to the merchant ($COGS_{gift}$) must remain highly profitable.
   - *Golden Ratio:* The retail value of the gift should be **15% to 30% of the threshold spend**. (e.g., for a $100 spend threshold, the gift should have an advertised retail value of $20 to $30).
@@ -62,7 +62,8 @@ Never select a spend threshold or gift item based on intuition. You must ensure 
   - *Incremental Gross Margin* = $\text{ICV} \times \text{Core Gross Margin \%}$
   - *Total Promotion Cost* = $COGS_{gift} + \text{Incremental Pick/Pack Surcharge} + \text{Extra Carrier Weight Surcharge}$
   - *Profitable Rule:* **Incremental Gross Margin must be strictly greater than the Total Promotion Cost.**
-    - *Example:* MOV is $60, Threshold is $80. ICV = $20. Core Gross Margin is 70% ($14 gross profit). Cost of gift COGS is $3, shipping surcharge is $1 (Total Cost = $4). Since $14 > $4, the promotion is highly profitable, netting an incremental $10 in profit per order.
+    - *Example:* MOV is $60, Threshold is $80. ICV = $20. Core Gross Margin is 70% ($14 gross profit). Cost of gift COGS is $3, shipping surcharge is $1 (Total Cost = $4). Since $14 > $4, each order that stretches to the threshold nets an incremental $10 in profit.
+  - *Also count orders already above the threshold:* they receive the gift (cost $4) with no basket lift. Model total gift cost across the whole order distribution; the promotion is profitable only if the margin gained from stretching orders exceeds gift costs on all qualifying orders.
 
 ### 2. High-Conversion On-Site Visual States
 
@@ -71,7 +72,7 @@ The free gift must be dynamically, persistently, and clearly communicated to the
 - **Product Detail Page (PDP) Nudge:** Below the primary price or the "Add to Cart" button, place a dynamic secondary badge: *"Spend $15 more to unlock a FREE [Gift Name] (Worth $25)!"* or *"Add this item to instantly unlock a FREE [Gift Name]!"* if the item price exceeds the threshold.
 - **Dynamic Mini-Cart / Drawer Progress Bar:** The sliding cart drawer is the command center of the GWP experience. It must support three distinct dynamic states:
   1. **State 1 (Below Threshold):** A visual progress bar (e.g., filled to 50%) with copy: *"You're only $20 away from unlocking your FREE [Gift Name]!"*
-  2. **State 2 (Threshold Unlocked - Single Gift):** The bar fills to 100%, turns green or flashes a success state, and displays: *"🎉 Success! Your FREE [Gift Name] has been added to your cart!"*
+  2. **State 2 (Threshold Unlocked - Single Gift):** The bar fills to 100%, shows a success state with an icon and text (not color alone, and no flashing), and displays: *"Your FREE [Gift Name] has been added to your cart."* Announce the change through a `role="status"` region.
   3. **State 3 (Threshold Unlocked - Tiered GWP):** If multiple tiers exist, the progress bar updates to show the next target: *"You've unlocked [Gift 1]! Spend $20 more to unlock [Gift 2]!"*
 - **The "Gift Item" Visual Representation in the Cart:**
   - The gift item *must* appear as a physical line item in the cart.
@@ -96,8 +97,8 @@ E-commerce users are highly adept at finding loopholes to stack discounts. You m
 - **The "No Zero-Dollar Orders" Rule:** Ensure that checkout code prevents completing an order that contains *only* the free gift SKU with free shipping. A physical product purchase of at least $0.01 (or a specific minimum) must be active.
 - **Recalculation on Coupon Application:** If a customer adds $80 worth of goods, unlocks the GWP (threshold $80), and then applies a "20% OFF" coupon code in checkout, the subtotal drops to $64. The system must automatically strip the GWP from the cart, or recalculate the subtotal to show they are now $16 away from unlocking.
 - **The Return Policy Loophole:** Shoppers sometimes buy $100 of products to get a $30 free gift, then return the $100 of products while keeping the gift.
-  - *Required Fine-Print Return Policy Copy:* *"Returns: If the qualifying purchase is returned, the free gift must also be returned in its original, unopened packaging. If the gift is not returned, its full retail value ($X.XX) will be deducted from your refund."*
-  - Display this clearly in the cart and checkout footers.
+  - *Return Policy Copy (example):* *"Returns: If the qualifying purchase is returned, the free gift must also be returned in its original, unopened packaging. If the gift is not returned, its full retail value ($X.XX) will be deducted from your refund."*
+  - Display this clearly in the cart and checkout before purchase, not only in the terms. Statutory return and withdrawal rights differ by market (e.g., the EU 14-day withdrawal right), so confirm with counsel that a refund deduction is allowed and how it must be disclosed in each market.
 
 ---
 
@@ -119,7 +120,7 @@ E-commerce users are highly adept at finding loopholes to stack discounts. You m
 ## Constraints
 
 - **Platform Technical Capabilities:** The dynamic progress bar and auto-add/auto-remove SKU logic require real-time AJAX cart listeners. If the cart does not support live updates without full page reloads, the experience must be simplified to avoid slow UI performance.
-- **Fulfillment and Picking Capacity:** Warehouse operations must be alerted at least 14 days in prior to ensure that gift SKUs are pre-packaged or physically placed next to the packing stations to prevent fulfillment bottlenecks.
+- **Fulfillment and Picking Capacity:** Warehouse operations must be alerted at least 14 days in advance to ensure that gift SKUs are pre-packaged or physically placed next to the packing stations to prevent fulfillment bottlenecks.
 - **Advertising Standards (FTC / ASA):** Advertised values of gifts (e.g., "Worth $35") must represent a genuine, verifiable price at which the gift has been sold separately on the site. Artificially inflating gift value is a regulatory violation.
 
 ## Non-Goals
@@ -136,14 +137,14 @@ E-commerce users are highly adept at finding loopholes to stack discounts. You m
 - **The "Discount Stacking Drain" (Negative Margins):** Failing to block percentage coupon codes from stacking on GWP orders. A user gets 30% off *and* a high-value gift, leading to negative contribution margins for the merchant.
 - **The "Unattainable Stretch" (Too High):** Setting the threshold at $200 when the typical AOV is $40. Customers feel the offer is out of reach, completely ignore the promotion, and checkout with their standard $40 order, yielding a 0% AOV lift.
 - **The "Out-of-Stock Checkout Block":** The gift sells out, but the cart script still attempts to auto-add the SKU. Because the SKU has 0 inventory, the e-commerce checkout throws an error, blocking the user from placing *any* order.
-- **The "Invisible Value Proposition":** Burying the GWP announcement only on a dedicated promotional page or deep in the shipping policy, meaning 90% of active shoppers are completely unaware of the incentive while browsing.
+- **The "Invisible Value Proposition":** Burying the GWP announcement only on a dedicated promotional page or deep in the shipping policy, meaning most active shoppers never learn about the incentive while browsing.
 
 ---
 
 ## Validation Criteria
 
-- [ ] **Average Order Value (AOV) Uplift:** Compare the average order value during the GWP campaign against the historical baseline. Target: **18% to 30%** relative lift.
-- [ ] **Direct-to-Cart Conversion Rate (CVR):** Track the percentage of site visitors who add items to the cart. A high-value GWP should increase the conversion rate of PDP browsers by **5% to 15%**.
-- [ ] **GWP Promotion Take Rate:** (Orders containing the GWP SKU / Total eligible orders over the threshold) * 100. Target: **>95%** (any lower indicates technical failure of the auto-add script or high confusion in a manual selector).
+- [ ] **Average Order Value (AOV) Uplift:** Compare the average order value during the GWP campaign against the historical baseline. Target: a statistically significant lift versus a control group or matched period (seasonal campaigns make raw before/after comparisons unreliable).
+- [ ] **Direct-to-Cart Conversion Rate (CVR):** Track the percentage of site visitors who add items to the cart. Target: an increase versus control.
+- [ ] **GWP Promotion Take Rate:** (Orders containing the GWP SKU / Total eligible orders over the threshold) * 100. Target: close to all eligible orders for auto-add gifts; any meaningful gap indicates technical failure of the auto-add script or confusion in a manual selector.
 - [ ] **Net Profit Contribution per Order:** Verify that (Core Gross Profit - Gift COGS - Shipping Surcharge) is positive and exceeds the baseline gross profit per order.
-- [ ] **Customer Service Ticket Volume:** Monitor tickets regarding "missing free gift" or "checkout errors." A successful GWP implementation should keep promo-related CS tickets to **<1%** of total order volume.
+- [ ] **Customer Service Ticket Volume:** Monitor tickets regarding "missing free gift" or "checkout errors." Target: promo-related tickets stay low and do not rise as the campaign runs; review every "missing gift" ticket for a root cause.

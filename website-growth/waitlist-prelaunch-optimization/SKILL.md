@@ -58,7 +58,8 @@ is ready for day-one activation.
 
 ### 1. Define the "Why Wait?" (The Incentive)
 A waitlist only works if the reward for waiting is clear.
-- **Exclusivity:** "Only 1,000 spots available."
+- **Exclusivity:** "Only 1,000 spots available." (Only if the cap is real and
+  enforced; an invented cap is a false scarcity claim.)
 - **Early Access:** "Get it 2 weeks before anyone else."
 - **Financial Reward:** "Locked-in lifetime discount for waitlist members."
 - **Status:** "Founder's Edition" badges or early-access community perks.
@@ -76,7 +77,9 @@ The most successful waitlists turn signups into recruiters.
 - **The Queue:** Give every user a position (e.g., "You are #5,402 in line").
 - **Queue Jumping:** Allow users to move up by referring friends. (e.g., "Refer
   one friend to skip 500 spots").
-- **Live Leaderboard:** Show top referrers to leverage social competition.
+- **Live Leaderboard:** Show top referrers to leverage social competition,
+  using display names or initials the user chose to show, never raw email
+  addresses.
 
 ### 4. Post-Signup Momentum (The "Warm-up")
 Don't let the waitlist go cold.
@@ -109,6 +112,8 @@ Plan the "Roll-out" to maximize activation.
   plan; infinite waitlists destroy brand credibility.
 - **Referral Ethics:** Incentives for referrals must be clearly stated and
   honored — failing to deliver on a "skip the line" promise will backfire.
+  Rewarded referrals also carry endorsement-disclosure and anti-spam
+  obligations; see the constraints in `referral-loop-optimization`.
 - **Data Privacy:** Waitlist signups must comply with GDPR/CCPA, especially
   when using third-party waitlist management tools.
 
@@ -131,11 +136,12 @@ Plan the "Roll-out" to maximize activation.
   which feels like a "scam."
 
 ## Validation Criteria
-- [ ] **Waitlist Conversion Rate (CVR):** (Signups / Landing Page Views) * 100.
-  Target: >20% for high-intent niches.
+- [ ] **Waitlist Conversion Rate (CVR):** (Signups / Landing Page Views) * 100,
+  by traffic source; set the target from the first week's baseline.
 - [ ] **Viral Coefficient (K-factor):** (Avg. invites per user) * (Conversion rate
-  of invites). Goal: >0.5.
+  of invites). Goal: rising week over week; anything above 0 lowers effective
+  acquisition cost, and above 1.0 the list grows on its own.
 - [ ] **Pre-launch Activation Rate:** Percentage of waitlist members who actually
   sign up/purchase on launch day.
 - [ ] **Social Share Volume:** Number of organic shares of the waitlist link
-  on Twitter/LinkedIn/WhatsApp.
+  on X/LinkedIn/WhatsApp and other channels the audience uses.

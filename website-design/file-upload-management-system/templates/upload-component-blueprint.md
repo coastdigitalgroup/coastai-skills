@@ -48,7 +48,7 @@ This template provides the structural and behavioral annotations for a reusable 
 ### Components:
 - **(A) Thumbnail/Icon:** 48x48px container. Show `file-type` icon or image preview.
 - **(B) Content Area:**
-  - **Filename:** `text-truncate` for long names.
+  - **Filename:** truncate long names with `overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` and keep the full name in the accessible name or a tooltip.
   - **Progress Bar:** High-contrast bar (4px height). Color changes based on status (Blue=Upload, Green=Success, Red=Error).
 - **(C) Action Zone:**
   - **Button:** 32x32px (min 44px hit area). Icon: `close` (cancel) or `trash` (delete).

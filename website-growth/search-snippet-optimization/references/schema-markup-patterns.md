@@ -31,7 +31,7 @@ Triggers star ratings, price, and availability. This is a critical trust signal 
 ```
 
 ## 2. FAQ (Informational / Services)
-Occupies significant vertical space and provides immediate answers to user questions.
+Since 2023 Google shows FAQ rich results only for well-known, authoritative government and health sites. For other sites this markup is still valid Schema.org but will not produce a rich result; add it only if another consumer of the markup needs it, and do not plan on SERP space from it.
 
 ```json
 {
@@ -56,7 +56,7 @@ Occupies significant vertical space and provides immediate answers to user quest
 ```
 
 ## 3. How-To (Guides / Tutorials)
-Great for "Top of Funnel" content. Can trigger image carousels or numbered steps in the SERP.
+Google retired HowTo rich results on desktop and mobile in 2023, so this markup no longer produces numbered steps or carousels in Google Search. The pattern is kept for reference only; for tutorials, rely on a clear title, description, Article markup, and (where the page has one) Video markup.
 
 ```json
 {
@@ -77,7 +77,8 @@ Great for "Top of Funnel" content. Can trigger image carousels or numbered steps
 ```
 
 ## Best Practices for Rich Snippets
-- **Match the Page:** Structured data must accurately reflect the content visible on the page. Adding fake reviews or prices can lead to a manual penalty.
+- **Match the Page:** Structured data must accurately reflect the content visible on the page. Adding fake reviews or prices can lead to a manual action that removes rich results.
+- **Check Current Eligibility:** Google adds and retires rich result types; confirm the type is still listed in Google's Search Gallery before implementing it.
 - **JSON-LD Format:** Prefer JSON-LD over Microdata or RDFa, as it is recommended by Google and easier to maintain.
 - **Required Fields:** Always check the Google Search Central documentation for the specific "Required" vs. "Recommended" fields for each type.
 - **Validation:** Use the [Rich Results Test](https://search.google.com/test/rich-results) after every deployment.

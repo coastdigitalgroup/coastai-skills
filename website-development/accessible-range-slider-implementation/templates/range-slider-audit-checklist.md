@@ -23,7 +23,7 @@ Use this structured template to audit existing single-thumb and dual-thumb range
   - *Notes:* __________________________________________________
 
 - [ ] **A2: Explicit Grouping (Dual-Thumb only)**
-  - *Requirement:* The dual slider wrapper has `role="group"` (or `role="region"`) and an `aria-labelledby` or `aria-label` defining the group's intent (e.g., "Price Range Filter").
+  - *Requirement:* The dual slider wrapper has `role="group"` (not `role="region"`, which would add a landmark for a single control) and an `aria-labelledby` or `aria-label` defining the group's intent (e.g., "Price Range Filter").
   - *Pass/Fail:* _____
   - *Notes:* __________________________________________________
 
@@ -41,7 +41,7 @@ Use this structured template to audit existing single-thumb and dual-thumb range
 
 ### Category B: Keyboard & Input Operability
 - [ ] **B1: Keyboard Focus Ring**
-  - *Requirement:* Active handles display a highly visible focus indicator on keyboard tab navigation. The focus outline is not clipped by parent container overflow or masking rules.
+  - *Requirement:* Active handles display a highly visible focus indicator on keyboard tab navigation (SC 2.4.7), drawn with `outline` so it survives forced colors mode. The focus outline is not clipped by parent container overflow or masking rules, or hidden by sticky content (SC 2.4.11 Focus Not Obscured (Minimum)).
   - *Pass/Fail:* _____
   - *Notes:* __________________________________________________
 
@@ -67,7 +67,7 @@ Use this structured template to audit existing single-thumb and dual-thumb range
 
 ### Category C: Styling & Visual Ergonomics
 - [ ] **C1: Visual Contrast**
-  - *Requirement:* The slider track, active fill range highlight, and thumb handles have at least a 3:1 contrast ratio against the card background (WCAG 2.1 SC 1.4.11).
+  - *Requirement:* The slider track, active fill range highlight, and thumb handles have at least a 3:1 contrast ratio against adjacent colors (WCAG 2.2 SC 1.4.11 Non-text Contrast).
   - *Pass/Fail:* _____
   - *Notes:* __________________________________________________
 

@@ -12,7 +12,7 @@ description:
 
 The WAAPI Animation Implementation skill provides a technical protocol for building, controlling, and optimizing high-performance JavaScript-driven animations using the browser's native **Web Animations API (WAAPI)** (`Element.animate()`, `Animation` objects, `KeyframeEffect`, and `AnimationTimeline`).
 
-While CSS transitions and `@keyframes` excel at simple hover or toggle effects, and third-party libraries (like GSAP or Framer Motion) add bundle bloat, WAAPI provides **native, hardware-accelerated, programmatic control** directly in JavaScript. This skill details how to manage keyframes, pause/reverse/scrub timelines, synchronize multi-element sequences, implement FLIP (First, Last, Invert, Play) layout transitions, and avoid memory leaks using `commitStyles()` and `persist()`.
+While CSS transitions and `@keyframes` excel at simple hover or toggle effects, and third-party libraries (like GSAP or Framer Motion) add bundle bloat, WAAPI provides **native, programmatic control** directly in JavaScript, and animations of `transform` and `opacity` can run on the compositor just like CSS animations. This skill details how to manage keyframes, pause/reverse/scrub timelines, synchronize multi-element sequences, implement FLIP (First, Last, Invert, Play) layout transitions, and avoid memory leaks using `commitStyles()` and `persist()`.
 
 ---
 
@@ -90,15 +90,19 @@ const animation = element.animate(keyframes, {
 ```
 
 ### 5. Handle Lifecycle Promises and State Commitment
-When using `fill: 'forwards'`, WAAPI holds the animation in an active style composite layer, causing **memory leaks and style recalculation overhead** if kept indefinitely.
-- Await `animation.finished`.
-- Call `animation.commitStyles()` to apply the final animation frame to the element's inline CSS `style` attribute.
-- Call `animation.cancel()` to clear the animation from the WAAPI compositor stack.
+When using `fill: 'forwards'`, the finished animation keeps applying its final value above normal CSS, so later class or inline-style changes to that property silently have no effect, and the element may stay composited. Browsers automatically remove filling animations once a newer animation fully replaces them (unless you call `persist()`), so repeated animations do not pile up indefinitely, but a lone filling animation lingers until cancelled.
+- Await `animation.finished`, catching the `AbortError` it rejects with if the animation is cancelled or interrupted.
+- Call `animation.commitStyles()` to write the final values to the element's inline `style` attribute. It throws if the element is not being rendered (e.g. `display: none` or detached), so commit before hiding or removing it.
+- Call `animation.cancel()` to remove the animation's effect now that the inline style holds the end state.
 
 ```javascript
-await animation.finished;
-animation.commitStyles();
-animation.cancel(); // Clears memory retainer in browser rendering pipeline
+try {
+  await animation.finished;
+  animation.commitStyles();
+  animation.cancel(); // Inline style now holds the end state
+} catch (err) {
+  if (err.name !== 'AbortError') throw err; // Cancelled or interrupted: leave state to the interrupter
+}
 ```
 
 ### 6. Implement Interactive Controls & Cleanup
@@ -111,7 +115,7 @@ Provide public control hooks (`play()`, `pause()`, `reverse()`, `updatePlaybackR
 | Requirement | WAAPI Solution | Alternative Approach | Rationale |
 | :--- | :--- | :--- | :--- |
 | **Grid / List item reordering** | **FLIP via WAAPI** (`element.animate()`) | CSS Transition + Class Toggle | CSS class toggles cannot smoothly animate layout shifts when DOM positions jump instantly. |
-| **Animation with Play / Pause / Reverse UI** | **WAAPI Control Methods** (`anim.pause()`, `anim.reverse()`) | External Library (GSAP) | WAAPI provides native `.pause()` and `.reverse()` without importing 30kB+ JS dependencies. |
+| **Animation with Play / Pause / Reverse UI** | **WAAPI Control Methods** (`anim.pause()`, `anim.reverse()`) | External Library (GSAP) | WAAPI provides native `.pause()` and `.reverse()` without adding a third-party dependency. |
 | **Dynamic target coordinates (Drag-to-dock)** | **Dynamic WAAPI Keyframes** | CSS `@keyframes` | CSS `@keyframes` are static and cannot compute dynamic inline pixel values at runtime. |
 | **Chained sequence across 5 elements** | `Promise.all(elements.map(el => el.animate().finished))` | Nested `animationend` callbacks | `Promise.all` with `animation.finished` avoids callback hell and ensures atomic completion. |
 | **Static button hover animation** | **CSS `:hover` & `transition`** | WAAPI | CSS transitions are simpler, declarative, and require zero JS execution or listener tracking. |
@@ -120,7 +124,7 @@ Provide public control hooks (`play()`, `pause()`, `reverse()`, `updatePlaybackR
 
 ## Constraints
 
-- **Style Leaks (`fill: 'forwards'`):** Keeping `fill: 'forwards'` on long-lived SPA elements continuously accumulates animation fill layers in the browser's style cascade, leading to severe memory leaks and rendering slowdowns. Always pair `fill: 'forwards'` with `commitStyles()` and `cancel()`.
+- **Fill Overrides (`fill: 'forwards'`):** A filling animation overrides the element's styles for the animated properties until it is cancelled or auto-removed, which causes "my CSS change does nothing" bugs and keeps animations alive. Avoid `persist()` unless you need it, and pair `fill: 'forwards'` with `commitStyles()` and `cancel()`; alternatively, set the final style first and animate from the old value with no fill.
 - **Browser Support for `commitStyles()`:** Supported across all modern evergreen browsers (Chrome 84+, Firefox 75+, Safari 13.1+). For legacy environments, fall back to setting inline `.style` explicitly upon `finished`.
 - **Compositor Property Restriction:** Animating properties like `top`, `left`, `width`, `height`, or `margin` triggers main-thread layout reflows (reflow/repaint). Stick strictly to `transform` and `opacity`.
 - **Accessibility:** Motion sensitive users can experience dizziness or nausea from unexpected movement. Honor `prefers-reduced-motion` by reducing duration to `0` or skipping non-essential transform effects.
@@ -137,9 +141,9 @@ Provide public control hooks (`play()`, `pause()`, `reverse()`, `updatePlaybackR
 
 ## Common Failure Patterns
 
-- **The Memory Fill Leak:** Calling `element.animate(..., { fill: 'forwards' })` repeatedly on every click without calling `commitStyles()` or `cancel()`. The element retains thousands of inactive `Animation` objects in memory, degrading page performance over time.
+- **The Stuck Fill:** Running `element.animate(..., { fill: 'forwards' })` without `commitStyles()`/`cancel()`, then later changing the same property via CSS. The fill keeps winning, so the element appears frozen. Calling `persist()` on every run, or holding references to old `Animation` objects, also defeats automatic removal and lets animations accumulate.
 - **The Stuttering Layout Jump (Non-FLIP):** Animating `width` and `height` or `left` and `top` directly during layout shifts instead of capturing `getBoundingClientRect()` and performing scale/translate transform inversions.
-- **Callback Hell via Events:** Using `animation.onfinish = () => { ... }` instead of `await animation.finished`, leading to tangled asynchronous flows and race conditions when animations are cancelled or interrupted.
+- **Callback Hell via Events:** Using `animation.onfinish = () => { ... }` instead of `await animation.finished`, leading to tangled asynchronous flows; conversely, awaiting `finished` without catching its `AbortError` rejection produces unhandled-rejection errors when an animation is cancelled mid-flight.
 - **Ignoring Scale Distortions in FLIP:** Scaling an element with text or rounded corners without counter-scaling child elements, causing visible text stretch or distorted border radii during FLIP transitions.
 
 ---
@@ -147,7 +151,7 @@ Provide public control hooks (`play()`, `pause()`, `reverse()`, `updatePlaybackR
 ## Validation Criteria
 
 - [ ] **Compositor Check:** Inspect Chrome DevTools **Performance** panel or **Rendering > Paint Flashing**. Verify that animations run on the Compositor thread without triggering green paint rectangles or layout recalculations.
-- [ ] **Memory & Style Retention Audit:** Open Chrome DevTools **Performance Monitor** or **Animations** inspector. Verify that finished animations do not remain in the `Animations` stack and memory remains flat after repeated trigger cycles.
+- [ ] **Memory & Style Retention Audit:** After repeated trigger cycles, run `element.getAnimations()` in the console and confirm it returns an empty array once animations finish; memory in the **Performance Monitor** stays flat.
 - [ ] **FLIP Smoothness:** Test grid reordering, item filtering, or layout toggles. Confirm elements transition continuously without visual teleports or frame drops (60fps).
 - [ ] **Accessibility Audit:** Enable `prefers-reduced-motion` in browser/system settings. Confirm animations complete instantly without motion effects.
 - [ ] **Playback Control Test:** Test pause, play, reverse, and speed adjustment (e.g., `playbackRate = 2`). Confirm state transitions smoothly without visual jumps.

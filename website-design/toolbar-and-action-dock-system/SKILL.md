@@ -89,7 +89,7 @@ A toolbar with 20 buttons must **not** require 20 `Tab` key presses to traverse.
 ### 5. Design Responsive Overflow and Dropdown Collapsing
 
 Toolbars must adapt gracefully to viewport constraint without wrapping into ugly multi-line breaks:
-- **Priority Priority List:** Assign a priority rating (P1 = Always Visible, P2 = Collapse First on Medium Screens, P3 = Collapse First on Mobile) to every tool group.
+- **Priority List:** Assign a priority rating (P1 = Always Visible, P2 = Collapse First on Medium Screens, P3 = Collapse First on Mobile) to every tool group.
 - **Overflow Menu Button:** When container width falls below the total width of P1+P2+P3 tools, automatically gather P2/P3 tools into an Overflow Dropdown button (`aria-expanded="false"`, icon `...` or `More Tools`).
 - **Floating Dock Adaptation:** For bulk selection docks that float near the bottom edge on desktop, expand them to fill 100% viewport width with `padding-bottom: env(safe-area-inset-bottom)` on mobile devices.
 
@@ -119,7 +119,8 @@ Toolbars must adapt gracefully to viewport constraint without wrapping into ugly
 
 - **Accessibility (WCAG 2.2 AA Minimum):**
   - **SC 2.1.1 Keyboard:** Entire toolbar must be navigable via `Tab` (enter/exit) and `Arrow` keys (internal traversal).
-  - **SC 2.4.11 Focus Not Obscured:** Focus indicators on toolbar buttons must have a minimum 2px offset or high-contrast ring (`:focus-visible`) that is never clipped by `overflow: hidden` on the parent container.
+  - **SC 2.4.7 Focus Visible:** Focus indicators on toolbar buttons must have a minimum 2px offset or high-contrast ring (`:focus-visible`) that is never clipped by `overflow: hidden` on the parent container.
+  - **SC 2.4.11 Focus Not Obscured (Minimum):** A floating dock or sticky toolbar must not fully cover the focused element elsewhere on the page; reserve space with `scroll-padding-bottom` / `scroll-padding-top` equal to the dock's height.
   - **SC 2.5.8 Target Size:** Minimum 24x24px target size, 44x44px preferred on mobile/touch viewports.
   - **SC 4.1.2 Name, Role, Value:** All icon-only toolbar buttons must feature a screen-reader accessible name via `aria-label` or visible tooltip linked via `aria-labelledby`.
 - **Layout Integrity:**

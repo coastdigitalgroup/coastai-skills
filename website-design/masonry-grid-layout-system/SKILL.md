@@ -57,10 +57,11 @@ Choose the appropriate layout technique based on interactivity and reading order
   - *Best for:* Semi-static grids where card height steps can be quantized into fixed row track units (e.g., `10px` base tracks).
   - *Implementation:* `display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: 10px; gap: 16px;`. JavaScript calculates content height and applies `grid-row: span Math.ceil(height / trackHeight)`.
   - *Trade-off:* Native horizontal DOM order is preserved, but requires minor JS height calculations or container queries.
-- **Option C: JavaScript Shortest-Column Container Distribution**
+- **Option C: JavaScript Shortest-Column Absolute Positioning (single flat list)**
   - *Best for:* Highly interactive mixed-media feeds where left-to-right reading order is paramount and cards contain links, buttons, and form controls.
-  - *Implementation:* Create $N$ flex column containers (`display: flex; flex-direction: column; gap: var(--space-m);`). Append incoming cards to the column currently with the shortest total rendered height.
-  - *Trade-off:* Requires client-side DOM container management, but guarantees perfect left-to-right DOM focus flow and zero visual vertical gaps.
+  - *Implementation:* Keep every card as a direct child of one container in source order (`position: relative` container, `position: absolute` cards). For each card in DOM order, place it at the top of the column with the shortest running height (`translate: <x> <y>`), then set the container height to the tallest column. Re-run on `ResizeObserver` callbacks.
+  - *Trade-off:* Requires client-side layout code, but DOM order stays the source order, so Tab order roughly follows the row-major visual placement. Do not split cards into N per-column wrapper elements: that makes DOM order column-major and reproduces the CSS-columns tab-order problem.
+- **Progressive enhancement: native CSS masonry.** Native masonry layout (specified as `display: grid-lanes` in CSS Grid Level 3; earlier drafts used `grid-template-rows: masonry`) is not yet available in every major browser. Check current support before relying on it, gate it behind `@supports (display: grid-lanes)`, and keep one of the options above as the fallback.
 
 ### 2. Define Spatial Rhythm and Column Gutters
 Establish consistent spacing tokens across all columns and card inner padding:
@@ -76,9 +77,9 @@ Masonry grids are highly susceptible to Cumulative Layout Shift during image loa
 
 ### 4. Reconcile DOM Reading Order and Focus Management
 Ensure compliance with WCAG 1.3.2 (Meaningful Sequence) and 2.1.1 (Keyboard):
-- **Avoid Visual-DOM Disconnects:** If using CSS Columns where visual layout flows vertically down columns, ensure keyboard focus indicators remain distinct and logical. If cards contain interactive controls, prefer JavaScript Shortest-Column distribution or CSS Grid row-spanning to maintain a natural left-to-right, top-to-bottom tabbing sequence (`Tab` key order).
+- **Avoid Visual-DOM Disconnects:** If using CSS Columns where visual layout flows vertically down columns, ensure keyboard focus indicators remain distinct and logical. If cards contain interactive controls, prefer JavaScript shortest-column absolute positioning or CSS Grid row-spanning to maintain a natural left-to-right, top-to-bottom tabbing sequence (`Tab` key order).
 - **Focus Indicator Visibility:** Standardize high-contrast, unclipped focus indicators (`outline: 3px solid var(--focus-ring-color); outline-offset: 3px;`). Avoid `overflow: hidden` on cards without adding sufficient focus indicator padding inside the clip bounds.
-- **Keyboard Shortcuts for Lightboxes / Modals:** If clicking a masonry card opens a modal overlay or lightbox, trap keyboard focus within the overlay (`focus-trap`) and return focus to the originating card trigger upon dismissal (`Escape` key).
+- **Keyboard Shortcuts for Lightboxes / Modals:** If clicking a masonry card opens a modal overlay or lightbox, open it with a native `<dialog>` and `showModal()`, which makes the rest of the page inert and closes on `Escape`; then return focus to the originating card trigger on `close`.
 
 ### 5. Implement Responsive Column Scaling
 Design breakpoints to gracefully scale column counts without breaking content balance:
@@ -97,20 +98,20 @@ Design breakpoints to gracefully scale column counts without breaking content ba
 | Content & Interaction Type | Recommended Architectural Strategy | Justification |
 | :--- | :--- | :--- |
 | **Pure Image Gallery (Lightbox Triggers)** | **CSS Multi-Column (`column-count`)** | Zero JS footprint, native browser multi-column performance, clean vertical image masonry. |
-| **Interactive Cards (Buttons, Inputs, Links)** | **JS Shortest-Column Flex Distribution** | Preserves strict left-to-right DOM tab order, preventing screen reader and keyboard focus jumping. |
-| **Dynamic Loading Feed (Infinite Scroll)** | **CSS Grid Row-Spanning or JS Column Distribution** | Allows appending new cards smoothly to the shortest column without reflowing the entire page layout. |
+| **Interactive Cards (Buttons, Inputs, Links)** | **JS Shortest-Column Absolute Positioning (single flat list)** | Keeps DOM order equal to source order, so tab order follows the row-major visual placement. |
+| **Dynamic Loading Feed (Infinite Scroll)** | **CSS Grid Row-Spanning or JS Column Distribution** | Allows appending new cards to the shortest column without reflowing the cards already placed. |
 | **Text-Heavy Editorial Pinboard** | **CSS Grid Row-Spanning (`grid-auto-rows: 10px`)** | Maintains horizontal reading order while accommodating variable text lengths precisely. |
 
 ---
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA Compliance):**
-  - **SC 1.3.2 Meaningful Sequence:** The visual arrangement of interactive cards must align logically with the keyboard tab navigation order (`tabindex="0"` focus flow).
+- **Accessibility (WCAG 2.2 AA Compliance):**
+  - **SC 1.3.2 Meaningful Sequence:** The visual arrangement of interactive cards must align logically with DOM (and therefore Tab) order; do not repair order with positive `tabindex` values.
   - **SC 1.4.3 Contrast (Minimum):** Text rendered over card surfaces or image overlays must satisfy a minimum **4.5:1** contrast ratio. Dark scrim overlays (`background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)`) must be used for text placed directly on images.
-  - **SC 2.1.1 Keyboard:** All interactive card elements (like buttons, bookmark triggers, external links) must be fully operable via `Space` and `Enter` keys.
+  - **SC 2.1.1 Keyboard:** All interactive card elements (like buttons, bookmark triggers, external links) must be operable by keyboard: use native `<button>` (Enter and Space) and `<a href>` (Enter) rather than clickable `<div>` cards.
   - **SC 2.4.7 Focus Visible:** Interactive cards and triggers must display a distinct focus ring that is not clipped by parent card `overflow: hidden` properties.
-  - **SC 2.5.8 Target Size:** All touch targets inside masonry cards must maintain a minimum interactive area of **24x24px** (minimum **44x44px** on touch/mobile viewports).
+  - **SC 2.5.8 Target Size:** All touch targets inside masonry cards must maintain a minimum interactive area of **24x24px** (or 24px spacing); **44x44px** is recommended on touch viewports (SC 2.5.5, AAA).
 - **Layout Shift Performance:** Images inside masonry cards must have explicitly defined intrinsic aspect ratios or dimension reservations to guarantee CLS remains below **0.1**.
 
 ---
@@ -118,7 +119,7 @@ Design breakpoints to gracefully scale column counts without breaking content ba
 ## Common Failure Patterns
 
 - **The Keyboard Tab Jumble:** Using CSS `column-count` for interactive cards, causing the keyboard `Tab` key to move vertically down the entire first column (from item 1 to item 10) before jumping back up to the top of column 2.
-- **Cumulative Layout Shift (CLS) Chaos:** Inserting images without aspect ratio styling or loading skeletons, causing the masonry columns to reflow and jump repeatedly as each image loads.
+- **Cumulative Layout Shift (CLS) Chaos:** Inserting images without `width`/`height` attributes, `aspect-ratio` styling, or loading skeletons, causing the masonry columns to reflow and jump repeatedly as each image loads.
 - **Clipped Focus Rings:** Setting `overflow: hidden` on masonry cards to enforce rounded image corners, which cuts off the standard outline focus ring of interactive inner elements.
 - **Unconstrained Column Heights on Mobile:** Failing to collapse masonry grids down to a single column on mobile devices, resulting in ultra-narrow, squished multi-column cards with unreadable text wrap.
 - **Uneven Column Tallies:** Appending new items in dynamic feeds sequentially across columns (1, 2, 3, 1, 2, 3) rather than checking column heights, creating massive vertical blank spaces at the bottom of shorter columns.
@@ -127,9 +128,9 @@ Design breakpoints to gracefully scale column counts without breaking content ba
 
 ## Validation Criteria
 
-- [ ] **Architecture Alignment:** Selected strategy (CSS Columns vs. CSS Grid Row-Span vs. JS Shortest-Column) matches card interactivity requirements.
+- [ ] **Architecture Alignment:** Selected strategy (CSS Columns vs. CSS Grid Row-Span vs. JS Shortest-Column absolute positioning) matches card interactivity requirements.
 - [ ] **Zero Unintended Vertical Gaps:** Cards pack tightly without horizontal row-alignment white space gaps.
 - [ ] **Keyboard Tab Navigation:** Interactive cards follow a logical visual tabbing sequence (left-to-right, top-to-bottom).
 - [ ] **Layout Shift Prevention:** Aspect ratios or skeleton containers prevent CLS (<0.1) as remote media loads.
 - [ ] **Responsive Breakpoint Adaptation:** Grid scales smoothly from 4 columns on widescreen down to 1 single vertical column on mobile (<640px).
-- [ ] **WCAG AA Compliance:** All text meets ≥4.5:1 contrast, touch targets meet ≥24x24px (≥44x44px on mobile), and focus rings are unclipped and clearly visible.
+- [ ] **WCAG AA Compliance:** All text meets ≥4.5:1 contrast, touch targets meet ≥24x24px (44x44px recommended on touch), and focus rings are unclipped and clearly visible.

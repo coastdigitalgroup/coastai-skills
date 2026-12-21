@@ -10,7 +10,7 @@ Custom Elements v1 defines four standard lifecycle callbacks executed synchronou
 
 | Lifecycle Callback | Trigger Condition | Primary Use Case | Critical Restrictions |
 | :--- | :--- | :--- | :--- |
-| `constructor()` | Instantiation of element class (`document.createElement` or HTML parsing) | Attach shadow root, set private initial values | DO NOT inspect attributes, children, or parent nodes |
+| `constructor()` | Instantiation of element class (`document.createElement` or HTML parsing) | Attach and populate shadow root, set private initial values | DO NOT add attributes or light DOM children (`createElement()` throws); do not rely on reading attributes or children, which may not exist yet |
 | `connectedCallback()` | Element inserted into active document DOM tree | Attach event listeners, query internal nodes, initialize observers | May fire multiple times if element is moved in DOM |
 | `disconnectedCallback()` | Element removed from active document DOM tree | Abort event listeners, clear timers, disconnect observers | MUST clean up external references to prevent leaks |
 | `attributeChangedCallback(name, oldVal, newVal)` | An observed attribute is added, removed, or modified | Synchronize attribute state to internal DOM / properties | Fires only for attributes listed in `observedAttributes` |
@@ -137,9 +137,10 @@ Accessibility tree nodes are constructed from both light DOM and shadow DOM tree
 ```
 
 ### Correct Solutions:
-1. **Pass Text via Slots:** Project text into `<slot>` and link ARIA roles internally inside the shadow root.
-2. **ElementInternals Accessibility Target References:** Use `this.attachInternals()` for form-associated custom elements to expose aria states programmatically.
-3. **Host-Level Role Management:** Place container ARIA attributes directly on the host custom element rather than inside the shadow root.
+1. **Pass Text via Slots:** Project the labelling text into a `<slot>` inside the shadow root so the ID reference stays within one tree.
+2. **Copy a Host Attribute:** Read a host attribute (for example `label`) in `connectedCallback()`/`attributeChangedCallback()` and set it as `aria-label` on the internal control.
+3. **Element Reflection:** `input.ariaLabelledByElements = [lightDomHeading]` can point from inside a shadow root to light DOM elements. Confirm current browser support before relying on it.
+4. **ElementInternals Default Semantics:** Use `this.attachInternals()` and set `internals.role`, `internals.ariaChecked`, etc. for the host's own default role and states without sprouting attributes on the host.
 
 ---
 
@@ -164,11 +165,19 @@ class CustomNumberInput extends HTMLElement {
 
     // Set native form validation state
     if (val < 0) {
-      this._internals.setValidity({ valueMissing: true }, 'Value must be positive');
+      this._internals.setValidity({ rangeUnderflow: true }, 'Value must be positive');
     } else {
       this._internals.setValidity({});
     }
   }
+
+  get value() { return this._value ?? 0; }
+
+  // Called by the browser when the parent <form> is reset
+  formResetCallback() { this.value = 0; }
+
+  // Called when a parent <fieldset disabled> toggles
+  formDisabledCallback(disabled) { this._internals.ariaDisabled = String(disabled); }
 
   get form() { return this._internals.form; }
   get name() { return this.getAttribute('name'); }

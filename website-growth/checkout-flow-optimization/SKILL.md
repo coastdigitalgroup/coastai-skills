@@ -20,7 +20,9 @@ moves from a business-centric "data collection" mindset to a user-centric
 
 ## Use Cases
 
-- E-commerce sites with high cart abandonment rates (industry average is ~70%).
+- E-commerce sites with high cart abandonment rates (Baymard Institute's
+  aggregated benchmark has sat around 70% for years; compare against your own
+  baseline, not the benchmark).
 - SaaS platforms optimizing for trial-to-paid or direct subscription conversion.
 - Mobile commerce apps where thumb-friendly design and speed are critical.
 - Sites seeing high "Guest vs. Account" drop-off at the start of checkout.
@@ -66,18 +68,23 @@ moves from a business-centric "data collection" mindset to a user-centric
 Analyze the first interaction after clicking "Checkout."
 
 - **Guest Prominence:** Is "Checkout as Guest" the most prominent option?
-- **Social Login:** Are express options (Apple Pay, Google Pay, PayPal) offered
+- **Express Options:** Are express options (Apple Pay, Google Pay, PayPal) offered
   early to bypass forms?
-- **Login Friction:** If account creation is required, are password rules
-  minimal (e.g., 8+ chars only)?
+- **Login Friction:** If account creation is offered, are password rules
+  length-only (no forced symbols or rotation, per NIST SP 800-63B), with paste
+  and password managers allowed (`autocomplete="new-password"`)? Passkeys
+  remove the password step entirely where supported.
 
 ### 2. Streamline Information Gathering
 
 Audit every field in the shipping and billing forms.
 
 - **Field Consolidation:** Use a single "Full Name" field instead of First/Last.
-- **Auto-Fill & Validation:** Implement address auto-complete (Google Places
-  API) and real-time inline validation.
+- **Auto-Fill & Validation:** Set correct `autocomplete` tokens on every field
+  (`shipping given-name`, `shipping address-line1`, `email`, `tel`,
+  `cc-number`) so browser autofill works, add address autocomplete (see
+  `address-validation-and-autocomplete-optimization`), and validate inline on
+  blur rather than on every keystroke.
 - **Optional vs. Required:** Explicitly mark BOTH required and optional fields.
   Hide uncommon optional fields (e.g., "Company Name") behind a link.
 
@@ -96,8 +103,10 @@ Address the #1 reason for abandonment: unexpected costs.
 
 Ensure the flow is "thumb-friendly" and fast.
 
-- **Numeric Keyboards:** Use `type="tel"` or `type="number"` for phone and ZIP
-  code fields.
+- **Numeric Keyboards:** Use `type="tel"` for phone fields. For ZIP/postal
+  codes and card numbers use `type="text"` with `inputmode="numeric"`, never
+  `type="number"` (it strips leading zeros, adds spinners, and rejects
+  alphanumeric postal codes).
 - **Visual Progress:** If multi-step, use a clear progress indicator.
 - **Express Payments:** Prioritize "Buy Now" buttons (Apple Pay/Shop Pay) that
   bypass the checkout flow entirely.
@@ -148,7 +157,8 @@ Verify the proposed changes against the checkout heuristics below.
 ## Validation Criteria
 
 - [ ] **Checkout Completion Rate (CCR):** (Completed Orders / Checkout
-  Starts) \* 100. Target: 5-15% lift.
+  Starts) \* 100. Target: a statistically significant lift over the
+  pre-change baseline, measured per step.
 - [ ] **Cart-to-Detail Rate:** Measure if changes to shipping transparency in the
   cart reduce checkout abandonment.
 - [ ] **Form Analytics:** Track time-spent and error-rate per field to identify

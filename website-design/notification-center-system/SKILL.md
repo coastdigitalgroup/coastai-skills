@@ -46,7 +46,7 @@ Without a dedicated notification center, applications are forced to rely on intr
 2. **Container Layout Specification:** Sizing, boundaries, positioning, and container behavior (Dropdown, Side Drawer, or Dedicated Page).
 3. **Notification Card Anatomy:** Explicit internal layout (avatar, body, timestamp, unread indicator dot, quick action triggers).
 4. **State Transition Matrix:** Distinct styling for unread vs. read states, hover states, active states, focus rings, and loading skeletons.
-5. **Keyboard & Screen-Reader Spec:** Focus-trap parameters, roving tabindex structure, live-region announcement definitions, and custom aria descriptions.
+5. **Keyboard & Screen-Reader Spec:** Modal vs. non-modal focus behavior per container, roving tabindex structure, live-region announcement definitions, and custom aria descriptions.
 
 ---
 
@@ -66,11 +66,11 @@ Select the layout based on the density, target device, and amount of interaction
 - **Pattern A: Dropdown Popover (Desktop default for medium content density)**
   - Positioned relative to the trigger.
   - Recommended dimensions: Min width `320px`, Max width `420px`. Height restricted to `500px` with a scrollable container (`overflow-y: auto`).
-  - Anchor the popup using standard popover mechanics (or native Popover API) to ensure it appears in the top stacking context.
+  - Use the native Popover API (`<div popover id="notifications">` opened by `<button popovertarget="notifications">`), which renders in the top layer (no z-index or `overflow: hidden` clipping), provides light dismiss and `Escape` handling, and sets `aria-expanded` on the invoking button. Position it under the bell with CSS anchor positioning or a positioning library, depending on your browser support targets.
 - **Pattern B: Side Drawer (Best for high content density or complex action flows)**
   - Slides in from the right edge of the screen, occupying the full viewport height.
   - Recommended width: `360px` to `480px`.
-  - Dim the page background with a subtle backdrop overlay (scrim).
+  - Dim the page background with a subtle backdrop overlay (scrim). A drawer with a scrim is modal: build it with `<dialog>` and `showModal()` so the page behind is inert.
 - **Pattern C: Dedicated Notification Page (Fallback for mobile viewports, or complex inbox management)**
   - A full-screen view suitable for sorting, searching, filtering, and bulk managing deep notification archives.
 
@@ -107,8 +107,11 @@ Provide distinct states to reflect user interaction:
 - **Empty State:** When no notifications are present, or when all notifications are cleared, display an empty state containing an encouraging visual (e.g., a checkmark or bell), a neutral header ("All caught up!"), and a secondary descriptive link to "Notification Settings" (see `empty-state-system`).
 
 ### 6. Implement Keyboard Focus and Screen-Reader Management
-- **Trigger Toggle:** Pressing `Enter` or `Space` on the Bell icon toggles the popover. Apply `aria-expanded="true/false"` and `aria-controls="notification-panel-id"`.
-- **Focus Trap (for Drawers and Popovers):** When opened, keyboard focus must move immediately to the first actionable element inside the panel (usually the "Mark all as read" button or the first notification item). Focus must be trapped inside the panel while it is visible. Pressing `Escape` must close the panel and return focus directly to the Bell icon.
+- **Trigger Toggle:** Use a native `<button>` for the bell so `Enter` and `Space` work without extra code. Expose `aria-expanded="true/false"` and `aria-controls="notification-panel-id"` (set automatically when using `popovertarget`).
+- **Focus Behavior by Container:**
+  - *Dropdown popover (non-modal):* On open, move focus to the panel heading or first actionable element. Do not trap focus; `Tab` past the last item may leave the panel, and the panel should close on light dismiss. `Escape` closes it and returns focus to the bell.
+  - *Side drawer (modal):* `<dialog>.showModal()` keeps focus inside the drawer and makes the page inert. `Escape` closes it; on `close`, return focus to the bell.
+  - *Dedicated page:* Normal page focus order; move focus to the page `<h1>` on navigation.
 - **Roving Tabindex / List Navigation:** If there are dozens of notification items, allow keyboard users to navigate between cards using the `ArrowUp` and `ArrowDown` keys, keeping a single tab stop (`tabindex="0"` for the active item, `tabindex="-1"` for others). This avoids forcing keyboard users to tab through 50 links to reach the end of the page.
 - **Screen Reader Announcements:** Use a hidden `aria-live="polite"` region to announce updates to the unread count when they occur dynamically (e.g., "New notification from Sarah").
 

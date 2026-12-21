@@ -14,11 +14,12 @@ priority to lowest):
     *   **Layered !important:** Interestingly, **earlier** layers win over
         **later** layers for `!important` declarations.
     *   **Unlayered !important:** Overridden by any layered `!important` style.
-3.  **Normal Styles:**
+3.  **Animations:** CSS `@keyframes` animations. They override all normal
+    (non-`!important`) author styles, layered or not, but lose to `!important`.
+4.  **Normal Styles:**
     *   **Unlayered Normal:** Styles defined outside of any `@layer` block.
     *   **Layered Normal:** Styles defined inside `@layer`. The **last** defined
         layer wins.
-4.  **Animations:** CSS `@keyframes` animations.
 
 ---
 

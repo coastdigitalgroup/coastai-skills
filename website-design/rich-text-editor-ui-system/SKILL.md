@@ -120,6 +120,7 @@ Anchor a metadata and utility bar at the base of the editor:
   - Use a **Floating Selection Toolbar + Slash Menu** when the editor prioritizes distraction-free writing (medium-style blogs, note-taking apps).
 - **Sticky Position Rule:** Always make top toolbars sticky on full-page document editors so users never lose access to formatting tools while scrolling deep articles.
 - **Toolbar Responsive Collapse Rule:** On viewports under `640px`, collapse secondary formatting tools (code inline, strikethrough, clear formatting, indent) into a single "More formatting (...) " dropdown button, ensuring primary tools (Bold, Italic, Link, List) remain immediately accessible in a single horizontal row without wrapping onto multiple rows.
+- **Editing Engine Rule:** Build on a maintained editor framework (e.g., ProseMirror/Tiptap, Lexical, Slate) or the `beforeinput` event and its `inputType` values. Do not implement formatting with `document.execCommand`, which is deprecated and inconsistent across browsers.
 - **Inline Comment Composer Rule:** For chat and discussion comment boxes, keep the toolbar collapsed or simplified by default (Bold, Italic, Link, Mention `@`, Attach) to minimize interface bulk until the field receives focus.
 
 ---
@@ -140,12 +141,12 @@ Anchor a metadata and utility bar at the base of the editor:
   - **Toolbar Traversal:** Pressing `Alt+F10` or `Escape` while in the canvas moves focus directly to the first button in the toolbar. Once in the toolbar, users navigate between buttons using `Left` and `Right` arrow keys (or `Tab` if standard toolbar controls apply).
   - **Formatting Hotkeys:** Support standard OS keyboard shortcuts (`⌘B` / `Ctrl+B` for bold, `⌘I` / `Ctrl+I` for italic, `⌘K` / `Ctrl+K` for link dialog).
 - **Status & Saving Announcements:**
-  - Use an invisible `div` with `aria-live="polite"` and `aria-atomic="true"` to announce status changes (e.g., "Draft saved successfully", "Heading 2 applied").
+  - Use an invisible `div` with `aria-live="polite"` and `aria-atomic="true"` to announce discrete status changes (e.g., "Draft saved", "Heading 2 applied"). Do not announce word or character counts on every keystroke; expose the count as static text and announce it only when a limit is near or exceeded.
 
 ### 2. Responsiveness & Touch Viewport Adaptations
 
 - **Touch Target Sizing:** Every toolbar button and slash menu item must maintain a minimum touch target area of **44×44px** on touch devices.
-- **Mobile Keyboard Sticky Docking:** On mobile devices, dock the rich text toolbar directly above the native virtual keyboard using CSS visual viewport positioning or sticky bottom alignment, preventing the toolbar from being hidden under the virtual keyboard.
+- **Mobile Keyboard Sticky Docking:** On mobile devices, dock the rich text toolbar directly above the native virtual keyboard. Listen to `window.visualViewport` `resize` and `scroll` events and position the toolbar at `visualViewport.offsetTop + visualViewport.height` (works in all current mobile browsers); where supported, the viewport meta `interactive-widget=resizes-content` or the VirtualKeyboard API (`env(keyboard-inset-height)`) can replace the script. Test on iOS Safari, which overlays the keyboard rather than resizing the layout viewport.
 - **Horizontal Overflow Prevention:** Use `flex-wrap: nowrap; overflow-x: auto;` with hidden scrollbars for mobile toolbars, allowing swipe scrolling across tool groups while keeping them on a single row.
 
 ---
@@ -154,7 +155,7 @@ Anchor a metadata and utility bar at the base of the editor:
 
 - **The "Tab Key Trap":** Overriding `Tab` key behavior inside the editor without providing a way for keyboard users to navigate past the editor field on the web page.
 - **Missing Active State Indicators:** Failing to update button states (`aria-pressed="true"` or active background colors) when the text cursor moves into bold, italic, or link content.
-- **Layout Jitter on Auto-Expand:** Causing the surrounding page content to jump jarringly on every keystroke when an inline composer auto-expands height without smooth CSS transitions.
+- **Layout Jitter on Auto-Expand:** Letting an inline composer grow without a `max-height` cap, so surrounding thread content is pushed down on every new line and the composer eventually scrolls off-screen.
 - **Unreachable Mobile Formatting:** Floating selection menus appearing underneath native browser text selection popups or outside the touch viewport bounds on mobile devices.
 - **Placeholder Text Node Confusion:** Rendering placeholder text ("Type here...") as real text inside contenteditable, causing screen readers to read placeholder text as user input.
 
@@ -169,5 +170,5 @@ Anchor a metadata and utility bar at the base of the editor:
 - [ ] Inline formatting shortcuts (`⌘B`, `⌘I`, `⌘K`) function as expected.
 - [ ] Line-length envelope on long-form document editor is clamped between 60–75 characters (max-width 680–768px).
 - [ ] Slash command menu (`/`) responds to `Up`/`Down` arrow keys, `Enter`, and `Escape`.
-- [ ] Status bar features an `aria-live="polite"` region for announcing document save status and word counts.
+- [ ] Status bar features an `aria-live="polite"` region for announcing document save status (not per-keystroke word counts).
 - [ ] Mobile viewports maintain 44px minimum touch targets and prevent multi-row toolbar clutter.

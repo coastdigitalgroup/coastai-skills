@@ -49,11 +49,16 @@ caused by manual separator entry (like typing dashes in a phone number).
 
 ### 1. Set the Technical Foundation
 
-- Use `type="text"` or `type="tel"`. Avoid `type="number"` as it does not
-  support the Selection API (`selectionStart`) in many browsers, which is
-  required for cursor stability.
-- Apply `inputmode` to trigger the correct mobile keyboard.
-- Provide a `placeholder` that demonstrates the expected format.
+- Use `type="text"` or `type="tel"`. Avoid `type="number"` and `type="email"`:
+  the HTML spec makes `selectionStart`/`setSelectionRange()` unavailable on
+  them (they return `null` or throw), and cursor stability depends on those.
+- Apply `inputmode` to trigger the correct mobile keyboard (`numeric` for card
+  numbers and codes, `tel` for phones, `decimal` for amounts).
+- Set `autocomplete` (`cc-number`, `cc-exp`, `tel`, `postal-code`) so browser
+  autofill and password managers keep working; the mask must accept an
+  autofilled value in a single `input` event.
+- Show the expected format as visible hint text, not only as a `placeholder`
+  (placeholders disappear once the user types).
 
 ### 2. Capture and Filter Input
 
@@ -72,12 +77,17 @@ caused by manual separator entry (like typing dashes in a phone number).
 
 - Ensure that deleting a separator character (like a `/` in a date) also deletes
   the preceding data character, or correctly skips over it without "getting stuck."
+- Read `event.inputType` in a `beforeinput` or `input` listener
+  (`deleteContentBackward`, `deleteContentForward`, `insertFromPaste`) to
+  tell deletions and pastes apart from typing; never branch on `keyCode`.
 
 ### 5. Coordinate with ARIA
 
-- Use `aria-placeholder` to maintain the format hint even when the input has data.
-- Use `aria-describedby` to link the input to an instruction string (e.g.,
-  "Format: MM/DD/YYYY").
+- Do not use `aria-placeholder` on a native `<input>`; it is meant for custom
+  ARIA textboxes and the native `placeholder` already maps to it.
+- Use `aria-describedby` to link the input to a visible instruction string
+  (e.g., "Format: MM/DD/YYYY") so the hint is announced and stays visible
+  while the field has data.
 - Avoid using `type="password"` for masked fields unless they are sensitive, as
   masking itself is a visual aid.
 
@@ -88,7 +98,8 @@ caused by manual separator entry (like typing dashes in a phone number).
   required for UX. Note that `type="number"` should be avoided for masked
   fields.
 - **Library vs. Vanilla:** For complex, dynamic masks (International Phone), use
-  a proven library (like `IMask` or `Cleave.js`). For simple fixed masks
+  a maintained library (such as IMask, or libphonenumber-js for phone
+  formatting); the original Cleave.js is deprecated. For simple fixed masks
   (Credit Card), a vanilla JS utility is more performant.
 - **Client vs. Server Formatting:** Always normalize data (remove mask) before
   sending it to the server. The server should store the raw data, not the mask.
@@ -112,9 +123,10 @@ caused by manual separator entry (like typing dashes in a phone number).
 
 - **The "Jump" Bug:** Updating `input.value` without restoring selection,
   causing the cursor to snap to the end.
-- **Infinite Loops:** An `input` listener that modifies the value, which
-  triggers another `input` event (use a guard or check if the value actually
-  changed).
+- **Infinite Loops:** Assigning `input.value` from script does not fire
+  `input`, but dispatching a synthetic `input` event after formatting (often
+  done to notify a framework) re-enters the listener. Guard with a flag or
+  skip formatting when the formatted value equals the current value.
 - **Over-Restricted Input:** Preventing users from typing valid characters
   because the mask is too rigid (e.g., rejecting "+" in a phone field).
 - **Broken Backspace:** Making it impossible to delete separators, forcing

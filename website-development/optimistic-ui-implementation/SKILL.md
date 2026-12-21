@@ -49,7 +49,7 @@ However, naive optimistic implementations introduce severe bugs: broken UI state
 
 ## Outputs
 
-1. **Instant Visual Update:** Immediate, zero-latency feedback on user action with subtle pending cues (`aria-busy="true"`, visual pulse, or pending indicator).
+1. **Instant Visual Update:** Immediate, zero-latency feedback on user action with subtle pending cues (a `data-pending` attribute driving a visual pulse or pending indicator).
 2. **State Snapshot:** An immutable clone of pre-mutation UI state stored prior to initiating the async request.
 3. **Clean Reconciliation:** Seamless replacement of temporary optimistic IDs or values with authoritative server data upon API success.
 4. **Deterministic Rollback & Toast Recovery:** Smooth restoration of pre-action state on network error, paired with an accessible toast notification and retry trigger.
@@ -88,9 +88,9 @@ function applyOptimisticUpdate(button, countElement, isLiked, count) {
   button.setAttribute('aria-pressed', String(isLiked));
   countElement.textContent = String(count);
 
-  // Set pending indicator (non-blocking)
+  // Set pending indicator (non-blocking, visual only). Do not put aria-busy on
+  // the control itself: some screen readers then suppress the aria-pressed change.
   button.dataset.pending = 'true';
-  button.setAttribute('aria-busy', 'true');
 }
 
 // Execute optimistic step
@@ -145,7 +145,6 @@ Upon HTTP 200/201 success, finalize the element state using server data (e.g., r
 ```javascript
 function reconcileServerState(button, countElement, serverData) {
   delete button.dataset.pending;
-  button.removeAttribute('aria-busy');
 
   // Replace count with canonical server value
   if (typeof serverData.canonical_count === 'number') {
@@ -172,7 +171,6 @@ function rollbackState(button, countElement, previousState, error) {
 
   // 2. Clear pending status
   delete button.dataset.pending;
-  button.removeAttribute('aria-busy');
 
   // 3. Trigger accessible error toast with retry capability
   showErrorToast({
@@ -189,17 +187,22 @@ function rollbackState(button, countElement, previousState, error) {
 
 ### 6. Announce State Changes to Screen Readers
 
-Maintain WCAG SC 4.1.3 compliance by dispatching updates to an `aria-live` container.
+Maintain WCAG SC 4.1.3 Status Messages compliance by dispatching updates to live regions that exist in the DOM from page load. Keep one polite and one assertive region; changing `aria-live` on an existing region at announcement time is unreliable across screen readers.
+
+```html
+<div id="a11y-status" role="status" class="visually-hidden"></div>
+<div id="a11y-alert" role="alert" class="visually-hidden"></div>
+```
 
 ```javascript
 function announceToScreenReader(message, politeness = 'polite') {
-  const liveRegion = document.getElementById('a11y-live-region') || createLiveRegion();
-  liveRegion.setAttribute('aria-live', politeness);
-  liveRegion.textContent = '';
-
-  // Brief timeout ensures screen readers process the text mutation
+  const region = document.getElementById(
+    politeness === 'assertive' ? 'a11y-alert' : 'a11y-status'
+  );
+  region.textContent = '';
+  // Clearing first, then writing on the next task, makes repeat messages re-announce
   setTimeout(() => {
-    liveRegion.textContent = message;
+    region.textContent = message;
   }, 50);
 }
 ```
@@ -222,7 +225,7 @@ function announceToScreenReader(message, politeness = 'polite') {
 
 ## Constraints
 
-- **Accessibility Rules (WCAG 2.2):** Must use `aria-pressed` or `aria-checked` on toggles. Must set `aria-busy="true"` on pending elements. Error announcements MUST use `aria-live="assertive"` for critical failures or `aria-live="polite"` for non-disruptive updates.
+- **Accessibility Rules (WCAG 2.2):** Must use `aria-pressed` (toggle buttons) or `aria-checked` (switches, checkboxes) on toggles, updated in the optimistic step. Use `aria-busy="true"` only on a container region whose content is being replaced (e.g., a list re-rendering), not on the control the user just pressed. Rollback announcements use the assertive region (`role="alert"`) for failures and the polite region (`role="status"`) for non-disruptive updates.
 - **Idempotency Requirements:** All optimistic HTTP requests MUST include an idempotency token (`X-Idempotency-Key` or request UUID) to prevent duplicate processing on server retries.
 - **Non-Blocking UI:** Optimistic pending states MUST NOT disable keyboard focus or freeze the entire user interface. Users should be able to continue interacting with the page.
 - **Preserve User Drafts:** If an optimistic creation (e.g. comment or post submit) fails, the rollback MUST restore the text content into the input field so user effort is never lost.

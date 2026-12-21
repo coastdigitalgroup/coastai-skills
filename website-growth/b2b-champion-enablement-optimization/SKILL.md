@@ -10,7 +10,7 @@ description:
 
 The B2B Champion Enablement Optimization skill provides a systematic framework for auditing, designing, and integrating self-serve buyer enablement hubs, internal business case builders, customizable pitch decks, and post-demo champion toolkits directly on B2B websites.
 
-In complex B2B sales cycles (typically involving 6 to 10 stakeholders across Executive Leadership, Finance/CFO, Security/IT, and Legal), over 80% of the internal buying process occurs when the vendor sales representative is **not in the room**. The evaluator who discovers your product (the "Internal Champion") rarely possesses the executive presentation materials, financial ROI models, security compliance dossiers, or procurement roadmaps needed to sell your product internally.
+In complex B2B sales cycles (often involving several stakeholders across Executive Leadership, Finance/CFO, Security/IT, and Legal), most of the internal buying process happens when the vendor sales representative is **not in the room**. The evaluator who discovers your product (the "Internal Champion") rarely possesses the executive presentation materials, financial ROI models, security compliance dossiers, or procurement roadmaps needed to sell your product internally.
 
 When websites rely solely on sales calls ("Schedule a Demo") without equipping the champion with self-serve internal advocacy tools, deal velocity collapses:
 1. **Silent Stalls:** The champion evaluates the product, loves it, but fails to convince their CFO or VP due to lack of a quantified business case.
@@ -18,7 +18,7 @@ When websites rely solely on sales calls ("Schedule a Demo") without equipping t
 3. **Misaligned Value Propositions:** Champions pitch the product based on features rather than executive outcomes (cost reduction, risk mitigation, revenue acceleration), leading to budget rejections.
 4. **Single-Point-of-Contact Failure:** Deals evaporate when the internal champion changes roles or lacks the organizational clout to drive consensus across department heads.
 
-By deploying self-serve champion enablement assets directly on your website and post-demo confirmation hubs, this skill transforms isolated leads into equipped internal sales agents, drastically shortening sales cycles and raising demo-to-closed-won conversion rates.
+By deploying self-serve champion enablement assets directly on your website and post-demo confirmation hubs, this skill equips individual leads to advocate internally, with the goal of shorter sales cycles and higher demo-to-closed-won conversion.
 
 ---
 
@@ -90,7 +90,7 @@ Build a dedicated, high-impact web hub specifically designed for the champion to
 - **Executive One-Pager (PDF/Web):** A concise 1-page summary covering:
   - *Problem Statement:* Industry friction and current operational bottleneck.
   - *Proposed Solution:* Core capabilities and strategic alignment.
-  - *Business Outcome:* Quantified impact (e.g., "3.4x ROI within 6 months, 18 hours/week saved per team member").
+  - *Business Outcome:* Quantified impact drawn from real customer data or the champion's own calculator inputs (e.g., "[X] hours/week saved per team member, payback in [N] months"); never ship placeholder figures.
   - *Investment & Timeline:* Estimated deployment schedule and pricing tier.
 - **Customizable Internal Pitch Deck (Google Slides / PowerPoint):** 6-8 slide template pre-populated with:
   - Slide 1: Current Operational Challenge & Cost of Inaction.
@@ -120,10 +120,10 @@ Convert technical features into financial metrics that Finance teams approve:
 
 ### 4. Fast-Track CISO & IT Security Evaluation
 
-Eliminate security review delays, which account for over 35% of B2B deal stalls:
+Reduce security review delays, a common source of late-stage B2B deal stalls (check your own CRM stall reasons to size it):
 - **Public Security & Trust Hub:** Create `/security` or `/trust` containing:
   - Real-time uptime metrics and status link.
-  - Certifications grid (SOC 2 Type II, ISO 27001, HIPAA, GDPR, CCPA).
+  - Attestations and certifications actually held (e.g., SOC 2 Type II report, ISO/IEC 27001 certificate), listed separately from regulatory alignment statements (HIPAA, GDPR, CCPA), which are compliance programs, not certifications; never use a "certified" badge for them.
   - Infrastructure overview (AWS/GCP data centers, encryption standards at rest and in transit).
 - **Self-Serve Security Packet Download:** Provide a single zip or PDF package containing:
   - Standard CAIQ / SIG Lite questionnaire answers.
@@ -180,15 +180,15 @@ Integrate champion enablement assets across the buyer journey:
 - **The Sales-Rep-Only Gate:** Refusing to share presentation decks or security documentation until a second or third sales call with leadership, causing champions to abandon the deal.
 - **Feature-Centric Enablement:** Providing champions with 30-page feature manuals instead of concise 1-page executive summaries focused on business outcomes.
 - **Exaggerated ROI Calculators:** Outputting unrealistic savings figures ($2M/year saved for a 10-person company), causing CFOs to reject the proposal immediately.
-- **Hidden Security Documentation:** Requiring enterprise procurement teams to wait 10 business days for custom security questionnaires when 90% of questions are answered in a standard CAIQ / SIG packet.
+- **Hidden Security Documentation:** Requiring enterprise procurement teams to wait 10 business days for custom security questionnaires when most of their questions are already answered in a standard CAIQ / SIG packet.
 - **Non-Editable Slide Decks:** Providing PDF pitch decks that champions cannot edit, preventing them from adding company-specific metrics, branding, or internal context.
 
 ---
 
 ## Validation Criteria
 
-- [ ] **Demo-to-Closed-Won Conversion Rate:** Measure the percentage increase in demos that convert to signed contracts. Target: **+15% to +30% lift**.
-- [ ] **Sales Cycle Duration:** Track the average number of days from first discovery/demo to contract execution. Target: **15% to 25% reduction in days**.
-- [ ] **Multi-Stakeholder Engagement:** Monitor the average number of stakeholders engaging with post-demo buyer hubs. Target: **>3.5 stakeholders per deal**.
-- [ ] **Champion Toolkit Utilization Rate:** Track percentage of post-demo accounts that download or share internal pitch decks or CFO memos. Target: **>40% of champions**.
-- [ ] **Security Stalls Reduction:** Track decrease in deals stalled in security/compliance review for >14 days. Target: **>50% reduction in security review delay**.
+- [ ] **Demo-to-Closed-Won Conversion Rate:** Measure the percentage increase in demos that convert to signed contracts. Target: a measurable lift versus the pre-launch cohort, compared over at least one full sales cycle.
+- [ ] **Sales Cycle Duration:** Track the average number of days from first discovery/demo to contract execution. Target: a reduction versus the pre-launch cohort of comparable deal size.
+- [ ] **Multi-Stakeholder Engagement:** Monitor the average number of stakeholders engaging with post-demo buyer hubs. Target: an increase over the baseline stakeholders-per-opportunity count.
+- [ ] **Champion Toolkit Utilization Rate:** Track percentage of post-demo accounts that download or share internal pitch decks or CFO memos. Target: set from the first quarter's baseline; low utilization means the hub is not being delivered or is not useful.
+- [ ] **Security Stalls Reduction:** Track decrease in deals stalled in security/compliance review for >14 days. Target: fewer deals stalled in security review versus baseline, and shorter median security review time.

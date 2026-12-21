@@ -26,8 +26,12 @@ For tooltips to be compliant, they must follow these three rules:
 
 - **Entrance Delay:** 300ms–500ms. Prevents tooltips from flashing while the
   user moves their mouse across the page.
-- **Exit Delay:** 250ms. Allows the user enough time to move the mouse from the
-  trigger to the tooltip content (required for SC 1.4.13).
+- **Exit Delay:** About 250ms. Gives the user time to move the mouse from the
+  trigger to the tooltip content. SC 1.4.13 requires that this move be possible
+  (Hoverable); an exit delay, no gap between trigger and tooltip, or an
+  invisible bridge across the gap are all ways to achieve it.
+- **No auto-hide timeout:** Never hide an open tooltip on a timer while its
+  hover or focus trigger is still active (SC 1.4.13 Persistent).
 
 ## Mobile Considerations
 

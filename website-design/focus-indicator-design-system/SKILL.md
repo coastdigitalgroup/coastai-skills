@@ -1,7 +1,7 @@
 ---
 name: focus-indicator-design-system
 description:
-  Design, specify, and audit high-contrast, robust keyboard focus indicators across all interactive elements in a design system to ensure compliance with WCAG 2.1/2.2, seamless brand integration, and native high-contrast mode support.
+  Design, specify, and audit high-contrast, robust keyboard focus indicators across all interactive elements in a design system to meet WCAG 2.1/2.2, fit the brand, and survive Windows Forced Colors (high-contrast) mode.
 ---
 
 # Focus Indicator Design System
@@ -59,7 +59,7 @@ Select the geometric relationship between the element and its focus ring:
 Determine minimum styling values to satisfy WCAG:
 - Set focus ring thickness to a minimum of **2px** (3px preferred).
 - Maintain a minimum contrast ratio of **3:1** against the adjacent background, and against the element's unfocused state.
-- Ensure the focus indicator has a surface area at least equal to a 2px solid border around the perimeter of the control (WCAG 2.2 Focus Appearance).
+- Ensure the focus indicator has a surface area at least equal to a 2px solid border around the perimeter of the control, with 3:1 contrast between its focused and unfocused pixels (WCAG 2.2 SC 2.4.13 Focus Appearance, Level AAA; adopt it as the system target even when the project's conformance goal is AA).
 
 ### 4. Separate Pointer vs. Keyboard States
 Avoid "design friction" by utilizing the `:focus-visible` pseudo-class.
@@ -83,7 +83,7 @@ Ensure focus indicators do not disappear under assistive styling preferences (li
 
 ### Rule 3: Focus Ring Border Radius
 - The focus outline must mirror the `border-radius` of its parent control.
-- Ensure `outline-offset` is positive (e.g., `2px` or `4px`) and the border radius of the outline matches the card/button curvature, or use `box-shadow` which naturally maps to the component's rounded corners.
+- Current versions of all major browsers draw `outline` following the element's `border-radius`, so a positive `outline-offset` (e.g., `2px` or `4px`) produces a concentric rounded ring with no extra work. Only fall back to `box-shadow` rings for shapes `outline` cannot draw, and keep a transparent `outline` alongside it for Forced Colors Mode.
 
 ```text
 CORRECT:
@@ -101,8 +101,8 @@ INCORRECT:
 
 - **Accessibility (Contrast):** The focus ring must have a contrast ratio of at least **3:1** against its surrounding background (WCAG 2.1 SC 1.4.11 Non-text Contrast).
 - **Accessibility (Visibility):** The indicator must be fully visible. Focus indicators must never be hidden behind sticky headers, floating chat widgets, or overlays (WCAG 2.2 SC 2.4.11 Focus Not Obscured).
-- **Accessibility (Appearance):** The focus indicator must be large enough. It must meet the WCAG 2.2 SC 2.4.13 (Focus Appearance) math: minimum 2px width and a minimum area equal to the perimeter multiplied by 2px.
-- **Responsiveness:** Focus indicators must not stretch the container or trigger horizontal horizontal page layout overflow. Always use absolute positioning, absolute CSS outlines, or inset box-shadows, which do not alter the DOM layout flow.
+- **Accessibility (Appearance):** The focus indicator must be large enough. This system adopts the WCAG 2.2 SC 2.4.13 (Focus Appearance, Level AAA) math as its target: minimum 2px width and a minimum area equal to the perimeter multiplied by 2px.
+- **Responsiveness:** Focus indicators must not stretch the container or trigger horizontal page layout overflow. Use CSS `outline` or inset box-shadows, which do not alter the DOM layout flow.
 
 ## Common Failure Patterns
 

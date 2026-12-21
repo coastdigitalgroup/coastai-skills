@@ -6,7 +6,7 @@ To comply with the Web Content Accessibility Guidelines (WCAG) 2.1 and 2.2, reor
 
 ### Keyboard Interface Specification
 
-- **Focus Target:** Standard list items containing complex content must isolate their interactive reordering trigger to a single button with `role="button"` (the grab handle). If the list is text-only with no focusable elements inside, the element itself can double as the focus target using `tabindex="0"`.
+- **Focus Target:** Standard list items containing complex content must isolate their interactive reordering trigger to a single native `<button>` (the grab handle) carrying `aria-pressed` for the grabbed state. If the list is text-only with no focusable elements inside, the element itself can double as the focus target using `tabindex="0"`.
 - **Space / Enter:**
   - Grabs the item and initiates reorder mode.
   - While in reorder mode, locks keyboard navigation so Arrow keys manipulate element position *instead* of standard focus flows.
@@ -17,8 +17,14 @@ To comply with the Web Content Accessibility Guidelines (WCAG) 2.1 and 2.2, reor
   - Always keep the browser focus pinned directly onto the active moving node. Swapping elements via `container.insertBefore()` often strips browser focus; the controller must intercept this and call `element.focus()` dynamically.
 - **Escape Key:**
   - Cancels the reordering layout in progress.
-  - The DOM structure must revert instantly to its original order cached during `dragstart`.
+  - The DOM structure must revert instantly to its original order, cached when the item was grabbed.
   - Reverts the handle button state to `aria-pressed="false"`.
+
+- **Tab / Blur:** Moving focus away drops the item at its current position and resets `aria-pressed="false"`, so no item is left grabbed.
+- **Deprecated attributes:** Do not use `aria-grabbed` or `aria-dropeffect` (deprecated in ARIA 1.1, unreliably supported).
+
+### Single-Pointer Alternative (WCAG 2.2 SC 2.5.7)
+Dragging Movements (Level AA) requires a way to reorder with single taps or clicks, such as "Move up" / "Move down" buttons or a position menu on each item. Keyboard reordering alone does not satisfy it.
 
 ---
 
@@ -30,7 +36,7 @@ Assistive technologies cannot visually track elements moving on a 2D screen coor
 ```html
 <div id="reorder-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 ```
-- **`sr-only` class:** Positions the element off-screen so visual users do not see it, while keeping it visible to screen readers.
+- **`sr-only` class:** Clips the element to a 1px box so sighted users do not see it, while keeping it in the accessibility tree for screen readers.
 - **`aria-live="assertive"`:** Instructs the screen reader to immediately interrupt any current announcements to relay the reorder state change. This is essential because spatial movement is immediate.
 - **`aria-atomic="true"`:** Forces the screen reader to read the entire contents of the announcer div as a single unified announcement rather than reading partial text updates.
 
@@ -50,8 +56,8 @@ When a user slides their finger vertically to drag an item, the mobile browser n
      touch-action: none;
    }
    ```
-2. **Dynamic Drag State:**
-   Toggle pointer capture using `element.setPointerCapture(pointerId)` on the handle on pointer down to lock all mouse/touch tracking onto that specific element until pointer up.
+2. **Pointer Capture:**
+   Call `element.setPointerCapture(pointerId)` on the handle in `pointerdown` so all subsequent pointer events for that touch are delivered to it until `pointerup` / `pointercancel`. Use `document.elementFromPoint(clientX, clientY)` to find the sibling under the finger.
 
 ### Rendering Performance Heuristics
 - **GPU Acceleration:** Always use CSS `transform: translateY(Ypx)` or CSS `transform: translate3d(Xpx, Ypx, 0)` for sliding dragging visuals. Using `top` or `margin-top` forces full visual reflows (Layout & Paint cycles), which causes framerate drops.

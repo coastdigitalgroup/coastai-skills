@@ -20,11 +20,6 @@
         z-index: 1000;
         display: none; /* Controlled by JS */
       }
-
-      /* Keep tooltip visible when hovered */
-      .tooltip:hover {
-        display: block;
-      }
     </style>
   </head>
   <body>
@@ -34,7 +29,7 @@
       "hover-over-content" persistence.
     </p>
 
-    <button id="trigger" aria-describedby="tooltip-content">
+    <button type="button" id="trigger" aria-describedby="tooltip-content">
       Interactive Trigger
     </button>
 
@@ -55,29 +50,39 @@
       }
 
       function hideTooltip() {
+        clearTimeout(showTimer);
         tooltip.style.display = "none";
       }
 
-      // Trigger events
-      trigger.addEventListener("mouseenter", showTooltip);
-      trigger.addEventListener("mouseleave", (e) => {
-        // Small delay to allow moving mouse to tooltip
-        setTimeout(() => {
-          if (!tooltip.matches(":hover")) {
-            hideTooltip();
-          }
-        }, 100);
+      // Hide only when neither hover nor focus still applies (SC 1.4.13 Persistent)
+      function hideIfInactive() {
+        if (
+          !trigger.matches(":hover") &&
+          !tooltip.matches(":hover") &&
+          document.activeElement !== trigger
+        ) {
+          hideTooltip();
+        }
+      }
+
+      // Trigger events. A short entrance delay prevents flicker during
+      // rapid pointer movement; focus shows immediately.
+      let showTimer;
+      trigger.addEventListener("mouseenter", () => {
+        clearTimeout(showTimer);
+        showTimer = setTimeout(showTooltip, 300);
+      });
+      trigger.addEventListener("mouseleave", () => {
+        clearTimeout(showTimer);
+        // Exit delay gives the pointer time to cross the gap onto the tooltip
+        setTimeout(hideIfInactive, 250);
       });
 
       trigger.addEventListener("focus", showTooltip);
-      trigger.addEventListener("blur", hideTooltip);
+      trigger.addEventListener("blur", hideIfInactive);
 
-      // Ensure tooltip closes when mouse leaves it
-      tooltip.addEventListener("mouseleave", () => {
-        if (!trigger.matches(":hover")) {
-          hideTooltip();
-        }
-      });
+      // Close when the pointer leaves the tooltip, unless the trigger is still active
+      tooltip.addEventListener("mouseleave", () => setTimeout(hideIfInactive, 250));
 
       // Escape key dismissal
       document.addEventListener("keydown", (e) => {

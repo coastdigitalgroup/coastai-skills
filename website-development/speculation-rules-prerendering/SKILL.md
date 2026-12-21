@@ -10,7 +10,7 @@ description:
 
 ## Purpose
 
-The Speculation Rules & Prerendering skill provides a production-grade frontend protocol for achieving near-instantaneous (sub-100ms) page navigations using the W3C Speculation Rules API (`<script type="speculationrules">`).
+The Speculation Rules & Prerendering skill provides a production-grade frontend protocol for achieving near-instantaneous (sub-100ms) page navigations using the Speculation Rules API (`<script type="speculationrules">`), implemented in Chromium browsers. Other browsers ignore the script block, so it is a safe progressive enhancement.
 
 Unlike legacy resource hints (`<link rel="prefetch">` or `<link rel="prerender">`), Speculation Rules offer programmatic JSON-based heuristics, document-level link matching, flexible eagerness levels (`immediate`, `eager`, `moderate`, `conservative`), and full background page prerendering. This skill resolves critical edge cases associated with background execution: preventing premature analytics page-view triggers, blocking background audio/video playback, deferring non-idempotent state mutations, and throttling speculative activity under constrained network or battery conditions.
 
@@ -29,7 +29,7 @@ Unlike legacy resource hints (`<link rel="prefetch">` or `<link rel="prerender">
 
 - **Authenticated State Changes / Non-Idempotent Actions:** Never target URLs that trigger immediate backend state changes (e.g., `/logout`, `/cart/add`, `/delete-item`, `/checkout/submit`). Prerendering sends a full HTTP GET request and executes JavaScript before the user clicks.
 - **High-Cost External APIs or Paid Services:** Avoid prerendering pages that make expensive paid API calls (e.g., third-party geolocation, real-time credit checks) on initial script load unless guarded by `document.prerendering` checks.
-- **Cross-Site External Links:** While cross-site prefetching/prerendering is supported in specific privacy-preserving configurations (Opt-in headers required), it requires strict cross-origin credentials and header handling. Default to same-origin or same-site navigations.
+- **Cross-Site External Links:** Prerendering is same-origin only (same-site cross-origin pages can opt in with a header; cross-site prerender is not supported). Cross-site prefetch only runs when the user has no cookies for the target site. Default to same-origin navigations.
 - **Single Page Applications (SPAs) with Internal Routers:** If your app handles page changes entirely client-side via React Router or Vue Router without actual browser document navigation, use router-level code-splitting and data prefetching instead of document speculation rules.
 
 ---
@@ -83,7 +83,7 @@ function initializePageEffects() {
 ```
 
 ### 3. Choose Between Prefetch and Prerender
-- **`prefetch`:** Downloads the main HTML document and key subresources into the browser cache without rendering or executing JavaScript. Use this when pages have dynamic user-specific JS or high memory usage.
+- **`prefetch`:** Downloads only the main HTML document into a short-lived in-memory cache, without fetching subresources, rendering, or executing JavaScript. Use this when pages have dynamic user-specific JS or high memory usage.
 - **`prerender`:** Downloads the document, parses HTML/CSS, executes JavaScript, and builds the render tree in an invisible background tab. Use this for critical conversion paths to achieve sub-100ms transitions.
 
 ### 4. Configure Speculation Rules (Document Rules vs. List Rules)
@@ -127,10 +127,12 @@ Define rules declaratively using JSON inside `<script type="speculationrules">`.
 
 ### 5. Tune Eagerness Levels Based on User Signals
 Select the appropriate `eagerness` setting based on intent confidence:
-- **`immediate`:** Triggered as soon as the speculation rule script is parsed. Use sparingly for 1 high-probability next page (e.g., onboarding step 2).
-- **`eager`:** Triggered on subtle intent signals (e.g., link hovering for > 200ms or entering viewport).
-- **`moderate`:** Triggered on explicit intent signals (e.g., hovering over a link for > 200ms or `pointerdown`).
-- **`conservative`:** Triggered only on mouse down or touch start (`pointerdown`).
+- **`immediate`:** Triggered as soon as the rule is parsed. Use sparingly for 1 high-probability next page (e.g., onboarding step 2). This is the default for `list` rules.
+- **`eager`:** Triggered on the lightest intent signals (in current Chrome, a very short hover on desktop or viewport-based heuristics on mobile; older versions treated it like `immediate`).
+- **`moderate`:** Triggered on clearer intent (hovering over a link for about 200ms, or `pointerdown`).
+- **`conservative`:** Triggered only on `pointerdown` or touch start. This is the default for `document` rules.
+
+Chrome tunes these heuristics between releases; check the current documentation when the exact trigger matters.
 
 ### 6. Respect Data Saver & Network Constraints
 Check user preferences before injecting rules dynamically:
@@ -150,18 +152,18 @@ if (navigator.connection?.saveData || ['slow-2g', '2g'].includes(navigator.conne
 | :--- | :--- | :--- | :--- |
 | **Primary Navigation Links (Header/Footer)** | `document` rules | `prefetch` with `eagerness: conservative` | High volume of links; prefetching on `pointerdown` avoids memory pressure while giving a ~100ms head start. |
 | **E-Commerce Product Card Hover** | `document` rules | `prerender` with `eagerness: moderate` | User hovering for >200ms shows high purchase intent; prerendering provides instant PDP load. |
-| **Single Next Step in Multi-Step Wizard** | `list` rules | `prerender` with `eagerness: immediate` or `eager` | Deterministic user flow; 95%+ probability user clicks Next. |
+| **Single Next Step in Multi-Step Wizard** | `list` rules | `prerender` with `eagerness: immediate` or `eager` | Deterministic user flow; nearly every user clicks Next. |
 | **Search Engine Result Page (SERP) #1 Result** | `list` rules | `prerender` with `eagerness: eager` | Top search match is overwhelmingly clicked; immediate prerender maximizes satisfaction. |
-| **Constrained Mobile Network / Low RAM** | Skip or Fallback | Downgrade `prerender` to `prefetch` | Prerendering creates background tabs consuming 50-100MB RAM. |
+| **Constrained Mobile Network / Low RAM** | Skip or Fallback | Downgrade `prerender` to `prefetch` | A prerender costs as much memory and CPU as a full page load in a hidden tab. |
 
 ---
 
 ## Constraints
 
-- **Single Document Limit:** Browsers enforce strict limits on simultaneous prerenders (typically 1 active prerender tab at a time for background pages, or max 10 prefetches). Older rules are evicted when new ones trigger.
-- **Cross-Origin Restrictions:** Cross-origin prerendering requires target servers to send the `Supports-Loading-Mode: credentialed-prerender` HTTP response header. Without this header, cross-origin prerender requests are automatically downgraded to prefetch or canceled.
-- **User Gestures & Autoplay:** Background prerendered pages cannot bypass browser autoplay policies. Audio or video element `.play()` calls initiated during prerendering will reject or remain muted until `prerenderchange` fires.
-- **Memory & Power Management:** Operating systems may freeze background prerendering if device battery is below 15% or RAM usage exceeds system thresholds.
+- **Concurrency Limits:** Chrome caps speculations per eagerness tier: for `immediate`/`eager`, up to 50 prefetches and 10 prerenders; for `moderate`/`conservative`, 2 of each, evicting the oldest first. Check the current limits in Chrome's documentation before designing around them.
+- **Cross-Origin Restrictions:** Same-site cross-origin prerendering (e.g., `www.` to `shop.`) requires the target to send `Supports-Loading-Mode: credentialed-prerender`; without it the prerender is canceled. Servers can recognize speculative requests by the `Sec-Purpose: prefetch` (or `prefetch;prerender`) request header and skip side effects or return a non-2xx status to decline.
+- **User Gestures & Autoplay:** Prerendered pages cannot bypass autoplay policies, and media playback is deferred until activation. APIs that need a user gesture or permission prompt are delayed or fail while `document.prerendering` is true, so start them after `prerenderchange`.
+- **Memory & Power Management:** Chrome skips speculation when the user has Data Saver or Energy Saver enabled, under memory pressure, or when the user disables preloading in settings. Never assume a speculation happened.
 
 ---
 
@@ -191,8 +193,8 @@ if (navigator.connection?.saveData || ['slow-2g', '2g'].includes(navigator.conne
 - Inspect the **Speculations** tab to confirm that target links switch status from `Not Triggered` -> `Ready` (or `Prerendered`) upon hovering/interaction.
 
 ### 2. Network & Performance Trace Check
-- Inspect the **Network** panel. Filter by `Is prerender`.
-- Verify that subresources (CSS, JS, fonts, images) are fetched under the prerender tab.
+- Switch the DevTools target to the prerendered page (from the Speculative Loads panel or the target selector) and inspect its **Network** panel.
+- Verify that subresources (CSS, JS, fonts, images) are fetched by the prerendered page.
 - Confirm that no duplicate network requests occur when clicking the link to transition foreground focus.
 
 ### 3. Analytics & Side-Effect Guard Verification

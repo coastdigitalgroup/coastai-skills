@@ -59,7 +59,7 @@ Wrap the custom player inside a container with `role="region"` and `aria-label` 
 
   <!-- Primary Playback Controls -->
   <div class="player-controls">
-    <button type="button" class="btn-play-pause" id="btn-play-1" aria-label="Play" aria-pressed="false">
+    <button type="button" class="btn-play-pause" id="btn-play-1" aria-label="Play">
       <!-- Custom SVG Icon for Play / Pause -->
       <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
     </button>
@@ -92,7 +92,7 @@ Wrap the custom player inside a container with `role="region"` and `aria-label` 
 ### 2. Style Range Sliders for Cross-Browser Compliance
 Custom timeline/volume sliders built from nested `div` blocks fail because they lack keyboard navigation. You must use native `<input type="range">`.
 
-To style them consistently, you must clear default styles and target native pseudo-elements (`-webkit-slider-runnable-track`, `-webkit-slider-thumb`, `-moz-range-track`, `-moz-range-thumb`) separately. Combining these pseudo-elements into a single CSS rule causes browsers to discard the entire style sheet block!
+To style them consistently, you must clear default styles and target native pseudo-elements (`-webkit-slider-runnable-track`, `-webkit-slider-thumb`, `-moz-range-track`, `-moz-range-thumb`) in separate rules. A selector list that mixes vendor pseudo-elements is invalid in any browser that does not recognize one of them, so the browser drops that entire rule.
 
 ```css
 /* Base range input reset */
@@ -167,8 +167,8 @@ input[type="range"]:active::-moz-range-thumb {
 Never rely solely on click listeners to update player states. If the audio is paused by external factors (such as a Bluetooth headset button, native mobile lock screen controls, or system hardware events), click-only visual toggles will go out of sync.
 
 Always bind to the native HTML5 `<audio>` element's events:
-- **`play`**: Triggered when playback starts. Use to switch play/pause icons and update `aria-pressed="true"`/`aria-label="Pause"`.
-- **`pause`**: Triggered when playback stops. Use to update `aria-pressed="false"`/`aria-label="Play"`.
+- **`play`**: Triggered when playback starts. Use to switch the icon and set `aria-label="Pause"`. Change the label or use `aria-pressed`, never both: a button announced as "Pause, pressed" is contradictory.
+- **`pause`**: Triggered when playback stops. Use to set `aria-label="Play"`.
 - **`timeupdate`**: Fired continuously as media plays. Use to recalculate the custom slider position and update the `current-time` text display.
 - **`durationchange`**: Fired when the metadata finishes parsing and the duration is known. Use to replace the default `0:00` label with the actual length of the track (e.g. `24:15`).
 - **`volumechange`**: Fired when volume or mute state changes. Use to update the mute button status and the volume slider position.
@@ -180,7 +180,9 @@ Always bind to the native HTML5 `<audio>` element's events:
 Because we use native `<button>` and `<input type="range">`, keyboard tabbing is handled natively. However, to complete the WCAG AA accessibility experience:
 - Provide high-contrast `:focus-visible` styles for all controls.
 - Prevent layout shifts by hiding labels visually while keeping them screen reader accessible using `.visually-hidden`.
-- Bind standard media hotkeys when the player component or its children are focused (e.g. `Space` toggles play/pause, `M` toggles mute).
+- Bind standard media hotkeys when the player component or its children are focused (e.g. `K` toggles play/pause, `M` toggles mute), checking `event.key`. Do not intercept `Space` or arrow keys while a button or range input has focus; those keys already activate or adjust the focused control.
+- Register `navigator.mediaSession.setActionHandler('play' | 'pause' | 'seekto', ...)` and set `navigator.mediaSession.metadata` so lock-screen and hardware controls drive the same `<audio>` element.
+- Set `aria-valuetext` on the timeline range on each `timeupdate` (for example "3 minutes 12 seconds of 24 minutes 15 seconds") so screen readers announce time instead of a raw percentage.
 
 ---
 
@@ -191,7 +193,7 @@ Because we use native `<button>` and `<input type="range">`, keyboard tabbing is
 | :--- | :--- | :--- |
 | **Styling Flexibility** | **Excellent.** Full freedom over nested DOM and track progress fills. | **Fair/Good.** Requires complex browser-specific pseudo-elements and gradients. |
 | **Native Keyboard Support** | **None.** Developers must manually bind `ArrowLeft`, `ArrowRight`, `Home`, `End`, `PageUp`, `PageDown` to avoid locking keyboard users out. | **Excellent.** Supported automatically by the browser with correct visual updates. |
-| **Screen Reader Semantics** | **Fragile.** Requires adding `role="slider"`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` manually. | **Flawless.** Semantics are automatically inherited; announces percentage or values perfectly. |
+| **Screen Reader Semantics** | **Fragile.** Requires adding `role="slider"`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` manually. | **Strong.** Role and value are exposed natively; add `aria-valuetext` for human-readable time. |
 | **Recommendation** | **Do NOT use** unless an extremely non-standard geometric UI is mandatory. | **Always Use.** Highly accessible with minimal code footprint. |
 
 ---
@@ -224,6 +226,6 @@ Because we use native `<button>` and `<input type="range">`, keyboard tabbing is
 
 - [ ] **Headset Sync Check:** Play the audio, then pause it using external keyboard media keys or a Bluetooth headset. Confirm the on-screen visual icon changes immediately to the play icon.
 - [ ] **Keyboard Only Test:** Press `Tab` to navigate through the player. Ensure you can focus every button and the range inputs. Use `ArrowLeft` / `ArrowRight` on the timeline input to seek. Use `Space` or `Enter` on buttons to activate them.
-- [ ] **Screen Reader State Audit:** Turn on VoiceOver or NVDA. Tab to the play button and toggle it. Verify it announces "Play, button" and changes to "Pause, button" or correctly modifies its status. Ensure the timeline slider announces its percentage value clearly.
+- [ ] **Screen Reader State Audit:** Turn on VoiceOver or NVDA. Tab to the play button and toggle it. Verify it announces "Play, button" and changes to "Pause, button". Ensure the timeline slider announces elapsed and total time via `aria-valuetext`.
 - [ ] **The "NaN" Inspection:** Reload the page on a slow network connection. Verify that the total duration indicator reads `0:00` or a loader, and never displays `NaN:NaN`.
-- [ ] **No-Pointer Hover Check:** Verify that hovering over the sliders displays an active/hover cursor cue, and that touch targets are a minimum of 44x44px for mobile devices.
+- [ ] **No-Pointer Hover Check:** Verify that hovering over the sliders displays an active/hover cursor cue, and that touch targets are at least 24x24 CSS px (WCAG 2.2 SC 2.5.8, AA), targeting 44x44px for primary controls on touch devices.

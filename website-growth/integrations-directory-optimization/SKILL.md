@@ -16,7 +16,7 @@ For many B2B SaaS products, the depth and ease of integrations are primary
 drivers for both the initial purchase decision and long-term retention. This
 skill focuses on reducing the interaction cost of finding the right integration
 and the cognitive friction of understanding how to set it up. By improving
-findability and activation clarity, this skill directly improves Activation
+findability and activation clarity, this skill targets higher Activation
 Rate, Customer Lifetime Value (LTV), and Organic SEO traffic.
 
 ## Use Cases
@@ -78,7 +78,7 @@ Measure how hard it is for a new user to see if you support their tech stack.
 ### 2. Optimize the "Grid & Card" UX
 
 Make the directory scannable for "Solution Aware" users.
-- **The "Hero" Logo:** Use recognizable, high-contrast logos for each tool.
+- **The "Hero" Logo:** Use recognizable, high-contrast logos for each tool, with the tool's name as visible text (or `alt` text) so cards are searchable with in-page find and readable by screen readers. Make each card a single link to its IDP rather than several competing links.
 - **Capability Badges:** Use badges to show *what* the integration does (e.g.,
   "Two-way Sync," "Trigger-only," "Certified").
 - **Social Proof:** Show "Used by X teams" or star ratings to build trust in the
@@ -100,8 +100,9 @@ before "How do I install it?"
 The goal isn't just to *view* the integration, but to *activate* it.
 - **Deep Linking:** If the user is logged in, the CTA should take them directly
   to the "Settings > Connect" page in your app, not a documentation article.
-- **The "One-Click" Install:** If possible, use OAuth flows that allow the user
-  to connect without leaving the page.
+- **The "One-Click" Install:** If possible, use an OAuth authorization flow
+  (popup or redirect) that returns the user to the same page with a visible
+  "Connected" state, so they never have to copy API keys by hand.
 
 ### 5. Review Against Decision Rules
 
@@ -151,7 +152,8 @@ Verify that the directory serves as a bridge, not a silo.
 ## Validation Criteria
 
 - [ ] **Activation Rate (Integrations):** Percentage of users who connect an
-  integration. Target: 10-15% relative lift.
+  integration. Target: a relative lift versus the
+  pre-change baseline for the same signup cohort window.
 - [ ] **Integration Search CTR:** Click-through rate from the directory search
   to an IDP.
 - [ ] **Time to Connect:** The duration from landing on the IDP to a successful

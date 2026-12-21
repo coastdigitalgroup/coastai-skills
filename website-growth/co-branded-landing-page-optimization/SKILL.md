@@ -10,9 +10,9 @@ description:
 
 The Co-Branded Landing Page Optimization skill provides a systematic framework for auditing, designing, and optimizing dedicated landing pages targeted at traffic originating from third-party partners, affiliates, joint-venture allies, and social media influencers or content creators.
 
-When traffic transitions from a trusted third-party creator or business partner to a brand's website, there is a severe "Trust and Context Gap." If sent to a generic product page or homepage, users suffer from cognitive friction, lost context, and lack of reassurance, resulting in bounce rates exceeding 70-80%.
+When traffic transitions from a trusted third-party creator or business partner to a brand's website, there is a severe "Trust and Context Gap." If sent to a generic product page or homepage, users lose the context and reassurance that made them click, and many bounce.
 
-By preserving the referring partner's context, aligning incentives, providing personalized social proof, and maintaining a continuous narrative from the off-site referral to the conversion action, this skill directly increases Campaign Conversion Rate (CVR), lifts Average Order Value (AOV), and maximizes Return on Ad Spend (ROAS) / Return on Partnership (ROP).
+By preserving the referring partner's context, aligning incentives, providing personalized social proof, and maintaining a continuous narrative from the off-site referral to the conversion action, this skill targets higher Campaign Conversion Rate (CVR), Average Order Value (AOV), and Return on Ad Spend (ROAS) / Return on Partnership (ROP).
 
 ## Use Cases
 
@@ -35,7 +35,7 @@ By preserving the referring partner's context, aligning incentives, providing pe
    - The promised incentive or offer (e.g., "15% off," "30-day extended trial," "exclusive starter bundle").
 2. **Current Performance Metrics (Baseline):**
    - Referral traffic volume, landing page Bounce Rate, Conversion Rate (signups or purchases), and Average Order Value (AOV).
-   - Mobile vs. desktop traffic split (influencer traffic is typically >90% mobile).
+   - Mobile vs. desktop traffic split (social and influencer traffic is usually mobile-heavy; confirm from the partner's past referrals).
 3. **Product/Service Value Proposition:**
    - How the product solves the specific pain point emphasized by the referring partner.
 4. **Integration Limitations:**
@@ -80,10 +80,10 @@ Customize the page layout and copywriting based on the partner’s narrative:
 ### 4. Optimize the Incentive Mechanics (Frictionless Coupon Integration)
 
 Ensure the referred promotion is applied automatically, removing all manual checkout hurdles:
-- **Dynamic URL Parameter Reading:** Implement a script that reads query parameters (e.g., `?promo=PARTNER15` or `?aff=creatorname`) and:
+- **Dynamic URL Parameter Reading:** Implement a script that reads query parameters (e.g., `?promo=PARTNER15` or `?aff=creatorname`), validates the code against the server-side promotion list (never trust a price or discount value passed in the URL), and:
   - Dynamically updates all page prices to show the discounted rate.
   - Updates the page copy to say "Promo code [PARTNER15] successfully activated!"
-- **Auto-Apply Cookie Session:** Store the referral parameter in a session cookie. If the user navigates away from the landing page and returns later to buy, the discount and partner attribution must remain active.
+- **Auto-Apply Cookie Session:** Store the validated referral code server-side or in a first-party cookie with an expiry that matches the partner's attribution window, so that if the user navigates away and returns later to buy, the discount and partner attribution remain active. Where consent rules apply (e.g., EU ePrivacy), affiliate tracking cookies need consent; the discount itself can be held without tracking.
 - **Subordinated Promo Field at Checkout:** Because the promo is auto-applied, ensure the "Promo Code" input box at checkout is collapsed or minimized to prevent coupon-hunting behavior (see `discount-and-coupon-optimization` guidelines).
 
 ### 5. Mobile-First Responsiveness Adaptation
@@ -114,9 +114,10 @@ Since social media and influencer traffic is overwhelmingly mobile-first, struct
 
 ## Constraints
 
-- **Attribtuion & Cookie Integrity:** Ensure the UTM parameters and affiliate cookies are reliably stored and do not get overwritten by other generic traffic sources during the checkout redirect.
+- **Attribution & Cookie Integrity:** Ensure the UTM parameters and affiliate cookies are reliably stored and do not get overwritten by other generic traffic sources during the checkout redirect.
 - **No Bait-and-Switch:** The landing page must exactly match the offer advertised by the partner. If the creator promised "30% off" but the page only shows "20% off," the conversion rate will crater due to perceived dishonesty.
 - **Asset Usage Agreements:** Use creator assets (headshots, video, quotes) only with explicit licensing or contract permissions. Keep track of expiration dates for creator image rights to avoid legal liabilities.
+- **Endorsement Disclosure:** Partner quotes must reflect the partner's real opinion and experience, and the paid or affiliate relationship must be disclosed clearly where endorsement rules require it (e.g., the FTC Endorsement Guides in the US, the CAP Code in the UK). Confirm current rules for each market.
 
 ## Non-Goals
 
@@ -141,7 +142,7 @@ Since social media and influencer traffic is overwhelmingly mobile-first, struct
 ### 1. Direct Conversion Metrics
 - **Partner Campaign Conversion Rate (P-CVR):** Measure the percentage of referred users who complete the desired conversion action. Compare this against campaigns using generic landers.
   $$\text{P-CVR} = \left(\frac{\text{Conversions from Partner Link}}{\text{Total Sessions from Partner Link}}\right) \times 100$$
-- **Campaign Bounce Rate:** Track the percentage of users who land on the co-branded page and exit without any interaction. Targeted optimization should reduce bounce rates by 20–40%.
+- **Campaign Bounce Rate:** Track the percentage of users who land on the co-branded page and exit without any interaction. Compare against the generic-lander baseline for the same partner or a matched partner.
 
 ### 2. Financial Performance Metrics
 - **Average Order Value (AOV) of Referral Traffic:** Verify if showcasing curated partner bundles and pre-selected upsells successfully drives larger cart sizes.

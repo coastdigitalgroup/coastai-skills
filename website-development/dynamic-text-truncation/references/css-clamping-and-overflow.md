@@ -75,4 +75,6 @@ One of the greatest benefits of CSS-based line clamping is its native accessibil
 To ensure screen reader users understand the expansion interaction:
 - The trigger button must have `aria-expanded="false"` by default, and transition to `aria-expanded="true"` on click.
 - The trigger button must use `aria-controls` referencing the unique ID of the content container being toggled.
+- Put `aria-expanded` on the trigger button only; it is not a supported attribute on a generic content `<div>`.
+- **Find-in-page caveat:** Browser find (Ctrl/Cmd+F) can match text inside the clamped overflow but cannot reveal it. If users are likely to search the hidden text, consider a native `<details>` disclosure, whose content browsers can auto-expand on a find match.
 - Avoid dynamic visual-only text inside the content (like modifying the visible paragraph text to say "Expanded:" or "Collapsed:"), as screen readers will read this out in a confusing manner.

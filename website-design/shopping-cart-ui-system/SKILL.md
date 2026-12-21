@@ -42,7 +42,7 @@ A systematic design approach resolves standard cart friction points—such as un
 2. **Dedicated Cart Page (Full Page Grid):** Spatial 2-column layout (Main Cart List + Order Summary sidebar) for deep reviews.
 3. **Cart Line-Item Row Architecture:** Detailed specifications for spacing, layouts, interactive quantity controls, and delete elements within a single row.
 4. **Free Shipping & Promotional Progress Bar:** Spatial layout showing real-time feedback and dynamic message thresholds.
-5. **A11y Routing & Screen Reader Spec:** Detailed guidelines for focus traps, keyboard tab order, roving tabindex, `aria-live` announcements, and touch target rules.
+5. **A11y Routing & Screen Reader Spec:** Detailed guidelines for modal drawer focus containment, keyboard tab order, roving tabindex, `aria-live` announcements, and touch target rules.
 
 ---
 
@@ -104,12 +104,12 @@ Shopping carts are heavily used on mobile. Design the breakpoints with extreme p
 
 ### 6. Establish Keyboard Focus Routings & ARIA Live Triggers
 An inaccessible cart blocks screen-reader and keyboard-only users from finalizing purchases.
-- **Mini-Cart Focus Trap:** When the mini-cart drawer is opened:
-  1. Trigger focus immediately to the first interactive element (usually the Close button or the top item title).
-  2. Implement a focus trap, preventing users from tabbing to elements hidden behind the backdrop.
-  3. Trap the escape key (`Esc`) to close the drawer. Return focus cleanly to the trigger button that originally opened the cart (e.g., Header Cart Icon).
+- **Mini-Cart Modal Focus:** Build the drawer as a native `<dialog>` opened with `showModal()`:
+  1. Focus moves into the dialog on open (put `autofocus` on the drawer heading with `tabindex="-1"` or on the Close button).
+  2. The page behind becomes inert, so keyboard and screen reader users cannot reach elements hidden behind the backdrop; no custom trap script is needed.
+  3. `Escape` closes the dialog natively. On the `close` event, return focus to the trigger button that originally opened the cart (e.g., Header Cart Icon).
 - **Dynamic Announcements (`aria-live`):** Toggling quantity, deleting an item, or applying a coupon must instantly communicate updates via an invisible `aria-live="polite"` element. Screen readers should announce: "Onyx Jacket quantity updated to two. Subtotal updated to two hundred and forty dollars."
-- **Focus Rings:** Avoid standard browser outlines; implement a custom, high-contrast, unclipped focus indicator ring around all interactive controls in the cart.
+- **Focus Rings:** Style `:focus-visible` with a custom high-contrast outline (at least 3:1 against adjacent colors, not clipped by the drawer's `overflow`) around all interactive controls; never remove the outline without a replacement.
 
 ---
 
@@ -137,7 +137,7 @@ An inaccessible cart blocks screen-reader and keyboard-only users from finalizin
 
 - **Accessibility (WCAG AA Minimum):**
   - **SC 2.4.7 Focus Visible:** Cart drawer must maintain highly visible focus outlines on close buttons, title anchors, steppers, and inputs.
-  - **SC 2.5.8 Target Size:** Tap targets for quantity increment (`+`) and decrement (`-`) buttons, delete trashcans, and promo remove links must be at least **24x24px** on desktop and **44x44px** on mobile viewports.
+  - **SC 2.5.8 Target Size:** Tap targets for quantity increment (`+`) and decrement (`-`) buttons, delete trashcans, and promo remove links must be at least **24x24px** (SC 2.5.8); size them at **44x44px** on mobile viewports (SC 2.5.5, AAA, recommended).
   - **SC 1.1.1 Non-text Content:** Every image must have clear alternate text. Decorative backgrounds inside empty states must be ignored (`role="presentation"` or `alt=""`).
 - **Cumulative Layout Shift (CLS) Prevention:**
   - Standardize line-item heights or reserve minimum skeleton state heights during loading states.
@@ -163,7 +163,7 @@ An inaccessible cart blocks screen-reader and keyboard-only users from finalizin
 - [ ] **Linear Mobile Cascade:** Single-column layout on mobile (<768px) with optimized vertical stacking of product attributes and quantity controls.
 - [ ] **Semantic Line-Items:** Line items are wrapped in appropriate list-item semantic markup (`<ul>` and `<li>`), with explicit `<button>` or `<input>` controls.
 - [ ] **Aria-Labelled Delete Controls:** All delete/remove triggers utilize clear accessibility labels, e.g., `aria-label="Remove Red Wool Jacket from cart"`.
-- [ ] **Keyboard Trap Mini-Cart:** Active mini-cart drawer implements a robust keyboard focus trap and closes smoothly upon pressing the `Escape` key.
+- [ ] **Modal Mini-Cart:** Active mini-cart drawer is a modal `<dialog>` (background inert), closes on `Escape`, and returns focus to the cart trigger.
 - [ ] **Scroll-Lock Integration:** Active overlays apply scroll-lock patterns to the `<body>` element to prevent background viewport scrolling.
 - [ ] **Free-Shipping Metric Display:** Includes a visual progress bar with dynamic, calculated micro-copy indicating proximity to free-shipping thresholds.
 - [ ] **Responsive Touch Footprints:** All clickable elements (such as quantity steppers, discount removal buttons, and checkout links) offer touch-target sizes of 44x44px or greater on mobile viewports.

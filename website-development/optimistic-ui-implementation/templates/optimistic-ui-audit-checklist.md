@@ -10,7 +10,7 @@ This checklist provides a structured procedure for auditing optimistic UI update
 - [ ] **Immutable Snapshot Capture:** Is the pre-mutation UI state (classes, counts, attributes, form field values, DOM positions) fully captured before applying optimistic changes?
 - [ ] **Temporary Client Identifiers:** If creating new list items or entities optimistically, are unique temporary client IDs generated (e.g. `temp_12345`) to prevent DOM element key collisions?
 - [ ] **Non-Blocking Pending Indicators:** Is pending status communicated without setting `disabled` on focused interactive elements or locking total page interaction?
-- [ ] **`aria-busy` Usage:** Is `aria-busy="true"` set on the target component or container while the network request is in flight?
+- [ ] **`aria-busy` Usage:** If `aria-busy="true"` is used while the request is in flight, is it on a container region (e.g., the card or list), never on the toggle button the user just pressed?
 
 ---
 

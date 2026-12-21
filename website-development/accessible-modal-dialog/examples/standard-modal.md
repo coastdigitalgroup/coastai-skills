@@ -6,7 +6,7 @@ This example demonstrates the modern way to implement an accessible modal using 
 
 ```html
 <!-- Trigger -->
-<button id="openModal">Update Profile</button>
+<button type="button" id="openModal" aria-haspopup="dialog">Update Profile</button>
 
 <!-- Modal -->
 <dialog id="profileModal" aria-labelledby="modalTitle" aria-describedby="modalDesc">
@@ -40,13 +40,18 @@ openBtn.addEventListener('click', () => {
 
 modal.addEventListener('close', () => {
   console.log('Modal closed with value:', modal.returnValue);
-  // Focus is automatically restored to openBtn by the browser
+  // The browser restores focus to openBtn. If the trigger was re-rendered,
+  // focus falls to <body>; restore it explicitly.
+  if (document.activeElement === document.body) openBtn.focus();
 });
 
-// Optional: Close on backdrop click
+// Optional: Close on backdrop click. The <form> fills the dialog (the dialog
+// itself has no padding), so event.target is the <dialog> only on the backdrop.
+// Prefer closedby="any" where supported. Skip backdrop dismissal entirely if
+// the form may hold unsaved input.
 modal.addEventListener('click', (event) => {
   if (event.target === modal) {
-    modal.close();
+    modal.close('cancel');
   }
 });
 ```
@@ -55,12 +60,22 @@ modal.addEventListener('click', (event) => {
 
 ```css
 dialog {
-  padding: 2rem;
+  padding: 0; /* Padding lives on the inner form, so backdrop clicks are detectable */
   border: none;
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   max-width: 500px;
   width: 90%;
+}
+
+dialog > form {
+  padding: 2rem;
+}
+
+/* showModal() does not stop the page behind from scrolling */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 dialog::backdrop {
@@ -76,7 +91,7 @@ button:focus-visible, input:focus-visible {
 ```
 
 ## Key Accessibility Features in this Example
-1. **Focus Trapping:** Managed automatically by `showModal()`.
+1. **Focus Containment:** `showModal()` makes the rest of the page inert, so `Tab` cannot reach background content (focus may move to the browser's own controls, which is expected).
 2. **Title Linkage:** `aria-labelledby` connects the heading to the dialog.
 3. **Description Linkage:** `aria-describedby` provides context to screen readers.
 4. **Initial Focus:** The `autofocus` attribute on the first input tells the browser where to start.

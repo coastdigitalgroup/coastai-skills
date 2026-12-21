@@ -67,7 +67,7 @@ To prevent decision paralysis or checkout distraction, select an order bump that
 ### 2. Establish the Perfect Pricing Formula
 The order bump must be framed as a minor "add-on" or an impulse impulse-buy rather than a major purchase:
 - **The 25% Threshold:** The bump price should ideally be less than 25% (or max 30%) of the average primary cart value. For instance, if the average cart value is $100, the order bump should be priced between $9.95 and $24.95.
-- **Psychological Price Points:** Use price ending in `.95` or `.00` to denote value, or frame it as a massive discount off the standalone retail price (e.g., "Add for only $9.00 — regularly $29").
+- **Psychological Price Points:** Use price ending in `.95` or `.00` to denote value, or frame it as a discount off the standalone retail price (e.g., "Add for only $9.00 — regularly $29") only when $29 is a genuine price the item actually sells at; fictitious reference prices are misleading under pricing rules in most markets.
 - **Margin Priority:** Prioritize items with high gross margins (digital products, warranties, priority handling) to ensure high net revenue capture from the bump.
 
 ### 3. Engineer High-Contrast Visual Hierarchy
@@ -77,15 +77,15 @@ Position the order bump where the user is already focusing, but do not let it bl
   - *Secondary Recommendation:* Place it directly within the order summary sidebar, right next to the subtotal calculations.
 - **The "Attention Box" styling:**
   - Wrap the bump in a dashed or dotted border (commonly styled in a warm accent color like orange, red, or brand-accented violet) to make it stand out as a "special offer box."
-  - Give it a light, warm background fill (such as `#FFFDF5` yellow-tint or `#FAFAFA` light gray) to separate it visually from the rest of the form.
-  - Include an eye-catching, high-contrast icon or badge (e.g., a small "🔥 Hot Offer" or "🎁 Special Add-on" badge).
-- **Single-Tap Addition:** Ensure clicking anywhere on the order bump container (or the large, tap-optimized checkbox) instantly adds the item to the cart summary without page reloads.
+  - Give it a light tinted background fill from the design system's surface or accent-subtle color tokens to separate it visually from the rest of the form, keeping text contrast at 4.5:1 or higher.
+  - Include a short, high-contrast text badge (e.g., "Add-on offer") with an icon only if it has a text equivalent.
+- **Single-Tap Addition:** Use a native `<input type="checkbox">` wrapped in (or associated with) a `<label>` that covers the container, so clicking anywhere on it toggles the box and screen readers announce the label with its price. Update the cart summary without a page reload and announce the new total through a `role="status"` region.
 
 ### 4. Write High-Impact, Minimalist Copy
 You have only a small box (approx. 250px–400px wide) to persuade the customer. Write copy that fits the following strict layout:
 - **Attention Grabber (Headline):** A bold, benefit-focused hook. (e.g., *"Yes, Add Shipping Protection for $2.95"* or *"Upgrade to Lifetime Warranty for just $9.95"*).
 - **The Context/Benefit Statement (1-2 sentences):** Explains exactly what they get and why they need it *now*. Avoid fluff. (e.g., *"Protect your shipment against loss, theft, or damage during transit. We will immediately ship out a replacement if anything happens."*).
-- **The Exclusive Frame:** Highlight that this offer is *only* available at this exact checkout screen. (e.g., *"One-time offer: This price is not available anywhere else on our site."*).
+- **The Exclusive Frame:** If, and only if, the price is genuinely exclusive to checkout, say so (e.g., *"Checkout-only price: not available elsewhere on our site."*). Never claim exclusivity or a "one-time offer" that the site does not enforce.
 - **The Action-Oriented Checkbox Label:** Explicitly state the price and the action. (e.g., *"Add to order for $4.95"*).
 
 ### 5. Seamless Technical Integration
@@ -114,7 +114,7 @@ The bump must act as a seamless extension of the form:
 ## Constraints
 
 - **Single Checkbox Only:** The order bump must be activated by a single checkbox click. No dropdowns, no quantity selectors, and no field inputs allowed inside the order bump container.
-- **No Pre-Checking (Consent First):** The checkbox must be unchecked by default. Pre-checked order bumps represent a deceptive design pattern and violate regulations in several global jurisdictions (e.g., GDPR, CCPA).
+- **No Pre-Checking (Consent First):** The checkbox must be unchecked by default. Pre-checked paid add-ons are a recognized deceptive design pattern; in the EU, the Consumer Rights Directive (Article 22) requires express consent for any extra payment and bars inferring it from pre-ticked boxes, and US regulators treat sneaking extra charges into the basket as a dark pattern. Confirm current rules for each market.
 - **Zero Checkout Latency:** The update of the price summary must happen instantly via client-side javascript without blocking or freezing the user's interface.
 
 ---
@@ -139,10 +139,10 @@ The bump must act as a seamless extension of the form:
 ## Validation Criteria
 
 ### 1. Primary Metrics (The Growth KPI)
-- **Order Bump Take Rate (%):** Calculate as `(Orders containing checkout bump / Total checkout orders) * 100`. Target benchmark: **10% to 35%** depending on the vertical and pricing.
-- **Average Order Value (AOV) Lift:** Compare the AOV of transactions with the order bump active vs. the historical AOV. Target: **3% to 15% increase**.
+- **Order Bump Take Rate (%):** Calculate as `(Orders containing checkout bump / Total checkout orders) * 100`. Target: set from the first test's baseline; take rate varies widely by vertical, price, and offer relevance.
+- **Average Order Value (AOV) Lift:** Compare the AOV of transactions with the order bump active vs. the historical AOV. Target: a statistically significant increase versus a control group without the bump (not just versus historical AOV).
 - **Net Margin Lift:** Ensure that the increased revenue from the order bump (especially if digital/warranty-based) translates directly to high-margin profitability.
 
 ### 2. Guardrail Metrics (The Safety Net)
-- **Primary Checkout Completion Rate:** Monitor the overall checkout completion rate (Cart-to-Purchase conversion) to ensure the presence of the order bump did not introduce friction or drop overall purchases by even 0.5%.
+- **Primary Checkout Completion Rate:** Monitor the overall checkout completion rate (Cart-to-Purchase conversion) against a control group, to ensure the order bump causes no statistically significant drop in completed purchases. Decide the minimum detectable effect and sample size before the test starts.
 - **Refund & Chargeback Rates:** Monitor refund requests specifically for the order bump item over the subsequent 30 days to verify that users did not feel tricked or suffer from buyer's remorse.

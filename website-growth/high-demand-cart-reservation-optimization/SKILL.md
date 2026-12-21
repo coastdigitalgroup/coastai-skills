@@ -12,7 +12,7 @@ description:
 
 High-demand product drops, flash sales, ticket releases, and limited-edition product launches frequently suffer from severe checkout friction and buyer panic. Without explicit inventory reservations, prospective buyers encounter race conditions where items are abruptly stripped from their cart during payment submission—causing extreme buyer frustration, abandoned checkout funnels, and negative social feedback. Conversely, unconstrained inventory holds allow cart hoarders or bots to lock up stock indefinitely, leaving genuine buyers unable to purchase.
 
-This skill provides a systematic framework for auditing, engineering, and optimizing temporary inventory cart holds, visible reservation countdown timers, grace-period expiration warnings, soft cart extensions, and instant stock-release backfill queues. By establishing transparent, time-bound inventory reservations during high-demand events, this skill eliminates race-condition drops, increases Flash-Sale Checkout Completion Rates, and maximizes inventory turnover velocity without triggering buyer anxiety.
+This skill provides a systematic framework for auditing, engineering, and optimizing temporary inventory cart holds, visible reservation countdown timers, grace-period expiration warnings, soft cart extensions, and instant stock-release backfill queues. By establishing transparent, time-bound inventory reservations during high-demand events, this skill removes race-condition drops and targets higher Flash-Sale Checkout Completion Rates and inventory turnover without triggering buyer anxiety.
 
 ---
 
@@ -96,7 +96,7 @@ Integrate persistent, non-intrusive reservation indicators across cart and check
   - *Good:* "✓ Stock reserved for 08:30 while you complete checkout."
   - *Bad:* "Hurry! 100 people are viewing this! Buy NOW!"
 - **Visual Feedback:** Use neutral or brand accent colors during active holds. Transition to warm yellow/amber during the final 2 minutes. Reserve red strictly for actual expiration.
-- **Accessibility:** Ensure timer numeric updates use `aria-live="polite"` updated at discrete intervals (e.g., every 60 seconds and final 10-second countdown) to prevent screen reader audio thrashing.
+- **Accessibility:** Keep the visible countdown out of any live region. Put a separate `aria-live="polite"` message element in the page that is updated only at discrete milestones (e.g., at each whole minute, at the 2-minute warning, and on expiry) to prevent screen reader audio thrashing. Do not announce a per-second final countdown.
 
 ### 4. Implement Grace-Period Expiration Warnings & Soft Extensions
 
@@ -122,7 +122,7 @@ Capitalize on released stock when abandoned carts expire:
 - **The Hold Duration Formula:** Set baseline hold duration to **Average Checkout Time + 3 Minutes** (typically **7 to 10 minutes** total). For complex multi-step corporate or custom order forms, expand to 12 minutes.
 - **The Single-Extension Cap:** Limit user-initiated hold extensions to a single +3 minute grant. Uncapped extensions permit manual cart hoarding.
 - **Mobile Safe Area Rule:** Mobile sticky reservation banners MUST respect `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` to avoid obscuring sticky purchase buttons or browser controls.
-- **Form Persistence Guarantee:** If a hold expires during checkout, always cache user input locally (`sessionStorage`). Never force an expired buyer to re-type address or billing details.
+- **Form Persistence Guarantee:** If a hold expires during checkout, always cache non-payment user input locally (`sessionStorage`), never card data. Never force an expired buyer to re-type address or contact details.
 
 ---
 
@@ -156,7 +156,7 @@ Capitalize on released stock when abandoned carts expire:
 
 ## Validation Criteria
 
-- [ ] **Flash-Sale Checkout Completion Rate:** Measure (Completed Orders) / (Users who entered Checkout with Reserved Stock). Target: **+15% to +30% relative increase**.
-- [ ] **Mid-Payment Out-of-Stock Errors:** Track percentage of payment submissions that fail due to zero inventory. Target: **< 0.1% error rate**.
-- [ ] **Cart Abandonment Rate During Drops:** Measure percentage of claimed holds that expire without checkout attempt. Target: **15–25% reduction in hoarded drop abandonment**.
-- [ ] **Support Ticket Volume (Drop Day):** Measure CS tickets regarding "item disappeared from cart". Target: **> 50% decrease in stock-loss complaints**.
+- [ ] **Flash-Sale Checkout Completion Rate:** Measure (Completed Orders) / (Users who entered Checkout with Reserved Stock). Target: a relative increase versus the previous comparable drop.
+- [ ] **Mid-Payment Out-of-Stock Errors:** Track percentage of payment submissions that fail due to zero inventory. Target: near zero; every occurrence means a hold was not honored and needs a root cause.
+- [ ] **Cart Abandonment Rate During Drops:** Measure percentage of claimed holds that expire without checkout attempt. Target: a reduction versus the previous comparable drop.
+- [ ] **Support Ticket Volume (Drop Day):** Measure CS tickets regarding "item disappeared from cart". Target: a clear decrease versus the previous comparable drop.

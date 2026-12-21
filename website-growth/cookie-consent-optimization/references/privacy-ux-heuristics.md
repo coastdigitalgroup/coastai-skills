@@ -52,5 +52,5 @@ Using "dark patterns" (manipulative design elements that trick users into opting
 
 1. **Pre-Checked Consent Boxes:** Showing checkboxes for marketing or analytics cookies that are already checked. (Under GDPR, consent checkboxes must start blank).
 2. **Invisible Reject Links:** Making the "Decline" option a tiny, light-gray text link on a white background, or hiding it behind three levels of sub-menus. (Regulations state that opting out must be just as easy and direct as opting in).
-3. **The "Accept-to-Read" Wall:** Blocking all website access unless cookies are accepted. (This is illegal for informational/content sites under EU law).
+3. **The "Accept-to-Read" Wall:** Blocking all website access unless cookies are accepted. (EU regulators generally hold that consent obtained this way is not freely given; "consent or pay" alternatives are contested and need legal review).
 4. **Guilt-Tripping Microcopy:** Using manipulative copy such as *"No thanks, I hate personalized experiences and want a worse website."*

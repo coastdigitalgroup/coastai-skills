@@ -81,7 +81,7 @@ To prevent visual nesting confusion, use a precise, mathematical indent-scale. A
 Users must immediately distinguish between folders (expandable) and leaves (clickable actions or links):
 
 - **The Chevron Indicator:** Placed on the far-left of all branch items.
-  - **Closed State:** Chevron points right (or down-right in some RTL contexts).
+  - **Closed State:** Chevron points toward the inline end: right in LTR, left in RTL (mirror it with `transform: scaleX(-1)` under `:dir(rtl)`).
   - **Opened State:** Chevron rotates 90 degrees clockwise (points down).
   - **Leaf Node Space:** For leaf nodes, keep a blank spacing block exactly equal to the chevron's width (typically 16px to 20px) to ensure file icons and labels align perfectly with sister branches.
 - **Node Icons:** Use semantic folder icons for branch nodes and document/leaf icons for leaves.
@@ -112,6 +112,10 @@ Tree views are highly susceptible to breaking in narrow sidebars or mobile viewp
 - **Navigation Mode (Docs):** Clicking any part of the branch line (label or chevron) toggles the folder. If the branch itself is a webpage, clicking the chevron toggles expansion, while clicking the label navigates to the page.
 - **Workspace Mode (Files):** Clicking the label highlights the folder, and clicking the chevron toggles open/close. For touch targets on mobile, the expand/collapse chevron area must be at least **32px x 32px** to prevent misclicks.
 
+### The "Tree Role" Rule
+- **File explorers and selection widgets** (items are selected, not just followed; multi-select; drag and drop): use the full `role="tree"` pattern below.
+- **Documentation and site navigation sidebars made of links:** prefer a `<nav>` with nested `<ul>` lists and a `<button aria-expanded aria-controls>` toggle beside each parent link (the disclosure pattern). It keeps normal `Tab` navigation that users expect for links, and screen readers announce it reliably. Only adopt `role="tree"` there if you implement the full keyboard model below.
+
 ### The "Indentation Limit" Rule
 - Do not design structures exceeding **5 levels of depth**.
 - If content naturally requires deeper hierarchies:
@@ -129,7 +133,7 @@ Tree views are highly susceptible to breaking in narrow sidebars or mobile viewp
 
 ### Accessibility (WCAG AA & WAI-ARIA)
 
-To satisfy accessibility criteria, the tree view MUST comply with the following structural rules:
+When using the `role="tree"` pattern (see "The Tree Role Rule"), the tree view MUST comply with the following structural rules:
 
 - **Roles & Hierarchy:**
   - The master container must carry `role="tree"`.
@@ -174,7 +178,7 @@ To satisfy accessibility criteria, the tree view MUST comply with the following 
 - [ ] **Dynamic Indentation:** Spacing is controlled using CSS custom properties (e.g., `--tree-depth` and `--tree-indent`), ensuring clean mathematical alignment at all depths.
 - [ ] **Affordance Distinction:** Branch nodes (folders) feature distinct toggles (chevrons) and folder icons; leaf nodes (documents/actions) omit chevrons and align their icons perfectly.
 - [ ] **State Clarity:** Hover, active, keyboard focus (`:focus-visible`), and selected/current states are visually distinct and styled without layout shifts.
-- [ ] **ARIA Compliance:** Major containers use `role="tree"`, items use `role="treeitem"`, and collapsible container lists use `role="group"` with `aria-expanded` reflecting the toggle state.
+- [ ] **ARIA Compliance:** For `role="tree"` widgets, the container uses `role="tree"`, items use `role="treeitem"` (parent items carry `aria-expanded`), and child lists use `role="group"`. Link-based doc sidebars instead use `<nav>`, nested lists, and `aria-expanded` disclosure buttons.
 - [ ] **Keyboard Pathing:** Keyboard-only users can traverse up, down, left (to collapse/jump up), and right (to expand/jump down) through the entire tree structure.
 - [ ] **Flexible Overflows:** Long labels use text ellipsis and flex-shrink protection on icons, ensuring the sidebar never triggers general horizontal layout breaks.
 - [ ] **Responsive Fallback:** On mobile viewports, the tree transitions to a toggleable, full-depth overlay drawer or simplifies to prevent layout distortion.

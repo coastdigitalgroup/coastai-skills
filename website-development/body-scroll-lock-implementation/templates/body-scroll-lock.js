@@ -2,6 +2,13 @@
  * Reusable Body Scroll Lock Utility
  * Resolves desktop scroll shifts and iOS Safari touch-scrolling leaks.
  * Supports stacked/nested overlays using a reference counter.
+ *
+ * The CSS baseline (overflow: hidden on <html>, overscroll-behavior: contain
+ * on inner scrollers) is enough on desktop, Android, and iOS Safari 16+.
+ * The touchmove interception is a legacy fallback: enable it with
+ * { touchFallback: true } only when device testing shows background leakage
+ * or your support matrix includes iOS 15 and earlier. It is opt-in rather
+ * than user-agent sniffed.
  */
 
 (function (root, factory) {
@@ -15,17 +22,12 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // Constants & Feature Flags
-  const isIOS = typeof window !== 'undefined' && (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  );
-
   // Module state variables
   let lockCount = 0;
+  let touchFallbackActive = false;
   let activeScrollableElements = new Set();
   let initialClientY = -1;
-  let previousBodyOverflowSetting = '';
+  let previousRootOverflowSetting = '';
   let previousBodyPaddingRightSetting = '';
   let scrollPositionBeforeLock = 0;
 
@@ -115,6 +117,7 @@
    * @param {Object} options - Custom configuration parameters
    * @param {HTMLElement[]} options.scrollableTargets - Elements inside the overlay permitted to scroll
    * @param {boolean} options.reserveScrollBarGap - Adjust body padding to prevent horizontal shift (default: true)
+   * @param {boolean} options.touchFallback - Attach the legacy iOS touchmove interception (default: false)
    */
   function disableBodyScroll(containerElement, options = {}) {
     if (typeof window === 'undefined') return;
@@ -131,8 +134,8 @@
     scrollableTargets.forEach(el => {
       if (el) {
         activeScrollableElements.add(el);
-        // Ensure iOS Safari hardware acceleration and styling is active
-        el.style.webkitOverflowScrolling = 'touch';
+        // Stop scroll chaining to the page at the top/bottom boundary
+        el.style.overscrollBehavior = 'contain';
       }
     });
 
@@ -145,7 +148,7 @@
     lockCount++;
 
     // Save baseline styles before overwriting them
-    previousBodyOverflowSetting = document.body.style.overflow;
+    previousRootOverflowSetting = document.documentElement.style.overflow;
     scrollPositionBeforeLock = window.scrollY;
 
     // Calculate layout shift compensation gap
@@ -155,11 +158,12 @@
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
-    // Desktop/Android standard baseline lock
-    document.body.style.overflow = 'hidden';
+    // CSS baseline lock on the root element (desktop, Android, iOS Safari 16+)
+    document.documentElement.style.overflow = 'hidden';
 
-    // iOS touch gesture interception
-    if (isIOS) {
+    // Legacy iOS touch gesture interception (opt-in)
+    if (options.touchFallback) {
+      touchFallbackActive = true;
       document.addEventListener('touchstart', handleTouchStart, { passive: true });
       document.addEventListener('touchmove', handleTouchMove, { passive: false });
     }
@@ -181,19 +185,23 @@
       return;
     }
 
-    // Reset baseline desktop styles
-    document.body.style.overflow = previousBodyOverflowSetting;
+    // Reset baseline styles
+    document.documentElement.style.overflow = previousRootOverflowSetting;
     document.body.style.paddingRight = previousBodyPaddingRightSetting;
 
-    // Clear active iOS listeners and cleanup references
-    if (isIOS) {
-      document.removeEventListener('touchstart', handleTouchStart);
-      document.removeEventListener('touchmove', handleTouchMove);
-      initialClientY = -1;
-    }
+    // Clear touch listeners and cleanup references
+    removeTouchFallback();
 
     // Empty references to free memory
     activeScrollableElements.clear();
+  }
+
+  function removeTouchFallback() {
+    if (!touchFallbackActive) return;
+    document.removeEventListener('touchstart', handleTouchStart);
+    document.removeEventListener('touchmove', handleTouchMove);
+    initialClientY = -1;
+    touchFallbackActive = false;
   }
 
   /**
@@ -205,14 +213,10 @@
 
     lockCount = 0;
 
-    document.body.style.overflow = previousBodyOverflowSetting;
+    document.documentElement.style.overflow = previousRootOverflowSetting;
     document.body.style.paddingRight = previousBodyPaddingRightSetting;
 
-    if (isIOS) {
-      document.removeEventListener('touchstart', handleTouchStart);
-      document.removeEventListener('touchmove', handleTouchMove);
-      initialClientY = -1;
-    }
+    removeTouchFallback();
 
     activeScrollableElements.clear();
   }

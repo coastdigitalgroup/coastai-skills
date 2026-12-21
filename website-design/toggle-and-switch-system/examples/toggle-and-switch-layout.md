@@ -62,10 +62,7 @@ In SaaS pricing tables, switches act as global view controls that commute pricin
 
 ### Key Interaction & Layout Rules
 
-1. **Flanking Labels:** The switch is placed between two clickable text labels ("Monthly" and "Annual").
-   - Clicking "Monthly" sets `aria-checked="false"` and slides thumb left.
-   - Clicking "Annual" sets `aria-checked="true"` and slides thumb right.
-   - Clicking the switch itself toggles between the two states.
+1. **Accessible Name:** Screen readers announce a switch only as "on" or "off", so flanking "Monthly" / "Annual" labels leave the state ambiguous. Give the switch one accessible name, "Annual billing" (`aria-labelledby` pointing at the "Annual" label), and mark the "Monthly" text `aria-hidden="true"` as a visual hint only. Clicking either text label or the switch toggles the state. If both options must be announced as choices, replace the switch with a two-option segmented control (`segmented-control-system`).
 2. **Badge Association:** The "Save 20%" discount badge is visually attached to the "Annual" label using a pill badge (`background: #DCFCE7; color: #166534; font-size: 12px; font-weight: 600`).
 3. **Layout Shift Prevention:** Card height and numeric dimensions are pre-reserved. Changing the toggle updates numbers smoothly without causing card vertical heights to collapse or expand.
 

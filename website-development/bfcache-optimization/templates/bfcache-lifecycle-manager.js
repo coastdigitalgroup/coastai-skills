@@ -15,7 +15,7 @@ const BfcacheLifecycleManager = {
   // State
   state: {
     activeConnections: [],
-    timers: [],
+    refreshTimerId: null,
   },
 
   /**
@@ -35,8 +35,8 @@ const BfcacheLifecycleManager = {
       if (event.persisted) {
         this.onRestoredFromCache();
       } else {
-        // Initial load is already handled byDOMContentLoaded/load
-        // but can be unified here if needed.
+        // Initial load is handled by init()/onInitialLoad(); pageshow also
+        // fires here with persisted === false, so do not repeat that work.
       }
     });
 
@@ -62,6 +62,7 @@ const BfcacheLifecycleManager = {
   onInitialLoad() {
     console.log('Manager initialized: Initial load');
     this.startActiveProcesses();
+    this.resumeTimers();
   },
 
   /**
@@ -72,8 +73,10 @@ const BfcacheLifecycleManager = {
     // 1. Re-establish connections (WebSockets, etc.)
     this.startActiveProcesses();
 
-    // 2. Refresh stale data
+    // 2. Refresh stale data. JavaScript was frozen in the cache, so also
+    //    recompute anything based on elapsed time.
     this.refreshStaleContent();
+    this.resumeTimers();
 
     // 3. Optional: Sync analytics for the back/forward navigation
     this.trackNavigation('back-forward');
@@ -87,18 +90,21 @@ const BfcacheLifecycleManager = {
     console.log(`Manager: Navigating away. Entering cache: ${isCaching}`);
 
     // 1. Close active connections to save server resources
+    //    (open connections can also block bfcache in some browsers)
     this.stopActiveProcesses();
-
-    // 2. Perform any final state saves
-    this.saveUserProgress();
+    this.pauseTimers();
 
     // Note: If isCaching is false, the page is being destroyed.
+    // Data is saved in onTabHidden: visibilitychange to 'hidden' fires before
+    // pagehide and is the last event mobile browsers reliably deliver.
   },
 
   /**
-   * Logic for backgrounding the tab
+   * Logic for backgrounding the tab (also fires before navigating away)
    */
   onTabHidden() {
+    // Save user data while it is still reliable to do so
+    this.saveUserProgress();
     // Pause non-essential animations or intervals
     this.pauseTimers();
   },
@@ -124,6 +130,19 @@ const BfcacheLifecycleManager = {
     this.state.activeConnections = [];
   },
 
+  pauseTimers() {
+    clearInterval(this.state.refreshTimerId);
+    this.state.refreshTimerId = null;
+  },
+
+  resumeTimers() {
+    if (this.state.refreshTimerId !== null) return; // Already running
+    this.state.refreshTimerId = setInterval(
+      () => this.refreshStaleContent(),
+      this.config.refreshInterval
+    );
+  },
+
   refreshStaleContent() {
     // Perform fetch() calls for critical UI state
   },
@@ -133,7 +152,7 @@ const BfcacheLifecycleManager = {
   },
 
   saveUserProgress() {
-    // Use navigator.sendBeacon for final small pings
+    // Use navigator.sendBeacon (or fetch with keepalive: true) for final small pings
     // navigator.sendBeacon('/api/save-state', JSON.stringify({ ... }));
   }
 };

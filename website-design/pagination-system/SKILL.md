@@ -108,7 +108,8 @@ Map the transition from desktop to mobile:
 - **The Paring Rule:** On mobile, hide most page numbers and only show
   "Previous", "Next", and the current status (e.g., "Page 4 of 20").
 - **Visual Scale:** If page numbers must remain, reduce the "window" to just
-  the current page and its immediate neighbors (e.g., `1 ... 4 ... 20`).
+  the current page and its immediate neighbors (e.g., `1 ... 3 4 5 ... 20`), or
+  to the current page alone (`1 ... 4 ... 20`) on the narrowest screens.
 
 ## Decision Rules
 
@@ -141,7 +142,8 @@ Map the transition from desktop to mobile:
 - **Invisible Active State:** Users not knowing which page they are on because
   the "Active" style is too subtle.
 - **Broken Keyboard Loop:** Forgetting to handle focus when the page content
-  updates via AJAX (the user should be moved to the top of the results).
+  updates via AJAX. Move focus to the results heading (`tabindex="-1"`) and
+  update the URL (`?page=4`) so the page is shareable and Back works.
 - **The "Mobile Explosion":** Trying to show 10 page numbers on a mobile screen,
   causing horizontal scrolling or layout breakage.
 - **Vague Labels:** Only using numbers without `aria-labels`, making it hard for

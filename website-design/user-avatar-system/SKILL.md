@@ -99,7 +99,7 @@ Handle multiple users in a compact space:
 
 ## Constraints
 
-- **Accessibility:** Avatars must have an `aria-label` or `alt` text containing the user's name. If decorative (next to a name label), use `aria-hidden="true"`. If the avatar is clickable (e.g., opens a profile menu), its hit area must meet WCAG 2.2 SC 2.5.8 (24x24px minimum) even when the visible avatar (e.g., XS at 20px) is smaller — pad the interactive wrapper, don't rely on the visual size alone.
+- **Accessibility:** Image avatars use `alt` text containing the user's name; initials or icon fallbacks rendered as a `<span>`/`<div>` need `role="img"` plus `aria-label` (an `aria-label` on a plain generic element is not reliably announced). If decorative (next to a visible name label), use `alt=""` or `aria-hidden="true"`. Name tooltips must also appear on keyboard focus for focusable avatars. If the avatar is clickable (e.g., opens a profile menu), its hit area must meet WCAG 2.2 SC 2.5.8 (24x24px minimum) even when the visible avatar (e.g., XS at 20px) is smaller — pad the interactive wrapper, don't rely on the visual size alone.
 - **Responsiveness:** Avatars should maintain their aspect ratio (1:1) regardless of viewport. Use fixed pixel sizes or fluid scales that preserve the circle shape.
 - **Consistency:** Use the same size matrix across the entire application to prevent visual "noise" and misaligned lists.
 

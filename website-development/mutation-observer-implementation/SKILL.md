@@ -91,30 +91,29 @@ function handleMutations(mutationsList, observer) {
 
 ### 3. Apply Recursion Protection when Mutating Observed Targets
 
-If your callback modifies attributes or child nodes on the target or its descendants, **you will trigger an infinite recursion loop unless guarded**. Use a execution flag guard or pause the observer using `takeRecords()` / `disconnect()` during DOM mutations.
+If your callback modifies attributes or child nodes on the target or its descendants, **you will trigger an infinite recursion loop unless guarded**. A boolean "isProcessing" flag does NOT work: records caused by your own writes are delivered in a *new* callback after the current one returns, when the flag is already reset. Use one of these instead:
+
+1. **Discard your own records:** after writing, call `observer.takeRecords()` in the same callback to drop the records your writes produced.
+2. **Pause around writes:** `disconnect()`, mutate, then `observe()` again with the same options.
+3. **Idempotent writes:** only write when the value differs (`if (el.getAttribute('aria-expanded') !== next) el.setAttribute(...)`), so the second pass makes no change and the loop ends.
 
 ```javascript
 class GuardedMutationHandler {
   constructor(target, onMutation) {
-    this.isProcessing = false;
     this.target = target;
     this.onMutation = onMutation;
+    this.options = null;
 
     this.observer = new MutationObserver((mutations) => {
-      if (this.isProcessing) return; // Prevent re-entrant loops
-
-      try {
-        this.isProcessing = true;
-        // Run application logic which may mutate the DOM
-        this.onMutation(mutations, this.observer);
-      } finally {
-        // Ensure flag is reset after microtask completes
-        this.isProcessing = false;
-      }
+      // Run application logic which may mutate the DOM
+      this.onMutation(mutations);
+      // Drop the records our own writes just queued, so they never re-enter
+      this.observer.takeRecords();
     });
   }
 
   start(options) {
+    this.options = options;
     this.observer.observe(this.target, options);
   }
 
@@ -171,8 +170,9 @@ function observeElementMutations(target, callback, options = {}, signal = null) 
       return observer;
     }
     signal.addEventListener('abort', () => {
-      // Drain any pending undelivered mutations before disconnecting
-      observer.takeRecords();
+      // Deliver any pending records one last time, then stop observing
+      const pending = observer.takeRecords();
+      if (pending.length) callback(pending, observer);
       observer.disconnect();
     }, { once: true });
   }
@@ -194,7 +194,7 @@ function observeElementMutations(target, callback, options = {}, signal = null) 
 ## Constraints
 
 - **Microtask Execution Timing:** Mutation callbacks run in the microtask queue after current synchronous execution finishes, but before screen repaint. Performing long synchronous calculations in a mutation callback will freeze the main thread and degrade INP (Interaction to Next Paint).
-- **Garbage Collection & Weak References:** An active `MutationObserver` holds strong references to its observed target nodes, but targets do not keep the observer alive. However, handlers attached to nodes inside closures can retain unneeded memory if `disconnect()` is omitted.
+- **Garbage Collection & Weak References:** Observed nodes hold strong references to their observers, while the observer holds only weak references to the nodes, so removed nodes can be collected. The observer (and everything its callback closure captures) stays alive as long as any observed node does, so call `disconnect()` on teardown.
 - **Node Type Filtering:** `mutation.addedNodes` and `removedNodes` contain `NodeList` instances including `Text` nodes, comment nodes, and elements. Always verify `node.nodeType === Node.ELEMENT_NODE` before accessing element APIs (`querySelector`, `setAttribute`, `classList`).
 - **Attribute Mutation Loop Risk:** Modifying an observed attribute (e.g., `element.setAttribute('class', ...)` when `attributes: true` and `attributeFilter` contains `'class'`) without recursion guards causes infinite observer loops.
 
@@ -207,7 +207,7 @@ function observeElementMutations(target, callback, options = {}, signal = null) 
 
 ## Common Failure Patterns
 
-- **The Infinite Mutation Loop:** Modifying an observed attribute or appending a child node directly inside the `MutationObserver` callback without setting an `isProcessing` flag guard, locking up the main thread in an endless microtask cycle.
+- **The Infinite Mutation Loop:** Modifying an observed attribute or appending a child node inside the `MutationObserver` callback without `takeRecords()`, a disconnect/re-observe, or an idempotent write check, locking up the main thread in an endless microtask cycle. (A re-entrancy flag does not stop it.)
 - **Unfiltered Subtree Over-Observation:** Setting `{ childList: true, attributes: true, subtree: true }` on `document.body` without `attributeFilter`. This fires thousands of mutation callbacks per second during minor UI updates or animations, causing severe lag.
 - **Accessing Element APIs on Text Nodes:** Calling `node.setAttribute()` or `node.classList` directly on `mutation.addedNodes` entries without checking `node.nodeType === Node.ELEMENT_NODE`, raising `TypeError: node.setAttribute is not a function`.
 - **Memory Leaks in Single-Page Applications:** Creating new `MutationObserver` instances inside component mount hooks without invoking `observer.disconnect()` on unmount, resulting in orphaned observers accumulating in memory.

@@ -72,7 +72,9 @@ like demo requests, trial signups, and gated content downloads.
   - _Keep_ essential fields.
   - _Delay_ non-essential fields to a post-submission profile build or thank-you
     page.
-- **Rule of Thumb:** Every additional field can reduce conversion by 5-10%.
+- **Rule of Thumb:** Each added field adds effort and usually costs some
+  completions; the size of the effect varies by audience and field, so justify
+  every field and confirm the impact with field-level drop-off data or a test.
 
 ### 2. Information Architecture & Layout
 
@@ -89,8 +91,12 @@ like demo requests, trial signups, and gated content downloads.
   placeholders (which disappear).
 - **Benefit-Driven CTA:** Replace "Submit" with what they get (e.g., "Get My
   Free Guide").
-- **Inline Validation:** Provide real-time feedback (green check/red error) as
-  the user types, rather than waiting for submission.
+- **Inline Validation:** Validate each field when it loses focus (`blur`) or
+  on submit, not on every keystroke; flagging an email as invalid while it is
+  still being typed reads as an error the user has not made. Once a field is
+  in an error state, re-check it on `input` so the error clears as soon as it
+  is fixed. Tie each message to its field with `aria-describedby` and set
+  `aria-invalid="true"` on the failing input.
 
 ### 4. Implementation of Trust Signals
 
@@ -115,7 +121,7 @@ like demo requests, trial signups, and gated content downloads.
 
 ## Constraints
 
-- **Required Fields:** Legally required consent fields (GDPR/CCPA opt-in) and minimum CRM fields cannot be removed regardless of friction reduction goals.
+- **Required Fields:** Legally required consent and notice elements (for example a GDPR consent checkbox for marketing email, or a notice at collection under California's CCPA/CPRA) and minimum CRM fields cannot be removed regardless of friction reduction goals. Confirm current rules for each market the form serves.
 - **Backend Integrity:** Field changes must not break CRM mapping, webhook payloads, or server-side validation rules.
 - **Privacy Compliance:** Data collection scope must remain within what is disclosed in the privacy policy.
 
@@ -138,8 +144,9 @@ like demo requests, trial signups, and gated content downloads.
 
 ## Validation Criteria
 
-- [ ] **Form Completion Rate (FCR):** (Submissions / Form Views) \* 100. Target
-  improvement: 15-30%.
+- [ ] **Form Completion Rate (FCR):** (Submissions / Form Views) \* 100.
+  Record the baseline before changes and set an improvement target from it;
+  confirm the lift with a test rather than assuming a fixed percentage.
 - [ ] **Field-Level Drop-off:** Identify which specific field causes the most exits.
 - [ ] **Time to Complete:** Measure how long it takes a user to finish the form.
 - [ ] **Error Trigger Rate:** Percentage of users who see a validation error. High

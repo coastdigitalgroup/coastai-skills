@@ -46,13 +46,13 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
 ## Workflow
 
 ### 1. Define the Step Sequence (The Happy Path)
-- Limit the tour sequence to **3 to 5 steps** (Miller's Law). Anything longer results in high abandonment.
+- Limit the tour sequence to **3 to 5 steps**. Completion tends to fall with every added step; measure step-by-step drop-off in your own analytics and split longer content into a task checklist or contextual hints.
 - Focus each step on an active benefit, not just a label. (e.g., Instead of "This is the Settings menu", write "Customize your workspace to match your team's workflow here").
 - Ensure the final step has a clear, actionable call-to-action (CTA) that leaves the user in an active, productive state.
 
 ### 2. Design the Backdrop Mask and Isolation (Focus)
 - Use a dark semi-transparent backdrop overlay (usually `#000000` with 50-70% opacity) to mute background noise and focus the eye.
-- Create an "Isolation Mask" (using SVG path cutouts or CSS `clip-path` / box-shadows) around the active anchor element.
+- Create an "Isolation Mask" around the active anchor element: either an SVG overlay with a `<mask>` cutout, or a positioned highlight box with a large spread `box-shadow` (e.g., `box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.6)`). Recompute its rectangle on scroll and resize (`ResizeObserver` on the anchor).
 - Maintain a **4px to 8px padding buffer** around the highlighted anchor to prevent the mask from hugging the element borders too tightly.
 
 ### 3. Build the Popover (Tour Card) Hierarchy
@@ -63,9 +63,12 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
   - **Action Bar:** Left-align the "Skip" link, right-align the navigation buttons. Ensure "Next" (or "Got It") uses the primary CTA style, and "Back" uses a low-contrast tertiary style.
 
 ### 4. Code for Accessibility (Keyboard & Screen Reader Parity)
-- **Focus Trapping:** When a tour step is active, keyboard focus (`Tab` key) must be trapped within the tour popover to prevent keyboard users from navigating background items.
-- **ARIA Associations:** Ensure the popover container uses `role="dialog"` or `role="alertdialog"` with `aria-modal="false"` (so assistive technologies know background elements are still present). Link the popover heading with `aria-labelledby` and description with `aria-describedby`.
-- **Keyboard Shortcuts:** Support keyboard navigation: `Escape` to dismiss/skip the tour, `ArrowRight` for "Next", and `ArrowLeft` for "Back".
+- **Choose Modal or Non-Modal per Step:**
+  - *Informational step* (read and press Next): render the card as a modal `<dialog>` opened with `showModal()`. The page behind becomes inert and focus stays in the card without custom trap code.
+  - *Interactive step* (user must click or type in the highlighted element): the card must be non-modal (`<div role="dialog" aria-modal="false">` or a `popover="manual"` element), with no focus trap, so the anchor stays reachable. Make everything outside the anchor and card `inert` instead of trapping focus.
+  - On each step change, move focus to the new card's heading (`tabindex="-1"`) so screen readers announce it.
+- **ARIA Associations:** Link the card heading with `aria-labelledby` and description with `aria-describedby`. Use `role="dialog"`, not `alertdialog`; a tour step is not an urgent interruption.
+- **Keyboard Shortcuts:** Support `Escape` to dismiss/skip the tour. If you add `ArrowRight`/`ArrowLeft` for Next/Back, bind them only while focus is on the card (not inside a text field) so they do not steal caret movement.
 
 ### 5. Map the Mobile Adaptation Strategy
 - If the viewport is smaller than `768px` (Tablet/Mobile), transition from anchored floating popovers to a **bottom sheet drawer** or a **centered, non-anchored modal**. This prevents the card from being pushed off-screen or covering critical elements.
@@ -81,7 +84,7 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
   - Never auto-trigger tours for returning users on standard visits.
 - **Anchor Position Override:**
   - **Default:** Position the popover "Bottom-Center" or "Right-Center" of the anchor.
-  - **Collision Rule:** If the anchor is near the screen edge, flip the popover placement to prevent clipping (e.g., from "Right" to "Left"). If the anchor is hidden (inside a collapsed panel), programmatically expand the panel first before rendering the popover.
+  - **Collision Rule:** If the anchor is near the screen edge, flip the popover placement to prevent clipping (e.g., from "Right" to "Left"). With CSS anchor positioning use `position-try-fallbacks: flip-inline, flip-block`; otherwise use a positioning library's flip/shift logic. Confirm anchor positioning support for your browser targets before relying on it. If the anchor is hidden (inside a collapsed panel), programmatically expand the panel first before rendering the popover.
 - **The "Skip" Affordance:**
   - Always provide a visible "Skip Tour" or "Dismiss" action on every step. Forcing users to complete a tour without escape breeds frustration.
 
@@ -89,8 +92,8 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
 
 - **Accessibility (WCAG 2.2):**
   - Text contrast within the tour card must meet WCAG AA (at least 4.5:1).
-  - High-contrast visual focus ring (`outline`) must be present on interactive buttons.
-  - Touch targets for next/back buttons must be at least 44x44px (recommended) or meet the 24x24px minimum (WCAG 2.2 SC 2.5.8).
+  - Visible focus ring (`outline`) with at least 3:1 contrast must be present on interactive buttons.
+  - Touch targets for next/back buttons must meet the 24x24px minimum (WCAG 2.2 SC 2.5.8); 44x44px is recommended.
   - Interactive anchors inside the backdrop cutout must be focusable.
 - **Layout Shift Management:**
   - The appearance of the backdrop, cutout mask, and popover must not shift existing layout elements. Use `position: absolute` or `position: fixed` relative to the document viewport.
@@ -99,7 +102,7 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
 
 ## Common Failure Patterns
 
-- **The "Infinite Tour" Trap:** Tours with more than 5 steps, causing users to drop off immediately.
+- **The "Infinite Tour" Trap:** Tours with more than 5 steps, where drop-off compounds at each step and later steps are rarely seen.
 - **The "Double-Focus" Conflict:** Auto-starting a tour on a page that already has an active modal, creating stacked overlays and trapped inputs.
 - **Blind Anchor Highlighting:** Highlighting an element that is scrolled off-screen or collapsed, pointing the arrow at empty space.
 - **Unreachable Background Actions:** Requiring the user to type into a masked element to proceed, but blocking their input or mouse clicks with the backdrop.
@@ -109,9 +112,9 @@ The Onboarding Tour System skill provides a comprehensive design methodology for
 
 - [ ] Tour is strictly capped at 3-5 steps.
 - [ ] Every step has a clearly labeled, visible "Skip" or close option.
-- [ ] Keyboard tab focus is trapped inside the popover during active steps.
+- [ ] Informational steps are modal (`showModal()`, background inert); interactive steps are non-modal so the highlighted element stays operable.
 - [ ] Focus shifts smoothly to the next tour card (or the newly highlighted element) when "Next" is pressed.
-- [ ] ARIA attributes (`role="dialog"`, `aria-modal`, `aria-describedby`) are correctly configured.
+- [ ] ARIA attributes (`role="dialog"`, `aria-labelledby`, `aria-describedby`, and `aria-modal` matching the step's actual modality) are correctly configured.
 - [ ] Popover collision handling is defined (automatically flips position near screen edges).
 - [ ] Mobile viewports gracefully transition from anchored popovers to a centered modal or a persistent bottom sheet.
 - [ ] A 4-8px padding buffer is maintained around the isolated anchor to avoid clipping borders.

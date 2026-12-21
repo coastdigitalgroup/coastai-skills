@@ -69,7 +69,10 @@ Determine the required "gravity" of the overlay:
 - **Level 2 (Medium): Drawer.** Slides in from the edge. Use for complex
   sub-tasks that benefit from seeing the parent context.
 - **Level 3 (Low): Popover.** Anchor to a specific element. Use for contextual
-  settings or information.
+  settings or information. Build it with the native `popover` attribute
+  (`popover="auto"` for light dismiss and `Escape`, `popover="manual"` when
+  it must stay open), which renders in the top layer without z-index work.
+  A popover is non-modal: do not trap focus or inert the page.
 
 For passive, non-blocking status feedback (Level 4), see
 `toast-and-snackbar-system` — it is out of scope here.
@@ -99,6 +102,10 @@ Apply `visual-hierarchy-system` to the overlay:
   does this automatically; for custom (non-`<dialog>`) overlays, apply the
   `inert` attribute to the background content rather than relying on
   `aria-hidden` alone.
+- **Scroll Locking:** Stop the page behind a Modal or Drawer from scrolling
+  with `body:has(dialog[open]) { overflow: hidden; }` (add
+  `scrollbar-gutter: stable` on `html` to avoid a width jump) and set
+  `overscroll-behavior: contain` on the overlay's scrolling body.
 - **Shadows:** Use depth to indicate the overlay's position above the base
   layer.
 
@@ -142,8 +149,9 @@ Overlays must transform based on screen size:
   pointing to the title when not using the native element.
 - **Responsiveness:** Overlays must never cause horizontal scrolling. Content
   inside must be responsive.
-- **Hierarchy:** The overlay's H1/Title must be the most prominent element
-  within the container.
+- **Hierarchy:** The overlay's title must be the most prominent element
+  within the container. Mark it up as a heading (usually `<h2>`; the page
+  keeps its own `<h1>`) and reference it with `aria-labelledby`.
 
 ## Common Failure Patterns
 
@@ -151,7 +159,7 @@ Overlays must transform based on screen size:
 - **Context Loss:** Using a modal that covers the very information the user
   needs to complete the task.
 - **The "Invisible Close":** Hiding the close button or making it too small for
-  touch (min 44x44px).
+  touch (24x24px is the WCAG 2.2 SC 2.5.8 minimum; 44x44px is recommended).
 - **Scrolling Conflicts:** Allowing the background page to scroll while an
   overlay is open (leads to disorientation).
 - **Inconsistent Actions:** Swapping the position of "Cancel" and "Confirm"

@@ -70,7 +70,10 @@ Identify where users are bouncing because of traditional auth requirements.
 - **The Email Verification Wall:** Do you require users to leave your site and
   check their inbox before they can use the product?
 - **Password Complexity Bounce:** Are users abandoning the form when they see
-  "Must contain 1 symbol and 1 uppercase letter"?
+  "Must contain 1 symbol and 1 uppercase letter"? NIST SP 800-63B advises
+  against composition rules; prefer a minimum length (8+, ideally 15 for
+  password-only accounts), a breached-password check, and support for password
+  managers (`autocomplete="new-password"`).
 - **Mobile Typing Cost:** Measure the time-to-complete for a manual form vs. a
   social login.
 
@@ -80,8 +83,9 @@ Don't just add every social icon. Select the ones that match your user's "Primar
 Identity."
 - **B2B / Professional:** Prioritize Google and Microsoft (LinkedIn as secondary).
 - **Developer / Technical:** Prioritize GitHub and Google.
-- **Consumer / Mobile:** Prioritize Apple (mandatory for iOS apps with social
-  auth) and Google.
+- **Consumer / Mobile:** Prioritize Apple and Google. (iOS apps that offer
+  third-party login must also offer a privacy-focused login option under App
+  Store Review Guideline 4.8; Sign in with Apple is the usual way to meet it.)
 - **Creative:** Prioritize Adobe or Apple.
 
 ### 3. Optimize Visual Hierarchy
@@ -91,8 +95,10 @@ The "Social over Form" rule:
   largest and most prominent button.
 - **Visual Subordination:** Place the traditional "Email/Password" form below or
   behind a divider (e.g., "— or —").
-- **Smart Recency:** If a user previously logged in with Google, show ONLY the
-  Google button prominently on their next visit.
+- **Smart Recency:** If a user previously logged in with Google, show the
+  Google button first and labeled "Last used" on their next visit, with a
+  visible "Use another method" link so shared devices and changed preferences
+  are not locked out.
 
 ### 4. Implement "One-Tap" and Autolayout
 
@@ -103,6 +109,11 @@ Reduce interaction cost to zero.
   legacy One-Tap integrations that don't use FedCM are being deprecated in
   Chrome and will fail silently in third-party-cookie-restricted contexts, so
   verify the FedCM migration status before relying on this pattern.
+- **Passkeys:** Offer passkey sign-in (WebAuthn) alongside social login. Use
+  conditional UI (`autocomplete="username webauthn"` on the username field with
+  a conditional `navigator.credentials.get()` call) so saved passkeys appear in
+  the browser's autofill, and prompt users to create a passkey after a
+  successful sign-in.
 - **Credential Management API:** Allow the browser to automatically sign the
   user back in if they have a saved session.
 - **The "Pre-Filled" Flow:** If a user clicks a social button, ensure any data
@@ -118,8 +129,11 @@ Verify the strategy against the authentication growth heuristics.
 - **The "One-Tap" Priority:** If the user is in a supported browser, the
   "One-Tap" or "Sign in with..." prompt should trigger automatically after 2-3
   seconds on the landing page or signup page.
-- **The iOS "Apple Rule":** If you offer any third-party social auth on an iOS
-  app, you MUST offer "Sign in with Apple" as an option.
+- **The iOS "Apple Rule":** If an iOS app offers third-party social login, it
+  must also offer an equivalent privacy-focused login option (limits data to
+  name and email, lets users hide their email, no ad tracking without consent)
+  under App Store Review Guideline 4.8. Sign in with Apple meets this; check the
+  current guideline text before release.
 - **Minimum Scope:** Only ask for `email` and `profile`. Asking for `contacts`
   or `post to feed` permissions at signup will tank conversion.
 - **Contextual Placement:** On mobile, place social login buttons within the
@@ -130,8 +144,12 @@ Verify the strategy against the authentication growth heuristics.
 - **Platform Terms:** Social auth implementation must comply with provider
   terms (e.g., Google's Branding Guidelines for button colors/logos).
 - **Data Integrity:** Ensure that social identities are correctly mapped to a
-  unique user ID to prevent duplicate accounts if a user later tries to login
-  with email.
+  unique user ID (the provider's `sub` claim, not the email) to prevent
+  duplicate accounts if a user later tries to login with email. Only link a
+  social identity to an existing account by email when the provider asserts the
+  email is verified (`email_verified: true`) and the user proves control of the
+  existing account (signs in to it or confirms by email); silent email-based
+  merging enables account takeover.
 - **Security Standards:** Implementation must follow OAuth 2.0 and OpenID
   Connect (OIDC) security best practices to prevent account takeover risks.
 
@@ -163,4 +181,5 @@ Verify the strategy against the authentication growth heuristics.
 - [ ] **Verification Bounce Rate:** Track the reduction in users who drop off at
   the "Verify Email" step.
 - [ ] **Account Merge Rate:** Monitor if users are creating duplicate accounts
-  and implement "Email-Matching" logic to merge them.
+  and offer a verified linking flow (see Constraints) rather than silent
+  email-matching merges.

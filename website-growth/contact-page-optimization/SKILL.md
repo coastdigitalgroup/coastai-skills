@@ -17,7 +17,7 @@ poor lead qualification, slow response times, and user frustration. This skill
 focuses on **Intent-Based Routing**—segmenting users at the point of contact to
 ensure they reach the right person (Sales vs. Support) with the right
 information. By optimizing for trust, transparency, and speed, this skill
-directly improves Lead Quality (MQL/SQL conversion), Sales Velocity, and User
+targets better Lead Quality (MQL/SQL conversion), Sales Velocity, and User
 Satisfaction.
 
 ## Use Cases
@@ -91,8 +91,11 @@ The contact page is often where users look for proof that a company is "real."
 
 ### 4. Manage the "Silence Gap"
 
-The #1 conversion killer is the uncertainty of when a response will arrive.
+Uncertainty about when a response will arrive is a major reason users abandon
+the form or submit duplicates through other channels.
 - **The Guarantee:** "We respond to all sales inquiries within 4 business hours."
+  Publish only a response time the team actually meets (check the last 90 days
+  of IRT data), and state the time zone and business days.
 - **The Alternative:** Offer "Live Chat" or "Book a Demo" (Calendly link) for
   those who don't want to wait for an email.
 - **The Success State:** On submission, tell the user exactly what happens next:
@@ -117,8 +120,8 @@ Ensure the page balances "Ease of Access" with "Quality of Lead."
 ## Constraints
 
 - **Backend Sync:** Form field changes must map correctly to the CRM (e.g., Salesforce, HubSpot) or ticketing system (Zendesk).
-- **GDPR/Compliance:** Forms must include necessary privacy consent checkboxes and links to the privacy policy.
-- **Spam Protection:** Use invisible reCAPTCHA or honeypots to prevent bot submissions without introducing user friction.
+- **Privacy Compliance:** Link the privacy notice next to the submit button. Answering an inquiry usually does not need a consent checkbox, but adding the person to marketing email does; use a separate, unticked opt-in for that. Requirements differ by market (e.g., GDPR in the EU/UK, CASL in Canada); confirm current rules for each market.
+- **Spam Protection:** Use a honeypot field plus server-side rate limiting first, and add a low-friction challenge (e.g., Cloudflare Turnstile or reCAPTCHA v3) only if spam persists. Any third-party challenge script loads a vendor's cookies or fingerprinting, so list it in the privacy notice and consent setup where required.
 
 ## Non-Goals
 

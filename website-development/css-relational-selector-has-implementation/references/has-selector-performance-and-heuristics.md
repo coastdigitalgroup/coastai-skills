@@ -16,12 +16,15 @@ When a DOM mutation occurs (e.g., a element class changes, an input gets checked
 
 ### Invalidation Cost Heuristics
 
-1. **Scoped Component Boundary (Low Cost - O(1) / O(depth)):**
+1. **Scoped Component Boundary (Low Cost - O(depth)):**
    ```css
-   /* FAST: Engine only checks immediate parent wrapper */
+   /* FAST: Engine checks only .card-wrapper ancestors of the changed input */
    .card-wrapper:has(input:checked) { ... }
+
+   /* FASTER: child combinator limits the check to the direct parent */
+   .card-wrapper:has(> input:checked) { ... }
    ```
-   *Engine Behavior:* Direct parent node lookup. Invalidation scope is tightly constrained to `.card-wrapper`.
+   *Engine Behavior:* The engine walks up from the changed input to the `.card-wrapper` ancestors that could match. Invalidation scope is constrained to those wrappers; a `>` or `+` combinator narrows it further to one parent or sibling.
 
 2. **Broad Unscoped Selector (High Cost - O(N) DOM Tree Traversal):**
    ```css

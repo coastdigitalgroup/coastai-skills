@@ -60,15 +60,19 @@ Use DevTools "Performance" or "Lighthouse" to identify the LCP element (usually
 a hero image or a large text block).
 
 ### 2. Elevate Critical Assets
-- **LCP Image:** Apply `fetchpriority="high"` directly to the `<img>` or
-  `<picture>` tag.
+- **LCP Image:** Apply `fetchpriority="high"` directly to the `<img>` (inside a
+  `<picture>`, it goes on the `<img>`, not on `<picture>` or `<source>`), and
+  never give the LCP image `loading="lazy"`.
 - **Critical Fonts:** Use `<link rel="preload" as="font" type="font/woff2" crossorigin>`
   in the `<head>` to ensure fonts start loading before the CSS is fully parsed.
 
 ### 3. Manage Resource Discovery
 - **Late Discovery:** If a critical image is defined in CSS (e.g., `background-image`),
   the browser won't see it until the CSS is downloaded and parsed. Use
-  `<link rel="preload" as="image" href="...">` to move it to the front of the queue.
+  `<link rel="preload" as="image" href="..." fetchpriority="high">` to move it to
+  the front of the queue. For a responsive image, preload with `imagesrcset`
+  and `imagesizes` matching the real `srcset`/`sizes`, or the preload fetches a
+  different file than the one used.
 
 ### 4. Optimize Script Execution
 - **Non-Critical JS:** Use `defer` for scripts that are needed for functionality
@@ -79,6 +83,9 @@ a hero image or a large text block).
 ### 5. Speculative Loading
 - **Next Page:** Use `<link rel="prefetch" href="...">` for assets needed on the
   user's most likely next page (e.g., the product page from a listing).
+- **Next Document:** To prefetch or prerender whole same-origin pages, use the
+  Speculation Rules API instead of `rel="prefetch"` on documents (see
+  `speculation-rules-prerendering`).
 
 ### 6. Warm-up Cross-Origin Connections
 - For assets on different domains (CDNs, Google Fonts), use `preconnect` to

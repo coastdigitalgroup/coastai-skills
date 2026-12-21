@@ -25,6 +25,7 @@ Use this audit checklist to evaluate existing or newly implemented drag-and-drop
 | **Static Instructions:** Is there an instructions block with a unique `id` clearly explaining keyboard controls (e.g. "Space to grab, arrows to reorder, space to drop")? | | |
 | **ARIA Association:** Does each item's focusable handle/node reference the instructions using `aria-describedby="instructions-id"`? | | |
 | **Role Override:** Are list items given an `aria-roledescription="sortable item"` or `"draggable list item"` to override generic list announcements? | | |
+| **Grabbed State:** Does the grab handle `<button>` toggle `aria-pressed="true"` / `"false"` (never the deprecated `aria-grabbed` / `aria-dropeffect`)? | | |
 | **Dynamic State Announcements:** Is there an offscreen element containing `aria-live="assertive"`? | | |
 | **Grab State Feedback:** On grab, does the announcer report item selection, current index position (e.g., "1 of 5"), and reordering guides? | | |
 | **Step-by-Step Movement Announcements:** On every arrow swap, does the announcer immediately state the item name and its updated position (e.g., "Moved card to position 3 of 5")? | | |
@@ -40,6 +41,7 @@ Use this audit checklist to evaluate existing or newly implemented drag-and-drop
 | **Scroll Interference Lock:** When dragging items via touch-gestures, is vertical page scrolling locked (using `touch-action: none` on handles/elements) to avoid erratic shaking? | | |
 | **Visual Grab Feedback:** Is there clear, immediate styling (e.g., drop-shadow, background tint, opacity changes) to show that an item is lifted? | | |
 | **Drop Target Guides:** Are drop guides or indicator lines displayed when hovering/dragging over adjacent siblings to make target placement intuitive? | | |
+| **Single-Pointer Alternative:** Can every item be reordered without dragging, via "Move up" / "Move down" buttons or a position menu (WCAG 2.2 SC 2.5.7 Dragging Movements, AA)? | | |
 | **Pointer Cancellation:** Does lifting a finger or mouse button outside the list boundary or hitting an alert boundary clean up drag styles? | | |
 
 ---

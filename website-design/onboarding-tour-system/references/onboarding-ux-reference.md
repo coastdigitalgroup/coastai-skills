@@ -23,7 +23,7 @@ Maintain a minimum of **16px gutter gap** between the popover edge and the viewp
 
 ## 2. Keyboard Navigation and Interaction Contract
 
-Guided tours behave as modal overlays and must conform to WCAG 2.1 / 2.2 accessibility standards to ensure they are fully operable for assistive technology and keyboard-only users.
+Informational tour steps behave as modal overlays; interactive steps (where the user must operate the highlighted element) are non-modal. Both must conform to WCAG 2.2 AA so they are fully operable for assistive technology and keyboard-only users.
 
 ```text
 [Tab] -> Cycle focus: [CloseBtn] -> [SkipLink] -> [BackBtn] -> [NextBtn] --+
@@ -31,9 +31,10 @@ Guided tours behave as modal overlays and must conform to WCAG 2.1 / 2.2 accessi
   +-------------------------- focus remains trapped ---------------------+
 ```
 
-- **Focus Trap:** Tab order MUST cycle strictly within the active popover container. Keyboard focus must never escape to background elements while the tour is running.
+- **Focus Containment (informational steps):** Open the card as a native `<dialog>` with `showModal()`; Tab order then stays within the card and the background is inert without custom trap code.
+- **No Trap (interactive steps):** When the step asks the user to click or type in the highlighted element, do not trap focus. Make everything except the anchor and the card `inert` so Tab moves only between them.
 - **Escape Key:** Pressing `Escape` on any step must immediately trigger the "Skip Tour" or exit routine.
-- **Arrow Keys:** Support `ArrowRight` to simulate clicking "Next" and `ArrowLeft` to simulate clicking "Back".
+- **Arrow Keys (optional):** Support `ArrowRight` for "Next" and `ArrowLeft` for "Back" only while focus is on the card, never while focus is in a text field.
 - **Visual Focus Outline:** All interactive elements must exhibit a high-contrast focus outline (e.g., `outline: 2px solid var(--tour-primary-cta); outline-offset: 2px`) when focused.
 
 ---
@@ -43,7 +44,7 @@ Guided tours behave as modal overlays and must conform to WCAG 2.1 / 2.2 accessi
 Do not make background content entirely invisible to assistive devices, but ensure the tour dialogue is clear and predictable.
 
 - **`role="dialog"`**: The active tour card must carry this role.
-- **`aria-modal="false"`**: Since the background is visually visible but muted, do not declare it as a strict hardware modal; this tells the screen reader that the page content is still active.
+- **`aria-modal`**: Match the step's real behavior. Informational steps opened with `showModal()` are modal (the native dialog sets this for you). Interactive steps use `aria-modal="false"` because the highlighted element must stay operable.
 - **`aria-labelledby`**: Programmatically link to the `<h3>` or `<h2>` title element of the card.
 - **`aria-describedby`**: Programmatically link to the primary paragraph description.
 - **`aria-hidden="true"`**: The dark background overlay (backdrop) must be ignored by screen readers to avoid reading out an empty layout element.

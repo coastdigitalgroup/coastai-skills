@@ -46,8 +46,8 @@ navigation.
   <ul>
     <li><a href="/" aria-current="page">Home</a></li>
     <li>
-      <button aria-expanded="false" aria-haspopup="true">Products</button>
-      <ul class="dropdown">
+      <button aria-expanded="false" aria-controls="nav-products">Products</button>
+      <ul class="dropdown" id="nav-products">
         <li><a href="/p1">Product 1</a></li>
       </ul>
     </li>

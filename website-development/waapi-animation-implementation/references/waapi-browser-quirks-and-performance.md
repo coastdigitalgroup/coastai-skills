@@ -59,13 +59,13 @@ element.animate([
 
 ## 3. WAAPI Style Composite Stack vs. `commitStyles()`
 
-### The Fill Forwards Leak Problem
-When setting `fill: 'forwards'`, WAAPI keeps the animation in an active state within the browser's internal **Animation Composite Effect Stack**.
-- Over time, as users trigger interactions repeatedly, hundreds of invisible, inactive `Animation` instances accumulate in WebKit/Blink's memory.
-- This creates severe layout recalculation overhead and style resolution bottlenecks.
+### The Fill Forwards Problem
+When setting `fill: 'forwards'`, WAAPI keeps the finished animation applying its final value in the element's effect stack, above normal CSS.
+- Later CSS or inline-style changes to the animated properties have no visible effect while the fill is active.
+- Browsers automatically remove a filling animation once newer animations fully replace it (firing a `remove` event), so repeated runs do not accumulate indefinitely. Calling `persist()`, or filling different properties each time, defeats that removal and lets animations pile up.
 
 ### The `commitStyles()` Protocol
-To solve the fill leak:
+To hand the end state back to normal styles:
 1. Allow the animation to complete (`await animation.finished`).
 2. Call `animation.commitStyles()`: writes the calculated final keyframe values directly into the element's inline `style="..."` attribute.
 3. Call `animation.cancel()`: removes the animation instance completely from the browser's Animation Composite Effect Stack.

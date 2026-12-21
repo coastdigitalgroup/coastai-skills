@@ -263,6 +263,13 @@
   </div>
 
   <script>
+    // Append a line to a visual debug log. Uses textContent so typed
+    // queries can never be parsed as HTML.
+    function appendLog(logEl, text) {
+      logEl.append(document.createElement('br'), document.createTextNode(text));
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
     const ITEMS = [
       "Accordion Component",
       "Audio Player Component",
@@ -301,8 +308,7 @@
       tempAnnouncer.textContent = `${filtered.length} products found for query ${query}`;
       document.body.appendChild(tempAnnouncer);
 
-      badLog.innerHTML += `<br>> [CUTOFF/FLOOD]: "${filtered.length} products found for query ${query}"`;
-      badLog.scrollTop = badLog.scrollHeight;
+      appendLog(badLog, `> [CUTOFF/FLOOD]: "${filtered.length} products found for query ${query}"`);
     });
 
     // BROKEN: Identical consecutive clicks fail to trigger AT re-announcement
@@ -318,8 +324,7 @@
       }
       // Fails on 2nd click because text Content doesn't change!
       tempAnnouncer.textContent = msg;
-      badLog.innerHTML += `<br>> [SILENT ON 2nd CLICK]: "${msg}"`;
-      badLog.scrollTop = badLog.scrollHeight;
+      appendLog(badLog, `> [SILENT ON 2nd CLICK]: "${msg}"`);
     });
 
 
@@ -339,7 +344,8 @@
         if (debounceMs > 0) {
           clearTimeout(this.debounceTimer);
           this.debounceTimer = setTimeout(() => {
-            this._dispatch(message, politeness);
+            // Route through the queue so a debounced message cannot clobber a queued one
+            this._enqueue(message, politeness);
           }, debounceMs);
         } else {
           this._enqueue(message, politeness);
@@ -380,9 +386,7 @@
         setTimeout(() => {
           container.textContent = message;
 
-          const goodLog = document.getElementById('good-log');
-          goodLog.innerHTML += `<br>> [SPOKEN ${politeness.toUpperCase()}]: "${message}"`;
-          goodLog.scrollTop = goodLog.scrollHeight;
+          appendLog(document.getElementById('good-log'), `> [SPOKEN ${politeness.toUpperCase()}]: "${message}"`);
         }, 50);
       }
     }

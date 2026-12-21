@@ -45,9 +45,9 @@ The W3C CSS Containment Module introduces primitive boundary isolations that all
 ### `content-visibility: auto` Mechanics
 
 When `content-visibility: auto` is declared:
-1. The browser checks whether the element is currently relevant to the user (i.e. inside or near the viewport, focused, selected, or targeted by in-page search).
+1. The element always gets layout, style, and paint containment, and the browser checks whether it is currently relevant to the user (i.e. inside or near the viewport, focused, selected, or targeted by in-page search).
 2. If the element is **off-screen and non-relevant**:
-   - The browser automatically applies `contain: layout paint style size` to the element.
+   - The browser additionally applies size containment, so the element behaves as `contain: size layout style paint`.
    - Children inside the element are skipped during **Style Recalculation**, **Layout**, and **Paint**.
 3. As the element scrolls **near the viewport**:
    - The browser removes containment locks and asynchronously schedules layout/paint before the element becomes visible to the user.
@@ -105,4 +105,4 @@ When a user triggers `Ctrl+F` or keyboard tabs to an interactive element inside 
 | **Gecko** (Firefox) | Supported (v125+) | Supported (v125+) | Supported (v125+) |
 
 ### Fallback Philosophy
-Because `content-visibility` is purely a progressive performance enhancement, non-supporting browsers ignore the property and render layout using standard DOM positioning. Wrapping rules in `@supports (content-visibility: auto)` prevents unexpected property parsing issues in older browser builds.
+Because `content-visibility` is purely a progressive performance enhancement, non-supporting browsers ignore the property and render layout using standard DOM positioning. However, a browser that supports `contain-intrinsic-size` but not `content-visibility` would still apply the bare `contain-intrinsic-size` without any skipping. Wrapping the pair in `@supports (content-visibility: auto)` keeps older browsers on plain normal rendering with no placeholder sizing.

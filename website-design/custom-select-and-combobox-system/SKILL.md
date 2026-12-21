@@ -12,7 +12,7 @@ description:
 
 The Custom Select and Combobox System provides a systematic methodology for designing and structuring drop-down options, auto-completing search selectors (comboboxes), and multi-select token inputs.
 
-Standard HTML `<select>` elements are notoriously difficult to style consistently across browsers, and they cannot support rich layout compositions (such as descriptions, icons, badges, or sub-grids within individual choices). However, custom drop-downs are a frequent source of catastrophic accessibility failures, keyboard traps, and usability bugs. This skill establishes design, spatial, and interaction standards to ensure that custom select components remain visually cohesive, highly responsive, and completely accessible (WCAG 2.2 AA compliant).
+Standard HTML `<select>` elements have historically been hard to style consistently across browsers and cannot support rich layout compositions (such as descriptions, icons, badges, or sub-grids within individual choices) in every engine. The customizable select (`appearance: base-select` with `<button>` and rich `<option>` content) removes much of that need where supported; check current browser support and keep it as a progressive enhancement over a plain `<select>` before building a fully custom listbox. However, custom drop-downs are a frequent source of catastrophic accessibility failures, keyboard traps, and usability bugs. This skill establishes design, spatial, and interaction standards to ensure that custom select components remain visually cohesive, highly responsive, and completely accessible (WCAG 2.2 AA compliant).
 
 ---
 
@@ -107,7 +107,7 @@ Design distinct, non-ambiguous styles for every lifecycle state of the component
 - **Active / Expanded State:** The chevron rotates, the trigger outline changes color (e.g., primary brand color), and the Dropdown Panel appears with a smooth height and opacity transition (150ms to 250ms).
 - **Selected State:** Option rows change visually when chosen. Use a high-contrast checkmark icon on the far right and subtle background fill. Do not rely on color alone to indicate selection.
 - **Disabled State:** Visual opacity reduced to 40%–50%. The cursor becomes a `not-allowed` indicator, and the element is skipped in the tab index.
-- **Error / Invalid State:** The trigger outline turns to a validation-error color (usually high-contrast red, >= 3.1 contrast) with an accompanying error message and error icon below the input.
+- **Error / Invalid State:** The trigger outline turns to a validation-error color (usually high-contrast red, at least 3:1 contrast) with an accompanying error message and error icon below the input.
 
 ---
 
@@ -116,7 +116,7 @@ Design distinct, non-ambiguous styles for every lifecycle state of the component
 To avoid layout clashing and Cumulative Layout Shift (CLS):
 - **Dynamic Positioning (Flip-behavior):** Calculate viewport boundaries. If the dropdown container is close to the bottom viewport fold, flip its alignment to slide upwards above the trigger.
 - **Width Alignment:** The dropdown panel must align exactly with the left and right edges of the trigger, or have a defined minimum width that matches the trigger to prevent visual instability.
-- **Overlay Isolation:** Use a CSS `z-index` stack that matches Level 3 (Sticky/Floating UI) or Level 4 (Overlay and Dialogs) of your elevation system. Always ensure the panel renders above adjacent form elements, backgrounds, and layout cards.
+- **Overlay Isolation:** Render the panel in the top layer with the `popover` attribute (immune to ancestor `overflow` clipping and `z-index` stacking), positioned against the trigger with CSS anchor positioning where supported and a JS positioning fallback elsewhere. If the top layer is not an option, use a CSS `z-index` stack that matches Level 3 (Sticky/Floating UI) or Level 4 (Overlay and Dialogs) of your elevation system.
 
 ---
 
@@ -154,8 +154,9 @@ Your spec sheet must mandate these exact hotkey mappings:
 
 | Action | Key Press | Expected Behavior |
 | :--- | :--- | :--- |
-| **Open Menu** | `Space` or `Enter` or `ArrowDown` | Opens the dropdown panel, places focus on first option (or search). |
-| **Close Menu** | `Escape` or `Tab` | Closes the panel, returns keyboard focus back to the Trigger. |
+| **Open Menu** | `Space` or `Enter` or `ArrowDown` | Opens the dropdown panel and highlights the selected option (or the first option) via `aria-activedescendant`; DOM focus stays on the combobox element. |
+| **Close Menu** | `Escape` | Closes the panel without changing the value; focus stays on the Trigger. |
+| **Commit and Leave** | `Tab` | Single-select: selects the highlighted option, closes the panel, and moves focus to the next focusable element. |
 | **Navigate Options**| `ArrowDown` / `ArrowUp` | Moves active highlight state to the next or previous option row. |
 | **Select Option** | `Space` or `Enter` | Selects the highlighted option, updates value, closes panel. |
 | **First/Last Item** | `Home` / `End` | Moves active highlight to the absolute start or end of option list. |
@@ -194,7 +195,7 @@ How many total options exist?
   - **Text:** Trigger text, labels, and option text must maintain a minimum `4.5:1` contrast against their background.
   - **UI Controls:** Borders, arrows, checkmarks, and search outlines must maintain a minimum `3:1` contrast against their background.
 - **Prevent Scroll Leaking:** When the dropdown panel is scrolled to its boundary, further scroll gestures should not trigger background window scrolling (scroll-chaining/leakage). Add `overscroll-behavior: contain` to the panel container.
-- **Avoid Screen Reader Isolation:** Never build custom select drop-downs using non-semantic `<div>` or `<span>` containers unless they are explicitly layered with a complete set of WAI-ARIA states, roles, and focus traps. An inaccessible dropdown breaks the checkout and conversion funnels.
+- **Avoid Screen Reader Isolation:** Never build custom select drop-downs using non-semantic `<div>` or `<span>` containers unless they are explicitly layered with a complete set of WAI-ARIA states, roles, and keyboard handling (a select never traps focus). An inaccessible dropdown breaks the checkout and conversion funnels.
 
 ---
 

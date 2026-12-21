@@ -81,7 +81,7 @@ Task cards use a structured 3-row layout designed for rapid visual parsing:
    - Drag Handle Button: 24x24px grip button with `aria-label="Reorder or move card PROJ-1042"`.
 2. **Middle Region (Content):**
    - Title: `font-size: 0.875rem; font-weight: 600; color: #0F172A; line-height: 1.3`.
-   - Summary: `font-size: 0.8125rem; color: #64748B; line-clamp: 2`.
+   - Summary: `font-size: 0.8125rem; color: #64748B; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden`.
 3. **Bottom Meta Row (Status & Assignees):**
    - Subtasks: Badge showing checklist status (`3/3 ✓` with green fill).
    - Due Date: Highlighted in red badge for overdue (`⚠️ Oct 20` with `background: #FEE2E2; color: #991B1B`).
@@ -96,7 +96,7 @@ Task cards use a structured 3-row layout designed for rapid visual parsing:
 | **Default** | `background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);` | `role="listitem"`, `tabindex="0"` |
 | **Hover** | `border-color: #94A3B8; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transform: translateY(-1px);` | Hover cursor: `grab` |
 | **Focus Visible** | `outline: 2px solid #2563EB; outline-offset: 2px;` | Keyboard focus ring meeting 3:1 contrast |
-| **Grabbed (Keyboard Move Mode)** | `outline: 3px solid #2563EB; background: #EFF6FF; box-shadow: 0 10px 15px -3px rgba(37,99,235,0.2);` | `aria-grabbed="true"`, `aria-live` announces: *"Card PROJ-1042 grabbed in In Progress."* |
+| **Grabbed (Keyboard Move Mode)** | `outline: 3px solid #2563EB; background: #EFF6FF; box-shadow: 0 10px 15px -3px rgba(37,99,235,0.2);` | `aria-pressed="true"` on the move button, `aria-live` announces: *"Card PROJ-1042 grabbed in In Progress."* |
 | **Pointer Dragging** | `opacity: 0.6; transform: scale(1.03) rotate(1.5deg); cursor: grabbing; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);` | Placeholder slot (`.kanban-drop-placeholder`) renders in target list |
 
 ---

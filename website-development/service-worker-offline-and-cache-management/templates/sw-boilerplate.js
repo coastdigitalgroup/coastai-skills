@@ -28,7 +28,8 @@ self.addEventListener('install', (event) => {
         // Failure of any URL in this array will abort installation
         return cache.addAll(CORE_PRECACHE_URLS);
       })
-      .then(() => self.skipWaiting()) // Forces activation immediately
+    // No automatic skipWaiting(): the new worker waits until the user accepts
+    // the update prompt, which posts { action: 'skipWaiting' } (see below).
   );
 });
 

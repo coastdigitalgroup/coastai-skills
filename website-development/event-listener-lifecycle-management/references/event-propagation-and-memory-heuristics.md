@@ -96,13 +96,15 @@ In the example above, even though `bigButton` was removed from `document.body`, 
 
 ## 4. Passive Listener Performance & Compositor Threading
 
-Modern browsers render smooth 60fps / 120fps scrolling on a dedicated **compositor thread**.
+Modern browsers can scroll on a dedicated **compositor thread**, independent of main-thread JavaScript, as long as no listener forces them to wait.
 
 - **Non-Passive Listener (`passive: false`):** When a user touch/wheel gesture occurs, the compositor thread must stop and wait for the main thread JavaScript engine to run the event callback to check if `event.preventDefault()` was called. This causes noticeable scroll stutter (jank).
 - **Passive Listener (`passive: true`):** Tells the browser compositor thread that the handler will **never** call `event.preventDefault()`. The compositor scrolls the page instantly without waiting for JavaScript execution.
 
 ### Passive Default Behavior
-In modern browsers, `touchstart` and `touchmove` on `window`, `document`, and `document.body` default to `passive: true`. However, custom scroll containers or `wheel` listeners inside components still require explicit `{ passive: true }`.
+In modern browsers, `touchstart`, `touchmove`, `wheel`, and `mousewheel` listeners on `window`, `document`, and `document.body` default to `passive: true`; to cancel those events there you must pass `{ passive: false }` explicitly. Listeners on other elements (custom scroll containers, carousels) still need an explicit `{ passive: true }`.
+
+`scroll` events are not cancelable, so `passive` makes no difference for `scroll` listeners. Expensive `scroll` handlers cause jank through main-thread work, not by blocking the compositor; throttle them with `requestAnimationFrame` or replace them with `IntersectionObserver` or scroll-driven animations.
 
 ---
 

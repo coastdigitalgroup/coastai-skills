@@ -3,8 +3,13 @@
  * A modular, lightweight, and framework-agnostic Vanilla JavaScript class
  * to wire custom HTML audio controls to a native HTML5 `<audio>` element.
  *
- * Complies with WCAG 2.1 AA keyboard navigation, focus management,
- * and device media session state management.
+ * Supports WCAG 2.2 AA keyboard operation, focus management, and device
+ * media session state management.
+ *
+ * Expected markup: the play/pause button carries only aria-label (switched
+ * between "Play" and "Pause"); the mute button carries a static
+ * aria-label="Mute" plus aria-pressed. Never combine a changing label with
+ * aria-pressed ("Pause, pressed" is contradictory).
  */
 export class AccessibleAudioController {
   /**
@@ -105,7 +110,7 @@ export class AccessibleAudioController {
       this.addEventListenerWithCleanup(this.volumeSlider, 'input', this.onVolumeSliderInput);
     }
 
-    // 4. Global Keyboard Hotkeys (Only active when focusing inside player)
+    // 4. Player-scoped hotkeys (K = play/pause, M = mute), active only when focus is inside the player
     this.addEventListenerWithCleanup(this.container, 'keydown', this.onKeyDown);
   }
 
@@ -142,7 +147,11 @@ export class AccessibleAudioController {
       });
       navigator.mediaSession.setActionHandler('seekforward', (details) => {
         const offset = details.seekOffset || 10;
-        this.audio.currentTime = Math.min(this.audio.currentTime + offset, this.audio.duration);
+        const duration = isFinite(this.audio.duration) ? this.audio.duration : Infinity;
+        this.audio.currentTime = Math.min(this.audio.currentTime + offset, duration);
+      });
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        this.audio.currentTime = details.seekTime;
       });
     }
   }
@@ -177,7 +186,7 @@ export class AccessibleAudioController {
    */
   onPlay() {
     if (this.playPauseBtn) {
-      this.playPauseBtn.setAttribute('aria-pressed', 'true');
+      // Label change only: the button now performs "Pause"
       this.playPauseBtn.setAttribute('aria-label', 'Pause');
     }
     if (this.playIcon) this.playIcon.style.display = 'none';
@@ -193,7 +202,6 @@ export class AccessibleAudioController {
    */
   onPause() {
     if (this.playPauseBtn) {
-      this.playPauseBtn.setAttribute('aria-pressed', 'false');
       this.playPauseBtn.setAttribute('aria-label', 'Play');
     }
     if (this.playIcon) this.playIcon.style.display = 'block';
@@ -211,10 +219,10 @@ export class AccessibleAudioController {
     if (this.isSeeking) return;
 
     const currentTime = this.audio.currentTime;
-    const duration = this.audio.duration || 0;
 
     if (this.timeline) {
       this.timeline.value = currentTime;
+      this.updateValueText(currentTime);
     }
 
     if (this.currentTimeDisplay) {
@@ -248,8 +256,8 @@ export class AccessibleAudioController {
     const isMuted = this.audio.muted || this.audio.volume === 0;
 
     if (this.muteBtn) {
+      // Static "Mute" label; the pressed state carries muted/unmuted
       this.muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
-      this.muteBtn.setAttribute('aria-label', isMuted ? 'Unmute' : 'Mute');
     }
 
     // Toggle SVGs
@@ -266,7 +274,10 @@ export class AccessibleAudioController {
    */
   onEnded() {
     this.onPause();
-    if (this.timeline) this.timeline.value = 0;
+    if (this.timeline) {
+      this.timeline.value = 0;
+      this.updateValueText(0);
+    }
     if (this.currentTimeDisplay) this.currentTimeDisplay.textContent = '0:00';
   }
 
@@ -279,6 +290,7 @@ export class AccessibleAudioController {
     if (this.currentTimeDisplay) {
       this.currentTimeDisplay.textContent = this.formatTime(targetValue);
     }
+    this.updateValueText(targetValue);
   }
 
   onTimelineChange(event) {
@@ -302,29 +314,55 @@ export class AccessibleAudioController {
    * Custom hotkey commands for focus environments.
    */
   onKeyDown(event) {
-    const activeEl = document.activeElement;
-    if (!activeEl) return;
-
-    // Guard: ignore keys if keyboard focus is targeting a text field
-    if (activeEl.tagName === 'INPUT' && activeEl.type === 'text') {
+    // Never intercept Space or arrow keys: they already activate the focused
+    // button or adjust the focused range input. Ignore modified keys and
+    // anything typed into a text field inside the player.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target.isContentEditable || target.tagName === 'TEXTAREA' ||
+        (target.tagName === 'INPUT' && target.type !== 'range')) {
       return;
     }
 
     switch (event.key) {
-      case ' ':
-        // Spacebar triggers play / pause
-        event.preventDefault(); // Prevent standard page scrolling action
+      case 'k':
+      case 'K':
+        // K toggles play / pause
+        event.preventDefault();
         this.togglePlay();
         break;
       case 'm':
       case 'M':
-        // M key toggles mute
+        // M toggles mute
         event.preventDefault();
         this.toggleMute();
         break;
       default:
         break;
     }
+  }
+
+  /**
+   * Human-readable slider value so screen readers announce time, not a raw number
+   * (e.g. "3 minutes 12 seconds of 24 minutes 15 seconds").
+   */
+  updateValueText(seconds) {
+    if (!this.timeline) return;
+    const duration = isFinite(this.audio.duration) ? this.audio.duration : 0;
+    this.timeline.setAttribute(
+      'aria-valuetext',
+      `${this.spokenTime(seconds)} of ${this.spokenTime(duration)}`
+    );
+  }
+
+  spokenTime(total) {
+    if (!isFinite(total)) total = 0;
+    const mins = Math.floor(total / 60);
+    const secs = Math.floor(total % 60);
+    const parts = [];
+    if (mins) parts.push(`${mins} ${mins === 1 ? 'minute' : 'minutes'}`);
+    parts.push(`${secs} ${secs === 1 ? 'second' : 'seconds'}`);
+    return parts.join(' ');
   }
 
   /**
@@ -356,6 +394,7 @@ export class AccessibleAudioController {
       navigator.mediaSession.setActionHandler('pause', null);
       navigator.mediaSession.setActionHandler('seekbackward', null);
       navigator.mediaSession.setActionHandler('seekforward', null);
+      navigator.mediaSession.setActionHandler('seekto', null);
     }
   }
 }

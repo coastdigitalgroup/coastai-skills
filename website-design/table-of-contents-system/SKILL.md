@@ -100,6 +100,9 @@ The ToC must stay in sync with the user's viewport:
     to slide to the active item's position.
 -   **Feedback Delay:** Ensure the active state updates quickly (<100ms) but
     includes a small buffer to prevent flickering when scrolling between headers.
+    Drive it with an `IntersectionObserver` on the section headings (e.g.,
+    `rootMargin: "-<header-height>px 0px -70% 0px"`) rather than a scroll
+    listener, and mark the last heading that crossed the top band as active.
 
 ### 5. Plan Responsive Wayfinding
 
@@ -120,8 +123,11 @@ Sidebars usually disappear on mobile; provide an alternative:
     a time.
 -   **Sticky Threshold:** The ToC should become sticky (fixed) only when it
     reaches the top of the viewport, not immediately upon page load.
--   **Click to Jump:** Clicking a ToC link must use "Smooth Scrolling" to prevent
-    disorientation, and MUST update the URL hash (`#section-id`) for shareability.
+-   **Click to Jump:** Use plain `<a href="#section-id">` links so the URL hash
+    updates and Back works. Smooth scrolling (`scroll-behavior: smooth`) is
+    optional and must be wrapped in
+    `@media (prefers-reduced-motion: no-preference)`. Set `scroll-padding-top`
+    on `html` so sticky headers do not cover the target heading.
 
 ## Constraints
 
@@ -155,7 +161,8 @@ Sidebars usually disappear on mobile; provide an alternative:
 
 - [ ] A clear visual hierarchy (indentation) exists between `h2` and `h3` levels.
 - [ ] Scroll-spy correctly highlights the active section as the user scrolls.
-- [ ] Clicking a link triggers a smooth scroll to the correct section.
+- [ ] Clicking a link scrolls to the correct section (smooth only when reduced
+      motion is not requested) without the heading hidden under sticky UI.
 - [ ] The URL hash is updated upon clicking a ToC link.
 - [ ] The ToC is wrapped in a `<nav aria-label="Table of contents">` landmark.
 - [ ] The active state is accessible via `aria-current`.

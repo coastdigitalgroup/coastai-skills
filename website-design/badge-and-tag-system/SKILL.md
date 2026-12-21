@@ -22,7 +22,7 @@ The Badge and Tag System provides a methodology for designing and implementing s
 
 ## When NOT to Use
 
-- **Primary Actions:** Do not use badges or tags as the main Call-to-Action (CTA); use buttons from the `interactive-state-system`.
+- **Primary Actions:** Do not use badges or tags as the main Call-to-Action (CTA); use `button-and-action-system`.
 - **Large Content Blocks:** If the information requires more than 2-3 words, use a `card-ui-system` or standard typography.
 - **Navigation:** While tags can lead to filtered views, they should not replace the primary `site-navigation-system`.
 - **Decorative-only Icons:** If the element has no semantic meaning, it belongs in the `iconography-system`.

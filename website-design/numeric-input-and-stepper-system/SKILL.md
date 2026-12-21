@@ -10,7 +10,7 @@ description:
 
 The Numeric Input & Stepper System provides a standardized framework for designing, structuring, and implementing controls used to select, adjust, or enter discrete numerical values. Precise numeric entry—such as cart item quantities, SaaS seat allocations, pricing tier units, budget ranges, or dimension specifications—requires balancing rapid micro-adjustments with direct text editing, clear min/max boundary states, touch-friendly tap targets, and full keyboard/screen reader accessibility.
 
-Standard HTML `<input type="number">` controls render inconsistently across browsers, often featuring tiny, non-customizable native spinner arrows that violate touch target guidelines (WCAG 2.2 SC 2.5.8) and trigger accidental scroll adjustments. This skill defines explicit UI patterns, spatial layout rules, interaction states, and accessibility standards for custom numeric steppers and unit-bounded fields.
+Standard HTML `<input type="number">` controls render inconsistently across browsers, often featuring tiny, hard-to-style native spinner arrows that are poor touch targets (native user-agent controls are exempt from WCAG 2.2 SC 2.5.8, but they are still hard to hit) and can change value on mouse-wheel scroll in some browsers. This skill defines explicit UI patterns, spatial layout rules, interaction states, and accessibility standards for custom numeric steppers and unit-bounded fields.
 
 ## Use Cases
 
@@ -59,7 +59,7 @@ Choose the appropriate structural variant based on context and interaction inten
 
 Structure the component using clear geometric parameters:
 
-- **Touch Target Dimensions:** Ensure all interactive increment/decrement buttons feature a minimum hit target of **44x44px** on mobile/touch interfaces (WCAG 2.5.5 / 2.5.8). On desktop-only compact UIs, maintain at least **24x24px** with adequate hit padding.
+- **Touch Target Dimensions:** Ensure all interactive increment/decrement buttons feature a minimum hit target of **44x44px** on mobile/touch interfaces (SC 2.5.5, AAA, recommended). On desktop-only compact UIs, maintain at least **24x24px** or 24px spacing (SC 2.5.8, AA minimum).
 - **Input Field Sizing:** Set width dynamically using CSS `ch` units based on expected max digit length (e.g., `width: calc(3ch + 2rem)` for 2-digit quantities).
 - **Typography & Alignment:** Center-align the numeric value within the input field. Use tabular monospaced numbers (`font-variant-numeric: tabular-nums;`) to prevent layout shifts during rapid value transitions.
 - **Visual Grouping:** Enclose buttons and input within a shared border container or contiguous segmented pill to signal unified functionality.
@@ -69,11 +69,11 @@ Structure the component using clear geometric parameters:
 Communicate minimum and maximum limits clearly to avoid user frustration:
 
 - **At Minimum Bound (`value <= min`):**
-  - Disable the Decrement button (`disabled` attribute and `aria-disabled="true"`).
-  - Apply low-contrast disabled styling (e.g., `opacity: 0.4; cursor: not-allowed;`).
+  - Mark the Decrement button `aria-disabled="true"` and ignore its activation. Prefer `aria-disabled` over the `disabled` attribute here: a keyboard user pressing the button repeatedly reaches the limit while the button has focus, and `disabled` would drop focus to `<body>`.
+  - Apply disabled styling (e.g., `opacity: 0.4; cursor: not-allowed;`). Disabled controls are exempt from contrast minimums, but the limit must also be communicated in text (helper text or `aria-valuetext`).
   - If `min === 1` in an e-commerce cart context, optionally transform the Decrement button into a "Trash / Delete" icon when value is 1 to permit line item removal.
 - **At Maximum Bound (`value >= max`):**
-  - Disable the Increment button (`disabled` attribute and `aria-disabled="true"`).
+  - Mark the Increment button `aria-disabled="true"` (same focus reasoning as above).
   - Provide inline helper text (e.g., "Maximum 10 items per order") or a subtle tooltip if the user attempts to increment further.
 - **Direct Input Validation:**
   - On input `blur`, automatically clamp out-of-bounds typed entries to nearest valid limit (e.g., typing `99` into a max-10 field clamps to `10`).
@@ -84,14 +84,15 @@ Communicate minimum and maximum limits clearly to avoid user frustration:
 Ensure seamless control across input devices:
 
 - **Key Bindings:**
-  - `ArrowUp` / `ArrowRight`: Increment value by `step`.
-  - `ArrowDown` / `ArrowLeft`: Decrement value by `step`.
+  - `ArrowUp`: Increment value by `step`.
+  - `ArrowDown`: Decrement value by `step`.
+  - Leave `ArrowLeft` / `ArrowRight` alone in a text field: they move the caret (the APG spinbutton pattern binds only Up/Down).
   - `PageUp`: Increment value by `step * 10` (or larger step delta).
   - `PageDown`: Decrement value by `step * 10`.
   - `Home`: Set value to `min` (if defined).
   - `End`: Set value to `max` (if defined).
 - **Press & Hold Auto-Repeat:** When user holds down an increment/decrement button (via pointer or keyboard), initiate value auto-repeat after a 500ms initial delay, cycling every 100ms.
-- **Touch / Mobile Keyboard:** Set `inputmode="numeric"` or `inputmode="decimal"` and `pattern="[0-9]*"` on the `<input>` element to trigger the numeric keypad on mobile devices without forcing standard native browser spinners.
+- **Touch / Mobile Keyboard:** Set `inputmode="numeric"` (integers) or `inputmode="decimal"` (fractional values) on a `type="text"` `<input>` to open the numeric keypad without native spinners. Do not add `pattern="[0-9]*"` by default: it is no longer needed to trigger the keypad and it rejects decimals and negative values in constraint validation.
 
 ### 5. Configure Accessibility and Screen Reader Semantics
 
@@ -99,7 +100,7 @@ Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 
 - **Semantic HTML Options:**
   - **Option A (Native Input with Stepper Buttons):** Use `<input type="text" inputmode="numeric">` associated with explicit `<label>`. Accent decrement/increment buttons with `<button type="button" aria-label="Decrease quantity">` and `aria-controls="input-id"`.
-  - **Option B (ARIA Spinbutton Role):** Apply `role="spinbutton"`, `aria-valuenow="3"`, `aria-valuemin="1"`, `aria-valuemax="10"`, `aria-valuetext="3 seats"`, and `aria-label="Select number of seats"` to the container or input.
+  - **Option B (ARIA Spinbutton Role):** Apply `role="spinbutton"`, `aria-valuenow="3"`, `aria-valuemin="1"`, `aria-valuemax="10"`, `aria-valuetext="3 seats"`, and a label (`<label for>` or `aria-label="Number of seats"`) to the focusable text input itself, not to a wrapper. Update `aria-valuenow`/`aria-valuetext` on every change.
 - **Focus Ring Management:** Maintain visible, high-contrast focus rings (`outline: 2px solid var(--focus-ring); outline-offset: 2px;`) around active buttons and text inputs. Focus rings must never be hidden or clipped by parent container boundaries.
 - **Live Region Announcements:** Use `aria-live="polite"` or update `aria-valuenow` dynamically so assistive technologies immediately announce value changes upon button press.
 
@@ -127,8 +128,8 @@ Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
   - Buttons must provide explicit `aria-label` attribute describing action (e.g., "Decrease item quantity").
-  - Increment and decrement buttons must maintain minimum touch target of **44x44px** on touch viewports (SC 2.5.8).
-  - Active focus indicators must satisfy WCAG 2.4.11 (Focus Not Obscured) and SC 2.4.13 (Focus Appearance).
+  - Increment and decrement buttons must meet the **24x24px** minimum (SC 2.5.8); size them at **44x44px** on touch viewports (SC 2.5.5, AAA, recommended).
+  - Active focus indicators must satisfy SC 2.4.7 (Focus Visible) and SC 2.4.11 (Focus Not Obscured, Minimum); aim for SC 2.4.13 Focus Appearance (AAA) where feasible.
 - **Number Formatting:**
   - Never allow blank or `NaN` values to remain in input on blur. Fallback to `min` or previous valid value.
   - Numbers must be rendered using `font-variant-numeric: tabular-nums;` to prevent layout reflow during increments.
@@ -151,9 +152,9 @@ Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 
 - [ ] Decrement and increment buttons meet minimum 44x44px touch target on touch viewports.
 - [ ] Tabular monospaced typography (`tabular-nums`) is used to prevent layout jitter during updates.
-- [ ] At minimum and maximum limits, respective buttons transition to disabled states (`aria-disabled="true"`).
+- [ ] At minimum and maximum limits, respective buttons transition to disabled states (`aria-disabled="true"`) without losing keyboard focus.
 - [ ] Mobile input utilizes `inputmode="numeric"` or `inputmode="decimal"`.
-- [ ] Component handles `ArrowUp`, `ArrowDown`, `PageUp`, `PageDown`, `Home`, and `End` keys correctly.
+- [ ] Component handles `ArrowUp`, `ArrowDown`, `PageUp`, `PageDown`, `Home`, and `End` keys correctly, and leaves `ArrowLeft`/`ArrowRight` for caret movement.
 - [ ] Programmatic labels (`aria-label` or `<label>`) and ARIA roles (`role="spinbutton"` or explicit `aria-controls` buttons) are configured.
 - [ ] Out-of-bounds typed values auto-clamp or trigger validation error messages on `blur`.
 - [ ] High-contrast focus indicators are visible and unobscured.

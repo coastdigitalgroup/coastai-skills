@@ -9,7 +9,7 @@ description:
 
 ## Purpose
 
-The Size Guide and Fit Optimization skill provides a systematic framework for auditing, designing, and optimizing e-commerce size guides, predictive fit advisors, and on-page measurement UI elements. Sizing uncertainty is the #1 driver of fashion, apparel, and footwear cart abandonment (~30% of shoppers drop off due to sizing doubts) and the leading cause of post-purchase product returns (which directly erode margins). This skill applies behavioral economics, UX best practices, and conversion heuristics to simplify fit choices, alleviate purchaser anxiety, and ensure accurate sizing decisions. It directly improves Product-Detail-Page-to-Cart Conversion Rate, overall Checkout Completion Rate (CCR), and net profit margin by reducing product return rates.
+The Size Guide and Fit Optimization skill provides a systematic framework for auditing, designing, and optimizing e-commerce size guides, predictive fit advisors, and on-page measurement UI elements. Sizing uncertainty is a major driver of apparel and footwear abandonment, and "wrong size or fit" is typically the most common return reason in those categories (check your own return-reason data), which directly erodes margins. This skill applies behavioral economics, UX best practices, and conversion heuristics to simplify fit choices, alleviate purchaser anxiety, and ensure accurate sizing decisions. It directly improves Product-Detail-Page-to-Cart Conversion Rate, overall Checkout Completion Rate (CCR), and net profit margin by reducing product return rates.
 
 ## Use Cases
 
@@ -86,16 +86,16 @@ Reduce interaction cost by moving from "lookup tables" to active size recommenda
 
 When a size is out of stock, do not let it become an immediate bounce.
 
-- **Dynamic Cross-Strikethroughs:** Out-of-stock sizes should be greyed out but remains visible. Tapping an out-of-stock size should dynamically replace the primary "Add to Cart" CTA with an "Email Me When Available" or "Join Waitlist" input.
+- **Dynamic Cross-Strikethroughs:** Out-of-stock sizes should be struck through but remain visible and readable. Tapping an out-of-stock size should dynamically replace the primary "Add to Cart" CTA with an "Email Me When Available" or "Join Waitlist" input.
 - **Cross-Variant Sizing Swaps:** If a size is out of stock in "Jet Black," dynamically highlight other colors where that size *is* available.
 
 ---
 
 ## Decision Rules
 
-- **The Proximity Rule:** The size guide link must be located within **15px** of the size selection buttons, styled as a clear text link with an icon (e.g., a ruler or hanger symbol).
-- **The "No-Exit" Policy:** Never redirect a shopper to a separate tab or URL for sizing. Sizing guides must always render in a clean, high-speed overlay modal or inline drawer.
-- **Default to Personalization:** If a predictive fit calculator is used, its recommended size must override any default page selections and auto-highlight the recommended variant.
+- **The Proximity Rule:** The size guide link must sit in the size selector's header row or immediately below the size buttons, styled as a clear text link with an icon (e.g., a ruler or hanger symbol) and a text label such as "Size guide".
+- **The "No-Exit" Policy:** Never redirect a shopper to a separate tab or URL for sizing. Render the guide in a native `<dialog>` opened with `showModal()` (focus moves into it, Escape closes it, and focus returns to the trigger) or in an inline disclosure drawer, with the chart content already in the page or fetched before the user taps.
+- **Default to Personalization:** If a predictive fit calculator is used, its recommended size must override any default page selections: select the recommended size button and state it next to the selector ("Recommended for you: L"), so the user sees the change and can override it.
 - **Visual Hierarchy Over Text:** Choose visual icons and model measurements over dense paragraphs of text. If a product has a relaxed fit, show a comparison diagram (e.g., Slim vs. Regular vs. Relaxed) instead of describing it in text.
 
 ---
@@ -116,7 +116,7 @@ When a size is out of stock, do not let it become an immediate bounce.
 
 ## Common Failure Patterns
 
-- **The Static PDF Trap:** Linking to a PDF document that contains sizing. On mobile, this downloads a file or opens a blank screen, causing massive drop-off.
+- **The Static PDF Trap:** Linking to a PDF document that contains sizing. On mobile, this opens a separate viewer or download, needs pinch-zoom to read, takes the shopper off the PDP, and is hard for screen readers to use.
 - **The "Invisible Model":** Showing beautiful product photos but providing zero context on the model's physical measurements and size worn.
 - **The Horizontal Scroll Nightmare:** Raw HTML tables that do not fit the mobile screen, forcing the user to pan left/right, causing them to read the wrong row.
 - **The Overlapping Range Confuser:** Sizing ranges that overlap, leading to choice paralysis and resulting in "bracketing" (ordering S and M to return one).
@@ -126,7 +126,7 @@ When a size is out of stock, do not let it become an immediate bounce.
 
 ## Validation Criteria
 
-- [ ] **PDP-to-Cart Click-Through Rate:** Measure the conversion rate from visiting a PDP to adding a sized item to the cart. Target: **8% to 15%** relative lift.
-- [ ] **Sizing Customer Support Inquiries:** Track the number of support requests containing keywords like "size," "fit," "fits," "measurements." Target: **>30%** reduction.
-- [ ] **Product Return Rate (Sizing Reasons):** Measure the percentage of delivered orders returned due to "wrong size/fit." Target: **15% to 25%** reduction.
+- [ ] **PDP-to-Cart Click-Through Rate:** Measure the conversion rate from visiting a PDP to adding a sized item to the cart. Record the baseline and confirm any lift with an A/B test.
+- [ ] **Sizing Customer Support Inquiries:** Track the number of support requests containing keywords like "size," "fit," "fits," "measurements," per 100 orders, against the baseline.
+- [ ] **Product Return Rate (Sizing Reasons):** Measure the percentage of delivered orders returned due to "wrong size/fit," over a full return window, against the baseline for the same SKUs.
 - [ ] **Bracket Buying Frequency:** Track orders containing the exact same SKU in multiple sizes. Target: Decrease in bracketed orders (indicating increased size confidence).

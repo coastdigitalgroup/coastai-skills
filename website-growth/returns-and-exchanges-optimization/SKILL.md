@@ -12,7 +12,7 @@ description:
 
 The Returns & Exchanges Optimization skill provides a systematic framework for auditing, structuring, framing, and optimizing customer return and exchange flows across e-commerce platforms.
 
-Product returns represent one of the largest margin drains in e-commerce—average online return rates range from 16% to 30%, costing retailers billions annually in lost revenue, reverse shipping fees, restocking expenses, and customer churn. Traditional return experiences treat returns as passive administrative churn: customers contact support or print static labels to request full cash refunds, resulting in 100% revenue loss for that transaction.
+Product returns are one of the largest margin drains in e-commerce. Online return rates are much higher than in-store rates and vary widely by category (apparel and footwear run highest), so start from your own rate by category; returns cost retailers lost revenue, reverse shipping fees, restocking expenses, and customer churn. Traditional return experiences treat returns as passive administrative churn: customers contact support or print static labels to request full cash refunds, resulting in 100% revenue loss for that transaction.
 
 This skill transforms the post-purchase return workflow from a passive refund pipeline into an active retention and upsell engine. By introducing self-serve digital return portals, 1-click variant size/color swaps, instant bonus store credit incentives (e.g., "$10 extra if you choose store credit"), Shop-Now exchange credits, and transparent policy framing, this skill increases Return-to-Exchange Conversion Rates, maximizes Net Retained Revenue, reduces customer support ticket volume, and boosts long-term Customer Lifetime Value (LTV).
 
@@ -102,7 +102,7 @@ Restructure the return portal flow to present exchanges and store credit *before
 Leverage behavioral economics (Loss Aversion & Incentive Framing) to make exchanges financially superior to cash refunds:
 
 - **Store Credit Bonus:** Offer an extra 10%–15% bonus value if the user chooses store credit or immediate exchange (e.g., *"Return for $100 refund, or get $115 Instant Store Credit"*).
-- **Free Exchange vs. Return Fee:** Offer 100% free return shipping for exchanges/store credit, while deducting a modest return handling fee (e.g., $6.95) for original payment cash refunds.
+- **Free Exchange vs. Return Fee:** Offer 100% free return shipping for exchanges/store credit, while deducting a modest return handling fee (e.g., $6.95) for original payment cash refunds, only where the law allows it (see Constraints: statutory withdrawal and faulty-goods refunds generally cannot carry a handling fee).
 - **Instant Exchange Dispatch:** Allow instant dispatch of replacement items as soon as the carrier scans the return drop-off label, eliminating the multi-day wait for warehouse inspection.
 
 ### 4. Optimize Return Policy Microcopy & Reassurance
@@ -130,7 +130,7 @@ Verify the proposed return workflow against the decision rules below and calcula
 
 ## Constraints
 
-- **Regulatory Compliance:** Return policy terms and refund timelines must comply with regional consumer protection laws (e.g., EU 14-day Right of Withdrawal).
+- **Regulatory Compliance:** Return policy terms and refund timelines must comply with regional consumer protection laws. Under the EU/UK 14-day right of withdrawal for distance sales, the refund must go to the original payment method (store credit only if the customer expressly agrees) and only the direct cost of return shipping may be deducted, and only if the customer was told in advance; a separate "processing fee" is not allowed for those returns. Faulty or not-as-described goods are covered by statutory remedies (repair, replacement, or refund) that cannot be steered into store credit. The exchange-first flow must keep "Refund to original payment" available and visible for these cases. Confirm current rules for each market.
 - **Inventory Sync:** Self-serve exchange systems must integrate with real-time ERP/OMS inventory stock data to prevent exchanges for out-of-stock SKUs.
 - **Fraud Prevention:** Fraudulent return guards (e.g., flagging accounts with >80% return rates or serial wardrobing) must operate in the background without degrading experience for legitimate customers.
 
@@ -156,7 +156,7 @@ Verify the proposed return workflow against the decision rules below and calcula
 
 ## Validation Criteria
 
-- [ ] **Return-to-Exchange Conversion Rate:** Measure (Total Exchanges + Store Credit Redemptions) / Total Return Requests. Target: **30% to 50%** of total returns converted to retained revenue.
-- [ ] **Net Retained Revenue:** Track dollar amount retained through exchanges and bonus credit vs. baseline cash refunds. Target: **15% to 30% increase** in retained revenue.
-- [ ] **Return Processing Support Ticket Volume:** Measure return-related customer support tickets per 1,000 orders. Target: **50% to 70% reduction** via self-serve portal automation.
-- [ ] **Customer Repeat Purchase Rate:** Track 90-day repeat purchase rates among customers who completed an exchange vs. customers who received a cash refund. Target: **>2x higher repeat purchase rate** for exchange customers.
+- [ ] **Return-to-Exchange Conversion Rate:** Measure (Total Exchanges + Store Credit Redemptions) / Total Return Requests. Record the baseline and track the share after launch, by return reason.
+- [ ] **Net Retained Revenue:** Track dollar amount retained through exchanges and bonus credit vs. baseline cash refunds. Compare against the pre-launch baseline, net of bonus-credit cost.
+- [ ] **Return Processing Support Ticket Volume:** Measure return-related customer support tickets per 1,000 orders. Should fall after the self-serve portal launches; compare against the pre-launch baseline.
+- [ ] **Customer Repeat Purchase Rate:** Track 90-day repeat purchase rates among customers who completed an exchange vs. customers who received a cash refund. Treat the gap as correlation, not proof: customers who choose exchanges were often more loyal to begin with. Use a holdout (for example, randomizing the bonus-credit offer) to measure the incentive's causal effect.

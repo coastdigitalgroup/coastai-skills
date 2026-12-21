@@ -81,10 +81,18 @@ asynchronously, which improves user experience and Core Web Vitals scores.
 
 ### 4. Mitigate Font-Related Shifts (FOUT)
 
-- Use `font-display: swap` to ensure text is visible immediately.
+- Choose `font-display` deliberately: `swap` shows text immediately but
+  shifts layout when the web font arrives; `optional` avoids the late swap
+  entirely (the font is used only if it is ready almost immediately, otherwise
+  on the next page view), so it is the zero-shift choice for body text.
+- Preload the one or two critical font files
+  (`<link rel="preload" as="font" type="font/woff2" crossorigin>`) so they
+  arrive before first render more often.
 - **Match Metrics:** Use CSS `@font-face` descriptors to match the fallback
   font's size to the custom font:
   ```css
+  /* Values are illustrative; derive them from the real font's metrics
+     with a tool such as Capsize or Fontaine */
   @font-face {
     font-family: 'FallbackFont';
     src: local('Arial');
@@ -117,7 +125,11 @@ asynchronously, which improves user experience and Core Web Vitals scores.
 - **Responsiveness:** Reserved spaces must be responsive. A 300px height
   reserved for an ad on desktop must be adjusted via media queries for mobile.
 - **Accuracy:** Inaccurate space reservation is better than no reservation,
-  but large "empty holes" can look broken. Aim for +/- 10% accuracy.
+  but large "empty holes" can look broken. Reserve the most common rendered
+  size and check the real range of heights before choosing a value.
+- **Animate with Transforms:** Moving content with `transform` does not count
+  as a layout shift; animating `top`, `margin`, or `height` of in-flow
+  content does.
 - **Flash of Unstyled Content (FOUC):** Ensure critical CSS is inlined or
   loaded with high priority to prevent the entire page from shifting when the
   main stylesheet arrives.
@@ -141,11 +153,14 @@ asynchronously, which improves user experience and Core Web Vitals scores.
 
 ## Validation Criteria
 
-- [ ] **Performance Audit:** Verify the CLS score is below 0.1 in Lighthouse.
+- [ ] **Performance Audit:** Verify the CLS score is below 0.1 in Lighthouse,
+      then confirm with field data (CrUX or RUM) at the 75th percentile, since
+      Lighthouse only measures shifts during page load and misses shifts that
+      happen later in the session.
 - [ ] **Layout Shift Region Highlighting:** In Chrome DevTools, enable "Layout
       Shift Regions" (Rendering tab) and refresh. No blue flashes should
       appear for content that is meant to be stable.
-- [ ] **Throttling Test:** Use "Slow 3G" network throttling and observe the
-      load. The layout structure should be present before the images/ads.
+- [ ] **Throttling Test:** Use a slow network throttling preset (such as "3G")
+      and observe the load. The layout structure should be present before the images/ads.
 - [ ] **Ad-Blocker Test:** Test the site with and without an ad-blocker to
       ensure that missing ads don't cause the layout to collapse.

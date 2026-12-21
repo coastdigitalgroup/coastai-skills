@@ -84,7 +84,10 @@ Identify the primary plan and make it visually dominant:
 
 Design the mechanism for switching between billing cycles (e.g., Monthly vs.
 Yearly):
-- **The Toggle:** Use a clear switch or tabbed interface.
+- **The Toggle:** Use a two-option radio group styled as a segmented control
+  (`<fieldset>` + `<input type="radio">`) or a pair of `aria-pressed` buttons.
+  Both options must stay labelled ("Monthly", "Yearly"); a lone on/off
+  switch hides which state is active.
 - **Discount Signaling:** Clearly state the saving (e.g., "Save 20%") near the
   Yearly option.
 - **Contextual Pricing:** Ensure the prices in the cards update instantly when
@@ -116,10 +119,13 @@ Map how the grid collapses for smaller screens:
 
 ## Decision Rules
 
-- **The Power of Three:** Three tiers (e.g., Basic, Pro, Enterprise) is the
-  optimal number for reducing choice paralysis.
-- **Price Prominence:** The price should be the second most prominent element
-  after the "Best Value" badge.
+- **The Power of Three:** Three tiers (e.g., Basic, Pro, Enterprise) is a
+  common default that keeps comparison manageable; go to four only when a
+  distinct audience needs its own plan, and validate tier count with your own
+  conversion data.
+- **Price Prominence:** Within each card, the price amount is the most
+  prominent element after the plan name; the "Best Value" badge must not
+  out-weigh it.
 - **Consistent CTAs:** All tiers should have a CTA at the same vertical
   position (usually aligned to the bottom of the card).
 - **The "No Hidden Terms" Rule:** Always show the billing frequency near the
@@ -130,8 +136,10 @@ Map how the grid collapses for smaller screens:
 
 ## Constraints
 
-- **Accessibility:** Toggles must be keyboard-accessible and expose their
-  state via `aria-checked` or `aria-pressed`. Price text must meet WCAG AA
+- **Accessibility:** Billing toggles must be keyboard-accessible and expose
+  their state (native radio `checked`, or `aria-pressed` on buttons). When the
+  toggle changes prices, announce the change once via a polite live region
+  (e.g., "Showing yearly prices"). Price text must meet WCAG AA
   contrast (4.5:1), and all interactive targets (toggle, CTA buttons) must
   meet the WCAG 2.2 24x24px minimum target size (2.5.8).
 - **Responsiveness:** Pricing cards must never have a fixed width; they should

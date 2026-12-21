@@ -21,7 +21,7 @@ setInterval(() => {
 ```
 
 - **Chrome / Chromium (Blink):** Active intervals in background tabs are clamped to a minimum of **1,000ms (1 second)**. If intensive page discarding or memory-saver modes are active, intervals may be throttled to **once per minute** or fully suspended.
-- **Safari (WebKit):** Implements aggressive power-saving protocols. Background JS execution is clamped and intervals are heavily throttled or paused within seconds of tab visibility loss.
+- **Safari (WebKit):** Implements aggressive power-saving protocols. Background timers are heavily throttled and may be paused entirely, especially on iOS.
 - **Firefox (Gecko):** Limits execution of timer tasks in background tabs to once per second, similar to Chromium.
 
 If a user backgrounds a tab with 10 minutes left and returns 1 hour later, a sequential timer might have only executed 2 minutes' worth of decrements. The client UI will display "8 minutes remaining," while the backend session has been dead for 50 minutes.
@@ -129,15 +129,16 @@ If your website contains a session timeout that can close or wipe data, WCAG Suc
 ### Mandatory WCAG Requirements
 
 1. **At Least 20 Seconds Extension Window:**
-   The user must be warned at least 20 seconds before the session terminates, and be given an easy, accessible action (such as pressing `Space` or `Enter`) to extend the duration by at least ten times the default limit.
-2. **Keyboard Focus Trap:**
-   When the warning dialog pops up, it is an **alertdialog** (blocking modal). Focus must be programmatically pulled to the dialog's primary action button ("Extend Session"). Focus must be trapped inside using standard keyboard keydown routing, preventing the user from tabbing back onto the underlying inactive page.
+   The user must be warned before time expires and given at least 20 seconds to extend the time limit with a simple action (such as pressing `Space` or `Enter` on the focused button), and must be allowed to extend it at least ten times. So `warningDuration` must be 20 seconds or more.
+2. **Modal Containment:**
+   When the warning dialog pops up, it is an **alertdialog** (blocking modal). Use a native `<dialog role="alertdialog">` opened with `showModal()`, with `autofocus` on the primary action ("Extend Session"). `showModal()` makes the rest of the page inert, so the user cannot tab onto the underlying page and no manual keydown focus trap is needed. Escape fires the `cancel` event; treat it as extending the session or handle it deliberately.
+   While the warning is visible, require that explicit action: if ordinary keydown activity reset the timer, the first Tab inside the dialog would silently dismiss it.
 3. **Focus Restoration:**
-   If the user extends their session, the modal must close and focus must return exactly to the element that was focused *before* the modal appeared. This prevents screen reader users from losing their position on the page.
+   If the user extends their session, the modal must close and focus must return exactly to the element that was focused *before* the modal appeared. A native `<dialog>` does this automatically on `close()`. This prevents screen reader users from losing their position on the page.
 4. **No Visual-Only Countdown Warnings:**
-   A visual ticking down clock is useless to blind or low-vision users. You must announce remaining times at logical intervals using a visually-hidden, screen-reader-only element decorated with `aria-live="assertive"`.
+   A visual ticking down clock is useless to blind or low-vision users. You must announce remaining times at logical intervals using a persistent, visually-hidden live region (`aria-live="assertive"` or `aria-live="polite"`).
    *Announcement Interval Strategy:*
    - Announce once immediately when the modal opens (e.g. "Session will log out in 60 seconds").
-   - Announce at 30 seconds.
-   - Announce at 15 seconds.
-   - Announce once every second for the final 5 seconds.
+   - Announce every 15 seconds after that.
+   - Announce once per second during the final 10 seconds.
+   - Guard against announcing the same second twice when the heartbeat runs more often than once per second.

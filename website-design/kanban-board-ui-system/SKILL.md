@@ -72,7 +72,7 @@ Each column header acts as a sticky control bar at the top of the column stack:
 ### 3. Construct the Independent Column Scroll Region
 Prevent the entire board or page from scrolling vertically when inspecting a long list of cards in a single column:
 - **Card List Container:** Apply `flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px 12px 12px 12px; display: flex; flex-direction: column; gap: 8px;` to the list container (`role="list"`).
-- **Inertia & Smooth Scrolling:** Enable `-webkit-overflow-scrolling: touch;` and custom scrollbars (subtle 6px scrollbars) so individual columns scroll smoothly without triggering global page movement.
+- **Scroll Containment:** Add `overscroll-behavior: contain;` so reaching the end of a column does not scroll the board or page, and style subtle scrollbars with `scrollbar-width: thin;` and `scrollbar-color` (keep the thumb at 3:1 contrast against the track).
 - **Empty State Container:** If a column contains 0 cards, display a dashed drop-zone outline (`border: 2px dashed var(--border-muted); border-radius: 6px; padding: 24px; text-align: center;`) with a subtle label ("No tasks in this stage") and a quick "Add Card" button.
 
 ### 4. Build the Task Card Component Hierarchy
@@ -80,7 +80,7 @@ Design task cards with a clear visual scanning order using `visual-hierarchy-sys
 - **Card Base Structure:** Render each card as a distinct list item (`role="listitem"` / `article`) with `background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 12px; box-shadow: var(--shadow-sm); transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: grab;`.
 - **Card Region Breakdown:**
   1. **Top Row (Tags & Actions):** Priority badge (e.g., "High", "Urgent" in high-contrast pills) and task reference ID (e.g., "PROJ-1042"). Include a 24x24px drag handle button (`aria-label="Reorder card PROJ-1042"`).
-  2. **Middle Region (Title & Description):** Main task title (`font-weight: 600; font-size: 0.875rem; line-clamp: 2; margin-bottom: 8px;`). Optional 1-line muted text summary.
+  2. **Middle Region (Title & Description):** Main task title (`font-weight: 600; font-size: 0.875rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: 8px;`). Optional 1-line muted text summary.
   3. **Bottom Meta Row (Progress & Assignees):** Left side shows due date indicator (highlighted red if overdue) and subtask checklist progress (e.g., "3/5 ✓"). Right side displays stacked assignee avatars (`user-avatar-system`).
 - **Card Interaction States:**
   - *Hover:* Slight elevation shadow increase (`box-shadow: var(--shadow-md); border-color: var(--border-hover)`).
@@ -91,7 +91,7 @@ Design task cards with a clear visual scanning order using `visual-hierarchy-sys
 ### 5. Implement Accessible Keyboard & Screen Reader Drag-and-Drop
 Standard drag-and-drop frameworks (HTML5 Drag and Drop API) are frequently inaccessible to keyboard-only and screen-reader users. Implement an explicit alternative keyboard navigation mode:
 - **Keyboard Reorder Trigger:** Allow users to focus the drag handle or card and press `Space` or `Enter` to enter "Move Mode".
-- **Focus & Announcement on Selection:** When Move Mode is activated, set `aria-grabbed="true"` (or `aria-pressed="true"` on the movement trigger), display a visual "Grabbed" halo around the card, and announce via an invisible `aria-live="polite"` region: *"Card PROJ-1042 grabbed. Currently in column 'In Progress', position 2 of 5. Use Arrow keys or Alt+Arrow keys to move, Space to drop, Escape to cancel."*
+- **Focus & Announcement on Selection:** When Move Mode is activated, set `aria-pressed="true"` on the move/drag-handle button (do not use `aria-grabbed`/`aria-dropeffect`, which are deprecated and unsupported by screen readers), display a visual "Grabbed" halo around the card, and announce via an invisible `aria-live="polite"` region: *"Card PROJ-1042 grabbed. Currently in column 'In Progress', position 2 of 5. Use Arrow keys or Alt+Arrow keys to move, Space to drop, Escape to cancel."*
 - **Moving Across & Within Columns:**
   - *Up / Down Arrow Keys:* Reorder the card within the current column list.
   - *Left / Right Arrow Keys:* Move the card to the adjacent left or right column, appending it to that column's list.
@@ -129,9 +129,10 @@ Multi-column horizontal scrolling on small mobile screens (<768px) leads to seve
 
 ## Constraints
 
-- **Accessibility (WCAG 2.1 AA):**
+- **Accessibility (WCAG 2.2 AA):**
   - **SC 2.1.1 Keyboard:** Every card function (edit, reorder, delete, move) must be reachable and operable using only a keyboard.
-  - **SC 2.4.7 Focus Visible:** Focused cards and drag handles must feature an unclipped focus ring with a minimum 3:1 contrast ratio against the background.
+  - **SC 2.5.7 Dragging Movements:** Pointer drag-and-drop must have a single-pointer alternative on every viewport, such as the card menu's "Move to..." action, not only on mobile.
+  - **SC 2.4.7 Focus Visible / SC 1.4.11 Non-text Contrast:** Focused cards and drag handles must feature an unclipped focus ring with a minimum 3:1 contrast ratio against the background.
   - **SC 4.1.3 Status Messages:** Card move actions, WIP warnings, and filter results must be announced via an `aria-live="polite"` region.
   - **SC 2.5.8 Target Size:** Drag handles, card menu triggers (`...`), and quick-add buttons must provide a minimum tap target of **24x24px** (44x44px preferred on touch devices).
 - **Layout Containment & CLS:** Column list containers must specify `overflow-y: auto` with fixed headers to prevent layout collapse or page-level jumping when dynamic card updates occur.

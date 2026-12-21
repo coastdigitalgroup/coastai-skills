@@ -33,9 +33,9 @@
     transform var(--discrete-duration-normal) var(--discrete-ease-out);
 }
 
-/* Open State Trigger (Attribute or Class) */
-.discrete-panel[aria-expanded="true"],
-.discrete-panel[aria-hidden="false"],
+/* Open State Trigger (Attribute or Class).
+   aria-expanded belongs on the trigger button, not on the panel. */
+.discrete-panel[data-state="open"],
 .discrete-panel.is-open {
   display: block;
   opacity: 1;
@@ -44,8 +44,7 @@
 
 /* Entry Starting Style */
 @starting-style {
-  .discrete-panel[aria-expanded="true"],
-  .discrete-panel[aria-hidden="false"],
+  .discrete-panel[data-state="open"],
   .discrete-panel.is-open {
     opacity: 0;
     transform: translateY(-8px);
@@ -90,7 +89,10 @@ dialog.discrete-modal {
   opacity: 0;
   transform: scale(0.95) translateY(12px);
 
-  /* Transition display AND overlay allow-discrete for top-layer persistence */
+  /* Transition display AND overlay allow-discrete for top-layer persistence.
+     The transition lives on the closed (base) selector so exit animates too.
+     overlay is Chromium-only at the time of writing; elsewhere the exit may
+     end abruptly while entry still animates. */
   transition:
     display var(--discrete-duration-normal) allow-discrete,
     overlay var(--discrete-duration-normal) allow-discrete,
@@ -138,12 +140,16 @@ dialog.discrete-modal[open]::backdrop {
 /* --------------------------------------------------------------------------
    5. Progressive Enhancement & Accessibility
    -------------------------------------------------------------------------- */
-/* Fallback for engines lacking discrete transition support */
+/* Fallback for engines lacking discrete transition support. There the whole
+   transition shorthand containing allow-discrete is invalid and dropped, so
+   display switches instantly; this restores fades for continuous properties. */
 @supports not (transition-behavior: allow-discrete) {
   .discrete-panel,
   .discrete-popover,
   dialog.discrete-modal {
-    transition: opacity var(--discrete-duration-normal) var(--discrete-ease-out);
+    transition:
+      opacity var(--discrete-duration-normal) var(--discrete-ease-out),
+      transform var(--discrete-duration-normal) var(--discrete-ease-out);
   }
 }
 

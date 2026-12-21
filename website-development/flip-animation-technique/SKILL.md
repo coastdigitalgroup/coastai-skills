@@ -1,6 +1,6 @@
 ---
 name: flip-animation-technique
-description: Execute performant 60fps/120fps layout transitions during dynamic DOM reordering, filtering, and expansion using the First-Last-Invert-Play (FLIP) technique with Web Animations API or CSS transforms.
+description: Execute smooth, compositor-friendly layout transitions during dynamic DOM reordering, filtering, and expansion using the First-Last-Invert-Play (FLIP) technique with Web Animations API or CSS transforms.
 ---
 
 # FLIP Animation Technique
@@ -9,7 +9,7 @@ description: Execute performant 60fps/120fps layout transitions during dynamic D
 
 The FLIP (First, Last, Invert, Play) Animation Technique provides a production-grade protocol and architectural pattern for smoothly animating DOM elements across layout changes that would otherwise cause expensive recalculations or abrupt visual jump cuts.
 
-Normally, animating layout properties like `top`, `left`, `width`, `height`, `grid-template-columns`, or flex order forces the browser to recalculate layout and paint on every single frame, causing severe frame drops (10-15 FPS), main thread jank, and poor Interaction to Next Paint (INP) scores.
+Normally, animating layout properties like `top`, `left`, `width`, `height`, `grid-template-columns`, or flex order forces the browser to recalculate layout and paint on every single frame, causing dropped frames and main-thread jank, especially on low-end devices.
 
 The FLIP technique turns layout-expensive transitions into cheap compositor-only animations (`transform: translate` and `scale`) by pre-calculating element position differences before rendering and animating back to the new natural layout position.
 
@@ -31,6 +31,7 @@ The FLIP technique turns layout-expensive transitions into cheap compositor-only
 - **Scroll-Linked Animations:** Animating elements based on viewport scroll progress. Use CSS Scroll-Driven Animations (`animation-timeline: scroll()`) or IntersectionObserver.
 - **Off-screen or Unmounted Elements:** Animating elements that enter the DOM from off-screen or leave the DOM completely. Combining unmounting with FLIP requires exit placeholder preservation before removing nodes.
 - **Pure CSS Layout Transitions without JS State Shifts:** Simple container width changes where `transform-origin` and CSS transitions on `transform` are sufficient without pre-measuring geometry.
+- **Same-Document View Transitions Are Available:** For reorders, filters, and card-to-detail morphs, `document.startViewTransition(() => updateDOM())` with a unique `view-transition-name` per item does the FLIP measurement for you (supported in Chromium 111+, Safari 18+, and Firefox 144+). Hand-written FLIP remains useful for older browsers, for animations that must stay interruptible, or when other page content must remain interactive during the animation.
 
 ---
 
@@ -44,7 +45,7 @@ The FLIP technique turns layout-expensive transitions into cheap compositor-only
 
 ## Outputs
 
-1. **Jank-Free Layout Transition:** Smooth 60fps/120fps compositor-driven animation of elements transitioning seamlessly from their old layout bounds to their new positions.
+1. **Smooth Layout Transition:** Compositor-driven `transform` animation of elements moving from their old layout bounds to their new positions.
 2. **Invert Transform Cleanup:** Automatic cleanup of temporary CSS `transform` and `will-change` properties upon animation completion, leaving elements in their clean, natural DOM position.
 3. **Scale Content Counter-Distortion:** Adjusted child element scales or inverted bounds for expanded cards to prevent stretched text or distorted child aspect ratios.
 
@@ -96,7 +97,7 @@ elements.forEach((el) => {
 ```
 
 ### 4. Play (P): Animate Transform Back to Zero Delta
-Animate the transform back to `translate(0px, 0px) scale(1, 1)` using the Web Animations API (`element.animate()`) or CSS transition classes. This allows the GPU to handle the movement smoothly via compositor layers without triggering layout recalculations during frames.
+Animate the transform back to `translate(0px, 0px) scale(1, 1)` using the Web Animations API (`element.animate()`) or CSS transition classes. Because only `transform` is animated, the browser can run the animation on the compositor without layout recalculation during frames.
 
 ```javascript
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -108,6 +109,9 @@ elements.forEach((el) => {
     return; // Skip animation if reduced motion preferred or no movement occurred
   }
 
+  // Deltas are measured from the top-left corner, so scale from there too
+  el.style.transformOrigin = '0 0';
+
   el.animate(
     [
       { transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})` },
@@ -115,8 +119,10 @@ elements.forEach((el) => {
     ],
     {
       duration: 300,
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      fill: 'both'
+      easing: 'cubic-bezier(0.2, 0, 0, 1)'
+      // No fill mode: the first keyframe applies immediately because this runs
+      // before the next paint, and the element returns to its natural styles
+      // when the animation ends
     }
   );
 });
@@ -160,7 +166,7 @@ elements.forEach((el) => {
 - **Layout Thrashing in Read/Write Cycle:** Interleaving `getBoundingClientRect()` and DOM mutations in a `forEach` loop. This causes N reflows for N elements. Always batch all "First" reads first, apply all DOM writes, then batch all "Last" reads.
 - **Uncorrected Child Scaling:** Scaling container cards without scaling down child content, causing stretched text, ovalized circular avatars, and fuzzy borders during animation.
 - **Ignoring Transform Origin:** Not setting `transform-origin: top left` (or `0 0`) before applying FLIP transforms, resulting in misaligned trajectory paths.
-- **Memory Leak in WAAPI Players:** Forgetting to clear finished animation references or leaving `fill: 'forwards'` on WAAPI animations without committing styles, which bloats DOM element animation stacks over time.
+- **Accumulating Filled Animations:** Using `fill: 'forwards'` or `'both'` on every FLIP run without calling `animation.commitStyles()` and `animation.cancel()`. Filled animations stay in effect, override later `transform` changes, and keep piling up on the element (browsers auto-remove only some replaced ones).
 
 ---
 
@@ -173,7 +179,7 @@ elements.forEach((el) => {
 
 ### 2. FPS Meter Check
 - [ ] Turn on **Show Rendering -> FPS Meter** in DevTools.
-- [ ] Trigger continuous reordering/filtering interactions and verify framerate remains locked at **60 FPS / 120 FPS**.
+- [ ] Trigger continuous reordering/filtering interactions on a throttled CPU (4x slowdown) and verify there are no dropped or partially presented frames during playback.
 
 ### 3. Reduced Motion Test
 - [ ] Emulate `prefers-reduced-motion: reduce` via DevTools Rendering tab.

@@ -82,8 +82,8 @@ Define feedback states for smooth interaction:
 Ensure complete accessibility for power users and assistive technologies without requiring mouse pointer usage:
 
 - **Input Typing & Navigation:**
-  - `ArrowDown`: Opens dropdown (if closed) and focuses first option in listbox.
-  - `ArrowUp`: Opens dropdown and focuses last option, or moves focus up in listbox.
+  - `ArrowDown`: Opens dropdown (if closed) and makes the first option active via `aria-activedescendant` (DOM focus stays in the input).
+  - `ArrowUp`: Opens dropdown and makes the last option active, or moves the active option up.
   - `Enter`: Selects the currently highlighted dropdown option, creates chip, clears text input, and keeps focus in input.
   - `Comma` (`,`) / `Tab`: If enabled for open-ended tagging, converts current typed text into a chip.
   - `Backspace` (in empty input): Focuses the last inline chip.
@@ -97,7 +97,7 @@ Ensure complete accessibility for power users and assistive technologies without
 Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 
 - **Container Semantics:**
-  - Standard wrapper or input element uses `role="combobox"`, `aria-expanded="true|false"`, `aria-haspopup="listbox"`, `aria-controls="dropdown-listbox-id"`, and `aria-activedescendant="focused-option-id"`.
+  - The text `<input>` itself (not the chip wrapper) uses `role="combobox"`, `aria-expanded="true|false"`, `aria-haspopup="listbox"`, `aria-controls="dropdown-listbox-id"`, and `aria-activedescendant="focused-option-id"`.
   - Provide an explicit `<label>` element linked via `for="tag-input-id"` or `aria-labelledby`.
 - **Listbox Semantics:**
   - Dropdown container uses `role="listbox"` with `aria-multiselectable="true"`.
@@ -128,7 +128,7 @@ Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 ## Constraints
 
 - **Accessibility (WCAG 2.1 / 2.2 AA):**
-  - Minimum contrast ratio of 4.5:1 for chip text against chip background, and chip background against input container.
+  - Minimum contrast ratio of 4.5:1 for chip text against chip background (SC 1.4.3). The chip's boundary (fill or border) and the `×` icon need at least 3:1 against the input container (SC 1.4.11).
   - Touch targets for chip close buttons must be at least 24x24px (with 44x44px touch padding on mobile).
   - Focus indicators must remain visible when chips or options are active.
 - **Responsiveness & Fluidity:**
@@ -155,6 +155,6 @@ Deliver a WCAG 2.1 / 2.2 AA compliant experience:
 - [ ] Text input remains accessible and editable even when multiple chips are present.
 - [ ] Keyboard navigation allows opening listbox (`ArrowDown`), selecting options (`Enter`), navigating chips (`ArrowLeft`/`ArrowRight`), and removing chips (`Backspace`/`Delete`).
 - [ ] Chip close buttons meet minimum 24x24px hit area (WCAG 2.2 SC 2.5.8) with explicit `aria-label` tags.
-- [ ] Color contrast for chip background, chip text, hover, and focus rings satisfies WCAG AA (4.5:1).
+- [ ] Chip text meets 4.5:1; chip boundaries, `×` icons, and focus rings meet 3:1 (WCAG AA).
 - [ ] Screen readers announce tag additions and removals via an `aria-live="polite"` region.
 - [ ] ARIA combobox and listbox attributes (`role="combobox"`, `role="listbox"`, `aria-expanded`, `aria-multiselectable`) are implemented accurately.

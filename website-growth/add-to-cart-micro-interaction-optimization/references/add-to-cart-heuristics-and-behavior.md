@@ -52,7 +52,7 @@ Mobile touchscreens suffer from high double-tap frequencies due to physical tap 
 ```
 
 ### Prevention Rules
-1. **Instant Pointer Lockdown:** Apply `disabled` attribute and `pointer-events: none` CSS on the first `pointerdown` event before network execution.
+1. **Instant Activation Lockdown:** On the first `click` (which covers mouse, touch, Enter, and Space), set an in-flight flag that makes the handler ignore further activations, and set `aria-disabled="true"` on the button. Avoid the native `disabled` attribute during the pending state (it drops keyboard focus) and do not rely on `pointer-events: none` (it does not block keyboard activation).
 2. **Debounce Logic:** Enforce a minimum 800ms debounce interval between allowable ATC submissions.
 3. **Unique Request Tracking:** Include a client-generated UUID / idempotency token with cart payload to prevent backend duplicate processing.
 

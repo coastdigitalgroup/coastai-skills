@@ -10,7 +10,8 @@
                FLUID SCALE SYSTEM
                Min: 320px Viewport -> 16px (1rem)
                Max: 1280px Viewport -> 20px (1.25rem)
-               Formula: clamp(1rem, 0.8333rem + 0.5208vw, 1.25rem)
+               Formula: clamp(1rem, 0.9167rem + 0.4167vw, 1.25rem)
+               (slope 4/960 = 0.4167vw; intercept 16 - 0.0041667 * 320 = 14.667px = 0.9167rem)
             */
             --fluid-body: clamp(1rem, 0.9167rem + 0.4167vw, 1.25rem);
 
@@ -19,6 +20,7 @@
                Min: 320px Viewport -> 32px (2rem)
                Max: 1280px Viewport -> 80px (5rem)
                Formula: clamp(2rem, 1rem + 5vw, 5rem)
+               (max is 2.5x min: the upper limit for 200% zoom to still roughly double the text)
             */
             --fluid-h1: clamp(2rem, 1rem + 5vw, 5rem);
 

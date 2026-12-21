@@ -155,41 +155,31 @@
       margin-top: 1rem;
     }
 
-    /* Modal Overlay Styles */
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(15, 23, 42, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .modal-backdrop.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
+    /* Native <dialog> opened with showModal(): top layer, inert background,
+       Escape fires 'cancel', and focus returns to the previous element on close */
     .modal-dialog {
       background: white;
+      border: none;
       border-radius: 12px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
       width: 90%;
       max-width: 500px;
       padding: 2rem;
-      transform: scale(0.95);
-      transition: transform 0.25s ease;
     }
 
-    .modal-backdrop.active .modal-dialog {
-      transform: scale(1);
+    .modal-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.75);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .modal-dialog[open] {
+        animation: modal-in 0.25s ease;
+      }
+
+      @keyframes modal-in {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
     }
 
     .modal-header {
@@ -268,13 +258,14 @@
         <h2 id="instr-heading">Simulation Guide</h2>
         <p>
           For easy demonstration, the inactivity threshold in this sandbox has been reduced to
-          <strong>15 seconds</strong>, with a warning countdown appearing during the final <strong>10 seconds</strong>.
+          <strong>30 seconds</strong>, with a warning countdown appearing during the final <strong>20 seconds</strong>
+          (WCAG 2.2.1 requires at least 20 seconds to respond to the warning).
         </p>
         <ol class="instructions-list">
-          <li><strong>Sitting Idle:</strong> Stop clicking or moving. After 5 seconds, the accessible warning modal will automatically popup.</li>
-          <li><strong>Keyboard Focus Trap:</strong> Try pressing <kbd>Tab</kbd> inside the modal. You cannot escape focus to background content.</li>
+          <li><strong>Sitting Idle:</strong> Stop clicking or moving. After 10 seconds, the accessible warning modal will automatically pop up.</li>
+          <li><strong>Modal Containment:</strong> Try pressing <kbd>Tab</kbd> inside the modal. The native <code>&lt;dialog&gt;</code> makes the background inert, so focus cannot reach background content. <kbd>Escape</kbd> also keeps you logged in.</li>
           <li><strong>Multi-Tab Syncing:</strong> Open this exact URL in another browser tab. Trigger an interaction in Tab A, and watch the idle counter instantly reset in Tab B!</li>
-          <li><strong>Page Visibility Resilience:</strong> Switch tabs for 15 seconds, then return. The utility will bypass the modal and instantly logout.</li>
+          <li><strong>Page Visibility Resilience:</strong> Switch tabs for 30 seconds, then return. The utility will bypass the modal and instantly log out.</li>
         </ol>
       </section>
 
@@ -293,7 +284,7 @@
           </div>
           <div class="metric-box">
             <div class="metric-label">Time to Warning</div>
-            <div id="time-to-warn-val" class="metric-value">5.0s</div>
+            <div id="time-to-warn-val" class="metric-value">10.0s</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Tab Connection</div>
@@ -322,13 +313,11 @@
     </main>
   </div>
 
-  <!-- WCAG Alert dialog structure -->
-  <div id="warning-backdrop" class="modal-backdrop" role="none">
-    <div
+  <!-- WCAG alert dialog: native <dialog> with role="alertdialog" -->
+    <dialog
       id="warning-modal"
       class="modal-dialog"
       role="alertdialog"
-      aria-modal="true"
       aria-labelledby="modal-title"
       aria-describedby="modal-desc"
     >
@@ -343,16 +332,16 @@
         </p>
 
         <div id="countdown-display" class="modal-countdown" aria-hidden="true">
-          10s
+          20s
         </div>
       </div>
 
       <div class="modal-footer">
-        <button id="btn-logout" class="btn btn-secondary btn-danger">Log Out Now</button>
-        <button id="btn-extend" class="btn">Keep Me Logged In</button>
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-danger">Log Out Now</button>
+        <!-- autofocus: showModal() focuses the safe action, not the destructive one -->
+        <button type="button" id="btn-extend" class="btn" autofocus>Keep Me Logged In</button>
       </div>
-    </div>
-  </div>
+    </dialog>
 
   <!-- WCAG aria-live container for blind/visually impaired countdown notifications -->
   <div id="sr-announcer" class="sr-only" aria-live="assertive"></div>
@@ -462,6 +451,9 @@
       }
 
       handleInteraction() {
+        // While the warning is showing, require the explicit "Keep Me Logged In"
+        // action (or Escape); otherwise Tab-ing inside the dialog would dismiss it.
+        if (this.isWarningActive) return;
         const now = Date.now();
         if (now - this.lastProcessedTime >= this.throttleDelay) {
           this.lastProcessedTime = now;
@@ -538,7 +530,6 @@
     const logBox = document.getElementById('interaction-log');
 
     // Modal controls
-    const warningBackdrop = document.getElementById('warning-backdrop');
     const warningModal = document.getElementById('warning-modal');
     const countdownDisplay = document.getElementById('countdown-display');
     const btnExtend = document.getElementById('btn-extend');
@@ -549,8 +540,8 @@
     // Accessibility Announcer
     const srAnnouncer = document.getElementById('sr-announcer');
 
-    // Keep track of the active element before modal opens so we can restore it cleanly
-    let previouslyActiveElement = null;
+    // Announce at most once per whole second value
+    let lastAnnouncedSecond = null;
 
     // Log messages
     function log(message) {
@@ -560,8 +551,8 @@
 
     // Initialize IdleMonitor (Reduced times for easy sandbox testing)
     const monitor = new IdleMonitor({
-      idleThreshold: 15 * 1000,   // 15 seconds total idle threshold
-      warningDuration: 10 * 1000, // Show warning countdown at 10 seconds remaining
+      idleThreshold: 30 * 1000,   // 30 seconds total idle threshold
+      warningDuration: 20 * 1000, // Warning at 20 seconds remaining (WCAG 2.2.1 minimum)
       throttleDelay: 1000,        // Ignore user resets within 1 second
 
       onWarning: function(remaining) {
@@ -591,8 +582,15 @@
         countdownDisplay.textContent = `${secondsRemaining}s`;
         timeToWarnVal.textContent = '0.0s (Alerting)';
 
-        // Update Screen Reader live announcements selectively to prevent audio spam (WCAG 2.2.1)
-        if (secondsRemaining === 10 || secondsRemaining === 5 || secondsRemaining <= 3) {
+        // Update Screen Reader live announcements selectively to prevent audio spam:
+        // when the warning opens, every 15 seconds, and once per second in the final 10.
+        // The heartbeat runs every 500ms, so guard against announcing the same second twice.
+        const shouldAnnounce =
+          lastAnnouncedSecond === null ||
+          secondsRemaining % 15 === 0 ||
+          secondsRemaining <= 10;
+        if (shouldAnnounce && secondsRemaining !== lastAnnouncedSecond) {
+          lastAnnouncedSecond = secondsRemaining;
           srAnnouncer.textContent = `Warning: Your session will log out in ${secondsRemaining} seconds. Press Space to stay logged in.`;
           log(`📢 Accessibility Announcer: "Session expiring in ${secondsRemaining} seconds"`);
         }
@@ -629,7 +627,8 @@
       }, { passive: true });
     });
 
-    // Handle cross-tab updates logging
+    // Handle cross-tab updates logging. The channel's onmessage holds the
+    // original bound handler, so re-point it at the wrapper.
     if (monitor.syncChannel) {
       const originalSync = monitor.syncReceived;
       monitor.syncReceived = function(event) {
@@ -638,53 +637,26 @@
         }
         originalSync(event);
       };
+      monitor.syncChannel.onmessage = monitor.syncReceived;
     }
 
-    // Modal Interaction Handlers
+    // Modal Interaction Handlers. showModal() makes the background inert and
+    // focuses the autofocus button; close() returns focus to the element that
+    // was focused before, so no manual focus trap or restore is needed.
     function openWarningModal() {
-      // 1. Store previous focus
-      previouslyActiveElement = document.activeElement;
-
-      // 2. Add class to slide/fade backdrop
-      warningBackdrop.classList.add('active');
-
-      // 3. Move focus inside the modal proactively (focus the extend button, avoiding destructive logout button first)
-      btnExtend.focus();
-
-      // 4. Trap keyboard focus
-      warningModal.addEventListener('keydown', trapFocus);
+      lastAnnouncedSecond = null;
+      if (!warningModal.open) warningModal.showModal();
     }
 
     function closeWarningModal() {
-      warningBackdrop.classList.remove('active');
-      warningModal.removeEventListener('keydown', trapFocus);
-
-      // Restore previous focus cleanly
-      if (previouslyActiveElement && typeof previouslyActiveElement.focus === 'function') {
-        previouslyActiveElement.focus();
-      }
+      if (warningModal.open) warningModal.close();
     }
 
-    // WCAG Focus Trap Logic
-    function trapFocus(e) {
-      if (e.key !== 'Tab') return;
-
-      const focusableEls = [btnExtend, btnLogout];
-      const firstEl = focusableEls[0];
-      const lastEl = focusableEls[focusableEls.length - 1];
-
-      if (e.shiftKey) { // Shift + Tab
-        if (document.activeElement === firstEl) {
-          lastEl.focus();
-          e.preventDefault();
-        }
-      } else { // Tab
-        if (document.activeElement === lastEl) {
-          firstEl.focus();
-          e.preventDefault();
-        }
-      }
-    }
+    // Escape fires 'cancel': treat it as "keep me logged in"
+    warningModal.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      monitor.extendSession(); // onActivity closes the dialog
+    });
 
     // Interactive button clicks
     btnExtend.addEventListener('click', () => {

@@ -307,7 +307,11 @@
     });
 
     xtab.on('AUTH_LOGIN', (payload, meta) => {
-      authState.innerHTML = `Current Status: <strong style="color: var(--color-success);">Logged In (${payload.user})</strong>`;
+      // Cross-tab payloads are untrusted input: never interpolate them into innerHTML
+      const strong = document.createElement('strong');
+      strong.style.color = 'var(--color-success)';
+      strong.textContent = `Logged In (${payload.user})`;
+      authState.replaceChildren('Current Status: ', strong);
       logoutBanner.classList.remove('visible');
       logoutBtn.style.display = 'inline-block';
       loginBtn.style.display = 'none';
@@ -343,6 +347,14 @@
       currentCartCount = payload.count;
       cartCount.textContent = currentCartCount;
       appendLog('RECV: CART_UPDATED', `From ${meta.senderId}: Cart updated to ${payload.count} items.`);
+    });
+
+    // 4. Back/forward cache restore: messages sent while this tab was cached
+    //    were missed, so re-read state from the source of truth
+    xtab.onResume(() => {
+      currentCartCount = parseInt(localStorage.getItem('demo_cart_count') || '0', 10);
+      cartCount.textContent = currentCartCount;
+      appendLog('SYSTEM', 'Restored from back/forward cache; cart re-read from storage.');
     });
 
     // Helper: Logging to UI

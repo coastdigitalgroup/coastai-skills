@@ -1,6 +1,8 @@
 <!--
   Pagination Blueprint: A semantic, ARIA-ready structure for pagination.
-  Replace 'href' with '#' and buttons if implementing as an AJAX control.
+  For an AJAX control without URL changes, use <button type="button"> elements
+  instead of links (never <a href="#">). aria-current="page" already announces
+  "current page", so the current item's label is just "Page 2".
 -->
 <nav aria-label="Pagination Navigation">
   <ul class="pagination-list">
@@ -18,7 +20,7 @@
     </li>
 
     <li>
-      <a href="?page=2" class="pagination-item" aria-current="page" aria-label="Current Page, Page 2">2</a>
+      <a href="?page=2" class="pagination-item" aria-current="page" aria-label="Page 2">2</a>
     </li>
 
     <li>
@@ -48,7 +50,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px; /* Essential touch target size */
+    min-width: 44px; /* 24px is the WCAG 2.2 AA minimum; 44px suits touch layouts */
     min-height: 44px;
     text-decoration: none;
     border: 1px solid currentColor;

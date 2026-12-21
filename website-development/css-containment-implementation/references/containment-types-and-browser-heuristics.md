@@ -31,11 +31,11 @@ CSS Containment informs the browser's layout, paint, and style calculation engin
 
 | Keyword | Browser Rendering Engine Behavior | Side Effects & Constraints |
 | :--- | :--- | :--- |
-| `layout` | Isolates inner layout calculations. Internal DOM modifications never trigger ancestor relayouts. Outer layout changes do not force inner tree relayout unless container boundaries change. | - Creates a **Containing Block** for `position: absolute` and `position: fixed` descendants.<br>- Creates a **Stacking Context** (`z-index: 0`).<br>- Margin collapsing across container boundary is disabled. |
+| `layout` | Isolates inner layout calculations. Internal DOM modifications do not affect the layout of anything outside the element, except through the element's own size (add `size` containment to remove that link too). Outer layout changes do not force inner tree relayout unless container boundaries change. | - Creates a **Containing Block** for `position: absolute` and `position: fixed` descendants.<br>- Creates a **Stacking Context** (`z-index: 0`).<br>- Margin collapsing across container boundary is disabled. |
 | `paint` | Informs the engine that children will never display outside the element's bounds. Off-screen or hidden children are skipped during paint phase. | - Clips overflow content to padding box.<br>- Creates a **Containing Block** for `position: absolute` and `position: fixed`.<br>- Creates a **Stacking Context**.<br>- Creates a new formatting context (e.g. BFC). |
 | `size` | Ignores all child elements when computing the container's intrinsic size. Intrinsic height/width are treated as `0px`. | - **CRITICAL:** Element MUST have explicit `height` and `width` (or `aspect-ratio`), otherwise it collapses to `0px x 0px`. |
 | `inline-size` | Ignores child elements when calculating the intrinsic size on the inline axis (width in LTR/RTL horizontal writing mode). | - Inline dimension is treated as `0px` unless constrained by CSS layout (flex, grid, max-width).<br>- Allows height (block axis) to remain fluid. |
-| `style` | Scopes CSS counters (`counter-increment`, `counter-reset`) to this element's subtree. | - Counter values defined or mutated inside the subtree do not leak outside. |
+| `style` | Scopes CSS counters (`counter-increment`, `counter-set`, `counter-reset`) and `open-quote`/`close-quote` nesting to this element's subtree. | - Counter values defined or mutated inside the subtree do not leak outside.<br>- Does **not** affect custom property inheritance. |
 | `content` | Shorthand equivalent to `contain: layout paint style`. | Ideal for components with dynamic or content-driven heights (e.g., cards, feed items) where fixing height is impractical. |
 | `strict` | Shorthand equivalent to `contain: size layout paint style`. | Offers the absolute highest performance rendering isolation. Requires fixed width and height. |
 
@@ -97,6 +97,6 @@ Understanding how CSS Containment alters spatial reference frames is essential t
 
 ## 4. Performance Heuristics & Benchmarks
 
-- **INP Reduction:** On pages with > 2,000 DOM nodes, applying `contain: content` to main feed cards or widget containers reduces Interaction to Next Paint latency by **40% to 70%** during rapid DOM updates.
+- **INP Reduction:** On DOM-heavy pages, applying `contain: content` to main feed cards or widget containers can reduce the layout and paint work behind Interaction to Next Paint during rapid DOM updates. The size of the gain depends on the page; measure it with before/after Performance traces rather than assuming a figure.
 - **Paint Invalidation Cost:** `contain: paint` prevents animated or pulsing CSS subtrees (e.g., loading spinners, status beacons) from triggering paint updates on neighboring layout nodes.
-- **Scroll Frame Rate:** Combining `content-visibility: auto` with `contain-intrinsic-size` on long lists maintains locked 60fps/120fps scrolling with zero main-thread jank.
+- **Scroll Smoothness:** Combining `content-visibility: auto` with `contain-intrinsic-size` on long lists cuts the rendering work done for off-screen items, which reduces dropped frames during scrolling; verify on a throttled device.

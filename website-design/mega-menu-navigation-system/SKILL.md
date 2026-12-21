@@ -42,7 +42,7 @@ Operating as a critical architectural gateway for enterprise platforms, large-sc
 
 1. **Mega Menu Panel Geometry & Spatial Grid:** A 2D column layout spec (e.g., 3-column link matrix + 1-column featured promo card) with strict padding and gutter boundaries.
 2. **Trigger-Panel Interaction System:** Hover intent buffer specs, focus management routing, keyboard control mapping, and escape behavior.
-3. **Accessible Markup Architecture:** HTML structural template with full ARIA semantics (`aria-expanded`, `aria-controls`, `aria-haspopup`, `role="navigation"`).
+3. **Accessible Markup Architecture:** HTML structural template following the APG disclosure navigation pattern (`<nav>` landmark, `<button aria-expanded aria-controls>` triggers, plain links in the panel; no `role="menu"`).
 4. **Responsive Mobile Adaptation Strategy:** Conversion specification for translating desktop mega panels into touch-optimized drilldown panels or nested accordions.
 
 ---
@@ -84,7 +84,7 @@ A mega menu must be 100% operable via keyboard and fully intelligible to assisti
   - Use HTML `<button>` elements for triggers that open panels, NOT plain `<a>` tags or `<div>`s.
   - Set `aria-expanded="true|false"` dynamically based on panel state.
   - Set `aria-controls="mega-panel-[id]"` pointing to the corresponding panel container ID.
-  - Set `aria-haspopup="true"` (or `aria-haspopup="dialog"` / `aria-haspopup="menu"` depending on internal roles).
+  - Do not add `aria-haspopup` or `role="menu"`/`menuitem`. Site navigation panels are disclosures containing ordinary links; `aria-haspopup="true"` announces an application menu and tells screen reader users to expect arrow-key menu behavior that a link panel does not provide.
 - **Keyboard Traversal Patterns:**
   - `Tab`: Focuses next trigger in the header bar when menu is closed. When menu is open, moves focus into the open mega menu panel sequentially across links.
   - `Escape`: Instantly closes any open mega menu panel and returns focus to the parent trigger button.
@@ -128,7 +128,7 @@ Desktop multi-column mega panels cannot fit horizontally on mobile screens (< 76
 - **Accessibility (WCAG 2.2 AA Minimum):**
   - **SC 2.4.7 Focus Visible:** Visible, unclipped high-contrast focus rings (`2px` solid accent with offset) around all triggers, sub-links, and promotional CTA buttons.
   - **SC 2.4.11 Focus Not Obscured:** Mega menu panels must never obscure the active focus indicator of the trigger button when navigating backward.
-  - **SC 2.5.8 Target Size:** All touch targets within mobile drawers and desktop links must be a minimum of **24x24px** (desktop) and **44x44px** (mobile).
+  - **SC 2.5.8 Target Size:** All targets within mobile drawers and desktop panels must be at least **24x24px** (or have 24px spacing); size mobile drawer triggers and links at **44x44px** (SC 2.5.5, AAA, recommended).
   - **SC 1.4.3 Contrast:** Link titles must maintain at least `4.5:1` contrast against panel backgrounds; secondary descriptive copy must also meet `4.5:1`.
 - **Viewport Bounds Containment:** Mega menu panels must never create horizontal scrolling on the page (`overflow-x: hidden` on viewport bounds) or bleed past edge boundaries.
 - **Dynamic Z-Index Stacking:** Mega menus must use a clear z-index layer scale (e.g., `z-index: 1000`) above hero elements, sticky headers, and page content, but below modal dialogs and toasts.
@@ -139,7 +139,8 @@ Desktop multi-column mega panels cannot fit horizontally on mobile screens (< 76
 
 - **The Mouse Trap (No Hover Intent):** Closing the mega panel the instant the cursor leaves a strict straight line, frustrating users trying to move diagonally to links.
 - **The Keyboard Black Hole:** Opening a mega panel visually on hover, but failing to allow keyboard `Tab` focus to enter the panel, making deep links inaccessible to screen reader and keyboard users.
-- **The Non-Semantic Anchor Trigger:** Using `<a href="/products">` as a mega menu toggle without ARIA attributes, causing screen readers to announce it as a simple link rather than an expandable menu button.
+- **The Non-Semantic Anchor Trigger:** Using `<a href="/products">` as a mega menu toggle without `aria-expanded`, causing screen readers to announce it as a simple link rather than an expandable button. If the top-level item must also navigate, render a link plus a separate adjacent disclosure `<button>`.
+- **The Fake Application Menu:** Marking the panel `role="menu"` or the trigger `aria-haspopup="true"`, which switches screen readers into menu mode and hides the panel's headings and link list structure.
 - **The Viewport Bleed:** hardcoding fixed pixel widths (e.g. `1200px`) on the mega panel on medium desktop screens (e.g., `1024px`), causing horizontal scrollbars.
 - **Mobile Desktop-Panel Squeezing:** Shrinking desktop 4-column mega panels onto mobile screens, forcing unreadable text and microscopic tap targets.
 
@@ -148,7 +149,7 @@ Desktop multi-column mega panels cannot fit horizontally on mobile screens (< 76
 ## Validation Criteria
 
 - [ ] **Structured 2D Spatial Grid:** Mega menu panel uses a clear multi-column layout with explicit padding, column gaps, and optional promotional card container.
-- [ ] **Accessible Button Triggers:** Top-level triggers utilize `<button>` elements with `aria-expanded`, `aria-controls`, and `aria-haspopup` attributes.
+- [ ] **Accessible Button Triggers:** Top-level triggers utilize `<button>` elements with `aria-expanded` and `aria-controls`, and no `aria-haspopup` or `menu` roles.
 - [ ] **Keyboard Navigable:** Full keyboard support enabling sequential `Tab` traversal into the panel, `Escape` key close, and returning focus to parent triggers.
 - [ ] **Hover Intent & Safe Buffer:** Implemented hover delay (`150ms–200ms`) and exit grace period (`200ms–300ms`) or safe cursor geometry buffer.
 - [ ] **Mobile Stacking/Drilldown:** Converts cleanly to a mobile-optimized drawer with drilldown panels or vertical accordions on screens < 768px.

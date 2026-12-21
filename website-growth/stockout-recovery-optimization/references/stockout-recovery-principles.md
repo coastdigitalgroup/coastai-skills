@@ -28,12 +28,12 @@ Users make selections on the page before realizing a variant is out of stock. If
 - **Form Design:** The signup form should display the captured variant details clearly as reassurance (e.g., *"Notify me when Crimson Red, Size 10 is available"*).
 
 ### Interaction Cost Minimization
-Each additional field required decreases the subscription rate by approximately 5% to 10%.
+Each additional required field lowers the subscription rate; ask only for the one contact field the alert needs.
 - **Pattern:** Use single-field inputs. For guest users, show only one input (either Email or Phone Number).
 - **Logged-in users:** Automatically read account records and display: `[ Notify Me with 1-Click (email@example.com) ]`.
 
 ### Dual-Channel Capture (SMS vs. Email)
-- **SMS Heuristics:** Open rates for transactional SMS are near 98%, with click-through rates (CTR) often 3-4x higher than email. For fast-moving or limited-quantity restocks, SMS is the superior driver.
+- **SMS Heuristics:** SMS is typically read within minutes, far faster than email, and often gets a higher click-through rate; compare channels in your own alert data. For fast-moving or limited-quantity restocks, SMS is the superior driver.
 - **Email Heuristics:** Ideal for longer wait-times (>4 weeks) as it allows rich-text, visual product reinforcement, and matches slower customer-consideration timelines.
 
 ---
@@ -71,7 +71,7 @@ Because notifications involve collecting user contact information and sending au
 
 ### A. TCPA Compliance (SMS)
 The Telephone Consumer Protection Act enforces strict penalties for unauthorized text messages.
-- **Rule 1:** Explicit, active consent is required. A user must check an unchecked box or manually enter their number under clear terms.
+- **Rule 1:** Prior express consent is required, and prior express written consent if the texts are marketing. A user must actively provide their number (or check an unchecked box) next to clear consent terms. Carriers and SMS providers also expect a confirmation text after signup, which is why many programs use double opt-in; it is an industry requirement rather than a TCPA rule. Confirm current rules for each market.
 - **Rule 2:** Restock notification consent must be **independent** of terms of sale. You cannot force them to agree to marketing spam to get a single transactional restock alert.
 - **Rule 3:** The signup text must state clear disclosures: *"Consent not required for purchase. Msg & data rates may apply. Reply STOP to cancel."*
 

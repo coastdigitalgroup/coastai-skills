@@ -47,7 +47,9 @@
 
 /**
  * Style Containment
- * Scopes CSS counters (counter-increment, counter-reset) to this subtree.
+ * Scopes CSS counters (counter-increment, counter-set, counter-reset) and
+ * open-quote/close-quote nesting to this subtree. Does NOT affect custom
+ * property inheritance.
  */
 .contain-style {
   contain: style;
@@ -130,8 +132,9 @@
   contain: layout paint;
 }
 
-/* Top-layer escape for child modals/popovers inside contained boundaries */
-.containment-boundary [popover] {
-  position: fixed;
-  inset: auto;
-}
+/* Top-layer escape for child modals/popovers inside contained boundaries:
+   elements opened with the popover attribute or dialog.showModal() render in
+   the top layer, which escapes the boundary's containing block and paint clip
+   with no extra CSS. Keep the UA popover styles (position: fixed; inset: 0;
+   margin: auto) for centered popovers, or tether them with CSS Anchor
+   Positioning (resetting inset: auto; margin: 0 there). */

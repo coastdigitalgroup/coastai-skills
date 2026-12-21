@@ -36,8 +36,10 @@ discovery.
   passwords, or session tokens in URL parameters.
 - **Transient UI States:** Temporary states like "is menu open" or "hovered
   element" usually don't belong in the URL.
-- **Large Data Payloads:** URL length is limited (approx. 2,000 characters). Do
-  not try to store large JSON blobs or complex objects in the URL.
+- **Large Data Payloads:** Browsers accept very long URLs, but servers, CDNs,
+  analytics tools, and chat/email clients often truncate or reject them (many
+  servers cap request lines around 8 KB). Do not store large JSON blobs or
+  complex objects in the URL; store an ID that references saved state instead.
 - **Non-Shareable States:** States that are unique to a user's session and would
   be invalid for another user (e.g., local draft state).
 
@@ -73,15 +75,50 @@ in the URL.
 When the component or page loads, read the `window.location.search` using
 `URLSearchParams`.
 - Cast strings back to their expected types (e.g., `"true"` -> `true`, `"3"` -> `3`).
-- Provide default values if parameters are missing.
+- Validate every value: the URL is user-editable input. Clamp numbers, reject
+  unknown enum values, and fall back to defaults instead of throwing.
+- Read multi-value keys with `getAll()` (e.g., `?color=red&color=blue`).
+
+```js
+const DEFAULTS = { q: '', page: 1, sort: 'relevance', color: [] };
+const SORTS = new Set(['relevance', 'price', 'newest']);
+
+function readState(search = location.search) {
+  const p = new URLSearchParams(search);
+  const page = Number.parseInt(p.get('page') ?? '', 10);
+  return {
+    q: p.get('q') ?? DEFAULTS.q,
+    page: Number.isInteger(page) && page > 0 ? page : DEFAULTS.page,
+    sort: SORTS.has(p.get('sort')) ? p.get('sort') : DEFAULTS.sort,
+    color: p.getAll('color'),
+  };
+}
+```
 
 ### 3. Implement the Update Logic
 
 When the UI state changes:
-- Create a new `URLSearchParams` object from the current location.
+- Create a new `URLSearchParams` object from the current location so unrelated
+  parameters (e.g., `utm_*` campaign tags) survive.
 - Update/Delete keys based on the new state.
 - If a value matches the default (e.g., `page=1`), remove it from the URL to
   keep it clean.
+- Skip the history call when the resulting URL equals the current one.
+
+```js
+function writeState(state, { push = false } = {}) {
+  const url = new URL(location.href);
+  const p = url.searchParams;
+  for (const key of ['q', 'page', 'sort']) {
+    if (state[key] === DEFAULTS[key]) p.delete(key);
+    else p.set(key, String(state[key]));
+  }
+  p.delete('color');
+  state.color.forEach((c) => p.append('color', c));
+  if (url.href === location.href) return;
+  history[push ? 'pushState' : 'replaceState'](null, '', url);
+}
+```
 
 ### 4. Choose the History Method
 
@@ -94,8 +131,14 @@ When the UI state changes:
 ### 5. Listen for History Changes
 
 Add a listener for the `popstate` event. This event fires when the user clicks
-the Back or Forward button.
+the Back or Forward button (it does not fire for your own `pushState` or
+`replaceState` calls).
 - Re-parse the URL and update the UI state to match the new parameters.
+- Apply that state without calling `writeState()` again, or the restore writes
+  a new entry and breaks Forward navigation.
+- In browsers that support the Navigation API, a `navigate` event listener can
+  replace `popstate` and also see same-document link clicks (see
+  `navigation-api-management`).
 
 ## Decision Rules
 
@@ -103,8 +146,9 @@ the Back or Forward button.
   previous filter state? If YES, use `pushState`. If NO (e.g., it was just a
   minor refinement), use `replaceState`.
 - **Debouncing:** When syncing "Type-as-you-search" inputs, always debounce the
-  URL update (e.g., 300ms) to avoid overwhelming the history stack and causing
-  performance lag.
+  URL update (e.g., 300ms). Browsers rate-limit the History API: Safari throws a
+  `SecurityError` after roughly 100 calls in 10 seconds, and Chromium ignores
+  calls past its throttle.
 - **Hash vs. Search Params:** Use `?search=params` for data-driven states. Use
   `#hash` for purely navigational jumps to specific scroll positions.
 
@@ -112,10 +156,14 @@ the Back or Forward button.
 
 - **Type Safety:** `URLSearchParams` always returns strings. Ensure proper
   parsing for booleans, numbers, and arrays.
-- **URL Length:** Stay under 2,000 characters to ensure compatibility with all
-  browsers and proxies.
-- **Performance:** Avoid updating the URL on every single keystroke; use
-  debouncing.
+- **URL Length:** Keep shareable URLs short (a few hundred characters is a
+  practical target); long URLs break in proxies, logs, and messaging apps even
+  though browsers accept them.
+- **Rate Limits:** Avoid updating the URL on every single keystroke; use
+  debouncing to stay under browser History API throttles.
+- **Encoding:** `URLSearchParams` serializes spaces as `+` and percent-encodes
+  everything else; always build URLs through it rather than string
+  concatenation.
 
 ## Non-Goals
 
@@ -147,4 +195,7 @@ the Back or Forward button.
 - [ ] **Clean URL Test:** Verify that default values (like Page 1) are removed
       from the URL to keep it concise.
 - [ ] **Performance Audit:** Verify that "Type-as-you-search" updates are
-      debounced and don't cause main-thread jank.
+      debounced and that rapid typing produces no History API console errors.
+- [ ] **Tampering Test:** Load the page with invalid values (`?page=-5`,
+      `?sort=<script>`) and confirm the UI falls back to defaults without
+      errors.

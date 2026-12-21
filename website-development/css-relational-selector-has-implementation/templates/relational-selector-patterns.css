@@ -109,9 +109,12 @@
   grid-template-columns: 1fr 320px;
 }
 
-/* Hide empty wrapper element completely without JS DOM checks */
+/* Hide empty wrapper element completely without JS DOM checks.
+   :has() only sees elements, so a wrapper holding bare text with no child
+   elements also counts as "empty" here. */
 .component-wrapper:not(:has(*)),
-.slot-container:has(> :empty) {
+/* Slot container whose child elements are all empty (none has content) */
+.slot-container:not(:has(> :not(:empty))) {
   display: none !important;
 }
 
@@ -119,14 +122,16 @@
    6. GLOBAL PAGE STATE & OVERLAY LOCKS
    ========================================================================== */
 
-/* Dim/blur main content when a modal dialog is active in the DOM */
-body:has(dialog[open]) .main-app-content {
+/* Dim/blur main content when a modal dialog is open. :modal matches only
+   dialogs opened with showModal(), not non-modal dialog.show() */
+body:has(dialog:modal) .main-app-content {
   filter: blur(4px);
   pointer-events: none;
   user-select: none;
 }
 
-/* Prevent body scrolling when an expanded full-screen drawer is active */
-body:has(.fullscreen-drawer[aria-expanded="true"]) {
+/* Prevent body scrolling when an expanded full-screen drawer is active.
+   aria-expanded lives on the toggle button, not on the drawer panel */
+body:has(.drawer-toggle[aria-expanded="true"]) {
   overflow: hidden;
 }

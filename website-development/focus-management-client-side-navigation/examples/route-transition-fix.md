@@ -35,18 +35,20 @@ function resetFocus(targetElement) {
   // Ensure the element can receive programmatic focus
   targetElement.setAttribute('tabindex', '-1');
 
-  // Remove the focus ring style if it's not a naturally focusable element
-  // (Optional: handle this in CSS instead)
-  targetElement.style.outline = 'none';
-
-  targetElement.focus();
+  // Focus without jumping the scroll position (we scroll to top explicitly).
+  // The focus ring on this non-interactive heading is hidden in CSS below.
+  targetElement.focus({ preventScroll: true });
 }
 
 // 2. Create an announcement utility
 function announceRoute(pageTitle) {
   const announcer = document.getElementById('route-announcer');
   if (announcer) {
-    announcer.textContent = `Navigated to ${pageTitle}`;
+    // Clear first so a repeated title is announced again
+    announcer.textContent = '';
+    setTimeout(() => {
+      announcer.textContent = `Navigated to ${pageTitle}`;
+    }, 100);
   }
 }
 
@@ -71,23 +73,24 @@ function navigateAccessible(route) {
   window.scrollTo(0, 0);
 
   // D. Announce and Focus
-  // Use requestAnimationFrame to ensure the DOM has rendered
-  requestAnimationFrame(() => {
-    announceRoute(pageTitle);
-
-    const h1 = document.getElementById('page-title');
-    resetFocus(h1);
-  });
+  // innerHTML is synchronous, so the new <h1> exists already. Fall back to
+  // <main> so focus never drops to <body>.
+  announceRoute(pageTitle);
+  resetFocus(document.getElementById('page-title') || document.querySelector('main'));
 }
 ```
+
+If focusing the heading already announces the page reliably in your tested
+screen readers, drop `announceRoute()` to avoid a duplicate announcement.
 
 ### CSS Requirements
 
 To prevent unsightly focus rings on non-interactive headers while maintaining accessibility:
 
 ```css
-/* Only show focus rings for keyboard users on actual interactive elements */
-h1:focus {
+/* Hide the ring only on the programmatic focus target (non-interactive);
+   interactive elements keep their focus indicators */
+h1[tabindex="-1"]:focus {
   outline: none;
 }
 

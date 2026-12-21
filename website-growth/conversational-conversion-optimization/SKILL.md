@@ -70,8 +70,10 @@ to high-value actions like booking a demo or starting a trial.
 
 - **The "Presence" Check:** Is the chat widget visible but ignored? Or is it
   hidden when it should be active?
-- **Response Time Audit:** For live chat, measure the "Time to First Response."
-  (Conversations started after 2 minutes have a 10x lower conversion rate).
+- **Response Time Audit:** For live chat, measure the "Time to First Response"
+  and compare conversion for fast vs. slow first responses in your own chat
+  logs; waiting visitors leave quickly, so expect conversion to fall as the
+  wait grows.
 - **Bot Friction Check:** Are your automated bots asking too many questions up
   front without providing value?
 
@@ -104,6 +106,12 @@ Ensure every conversation has a successful outcome.
   away, but we'll email you back within 2 hours."
 - **Knowledge Base Integration:** For support-style queries, allow the bot to
   search and display help articles directly.
+- **AI Answer Guardrails:** If the bot generates answers with an LLM, ground it
+  only in approved content (docs, pricing page, policies), have it link the
+  source it used, and route pricing exceptions, contract terms, refunds, and
+  legal or medical questions to a human. Log and review answers weekly; a
+  bot that invents a discount or policy creates a commitment the business may
+  be held to.
 
 ### 5. Review Against Decision Rules
 
@@ -121,15 +129,24 @@ Verify that the conversational strategy aligns with the growth heuristics below.
   to talk to a human or leave a message for a human follow-up.
 - **Mobile Friendliness:** Ensure the chat window doesn't block the entire screen
   on mobile or cover up primary page CTAs.
+- **Accessible Widget:** The launcher must be a labeled `<button>` reachable by
+  keyboard; opening the panel moves focus into it and closing returns focus to
+  the launcher; new messages are announced through a polite live region
+  (`role="log"`); proactive greetings never steal focus or play sound.
 
 ## Constraints
 
 - **Platform Limitations:** Conversational logic is limited by the capabilities
-  of the chosen chat platform (e.g., Intercom, Drift, Zendesk).
+  of the chosen chat platform (e.g., Intercom, HubSpot, Zendesk).
 - **Human Availability:** Real-time routing to sales/support is constrained by
   the team's actual working hours and headcount.
 - **GDPR/Privacy:** Conversational data collection must comply with privacy
-  regulations, including explicit consent for data processing where required.
+  regulations, including explicit consent for data processing where required,
+  and chat widget scripts that set cookies must respect the consent platform.
+- **Bot Disclosure:** Tell users clearly when they are talking to an automated
+  or AI agent rather than a person. Several jurisdictions require this (e.g.,
+  California's bot disclosure law for sales bots and the EU AI Act's
+  transparency duties for chatbots); confirm current rules for each market.
 
 ## Non-Goals
 
@@ -153,7 +170,8 @@ Verify that the conversational strategy aligns with the growth heuristics below.
 ## Validation Criteria
 
 - [ ] **Chat Engagement Rate:** (Conversations Started / Page Views) * 100.
-  Target: 2-5% on high-intent pages.
+  Target: an increase over baseline on high-intent pages, without a drop in
+  the page's primary conversion rate.
 - [ ] **Lead Conversion Rate (Chat):** Percentage of chatters who become
   qualified leads.
 - [ ] **Meeting Booked Rate:** For sales-focused bots, the percentage of

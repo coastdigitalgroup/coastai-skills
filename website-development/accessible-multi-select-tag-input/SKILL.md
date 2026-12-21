@@ -77,7 +77,6 @@ To ensure screen readers can navigate and read the selected tags correctly, they
         <span class="tag-text">JavaScript</span>
         <button type="button"
                 class="tag-remove-button"
-                aria-describedby="tag-item-js"
                 aria-label="Remove JavaScript"
                 tabindex="-1">
           &times;
@@ -87,7 +86,6 @@ To ensure screen readers can navigate and read the selected tags correctly, they
         <span class="tag-text">CSS</span>
         <button type="button"
                 class="tag-remove-button"
-                aria-describedby="tag-item-css"
                 aria-label="Remove CSS"
                 tabindex="-1">
           &times;
@@ -163,8 +161,8 @@ The CSS must wrap the tags and the input box gracefully, making them look like a
   gap: 4px;
 }
 
-/* Visual cue when a tag is selected/focused via keyboard arrow keys */
-.tag-chip.is-focused {
+/* Visual cue when a tag's remove button is focused via keyboard arrow keys */
+.tag-chip:has(.tag-remove-button:focus-visible) {
   background-color: #dbeafe;
   border-color: #2563eb;
   outline: 2px solid #2563eb;
@@ -184,9 +182,10 @@ The CSS must wrap the tags and the input box gracefully, making them look like a
   justify-content: center;
 }
 
+/* Color change only; the visible focus ring is drawn on the parent chip above */
 .tag-remove-button:hover,
-.tag-remove-button:focus {
-  color: #ef4444;
+.tag-remove-button:focus-visible {
+  color: #b91c1c;
   outline: none;
 }
 
@@ -208,7 +207,7 @@ The CSS must wrap the tags and the input box gracefully, making them look like a
   padding: 0 !important;
   margin: -1px !important;
   overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
   white-space: nowrap !important;
   border: 0 !important;
 }
@@ -277,7 +276,7 @@ function announceToScreenReader(message) {
 
 - **Touch Targets:** Tag "remove" buttons must have a clickable container that meets WCAG target standards (aim for at least `24px` inline, or let tapping the chip itself toggle removal when screen-reader navigation is not active).
 - **DOM Desync:** When tags are added or removed, ensure the visual chips match a hidden input's native state or a standard form serialization structure (such as a hidden `<select multiple>` element) to guarantee non-JS and standard form submissions work correctly.
-- **Visual Contrast:** The active/focused state of a chip (`.is-focused`) must have a distinct border color with a contrast ratio of at least **3:1** against the background to remain visible to low-vision and color-blind keyboard users.
+- **Visual Contrast:** The active/focused state of a chip (`:has(.tag-remove-button:focus-visible)`) must have a distinct border color with a contrast ratio of at least **3:1** against the background to remain visible to low-vision and color-blind keyboard users.
 
 ## Non-Goals
 
@@ -312,4 +311,4 @@ function announceToScreenReader(message) {
   3. Confirm the tag is deleted and focus is correctly placed on the next tag (or previous tag if deleting the last item) or back in the `<input>`. Focus must *never* jump to the `<body>`.
 - [ ] **Screen Reader Live Region Verification:** Use a screen reader (VoiceOver, NVDA, or JAWS). Clear the input and type a tag, then press Enter. Confirm that the screen reader announces `"Added tag: [Name]"`. Focus a tag and delete it, confirming it announces `"Removed tag: [Name]"`.
 - [ ] **No Tag Focus Leakage:** Press `Tab` to navigate through the form. Ensure you do not have to tab through every selected tag. You should only tab to the composite input wrapper/field once.
-- [ ] **Contrast Check:** Verify that the `.is-focused` chip state has a clear contrast ratio of at least 3:1 against the surrounding background.
+- [ ] **Contrast Check:** Verify that the focused chip state has a clear contrast ratio of at least 3:1 against the surrounding background.

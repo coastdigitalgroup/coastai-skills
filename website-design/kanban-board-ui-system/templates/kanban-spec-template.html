@@ -129,7 +129,7 @@
       gap: 6px;
     }
 
-    .tab-btn[aria-selected="true"] {
+    .tab-btn[aria-pressed="true"] {
       background: #eff6ff;
       color: var(--color-brand-primary);
       border-color: #bfdbfe;
@@ -259,7 +259,7 @@
     }
 
     /* Keyboard Grabbed State */
-    .kanban-card[aria-grabbed="true"] {
+    .kanban-card[data-grabbed="true"] {
       outline: 3px solid var(--color-brand-primary);
       background: #eff6ff;
       box-shadow: var(--shadow-card-grabbed);
@@ -420,10 +420,10 @@
 
   <!-- Mobile Segmented Column Tabs -->
   <nav class="mobile-tab-bar" aria-label="Kanban Columns Mobile Filter">
-    <button class="tab-btn" aria-selected="false" data-target="col-backlog">Backlog (1)</button>
-    <button class="tab-btn" aria-selected="true" data-target="col-in-progress">In Progress (2)</button>
-    <button class="tab-btn" aria-selected="false" data-target="col-review">Review (2) ⚠️</button>
-    <button class="tab-btn" aria-selected="false" data-target="col-done">Done (1)</button>
+    <button class="tab-btn" aria-pressed="false" data-target="col-backlog">Backlog (1)</button>
+    <button class="tab-btn" aria-pressed="true" data-target="col-in-progress">In Progress (2)</button>
+    <button class="tab-btn" aria-pressed="false" data-target="col-review">Review (2) ⚠️</button>
+    <button class="tab-btn" aria-pressed="false" data-target="col-done">Done (1)</button>
   </nav>
 
   <!-- Main Kanban Board Horizontal Canvas -->
@@ -439,7 +439,7 @@
         <span class="wip-badge" aria-label="1 task in backlog">1</span>
       </header>
       <ul class="card-list" role="list" aria-labelledby="header-backlog">
-        <li class="kanban-card" tabindex="0" role="listitem" aria-grabbed="false">
+        <li class="kanban-card" tabindex="0" role="listitem" data-grabbed="false">
           <div class="card-top-row">
             <div class="badge-group">
               <span class="priority-badge priority-low">Low</span>
@@ -469,7 +469,7 @@
         <span class="wip-badge" aria-label="2 tasks of maximum 3 allowed">2/3</span>
       </header>
       <ul class="card-list" role="list" aria-labelledby="header-in-progress">
-        <li class="kanban-card" tabindex="0" role="listitem" aria-grabbed="false">
+        <li class="kanban-card" tabindex="0" role="listitem" data-grabbed="false">
           <div class="card-top-row">
             <div class="badge-group">
               <span class="priority-badge priority-urgent">Urgent</span>
@@ -500,7 +500,7 @@
         <span class="wip-badge exceeded" aria-label="Warning: 2 tasks exceeds WIP limit of 1">2/1 !</span>
       </header>
       <ul class="card-list" role="list" aria-labelledby="header-review">
-        <li class="kanban-card" tabindex="0" role="listitem" aria-grabbed="false">
+        <li class="kanban-card" tabindex="0" role="listitem" data-grabbed="false">
           <div class="card-top-row">
             <div class="badge-group">
               <span class="priority-badge priority-high">High</span>
@@ -530,7 +530,7 @@
         <span class="wip-badge" aria-label="1 task completed">1</span>
       </header>
       <ul class="card-list" role="list" aria-labelledby="header-done">
-        <li class="kanban-card" tabindex="0" role="listitem" aria-grabbed="false">
+        <li class="kanban-card" tabindex="0" role="listitem" data-grabbed="false">
           <div class="card-top-row">
             <div class="badge-group">
               <span class="priority-badge priority-low">Low</span>
@@ -556,8 +556,8 @@
     // Simple script to handle mobile tab switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
-        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
 
         const targetId = btn.getAttribute('data-target');
         document.querySelectorAll('.kanban-column').forEach(col => {

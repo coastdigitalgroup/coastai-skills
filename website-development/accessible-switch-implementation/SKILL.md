@@ -36,7 +36,7 @@ The Accessible Switch Implementation skill provides a technical protocol for bui
 1. **Semantic Structure:** ARIA-compliant HTML using either `<button role="switch">` (for JS actions) or `<input type="checkbox" role="switch">` (for standard forms).
 2. **Accessible Interaction Logic:** JavaScript handlers for keydowns and click actions, managing the `aria-checked` attribute or synchronizing native `checked` properties.
 3. **Robust Visual System (CSS):** Inclusive styling with custom properties, clear visual indicators of the switch's state, and high-contrast support (Windows Contrast Mode).
-4. **Focus & Touch Targets:** Conformance to touch target dimensions (at least 44x44px) and persistent, high-contrast focus rings.
+4. **Focus & Touch Targets:** Conformance to touch target dimensions (at least 24x24px, 44x44px on touch layouts) and persistent, high-contrast focus rings.
 
 ## Workflow
 
@@ -88,11 +88,18 @@ A robust toggle switch must remain usable under multiple conditions: when custom
 - **Hide Input Safely:** For Approach B, never use `display: none` or `visibility: hidden` on the input. It must remain focusable in the layout. Use visual hiding patterns:
 
 ```css
+.switch-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Invisible native input stretched over the whole track so the full track is clickable */
 .switch-input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  width: 36px;
-  height: 20px;
   margin: 0;
   cursor: pointer;
   z-index: 2;
@@ -126,17 +133,26 @@ A robust toggle switch must remain usable under multiple conditions: when custom
   position: absolute;
   top: 50%;
   left: var(--thumb-offset);
-  transform: translateY(-50%);
-  transition: left 0.2s ease;
+  transform: translate(0, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch-thumb {
+    transition: transform 0.2s ease;
+  }
 }
 
 /* Active State - Input Checked */
 .switch-input:checked + .switch-track {
-  background-color: #10b981; /* High-contrast active color (Green) */
+  background-color: #047857; /* Dark green: 3:1+ against white backgrounds */
 }
 
+/* Move with transform (compositor-only), not left */
 .switch-input:checked + .switch-track .switch-thumb {
-  left: calc(var(--track-width) - var(--thumb-size) - var(--thumb-offset));
+  transform: translate(
+    calc(var(--track-width) - var(--thumb-size) - 2 * var(--thumb-offset)),
+    -50%
+  );
 }
 ```
 
@@ -147,8 +163,15 @@ A robust toggle switch must remain usable under multiple conditions: when custom
   .switch-track {
     border: 2px solid ButtonText;
   }
+  /* System colors are preserved in forced-colors mode; authored colors are not */
+  .switch-thumb {
+    background-color: ButtonText;
+  }
+  .switch-input:checked + .switch-track {
+    background-color: Highlight;
+  }
   .switch-input:checked + .switch-track .switch-thumb {
-    background-color: SelectedText;
+    background-color: HighlightText;
   }
 }
 ```
@@ -220,11 +243,11 @@ By default, modern screen readers announce elements with `role="switch"` as "Swi
 
 ## Constraints
 
-- **Touch Target Dimensions:** The interactive target area must meet or exceed WCAG guidelines of **44x44px** (WCAG 2.1) or **24x24px** inline target area (WCAG 2.2). Make the invisible clickable wrapper large even if the styled track is small.
+- **Touch Target Dimensions:** The interactive target area must be at least **24x24 CSS px** (WCAG 2.2 SC 2.5.8, AA); aim for **44x44px** (SC 2.5.5, AAA) on touch layouts. Associating the visible `<label>` with the input also makes the label text clickable, which enlarges the effective target.
 - **Contrast Ratios:**
   - The track/thumb active state color must have a **3:1 contrast** minimum against the background if the color is the primary indicator of state change.
   - If a label is present, the label text must have at least **4.5:1 contrast** against its background (WCAG AA).
-- **Animation Performance:** Animating the switch thumb must use GPU-accelerated CSS properties (`transform`, `opacity`, `left` if absolute, or `translate()`) rather than padding or margin updates to avoid layouts repaints.
+- **Animation Performance:** Animate the switch thumb with `transform` (or `translate`) only. `left`, `margin`, and `padding` trigger layout on every frame. Disable the transition under `prefers-reduced-motion: reduce`.
 
 ## Non-Goals
 
@@ -247,4 +270,4 @@ By default, modern screen readers announce elements with `role="switch"` as "Swi
 - [ ] **Focus Ring Test:** Navigate to the switch using only keyboard. Ensure a distinct, highly visible focus ring outlines the switch structure.
 - [ ] **Contrast Verification:** Measure the contrast ratio of the active green color against the page background to ensure it is at least 3:1.
 - [ ] **High Contrast System Check:** View the switch under a system Forced Contrast/High Contrast theme. Confirm that the state of the switch (On vs. Off) remains visually distinct via outline or outline-thickness styles.
-- [ ] **Touch Target Check:** Verify that the interactive click/tap area is at least 44x44px.
+- [ ] **Touch Target Check:** Verify that the interactive click/tap area is at least 24x24px, and 44x44px on touch layouts.

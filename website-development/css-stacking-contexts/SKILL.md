@@ -55,8 +55,10 @@ predictable UI depth.
 
 ### 1. Identify the Stacking Contexts
 
-Use browser DevTools (e.g., Chrome's "Layers" panel or "Stacking Context"
-extensions) to trace the hierarchy. An element's `z-index` only matters _within_
+Walk up the element's ancestors in DevTools and check each one's computed
+styles for stacking-context triggers (Chrome's "Layers" panel shows compositing
+layers, which are not the same thing; Edge's 3D View has a z-index mode, and
+stacking-context inspector extensions can list contexts directly). An element's `z-index` only matters _within_
 its closest ancestor that forms a stacking context.
 
 ### 2. Locate the "Trap"
@@ -79,7 +81,12 @@ front of that sibling.
 ### 4. Apply Corrective Styles
 
 - To move an element to the top: Ensure it has a `position` other than `static`
-  and a `z-index`.
+  (or is a flex or grid item, where `z-index` works without `position`) and a
+  `z-index`.
+- For modals, popovers, tooltips, and menus that must sit above everything:
+  render them in the top layer with `<dialog>` + `showModal()` or the
+  `popover` attribute. Top-layer elements escape every ancestor stacking
+  context and `overflow` clip, so no `z-index` is needed.
 - To fix a "trapped" element: Either move the element out of the restrictive
   parent in the DOM or remove the property creating the stacking context from
   the parent (if possible).
@@ -102,6 +109,9 @@ scale.
   itself.
 - **Source Order Priority:** Whenever possible, use DOM order to manage layering
   instead of `z-index`.
+- **Top Layer for Overlays:** Prefer the native top layer (`showModal()`,
+  `popover`) over portals and large `z-index` values for anything that must
+  cover the whole page.
 
 ## Constraints
 
@@ -113,8 +123,8 @@ scale.
 
 ## Non-Goals
 
-- Managing 3D transforms (`preserve-3d`) which involve the `w` axis and
-  different rendering rules.
+- Managing 3D transforms (`preserve-3d`), which sort elements by their
+  position on the z-axis under different rendering rules.
 - General layout positioning (Centering, Grids, Flexbox) unless it relates to
   layering.
 
@@ -125,10 +135,11 @@ scale.
 - **The "Parent Trap":** Trying to bring a child "above" a sibling of its parent
   when the parent has a lower z-index or stacking context.
 - **Implicit Contexts:** Forgetting that properties like `filter`, `mask`,
-  `opacity`, or `will-change` create stacking contexts that reset the `z-index`
-  of their children.
-- **Fixed Position Confusion:** `position: fixed` elements always create a
-  stacking context (in most modern browsers).
+  `opacity`, `will-change`, `contain: layout` or `paint`, and
+  `container-type: size` / `inline-size` create stacking contexts that reset
+  the `z-index` of their children.
+- **Fixed Position Confusion:** `position: fixed` and `position: sticky`
+  elements always create a stacking context, even with `z-index: auto`.
 
 ## Validation Criteria
 
